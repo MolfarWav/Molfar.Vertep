@@ -21,7 +21,7 @@ written here. Bugs are fixed in the Tuesday batch (CLAUDE.md, "Bugs"). Where the
 - **Memory:** #300 (calibrate deep memory on a long chat), #291 (import a long text into the memory), #378.
 - **Ideas not scheduled:** #94 collects the old ones (Data Bank rest, plugin speed on phones, RPG layer #123, chat looks and
   modes, Canvas next steps, UI redesign leftovers, card leftovers). Pick one, split it into its own issue first.
-- **Handbook (#303):** committed 2026-11-14 and now part of "done" (CLAUDE.md). Waiting for the owner's review.
+- **Handbook:** part of "done" since 2026-11-14 (CLAUDE.md); #303 closed 2026-11-28. Open from it: #387 (security decision), #388, #553 (6 anchors).
 
 ### Not in an issue yet (make one when you pick it up)
 - Molfar's `app_screenshot` tool (part 3.5 of `.fork/handoff/molfar-agent/HANDOFF.md`; not in `src/` as of 2026-11-14).
