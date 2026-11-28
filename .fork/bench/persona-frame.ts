@@ -4,7 +4,7 @@
 // "friend-*" check the other side: a character whose card says they know the player must still know what the card says.
 // A judge model marks every reply. Not a test: it needs a provider key and costs calls.
 //
-//   KEY=... bun .fork/bench/persona-frame.ts <Roleplay checkout> <out dir> <model,model,...> [judge] [reps=2] [variants=app,bare] [stories=en,uk]
+//   KEY=... bun .fork/bench/persona-frame.ts <Roleplay checkout> <out dir> <model,model,...> <judge model> [reps=2] [variants=app,bare] [stories=en,uk]
 //
 // KEY is a key for BASE (default NanoGPT's subscription endpoint). Writes <out>/replies.json and prints the counts.
 // First results (2026-11-28, six models, 20 replies per model and variant): the replies that used the sheet were 82%
@@ -14,8 +14,8 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [rp, outDir, modelsArg, judge = "deepseek/deepseek-v4-pro-0813", repsArg = "2", variantsArg = "app,bare", storiesArg = "en,uk"] = process.argv.slice(2);
-if (!rp || !outDir || !modelsArg) throw new Error("usage: persona-frame.ts <Roleplay> <out> <models> [judge] [reps] [variants] [stories]");
+const [rp, outDir, modelsArg, judge, repsArg = "2", variantsArg = "app,bare", storiesArg = "en,uk"] = process.argv.slice(2);
+if (!rp || !outDir || !modelsArg || !judge) throw new Error("usage: persona-frame.ts <Roleplay> <out> <models> <judge> [reps] [variants] [stories]");
 const KEY = process.env.KEY;
 if (!KEY) throw new Error("KEY is not set");
 const BASE = (process.env.BASE || "https://nano-gpt.com/api/subscription/v1").replace(/\/$/, "");
