@@ -35,7 +35,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 
 ## Order of parts in a reply's prompt
 1. Preset sections before the history marker, in preset order: main prompt, world info, card description, personality, scenario, persona, example chat. Card and preset text gets macros only. A section is dropped when switched off, off for this chat (`section:<id>`), failing its condition, or not matching the generation type.
-2. Extras above the history: data bank chunks, author's note when not at a depth (not verified in full), new-chat marker, group nudge, stage directions, hint.
+2. Extras above the history: data bank chunks, author's note when not at a depth (not verified in full), new-chat marker, group nudge, the persona reminder (when the framed persona sheet went out), stage directions, hint.
 3. Chat history: visible turns minus those Litopys holds. Each turn gets regex, then macros, then a name prefix if the names setting asks. Depth injections are spliced in from the newest turn.
 4. Preset sections after the history marker, then post-history instructions.
 5. Squash of consecutive system messages if `studio.squashSystemMessages` is set. The assistant prefill goes last.
