@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## 2026-11-29: #556 Social's output limits and models that think: floor of 4000 on every call, same branch (Social `3c39945`), pushed, NOT merged, NOT released
+- Measured on all 28 call sites twice each (requests recorded from Social's tests): at the old limits one thinking model came back empty 51 of 56, another 1 empty and 5 cut. At 4000: 3 of 56 and 0. Three models without thinking never reached an old limit (144 calls, max 165 tokens out), so their answers do not change.
+- `roomy()` / `OUTPUT_FLOOR` block in every plugin, pinned by `test/model-limits.test.ts`. 701 pass. Handbook Social pages updated.
+- Left: the same starvation can hit any other plugin with a small limit (World DM, #549); an engine-side retry or headroom would cover all of them at once and was not built.
+
 ## 2026-11-28 (newest): #345, #398, #449 tried on real NanoGPT models; branch `claude/issues-345-398-449` in engine, Roleplay and Social, pushed, NOT merged, NOT released
 - #345 (Social `95e7d7d`): fold check on five models (38 Ukrainian lines). Folds failed on a model that thinks (4 of 11 at 900 output tokens, 0 at 3000), one model wrote 10 of 31 facts in Russian (0 after the prompt rule), a replacing fact lost "is a dog" (kept now). Guide translations were already fresh (`--stale` empty); the issue's third point (forum reads the note) was settled by privacy as code in 0.21.0. Still true: small models keep noise as facts and now and then miss a replaced one. Social suite 698 pass, typecheck.
 - #398 (Roleplay `97854800`): stranger uses facts only the persona sheet holds, 6 models, 120 replies: 82% with no frame, 62% with the 4.168.1 frame, 34% with a stronger frame plus a reminder after the history (not on impersonation). A childhood-friend card still recalls the card (46 of 48, as without a frame). About 150 tokens a reply. Bench `.fork/bench/persona-frame.ts`. Two of the six still leak often: it is a prompt rule, not a filter.

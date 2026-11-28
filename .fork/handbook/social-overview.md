@@ -51,6 +51,7 @@ Paths are in the app's data folder; the writer is in brackets.
 - `knowsOf` sets what a character knows of the user: "knows" (the active persona's name and About, About cut to 600 in `systemPromptFor`), "name", or "stranger".
 - `metLine` gives one line about the person being answered, from `life/people`. `scanPeople` counts meetings every five minutes. A hand-written note survives until three new meetings (`NOTE_AFTER`). `knownBy` lists the characters who hold a given one (the "who remembers her" view).
 - The forum reads the public facts of a chat only for a reply to the user (`publicFacts`, #446 M3), and the clubs for the persona who wrote while the user is in the talk; never the memory note. Strangers get none; Settings "Public facts leave the chat" cuts both off.
+- Every plugin that calls a model sets `max_tokens` through `roomy()`, never under `OUTPUT_FLOOR` (4000, #556): a model that thinks spends a small limit before its first word. The same block in each plugin, pinned by `test/model-limits.test.ts`. It is a ceiling; the length is asked for in the prompt and cut in code.
 - Recall (off by default) adds up to three older messages, 900 characters, via `recallTake`.
 - Limits: the messenger tells characters only the active persona, a chat cannot move between personas, and recall is messenger-only.
 

@@ -30,7 +30,7 @@ Why: `relationLine` gives the speaker's note on the other, a feeling band, and t
 Steps:
 1. A tick files any `ch:` replies that came back, then stops.
 2. Otherwise, with chats on and a 12% roll, `pickPair` runs, the pair is marked pending, and the request goes out as `ch:<key>:<speaker>`.
-3. The prompt holds the speaker's About (800 characters), voice, relation lines and the last 12 lines (300 each). Temperature 0.9, 220 output tokens.
+3. The prompt holds the speaker's About (800 characters), voice, relation lines and the last 12 lines (300 each). Temperature 0.9, output limit the floor of 4000 (#556).
 4. On a later tick the reply loses reasoning blocks, tags and any name label, and is cut to 600 characters. `overCeiling` refuses explicit wording.
 5. A refused or empty reply sets `failedAt`; a filed line raises `today`.
 6. No end message: a talk stops when switched off, at the day's count, or after a failure.
@@ -67,8 +67,8 @@ The picture: `addStory` files `image: {state: "pending"}`. The page draws it thr
 ## Calls, caps and defaults
 | Plugin | When a model is called | Cap | Default |
 |---|---|---|---|
-| Chatter | Per message, 220 tokens | `chatsPerDay` 0 to 30, default 4 per pair a day; 8 pairs on | Off (`community.chats`) |
-| Clubs, idle talk | Per message, 220 tokens | `clubsPerDay` 1 to 40, default 12 per club a day; 3 clubs | Off (`community.clubs`) |
+| Chatter | Per message | `chatsPerDay` 0 to 30, default 4 per pair a day; 8 pairs on | Off (`community.chats`) |
+| Clubs, idle talk | Per message | `clubsPerDay` 1 to 40, default 12 per club a day; 3 clubs | Off (`community.clubs`) |
 | Clubs, answers | Same call, first reply under `reply` | `clubsAnswers` 0 to 100, default 20 per club a day | Follows clubs switch |
 | Clubs, Moderator | None | One club per 3 days; fewer than 3 clubs | On with clubs (`clubsMod`) |
 | Stories | With pictures on, 200 tokens; picture by the page | `storiesPerDay` 0 to 10, default 1 per character a day; 24 live | Off (`community.stories`) |
