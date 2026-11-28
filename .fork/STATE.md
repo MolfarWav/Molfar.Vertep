@@ -9,6 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## 2026-11-28: #418, #407, #471, #519, #303, #274 pass; branch `claude/issues-407-519` (engine and Roleplay), pushed, NOT merged, NOT released
+- #418: the two lag branches were already merged and released (engine 1.17.1 PR 443, Roleplay 4.138.1 PR 168); the issue only lacked a comment. Open: the Chromium no-keyboard half, a phone confirmation.
+- #407: fixed in the skill (engine `8c94cb4`): "Review permissions" stays after allowing, bind-mode html is cleaned not escaped, the update's new permission is marked in the dialog, contrast reads oklch colours. `forge-check` 10/10, `script-check` 2/2, Roleplay 4.168.0. Seen once: 2 agent calls instead of 1 after Allow (not seen in two later runs), and two runs in a loop died with "Page crashed".
+- #471: only the Dice part is open; nothing new to reproduce it with, no change.
+- #519: Roleplay `58092233`. SillyTavern's "Download Backup" sent `backups/`, `vectors/`, `extensions/` in the one unsplit part (reproduced on main: "part 2 of 3: Connection lost" with a made-up 31 MB zip); `splitLibrary` now leaves them out and packs the other files by kind; personas under `power_user` are read. Full suite 5424 pass, 4 fail (3 known on Windows, `rp-preset-choices` once under load, passes alone). Not checked: the reporter's own zip, a real SillyTavern install, a phone; guide `settings` translations stale until the release refresh. Filed #551 (ST groups have no members, group chats not imported).
+- #303: the handbook is there; the open security decision is #387 (not #388). Full anchor check: 33 of 1166 missing, 27 in the pages of code held off main (places map, RPG hand-over), 6 in `direction`, `social-city`, `social-journal` not looked at. Closing waits for the owner's word.
+- #274: no run made: `OPENROUTER_API_KEY` in the ask-model keys file is empty on this machine. The public catalog today: 13 free models, only 2 list no tool support (both music models).
+
 ## 2026-11-28: #545 secret threads, #544 thread age, #543 chapters before arcs: RELEASED in Roleplay 4.167.0 (PR 228, merge `0a859c66`; owner: "давай заводимо ПР і публікуємо"); the three issues closed
 - Plan: `.fork/handoff/secret-threads/DESIGN.md`; bench on small models: `BENCH.md` there, script `.fork/bench/secret-threads.ts`. The Roleplay repo runs no CI: checked locally (3 tests fail on Windows on a clean main too).
 - Known: a small model can still leak a thread into the world book or an event. NOT checked: play with a real writing model, more than one thread, a group chat in a browser, OpenRouter's own free models (no key on this machine).

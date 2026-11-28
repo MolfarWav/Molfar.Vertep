@@ -1,5 +1,5 @@
 # Import: character cards, chats, lorebooks, and a whole library from another app
-Verified at: molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1)
+Verified at: molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
 
 ## What it does
 - A character card (PNG, charx or JSON) is read in the browser and posted in batches of 25 to the studio-import plugin, which writes `characters/<id>/card.json` with any embedded lorebook, regex scripts and pictures.
@@ -20,7 +20,7 @@ Verified at: molfar.vertep-roleplay 586f601 plus the zip-sprites change; the mem
 - `plugins/studio-import/plugin.js` `writeChat`: writes a chat transcript and its meta.
 - `plugins/litopys/plugin.js` `previewImport` and `importChat`: a chat's candidates for a persona's or a world's memory, and the write (a card gives 404).
 - `src/lib/backup-assets.ts` `importBackupFile`: the browser side of Backup zip: puts the zip's pictures back, takes the sprite folders out, cuts the zip into parts and posts them one by one.
-- `src/lib/backup-assets.ts` `splitLibrary`: drops media the plugin does not read, orders cards, then the rest, then chats (with sidecars), and packs parts of `PART_BUDGET` (18 MB).
+- `src/lib/backup-assets.ts` `splitLibrary`: drops what the plugin does not read (media, and the unread folders of a SillyTavern user backup, #519), orders cards, then the other files by kind, then chats (with sidecars), and packs parts of `PART_BUDGET` (18 MB).
 - `src/lib/backup-assets.ts` `extractSprites`: `characters/<Name>/<emotion>.<img>` into the asset store; the plugin gets `body.sprites`.
 - `src/lib/import-progress.ts` `beginImport`: job store, units, steps and cancel.
 - `src/components/shell/import-progress-card.tsx` `ImportProgressCard`: the card on screen.
@@ -52,7 +52,7 @@ Dropped or left out:
 1. `handleRoute` re-roots each zip entry at its first folder that matches `COLLECTION_DIRS`. Root files (card.json, settings.json, personas.json, library.json, meta.json) keep their names. `.charx` entries are skipped.
 2. A zip with a root card.json is a charx package. It imports that one card and stops.
 3. First: the preset map at `User Settings/openai_settings.json` and the files under `User Settings/regex/`. Chats resolve presets by name, so these must exist first.
-4. Personas: the flat map is used only when no full persona record exists. Otherwise the persona maps in settings.json are used.
+4. Personas: the flat maps (`User Settings/personas.json`, `personas.json`, then the persona maps of settings.json, which SillyTavern keeps under `power_user`) are used only when the zip carries no full `personas/<name>.json` records.
 5. Other files follow a phase list: characters, worlds, lorebooks, presets, openai settings, textgen settings, extensions/regex, regex, personas, groups, chats, databank. Other paths are ignored.
 6. Chats are `chats/<folder>/<file>.jsonl`. The folder is matched to a card name, else to a group. The `.meta.json` sidecar restores title, preset, persona and lorebooks by name. `.memories.json` restores the old vault list.
 7. Settings: only the `ui` object of settings.json is restored, never the model. library.json is merged last.
@@ -60,7 +60,8 @@ Dropped or left out:
 
 Sprites and big libraries (the app bridge refuses a request body over 32 MB):
 - The browser takes `characters/<Name>/<emotion>.png` out of the zip, stores each picture (`storeEmotions`) and sends `sprites: { <folder>: { <emotion>: <url> } }` beside the part whose card file carries the folder's name, else the first part. The plugin attaches them to the card of that name written by that request, else to the card whose file base name is the folder (`idByFileBase`), as `studio.expressions`; a name the card already has is kept. A folder with no card gets a note.
-- A zip that is not small goes in parts of about 18 MB, in the order cards, the rest (books, presets, personas, settings: one part), chats with their `.meta.json` and `.memories.json`. The plugin's name maps (`bookIdByName` and the like) do not survive between parts: `diskIdOf` finds an earlier part's preset, persona or book by name on disk.
+- SillyTavern's "Download Backup" is the whole user folder. `splitLibrary` leaves out `backups/`, `vectors/`, `thumbnails/`, `user/`, `group chats/`, `extensions/` except `extensions/regex/`, `secrets.json` and `stats.json`, relative to the folder where the library starts (`libraryRoots`, so a wrapper folder or a character with such a name is safe). Group chats are not imported at all, and an imported SillyTavern group has no members (its `members` are card file names, the importer reads `memberIds`).
+- A zip that is not small goes in parts of about 18 MB, in the order cards, books, presets, regex, personas with the settings files (one unit), groups, databank and the rest, then chats with their `.meta.json` and `.memories.json`. The plugin's name maps (`bookIdByName` and the like) do not survive between parts: `diskIdOf` finds an earlier part's preset, persona or book by name on disk.
 - A chat over about 3 MB cannot be written (`fs.write` caps a file at 4 MB) and is listed in `errors`; over 16 MB it arrives as a binary and is listed too.
 
 Skipped silently:
