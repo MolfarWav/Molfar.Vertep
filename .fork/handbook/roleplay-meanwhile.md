@@ -1,5 +1,5 @@
 # Meanwhile: life off screen (the rules, the routes, one model call per pass; Litopys reads the events as facts)
-Verified at: molfar.vertep-roleplay branch claude/meanwhile-effects-449 (on 4.168.1)
+Verified at: molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0)
 
 ## What it does
 - People who are not in the scene act while time passes, and what they did becomes knowledge (#449). M1a is the rules as pure exported functions; M1b adds the routes (`handleRoute`), one model call per due pass, a log, and the World sheet's card with the switch. M2a: Litopys reads the kept events as facts for each reply (below). The journal line (M2b), letters and Social are not built.
@@ -50,7 +50,7 @@ A stored journal line was NOT built (it would spoil secrets in a panel the playe
 - A model that thinks can answer with nothing or stop in the middle of the list; both are asked once more with more room.
 - The World DM's note about a person (`now`) stays as it was until the DM runs again, so a person can be replayed in the same moment. Giving each person their newest off-screen event too was tried on 2026-11-28 and did not lower replays (13% against 12.7% of about 240 events each), so it was left out.
 - The prompt offers no `item_moved`: it lists no things, so an item id could only be made up and the whole event was dropped. The code still accepts one.
-- An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before 2026-11-28 only `who`, which dropped "the herbalist sets his leg".
+- An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before Roleplay 4.169.0 only `who`, which dropped "the herbalist sets his leg".
 - Nothing applies the effects yet: they are kept with the event and shown only under the Everything spoiler setting.
 - A pass needs Dashboard snapshots; a chat with the Dashboard off is never due (`no-dashboard`).
 
