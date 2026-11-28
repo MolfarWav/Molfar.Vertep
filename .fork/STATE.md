@@ -9,8 +9,8 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## 2026-11-28: #418, #407, #471, #519, #303, #274 pass; MERGED (engine PR 552 `6932ac0d`, Roleplay PR 230 `3dc4b0b2`), NOT released
-- After the merge: #407, #274, #303 closed. #519 stays open until a Roleplay release (CHANGELOG "Unreleased", no version bump yet; guide `settings` translations to refresh then). Engine PR 552 was merged with CI still pending (notes and browser-check only; its three code files lint with no errors).
+## 2026-11-28: #418, #407, #471, #519, #303, #274 pass; RELEASED in Roleplay 4.168.1 (PR 231, merge `8a2f5dc3`); engine PR 552 `6932ac0d` merged, no engine release
+- Closed: #407, #274, #303, #519 (reporter's own zip not tried; #551 for groups), #471 (owner checked Dice on a phone: works; never reproduced, no change made for it; RunPod real endpoint is #554). #418 stays open (Chromium keyboard). The `settings` guide page was refreshed in 13 languages (only the changed sentences, no native read). Engine PR 552 was merged with CI still pending.
 - #418: the two lag branches were already merged and released (engine 1.17.1 PR 443, Roleplay 4.138.1 PR 168); the issue only lacked a comment. Open: the Chromium no-keyboard half, a phone confirmation.
 - #407: fixed in the skill (engine `8c94cb4`): "Review permissions" stays after allowing, bind-mode html is cleaned not escaped, the update's new permission is marked in the dialog, contrast reads oklch colours. `forge-check` 10/10, `script-check` 2/2, Roleplay 4.168.0. Seen once: 2 agent calls instead of 1 after Allow (not seen in two later runs), and two runs in a loop died with "Page crashed".
 - #471: only the Dice part is open; nothing new to reproduce it with, no change.
