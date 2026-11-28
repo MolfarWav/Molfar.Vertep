@@ -9,6 +9,24 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## 2026-11-29 (newest): Roleplay 4.169.0 and Social 0.22.3 RELEASED (owner: "Злити й випустити")
+- Roleplay PR 232, merge `c821567c`: #398 persona frame and reminder, #449 Meanwhile fixes; `meanwhile` guide page re-translated in 13 languages (one sentence). Local checks: 5428 pass, the 3 known Windows failures, typecheck. Roleplay ran no CI on the PR.
+- Social PR 67, merge `aed197d4`: #345 memory fold, #556 output floor; app 0.22.3, eight plugin versions bumped, CI green. No guide page changed.
+- #345, #398, #556 closed with "How it was solved"; #449 stays open (S2, S3, M3, M4). No engine release: only notes, benches and handbook here.
+- Not checked: the owner's own play with 4.169.0 and 0.22.3, and the Updates dialog.
+
+## 2026-11-29: #556 Social's output limits and models that think: floor of 4000 on every call, RELEASED in Social 0.22.3 (below)
+- Measured on all 28 call sites twice each (requests recorded from Social's tests): at the old limits one thinking model came back empty 51 of 56, another 1 empty and 5 cut. At 4000: 3 of 56 and 0. Three models without thinking never reached an old limit (144 calls, max 165 tokens out), so their answers do not change.
+- `roomy()` / `OUTPUT_FLOOR` block in every plugin, pinned by `test/model-limits.test.ts`. 701 pass. Handbook Social pages updated.
+- Left: the same starvation can hit any other plugin with a small limit (World DM, #549); an engine-side retry or headroom would cover all of them at once and was not built.
+
+## 2026-11-28 (newest): #345, #398, #449 tried on real NanoGPT models; RELEASED in Roleplay 4.169.0 and Social 0.22.3 (below)
+- #345 (Social `95e7d7d`): fold check on five models (38 Ukrainian lines). Folds failed on a model that thinks (4 of 11 at 900 output tokens, 0 at 3000), one model wrote 10 of 31 facts in Russian (0 after the prompt rule), a replacing fact lost "is a dog" (kept now). Guide translations were already fresh (`--stale` empty); the issue's third point (forum reads the note) was settled by privacy as code in 0.21.0. Still true: small models keep noise as facts and now and then miss a replaced one. Social suite 698 pass, typecheck.
+- #398 (Roleplay `97854800`): stranger uses facts only the persona sheet holds, 6 models, 120 replies: 82% with no frame, 62% with the 4.168.1 frame, 34% with a stronger frame plus a reminder after the history (not on impersonation). A childhood-friend card still recalls the card (46 of 48, as without a frame). About 150 tokens a reply. Bench `.fork/bench/persona-frame.ts`. Two of the six still leak often: it is a prompt rule, not a filter.
+- #449 (Roleplay `13797c2e`): Meanwhile prompt of 4.163.1 run on four models over 5 passes. Fixed: an effect on a patient listed as witness dropped the whole event; an item effect was offered with no items listed; a cut-off answer was not retried (a thinking model failed 3 of 10 passes, 0 after). Dropped events 24 -> 8 (measured with the left-out line still in); the final code: 85 kept, 0 dropped, 0 errors over 30 passes on three of the models. Tried and left out: giving each person their newest event (replays and contradictions 13% against 12.7%). S2, S3, M3, M4 are not started. Bench `.fork/bench/meanwhile.ts`.
+- Roleplay full suite: 5426 pass; known Windows failures (openCard, generated block, recipes), one test fixed (its marker word was in the new frame), and `built-in Vertep Lite stays light` is flaky (a `{{random}}` in the preset; 1 run of 4).
+- Handbook: Meanwhile page restored to main from its old branch and corrected; Social messenger, personas, prompt assembly, cross-roleplay updated. Guide `meanwhile` page changed in English, its translations wait for a release.
+
 ## 2026-11-28: #418, #407, #471, #519, #303, #274 pass; branch `claude/issues-407-519` (engine and Roleplay), pushed, NOT merged, NOT released
 - #418: the two lag branches were already merged and released (engine 1.17.1 PR 443, Roleplay 4.138.1 PR 168); the issue only lacked a comment. Open: the Chromium no-keyboard half, a phone confirmation.
 - #407: fixed in the skill (engine `8c94cb4`): "Review permissions" stays after allowing, bind-mode html is cleaned not escaped, the update's new permission is marked in the dialog, contrast reads oklch colours. `forge-check` 10/10, `script-check` 2/2, Roleplay 4.168.0. Seen once: 2 agent calls instead of 1 after Allow (not seen in two later runs), and two runs in a loop died with "Page crashed".

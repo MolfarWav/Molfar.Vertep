@@ -40,7 +40,7 @@ Verified at: molfar.vertep-roleplay 607147f (the Personas section and the Lorebo
 - Binding modes: `default` (picked by hand), `character` ("Lock to character", for the characters ticked in `boundCharacterIds`), and `chat` (saved, but it does not change which persona a new chat starts with).
 - `autoLock`: when two personas are bound to one character, the auto-locked one wins. `newChat` takes the auto-locked bound persona, else the first bound one, else the default.
 - A chat's persona is `meta.personaId`, else `personaId` in `settings.json`. `chatPersona` returns it.
-- Reaches the prompt: assemble sets `personaDescription` to `personaFrame(userName, description)`. The frame says the sheet is the narrator's knowledge and that other characters know only what the story showed. An empty persona adds nothing.
+- Reaches the prompt: assemble sets `personaDescription` to `personaFrame(userName, description)`. The frame says the sheet is the narrator's knowledge, that a character knows only what the story or its own description says, and that it does not guess or hint at the rest. `personaReminder` repeats it as a system message after the history (not for an impersonation), only when the framed sheet went out. An empty persona adds nothing. Measured with `.fork/bench/persona-frame.ts` (#398); about 150 tokens a reply.
 - The Life Book is not in this repo. A search of `src`, `plugins` and `docs` for "life book" or "lifebook" found nothing.
 
 ## Profile and Soul of a character
@@ -79,7 +79,7 @@ Verified at: molfar.vertep-roleplay 607147f (the Personas section and the Lorebo
 - Helper calls with no chat leave `{{user}}` raw on purpose.
 - Binding mode `chat` does not change which persona a new chat starts with.
 - Editing the profile text changes group speaking weights for cards with no talkativeness value.
-- The persona frame adds about 45 tokens to every request for every preset (docs/COUPLINGS.md).
+- The persona frame and its reminder add about 150 tokens to every reply for every preset (docs/COUPLINGS.md).
 - `roll_dice` is not seeded, so a swipe gives a new number. The World DM check is seeded.
 - Custom tool handlers are stored code run with the host object. Treat imported tools as code.
 

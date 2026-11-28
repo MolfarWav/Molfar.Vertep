@@ -40,7 +40,7 @@ The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (r
 - **When.** `dayDue` allows one write per character per local day, from the first tick after 06:00 in the user's time, when life is on for the app and the profile. A failure waits 30 minutes.
 - **Schedule.** Not a gate. `dayDue` ignores status. The schedule enters the prompt as text (`scheduleLine`).
 - **Shape.** Seven kinds, weighted: routine, win, trouble, seen, rest, plan, world. `plan` needs yesterday's plan. `world` needs a feed item.
-- **Model call.** One request per due character, key `d:<id>:<kind>[:<item>]`, temperature 0.9, 500 output tokens. The model is the profile's own, else the messenger setting, else the engine default. The answer is 1 to 3 entries, a mood and a plan, as JSON.
+- **Model call.** One request per due character, key `d:<id>:<kind>[:<item>]`, temperature 0.9, output limit 4000 (#556). The model is the profile's own, else the messenger setting, else the engine default. The answer is 1 to 3 entries, a mood and a plan, as JSON.
 - **Filing.** `fileDay` keeps 21 entries and sets mood, plan and `lastDay`.
 - **User entries.** `PUT /life/diary/<id>/entry/<id or new>` saves with `by: "you"`, and editing an entry makes it the user's. `DELETE` removes one entry. `PUT .../state` sets mood and plan. `DELETE /life/diary/<id>` forgets everything.
 - **Manual write.** `POST /life/diary/<id>/write` uses the result key `day` and a stash. `onTick` files only `d:` keys, so the route files its own result.
@@ -74,8 +74,8 @@ None for characters. Neither `plugins/life/plugin.js` nor `plugins/profiles/plug
 - **Reaching a character.** The messenger and forum quote an item inside `<outside>` tags. A diary `world` entry keeps the item id. The fetch makes no model call.
 
 ## When a model is called, and what limits it
-- **Diary.** At most two calls per tick, one per character per local day. The prompt holds the last six entries, and output is capped at 500 tokens.
-- **Impressions.** At most one call per tick, only when no diary was asked. Once per local day, 450 tokens.
+- **Diary.** At most two calls per tick, one per character per local day. The prompt holds the last six entries, and the output limit is 4000 (#556).
+- **Impressions.** At most one call per tick, only when no diary was asked. Once per local day.
 - **Manual write.** One call on request, outside the tick limit.
 - **No model.** `failure` returns `code: "no-model"`. There is no fallback text.
 

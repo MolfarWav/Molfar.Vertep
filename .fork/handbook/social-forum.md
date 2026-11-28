@@ -40,7 +40,7 @@ Verified at: molfar.vertep-social 748197a; steps 8 and 9 of the tick (#493) at c
 10. Live lean: feeling divided by 12, clamped 0.15 to 2; jealousy at least 1.5; a grudge times 0.6; a rumour about the author times 2 (max 3); a followed author times `FOLLOW_LEAN` (1.6).
 11. Next slot (`nextGapMs`): `avgGapMs` (awake minutes over `postsPerDay`, times `ACTIVITY_SCALE`) times a random 0.5 to 1.5, never under `MIN_GAP_MS`. The slot moves only when a post files.
 12. Subject (`pickSubject`): a rumour with chance `GOSSIP_SHARE` (0.25) while today's count is under `gossipPerDay` (default 2); else a Life subject; else one interest.
-13. Request (`requestPost`): the author's model, else `settings.models.forum`. Reply tokens 250, 450 or 800 by length; new topic 900.
+13. Request (`requestPost`): the author's model, else `settings.models.forum`. The length is asked for in the prompt; the output limit is the floor of 4000 for every call (#556).
 14. A failed call, an empty text, a repeat or an over-ceiling post waits `FAIL_WAIT_MS` (10 minutes) and is not counted.
 
 ## What a character knows when it posts

@@ -224,7 +224,7 @@ Traps:
 - Helper calls with no chat leave `{{user}}` raw on purpose.
 - Binding mode `chat` does not change which persona a new chat starts with.
 - Editing the profile text changes group speaking weights for cards with no talkativeness value.
-- The persona frame adds about 45 tokens to every request for every preset (docs/COUPLINGS.md).
+- The persona frame and its reminder add about 150 tokens to every reply for every preset (docs/COUPLINGS.md).
 - `roll_dice` is not seeded, so a swipe gives a new number. The World DM check is seeded.
 - Custom tool handlers are stored code run with the host object. Treat imported tools as code.
 
