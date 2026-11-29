@@ -7,6 +7,17 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.22.0 (2026-11-29)
+
+- **pi-ai and pi-agent-core 1.2.0 -> 1.5.2 (#558), pinned to the exact version.** 1.5.2 is the newest release that is at least 7 days old with no hotfix after it (1.6.0 had a hotfix five days later, 1.7.0 is two days old). The engine's code needed two changes. (1) Since pi 1.4 an agent loop attributes its requests to pi; on OpenRouter that means `HTTP-Referer: https://pi.dev` and `X-OpenRouter-Title: pi`. The engine never sent attribution, so the built-in agent now passes `identity: { attribution: null }` (`AGENT_IDENTITY` in `src/agent/agent.ts`). (2) The catalog moved OpenCode Zen and Go from `opencode.ai/zen` to one path per protocol under `opencode.ai/inference`. A custom connection saved with the old URL would have lost the model sizes the catalog gives it (the context window would show as unknown). `MOVED_ENDPOINTS` in `src/providers/custom.ts` maps the old URLs to the new ones. pi 1.5 checks tool arguments with its own JSON Schema validator instead of TypeBox's. The engine still builds its tool schemas with TypeBox, which it imports itself, and uses none of the TypeBox-only features that the change drops. The built-in catalogs go from 1644 to 1767 entries: 270 added, 147 gone. The gone ones are models that pi's new catalog source (models.dev, since 1.5.0) no longer lists, plus realtime and image models that are no longer offered as chat models. OpenRouter models missing from the bundled list still come from OpenRouter's live list. pi's own fixes that reach users here:
+  - more gateway errors are retried (upstream failures, "service temporarily unavailable", streams dropped after a reply began);
+  - streamed tool-call arguments are parsed once instead of again on every piece, which made a large file write slow and heavy;
+  - whitespace-only tool output no longer gets a 400 from some providers;
+  - malformed final tool arguments now fail validation with the raw text, instead of running with half the fields;
+  - OpenAI-compatible endpoints no longer get `"tools": []` in a request with tool history but no tools.
+  
+  Tests: `test/agent-identity.test.ts` (the attribution headers are off; a control run shows pi's default sends them), `test/apps.test.ts` (curated providers: old and new OpenCode Go URL). Checked by hand: agent turns with a tool call and a TypeBox schema, streamed, on NanoGPT (DeepSeek V4.1 Flash and GLM 5.3). Not checked: OpenRouter, Gemini and Anthropic on real keys (none on the machine used), and models that think on Anthropic-style APIs.
+
 ## 1.21.3 (2026-11-29)
 
 - **The prompt inspector marks its total as an estimate (#388).** One prompt showed two totals: the inspector counts with the engine's own character estimate, which is also the budget and errs high on purpose (13% to 27% above a BPE count on prose), and Roleplay's prompt peek counts with a BPE tokenizer. Both stay as they are; the inspector now writes its total as "≈4.3k", and its tooltip says that "in / out" beside it is what the provider counted. The guide page Molfar says the same in one sentence (`client-agent/src/Inspector.tsx` `sizeLabel`).

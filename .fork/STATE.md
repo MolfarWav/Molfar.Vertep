@@ -9,7 +9,19 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## 2026-11-29 (newest): #388 the owner's questions answered and done; RELEASED engine 1.21.3 and Roleplay 4.169.1, Social merged without a version (owner: "оновлюй все, що потрібно, реліз тільки після цього")
+## 2026-11-29 (newest): #558 pi 1.2.0 -> 1.5.2, engine 1.22.0 (branch `claude/pi-1.5.2`; owner: "беремо в роботу 558"); #475 closed after the owner's real-phone check, its leftovers moved to #521
+- Version picked by the 7-day rule: 1.5.2 (11-10). 1.6.0 had hotfix 1.6.1 on 11-25, and 1.7.0 is from 11-27. pi's changelog 1.3.0 to 1.5.2 was read in full. Breaks that touch the engine: none at compile time (typecheck clean without changes; the engine imports `typebox` itself; no Refine/Codec/BigInt/Enum/Tuple schemas).
+- Two behaviour changes handled:
+  - `AGENT_IDENTITY` (`attribution: null`) on the agent's `new Agent`, because pi 1.4's agent loop sends OpenRouter attribution "pi"; test `test/agent-identity.test.ts`, with a control run.
+  - `MOVED_ENDPOINTS` in `src/providers/custom.ts`, because OpenCode Zen and Go moved from `opencode.ai/zen` to `opencode.ai/inference/...`; saved connections with the old URL would lose their catalog sizes. Found by `test/apps.test.ts` curated providers, which is extended.
+- Catalog: 1644 -> 1767 entries (+270, -147; script in the session scratchpad). The live OpenRouter list still covers OpenRouter ids missing from the bundled catalog.
+- Checks:
+  - typecheck and biome pass, with no new warnings beyond the surrounding style;
+  - full suite 37 fail against 34 on 1.2.0. The 6 that differ are the OpenCode one (fixed) and builder tests in `security`, `agent` and `app-foundation` that died with "the service was stopped" under load; those three files pass when rerun alone, and security's 8 failures are the known Windows symlink set;
+  - live agent turns with a tool call (TypeBox schema), streamed, pass on NanoGPT (DeepSeek V4.1 Flash, GLM 5.3). The Nous free LongCat 2.5 is gone on Nous's side (404), which the ask-model alias chains still list.
+- Not checked: OpenRouter, Gemini and Anthropic with real keys (none on this machine); a model that thinks on an Anthropic-style API; a real Roleplay session on the new pi.
+
+## 2026-11-29: #388 the owner's questions answered and done; RELEASED engine 1.21.3 and Roleplay 4.169.1, Social merged without a version (owner: "оновлюй все, що потрібно, реліз тільки після цього")
 - Owner picked every recommendation (comment on #388). Item 1 (holder/inside as ids): closed, nothing built (#123 closed, the RPG app does not read them). Vertep Medium update path: closed as seen in practice.
 - Roleplay: a short events deck had no way to rebuild (the Start tab showed only "N cards left" while the toast said build a new one). Now the warning toast has "Build again" and "New deck" stays beside the count on the Start tab (`DeckLine`); toast text shortened to "The deck came back short: N of 8 cards."; strings en + uk; guide `world-dm`, CHANGELOG Unreleased. Guide `memory` describes Continue from someone's view (instead of a What's-new tip). DATA-FORMATS: ten sections of 4.106 to 4.113 checked against the code (cheap external model, then by hand): no contradiction; one gap filled, the Letters failure streak lives in localStorage `rp.letters.fails`.
 - Engine: inspector total marked "≈" with a tooltip naming the provider's "in / out" (`sizeLabel`, `client-agent/src/Inspector.tsx`); guide page `molfar` one sentence; skill digests rebuilt; handbook `roleplay-prompt-assembly`, `roleplay-world-dm`.
