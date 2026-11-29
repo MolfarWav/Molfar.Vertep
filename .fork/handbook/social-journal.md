@@ -1,5 +1,5 @@
 # Social: the journal (posts, and stories that ran out)
-Verified at: molfar.vertep-social f28fc28 (main, Social 0.18.0); the More tile at branch claude/batch-471 (#471)
+Verified at: molfar.vertep-social f28fc28 (main, Social 0.18.0); the More tile at branch claude/batch-471 (#471); the Owners anchors re-checked at molfar.vertep-social e8969a8 (main, #553)
 
 ## What it does
 Every profile and the user keep a journal of dated posts. A post comes from the user's own hand, from a story that ran out after 24 hours (J1, no model call), or from a character writing from its own diary of the day (J2, one model call a post, off by default). J3 adds comments (the user's, and characters' by a model, off by default) and the user's follows. J4 adds friends-only posts (issue 444). #453 adds: a character's friends-only posts and pictures, hiding a character's post, a place on the user's post, the count of new comments, and the author's view worded once.
@@ -13,7 +13,7 @@ Every profile and the user keep a journal of dated posts. A post comes from the 
 - `plugins/journal/plugin.js`, `canRead`, `readCtx`, `friendsOfUser`: J4, the one rule of who may read a post; `GET /journal/friends`.
 - `plugins/journal/plugin.js`, `handleRoute`: `/journal/feed|post|edit|remove|images|image|visible|unread|seen`.
 - `plugins/journal/plugin.js`, `freshFor`, `unreadCount`, `readSeen`: (#453) new comments by characters that concern the user (under the user's posts, or after the user's own comment); `src/lib/badges.ts` polls `/journal/unread` for the tab's badge (desktop tab; on a phone More and its Journal row in `src/screens/settings/phone.tsx`); the page posts `/journal/seen` when it shows them.
-- `plugins/journal/plugin.js`, `withPlace`: (#453) the user's post `place` (a place id in a request) becomes the place name from `city/places.json` (read only).
+- `plugins/journal/plugin.js`, `withPlace`: (#453) the user's post `place` (a place id in a request) becomes the place name from the app's data file `<data>/city/places.json` (read only).
 - `plugins/journal/plugin.js`, `pickView`, `viewSystem`, `viewUser`, `fileViewResult`, `readViews`: (#453) the author's view of a commenter Life holds no note on; key `jv:<owner>:<commenter>`.
 - `plugins/profiles/plugin.js`, `RESET_PARTS.journal`: Start over's "Journals" part; `community.storiesToJournal` is merged in the settings there.
 - `src/screens/journal/`: the screen (`index.tsx`), calls (`api.ts`). `src/pictures/worker.ts`: draws pending pictures through `/journal/images`.

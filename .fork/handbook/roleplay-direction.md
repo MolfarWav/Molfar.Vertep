@@ -1,6 +1,6 @@
 # Direction: who is in a group chat's scene, the director, the lock
 
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged)
+Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged); the Owners anchors re-checked at molfar.vertep-roleplay 85fbdea8 (main, #553)
 
 ## What it does
 - In a group chat, after each reply, one small director call reads the newest pair of messages and reports the kind of scene and which members are in it. Code maps the names to members and applies the `alone_moment` precedence.
@@ -46,7 +46,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - roleplay: `src/components/chat/direction-sheet.tsx` `DirectionSheet`, `RulesTab`, `RuleCard`: the sheet (tabs Rules and Log), genre row, queued-note callout, a rule's state, Fire now, Numbers; `src/components/chat/direction-log.tsx` `DirectionLog`: the log in words (moved out of `director-bar.tsx`).
 - roleplay: `src/components/chat/direction-plan.tsx` `PlanTab`, `PlanTabView`: the Plan tab (beat cards, the inline editor, Fire now, move, skip, delete); the World cast switch "Wait for a new scene" and the cast panel's wait line.
 - roleplay: `src/components/chat/direction-note.tsx` `DirectionNote`: the mark under the reply that carried a rule's note (found by the firing's `carrier`), mounted in `chat-view.tsx` beside the dice notes.
-- roleplay: `src/lib/direction.ts` `setDirectionRules`, `fireDirectionRule`, `skipDirectionNext`; `src/lib/direction-ui.ts` `RULE_DEFAULTS`, `needPercent`: client side of the rules (the rom-com defaults are repeated there for "Restore defaults", and `DIRECTION_SETS` in `direction.ts`, used by the group tab: change them with `SETS` in the plugin).
+- roleplay: `src/lib/direction.ts` `setDirectionRules`, `fireDirectionRule`, `skipDirectionNext`; `src/lib/direction-ui.ts` `RULE_DEFAULTS`, `needPercent`: client side of the rules (the rom-com defaults are repeated there for "Restore defaults", and `fetchDirectionSets` in `direction.ts` reads the plugin's `SETS` through `/direction/sets` for the group tab, with `FALLBACK_SETS` (rom-com only) when an older plugin has no such route).
 - roleplay: `src/components/chat/model-palette.tsx` `ModelPalette`, `ModelPaletteGroups`: the chat top bar's model palette, shared with the bar and the group's Direction tab.
 - roleplay: `src/components/chat/group-member-bar.tsx` `PresenceMark`: away and locked marks; the member popover's lock and release.
 - roleplay: `src/components/chat/create-group-dialog.tsx` `CreateGroupDialog` and `src/lib/group-picker.ts`: the wide member picker (search, scope, tags, sort, order).
