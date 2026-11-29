@@ -76,7 +76,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - Add a board switch key: `PROMPT_BOARD_OFF_KEYS`. A key missing from it is erased on save.
 
 ## Traps
-- One prompt, two totals: the peek counts with a BPE tokenizer, the inspector with the character estimate.
+- One prompt, two totals: the peek counts with a BPE tokenizer, the inspector with the character estimate. The inspector marks its total "≈" and its tooltip says the provider's count is "in / out" (`sizeLabel` in `client-agent/src/Inspector.tsx`, #388); both methods stay as they are on purpose.
 - The lorebook budget counts characters, not tokens.
 - Only the leading run of system messages is the system prompt. A later system part stays in place (see `generateModel`).
 - World and agent text is joined into the newest user message, not sent as its own turn.
