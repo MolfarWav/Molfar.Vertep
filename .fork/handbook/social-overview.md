@@ -1,6 +1,6 @@
 # Social: what it includes, how its parts connect, and the decisions made
 
-Verified at: molfar.vertep-social 7be1624
+Verified at: molfar.vertep-social 7be1624; news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
 
 ## What it does
 
@@ -41,8 +41,8 @@ Paths are in the app's data folder; the writer is in brackets.
 
 ## Link to Roleplay
 
-- `manifest.json` `reads` declares `characters/*/card.json`, `personas/*.json` and `litopys/portraits.json`. Only the `profiles` plugin has the `peer` permission, and `roleplayPeer` reads only those paths.
-- Reads happen only on user action: an import, "Update from Roleplay", the "Update all" check (`checkRoute`, which hashes and calls no model), and the picture lookup (`avatarRoute`). No tick or prompt reads a card.
+- `manifest.json` `reads` declares `characters/*/card.json`, `personas/*.json`, `litopys/portraits.json` and `meanwhile/feed.json` (#449 M4). Only the `profiles` plugin has the `peer` permission, and `roleplayPeer` reads only those paths.
+- Cards are read only on user action: an import, "Update from Roleplay", the "Update all" check (`checkRoute`, which hashes and calls no model), and the picture lookup (`avatarRoute`). No tick or prompt reads a card. Roleplay's news feed is read by `newsRoute` (`POST /profiles/roleplay/news`) when the shell opens and every half hour; the forum reads only Social's own copy (`rp-news/feed.json`).
 - The user grants access on Home. Social cannot tell "not installed" from "not allowed" (`CLOSED_TEXT`). Personas come in through `/you/import`.
 
 ## Memory

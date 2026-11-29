@@ -1,6 +1,6 @@
 # Social: the Life plugin and the profile's daily life
 
-Verified at: molfar.vertep-social 7587013; the #452 and #453 lines at f28fc28 (main, Social 0.18.0)
+Verified at: molfar.vertep-social 7587013; the #452 and #453 lines at f28fc28 (main, Social 0.18.0); news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
 
 ## What it does
 The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (rules plus one model call), a list of people each character has met, one shared news feed per day from fixed hosts, and the user's weather place. Schedule and status live on the profile; Life does not enforce them.
@@ -35,6 +35,8 @@ The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (r
 - `.cache/life/world.json`: the shared feed, at most 160 items. Derived, and left out of sync.
 - `settings.json` block `life`: `on`, `world`, `cats`, `place` (typed text), `topics`.
 - `profiles/<id>.json`: `life: {on, world}` and `schedule`.
+
+- (#449 M4) The Life tab of a profile made from a Roleplay card has a third switch, "Hears news from Roleplay" (`rpNews`); what it does is on `social-profiles-import` (the copy of the news) and `social-forum` (the subject).
 
 ## Diaries
 - **When.** `dayDue` allows one write per character per local day, from the first tick after 06:00 in the user's time, when life is on for the app and the profile. A failure waits 30 minutes.
