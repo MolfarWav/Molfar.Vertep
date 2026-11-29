@@ -1,5 +1,5 @@
 # Roleplay UI: shell, sections, navigation, themes, shared pieces, languages
-Verified at: molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0)
+Verified at: molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0)
 
 ## What it does
 - The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and an optional drawer (`drawer`).
@@ -195,7 +195,7 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 ## Languages
 - Where: `src/lib/i18n.ts`. No locales folder; no script checks strings.
 - How many: two, `Lang = 'en' | 'uk'`, 5,245 keys each (grep count).
-- Adding a string: add the key to `en` and `uk` (`uk` is `Record<MsgKey, string>`, so typecheck catches a gap). Read with `t('key')` or `useT()`.
+- Adding a string: add the key to `en` and `uk` (`uk` is `Record<MsgKey, string>`, so typecheck catches a gap). Read with `useT()` in a component; a plain `t('key')` uses the module's current language, which `useT` sets from the app's setting on every render (before 4.170.0 it was never set and followed the browser, #340).
 - Language choice: `resolveLanguage`; `store.ts` follows the shell locale until the user picks.
 
 ## If you change X, also touch Y

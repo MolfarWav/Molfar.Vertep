@@ -1,6 +1,6 @@
 # Direction: who is in a group chat's scene, the director, the lock
 
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged); the Owners anchors re-checked at molfar.vertep-roleplay 85fbdea8 (main, #553)
+Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged); the Owners anchors re-checked at molfar.vertep-roleplay 85fbdea8 (main, #553); the new-chat step at molfar.vertep-roleplay 6883a41c (4.170.0, #405)
 
 ## What it does
 - In a group chat, after each reply, one small director call reads the newest pair of messages and reports the kind of scene and which members are in it. Code maps the names to members and applies the `alone_moment` precedence.
@@ -51,7 +51,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - roleplay: `src/components/chat/group-member-bar.tsx` `PresenceMark`: away and locked marks; the member popover's lock and release.
 - roleplay: `src/components/chat/create-group-dialog.tsx` `CreateGroupDialog` and `src/lib/group-picker.ts`: the wide member picker (search, scope, tags, sort, order).
 - roleplay: `src/components/groups/group-direction.tsx`: the group's Direction tab (`direction: false` opts the group's new chats out).
-- roleplay: `src/components/chat/new-chat-step.tsx`: the Direction switch of a group's new chat (the step always opens for a group).
+- roleplay: `src/components/chat/new-chat-step.tsx`: the Direction switch of a group's new chat (the step always opens for a group), and How they talk (`DynamicsFields` in a closed `<details>`, #405): only a dial that differs from the group goes into the chat's `turns`.
 - roleplay: `src/lib/store.ts` `createGroup`, `newGroupId`: a new group opens its editor with the first-chat banner, no chat is made.
 
 ## Data
