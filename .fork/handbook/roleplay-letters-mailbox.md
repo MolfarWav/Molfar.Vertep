@@ -1,6 +1,6 @@
 # Letters and the mailbox: how a character writes to the user outside a chat
 
-Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23
+Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters (#449 M3) at molfar.vertep-roleplay branch claude/rumours-449
 
 ## What it does
 - A card the user has not played for a while can write one short in-character note. The app picks who is due and asks; the plugin enforces the switch and the limits, and makes the one model call.
@@ -17,6 +17,7 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23
 - `roleplay:` `src/lib/letters.ts`, `runLettersPass`: the client pass that asks the plugin.
 - `roleplay:` `src/components/shell/inbox.tsx`, `useInboxRows`, `openLetter`: letter rows; opening one dismisses it.
 - `roleplay:` `src/components/shell/needs-you-badge.tsx`, `NeedsYouBadge`: the count pill, red for failures.
+- `roleplay:` `plugins/letters/plugin.js`, `newsItem`, `buildLetterRequest`: a `meanwhile` letter (#449 M3) about an off-screen event or a rumour the card carries, read from Meanwhile's file (read only); `src/lib/letters-core.ts` `newsOf`: the client's read of `GET /meanwhile/news`.
 - `roleplay:` `src/components/letters/letters-dialog.tsx`, `LettersDialog`: settings and the failure notice.
 - `engine:` `src/agent/mailbox.ts`, `queueMail`, `listMail`, `dropMail`: the mailbox store.
 - `engine:` `src/agent/memory.ts`, `acceptMail`: how a proposal is accepted into memory.
