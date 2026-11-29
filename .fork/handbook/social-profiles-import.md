@@ -1,5 +1,5 @@
 # Social: profiles, the import from Roleplay, the user's own page, the picture worker, stickers
-Verified at: molfar.vertep-social 748197a; the picture worker line at 6dc9606; the #452 and #453 lines at f28fc28 (main, Social 0.18.0)
+Verified at: molfar.vertep-social 748197a; the picture worker line at 6dc9606; the #452 and #453 lines at f28fc28 (main, Social 0.18.0); news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
 
 ## What it does
 Each character is one file, `profiles/<id>.json`. A profile is made by hand, from an idea, or by a one-time digest of a Roleplay card. The user's personas live in `you.json`. Plugins file pictures as pending and the open Social page draws them. Sticker packs name engine assets; the free catalog comes from GitHub.
@@ -59,6 +59,8 @@ Written by `PUT /profiles/<id>` (id: letters, digits, `_`, `-`, 60 at most). Eac
 - Read (`buildMaterial`): description (5000 characters), personality (2500), scenario (1200), first message (600); for a narrator member, only its `###` part and the shared text before it (1200). Also a Soul line (pronouns, class toward the user, traits, leanings, cues, coping) and structured profile lines the text does not repeat (1800 at most). Identity `age` of 18 or more sets `adult`.
 - Never read: example dialogue, system prompt, other card fields. The avatar never reaches a model.
 - `cardHash` hashes the material text (FNV-1a, 32 bit, and length), not the card file.
+
+- News (#449 M4): `plugins/profiles/plugin.js` `newsFor`, `newsRoute`: `POST /profiles/roleplay/news` reads Roleplay's `meanwhile/feed.json` and writes `rp-news/feed.json` with the items that concern a profile with `rpNews: true` made from one of the item's cards (a soul of a narrator card only when its name is among the item's people); never a secret (Roleplay writes none, and `newsFor` drops any). `src/shell/app-shell.tsx` calls it (`syncRoleplayNews` in `src/screens/profiles/import-api.ts`) when Social opens and every 30 minutes. The switch is `rpNews` on the profile (`cleanProfile` keeps it only with `source: "roleplay"` and a `from`), shown on the Life tab (`src/screens/profiles/tabs/LifeTab.tsx`).
 
 ## The user's own page and personas
 - `you.json` holds `{active, personas: [{id, name, hue, about, picture, from?}]}`: 12 personas at most, About of 1500 characters. Personas have no chat, schedule or forum posts.

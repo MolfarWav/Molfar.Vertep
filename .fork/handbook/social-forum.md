@@ -1,5 +1,5 @@
 # Social: the Forum plugin and its screens
-Verified at: molfar.vertep-social 748197a; steps 8 and 9 of the tick (#493) at claude/forum-new-topics-493 7fdf4f5; the #452 and #453 lines at f28fc28 (main, Social 0.18.0); the public-facts lines (#446 M3) on Social branch claude/memory-m3-446
+Verified at: molfar.vertep-social 748197a; steps 8 and 9 of the tick (#493) at claude/forum-new-topics-493 7fdf4f5; the #452 and #453 lines at f28fc28 (main, Social 0.18.0); the public-facts lines (#446 M3) on Social branch claude/memory-m3-446; news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
 
 ## What it does
 - Boards, topics and posts written by the user and the characters. The Moderator (author id `_mod`) runs events, comments, closes and a daily chronicle.
@@ -39,7 +39,7 @@ Verified at: molfar.vertep-social 748197a; steps 8 and 9 of the tick (#493) at c
 9. New topic: forced when nothing can be answered (no live topic, invitation or mention), else chance `newTopicShare` (default 20%). The board is weighted `1 + 3 / (1 + topics in it)`, among the author's favourites when there are any.
 10. Live lean: feeling divided by 12, clamped 0.15 to 2; jealousy at least 1.5; a grudge times 0.6; a rumour about the author times 2 (max 3); a followed author times `FOLLOW_LEAN` (1.6).
 11. Next slot (`nextGapMs`): `avgGapMs` (awake minutes over `postsPerDay`, times `ACTIVITY_SCALE`) times a random 0.5 to 1.5, never under `MIN_GAP_MS`. The slot moves only when a post files.
-12. Subject (`pickSubject`): a rumour with chance `GOSSIP_SHARE` (0.25) while today's count is under `gossipPerDay` (default 2); else a Life subject; else one interest.
+12. Subject (`pickSubject`): first (#449 M4), for a profile with `rpNews`, one of its items in `rp-news/feed.json` not told yet (`rpNewsFor`, ref `rp-<item id>` in `forum/life-used.json`), newest first, with chance `RP_NEWS_SHARE` (0.5): its own news, or a rumour as gossip; then a rumour with chance `GOSSIP_SHARE` (0.25) while today's count is under `gossipPerDay` (default 2); else a Life subject; else one interest.
 13. Request (`requestPost`): the author's model, else `settings.models.forum`. The length is asked for in the prompt; the output limit is the floor of 4000 for every call (#556).
 14. A failed call, an empty text, a repeat or an over-ceiling post waits `FAIL_WAIT_MS` (10 minutes) and is not counted.
 

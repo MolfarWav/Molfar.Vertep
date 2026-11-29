@@ -1,5 +1,5 @@
 # Litopys: story memory, who knows what, and the What fired record
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: chapters before arcs #543: What it does, Flow, If you change X); molfar.vertep-roleplay efead2b (sections: Owners, Data, Who knows what, Tests); Owners also 4e0989b; the rest at 91eec33; the habits line (#270) at molfar.vertep-roleplay branch claude/habits-card-lines-270 (on f9b9ed69); the Consolidate lines (#488: When a model is called, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/fold-488 (on b429128); the passage index lines (#539: Owners, Data, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219)
+Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: chapters before arcs #543: What it does, Flow, If you change X); molfar.vertep-roleplay efead2b (sections: Owners, Data, Who knows what, Tests); Owners also 4e0989b; the rest at 91eec33; the habits line (#270) at molfar.vertep-roleplay branch claude/habits-card-lines-270 (on f9b9ed69); the Consolidate lines (#488: When a model is called, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/fold-488 (on b429128); the passage index lines (#539: Owners, Data, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449
 
 ## What it does
 - Litopys keeps one record per chat: chapters (one per closed scene), arcs (older chapters merged), and facts, each with the people who know it. A background worker writes it; the reply hook only reads it.
@@ -64,6 +64,8 @@ Per chat unless noted.
 - Suspects (#416): `buildInsert` gives a fact to someone in `suspectedBy`, marked "(only a suspicion...)" (`factLineOf` 4th argument); `castKnowledgeFor` adds "(B suspects; keeps it secret)"; the Dashboard's `restrictedFacts` counts suspects as knowers. The worker's op `knows` grows `knownBy`/`suspectedBy` of a known fact.
 - Remote contact (#415): `remoteNotesFor` runs in `llmRequest` after the presence cut, on its output, unless `remoteNote` is false or Litopys is off for the chat.
 - Names go through the entity registry (`litCanon`).
+
+- #449 S2: `provenBy` (who can prove a fact) sits beside `suspectedBy`: `proversOf` cleans it and makes each prover a knower; the chapter worker's `KNOWING_RULE` asks for it, the `knows` op and the fact route take it; `factLineOf` says "can be proven by", `castKnowledgeFor` says "(X can prove it)". Rumour facts from Meanwhile (`meanwhileRumours`, `rumour: true`) are hearsay, never knowledge: `castKnowledgeFor` skips them.
 
 ## If you change X, also touch Y
 - Fact or chapter shape: `applyWorkerResult`, `factOps`, `farDigest`, `factLineOf`, `knownByOf`, `saveChatFile`.

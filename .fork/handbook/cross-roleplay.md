@@ -206,6 +206,10 @@ Traps:
 - Nothing applies the effects yet: they are kept with the event and shown only under the Everything spoiler setting.
 - A pass needs Dashboard snapshots; a chat with the Dashboard off is never due (`no-dashboard`).
 
+- The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
+- A rumour about a Litopys fact names the fact by id (`f12`): a fact the worker later supersedes keeps the rumour pointing at the old id (its suspicion then lands nowhere).
+- `writeFeed` reads every chat's state file after each pass: fine for tens of chats, not built for thousands.
+
 
 ## From `roleplay-memory-chain.md`
 
