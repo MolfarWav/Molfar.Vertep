@@ -48,12 +48,23 @@ describe("manifest limits", () => {
 
 describe("Pacer", () => {
   it("spaces the starts of requests by the minimum gap", async () => {
+    // A frozen clock: the pacer's own schedule is checked, not how fast the machine
+    // runs the job after its turn (a busy CI runner made a real-time version flaky, #285).
+    const slept: number[] = [];
+    const frozen: Clock = { now: () => 1000, sleep: async (ms) => { slept.push(ms); } };
+    const pacer = new Pacer({ minGapMs: 40, retries: 3, baseDelayMs: 2000 }, frozen);
+    let ran = 0;
+    await Promise.all([1, 2, 3].map(() => pacer.run(async () => { ran++; })));
+    expect(ran).toBe(3);
+    expect(slept).toEqual([40, 80]);
+  });
+
+  it("waits in real time too", async () => {
     const pacer = new Pacer({ minGapMs: 40, retries: 3, baseDelayMs: 2000 });
-    const starts: number[] = [];
-    await Promise.all([1, 2, 3].map(() => pacer.run(async () => { starts.push(performance.now()); })));
-    starts.sort((x, y) => x - y);
-    expect(starts[1]! - starts[0]!).toBeGreaterThanOrEqual(35);
-    expect(starts[2]! - starts[1]!).toBeGreaterThanOrEqual(35);
+    const t0 = performance.now();
+    await Promise.all([1, 2].map(() => pacer.run(async () => {})));
+    // only a lower bound: a slow machine may wait longer, never shorter (timers may fire ~1 ms early)
+    expect(performance.now() - t0).toBeGreaterThanOrEqual(38);
   });
 
   it("tries a refused request again after a pause that doubles, and returns the answer", async () => {

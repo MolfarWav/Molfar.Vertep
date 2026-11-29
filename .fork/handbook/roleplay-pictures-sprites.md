@@ -1,5 +1,5 @@
 # Pictures in Roleplay: portraits, sprites and outfits, backgrounds, scene pictures, voice
-Verified at: molfar.vertep-roleplay 607147f; Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454)
+Verified at: molfar.vertep-roleplay 607147f; Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
 
 ## What it does
 - A card has one portrait (its avatar) and an optional set of sprites: small pictures per emotion, sorted by outfit and, for a Narrator card, by voice.
@@ -11,7 +11,7 @@ Verified at: molfar.vertep-roleplay 607147f; Backgrounds at 89fedb8; Sprite wind
 - `src/lib/portraits.ts` `usePortraitMap`: the name-to-portrait map every cast list uses.
 - `src/lib/portrait-draw.ts` `needsPortrait`: decides which cards still lack a portrait.
 - `src/lib/portrait-draw.ts` `drawCardPortrait`: describes one card, then draws it.
-- `src/components/portraits/portrait-dialogs.tsx` `CardPortraitDialog`: the single-card portrait dialog.
+- `src/components/portraits/portrait-dialogs.tsx` `CardPortraitDialog`: the single-card portrait dialog; `usePortraitModel`: the Draw with pick (localStorage), shared with the persona's dialog `src/components/persona/persona-image-dialog.tsx` (#268). Their set-it-up buttons call `openExtensionsAt('image-gen', setView)` (`src/lib/extensions-tab.ts`), which the Extensions view (`src/components/views/extensions-view.tsx` `ExtensionsView`) takes on mount or hears by event.
 - `src/components/portraits/image-model-select.tsx` `ImageModelSelect`: the "Draw with" picker.
 - `src/lib/expressions.ts` `STANDARD_EXPRESSIONS`: the emotion list the editor and batch dialog offer.
 - `src/lib/expressions.ts` `parseSpriteFile`: reads emotion, voice and copy number from a file name.
