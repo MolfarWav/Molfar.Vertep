@@ -1,4 +1,4 @@
-<!-- source: 6b5436de93e1 -->
+<!-- source: ec924286ccb0 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -55,6 +55,6 @@ Karta proponująca wpis pamięci albo umiejętność ma trzy odpowiedzi: „Save
 ## Dobrze wiedzieć
 
 - Małe lub darmowe modele: „Tryb małego modelu” w Ustawieniach, Molfar wysyła krótszy prompt.
-- Przycisk oka, inspektor promptów, pokazuje, co naprawdę wysłano do modelu.
+- Przycisk oka, inspektor promptów, pokazuje, co naprawdę wysłano do modelu. Jego suma z „≈” to własny szacunek silnika, liczony z górką; „in / out” to to, co policzył dostawca. Podgląd promptu Roleplay liczy inną metodą, więc dla tego samego promptu pokazuje niższą liczbę.
 - Długie czaty można zwinąć w podsumowanie przez „Kompaktuj rozmowę” lub `/compact`.
 - Słowa użyte tutaj są wyjaśnione w [[glossary]].

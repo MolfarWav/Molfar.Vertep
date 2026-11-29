@@ -1,4 +1,4 @@
-<!-- source: 6b5436de93e1 -->
+<!-- source: ec924286ccb0 -->
 # Molfar, votre agent
 
 Molfar est l’agent IA intégré à Molfar Vertep. Tout ici est constitué de simples fichiers, et il modifie ces fichiers pour vous. Lisez cette page si vous voulez changer quelque chose dans vos apps et ne voulez pas le faire à la main.
@@ -55,6 +55,6 @@ Une carte qui propose une entrée de mémoire ou une compétence a trois répons
 ## Bon à savoir
 
 - Petits modèles ou modèles gratuits : le « Mode petit modèle » dans Paramètres, Molfar envoie un prompt plus court.
-- Le bouton œil, l’inspecteur de prompt, montre ce qui a réellement été envoyé au modèle.
+- Le bouton œil, l’inspecteur de prompt, montre ce qui a réellement été envoyé au modèle. Son total avec « ≈ » est l’estimation du moteur lui-même, comptée au plus haut ; « in / out » est ce que le fournisseur a compté. L’aperçu du prompt de Roleplay compte avec une autre méthode, donc il montre un nombre inférieur pour le même prompt.
 - Les longs chats peuvent être repliés en un résumé avec « Compacter la conversation » ou `/compact`.
 - Les mots utilisés ici sont expliqués dans [[glossary]].

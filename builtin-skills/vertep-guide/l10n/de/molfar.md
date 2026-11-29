@@ -1,4 +1,4 @@
-<!-- source: 6b5436de93e1 -->
+<!-- source: ec924286ccb0 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -55,6 +55,6 @@ Eine Karte, die einen Gedächtniseintrag oder einen Skill vorschlägt, hat drei 
 ## Gut zu wissen
 
 - Kleine oder kostenlose Modelle: „Modus für kleine Modelle“ in Einstellungen, Molfar sendet einen kürzeren Prompt.
-- Die Augen-Schaltfläche, der Prompt-Inspektor, zeigt, was dem Modell wirklich gesendet wurde.
+- Die Augen-Schaltfläche, der Prompt-Inspektor, zeigt, was dem Modell wirklich gesendet wurde. Seine Summe mit „≈“ ist die eigene Schätzung der Engine, eher hoch gerechnet; „in / out“ ist, was der Anbieter gezählt hat. Der Rollenspiel-Prompt-Peek zählt mit einer anderen Methode und zeigt daher für denselben Prompt eine niedrigere Zahl.
 - Lange Chats lassen sich mit „Gespräch verdichten“ oder `/compact` zu einer Zusammenfassung falten.
 - Die hier verwendeten Wörter werden in [[glossary]] erklärt.
