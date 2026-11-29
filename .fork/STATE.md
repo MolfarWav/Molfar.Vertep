@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-11-26.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-11-30.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -9,7 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## 2026-11-29 (newest): the "Залишок" rows of the issue sheet checked against data and code; branch `claude/leftovers-batch` in the engine and Roleplay (owner: "збери всі іссю з поміткою Залишок ... звірити прям зараз та закрити. Після цього приступай до реалізації")
+## 2026-11-30: How they changed: tokens per block, the card sentence a block replaces (left out of the prompt), updates instead of twins; Roleplay branch `claude/growth-block-cost` (`6d9741a9`), NOT merged, NOT released
+- Owner (screenshot of two "Void Terror" blocks): per-block token estimate, show which moment of the card a block replaces. Picked: quote checked in code + a Find button for older blocks; replace the twin; cut the replaced sentence from the prompt.
+- Found: nothing was replaced before (the card stayed whole, the block only "won"); `basis` was shown on proposals only; a "changed" proposal could not revise a "something new" block.
+- Checked: full Roleplay `bun test` 5453 pass, 2 fail (generated agents block on Windows line endings, `openCard` only in the full run: both known); typecheck. Browser, throwaway engine and mock model: find refused a made-up quote and kept a real one, switch, accept left one block, a real reply carried the blocks with the two sentences cut and the switched-off one kept; dark, Daylight, 390 px looked at.
+- Not checked: a real model quoting (free models may paraphrase: then no cut, the button remains); a group chat in the browser; a preset that sends card fields in a non-system role (nothing is cut there, while the tab says it is left out).
+- Left: guide translations of `memory` stale until release; an installed Character growth agent stays 2.1.0 until reinstalled; blocks already doubled on disk are not merged. The Roleplay branch `claude/rumours-449` (other session) also edits `i18n.ts`.
+
+## 2026-11-29: the "Залишок" rows of the issue sheet checked against data and code; branch `claude/leftovers-batch` in the engine and Roleplay (owner: "збери всі іссю з поміткою Залишок ... звірити прям зараз та закрити. Після цього приступай до реалізації")
 - 17 open "Залишок" issues read. Real data: the laptop engine folder `D:\ROLEPlay\Molfar.Vertep` (Roleplay 4.166.1 there, its engine at #538; an engine was running, so only targeted tests were run, no full suite). Keys reachable: NanoGPT and Nous only (no OpenRouter, no Gemini).
 - Closed: #499 (Direction vs Dashboard on the laptop's group chat after 4.153.3: 23 of 25 replies agree, one 2-reply lag).
 - Engine, committed on the branch: #553 handbook anchors (full check: only the known 27 of the places-map and RPG pages); #285 Pacer test on a frozen clock (the real-time test failed 3 more times on main after 1.11.5). Edge's origin answers HEAD with 400 and a `Date` header, so the clock fallback works. New #561 for the ~34 Windows-only test failures. Benches `.fork/bench/group-dynamics.ts`, `stickers.ts`, `habits-block.ts`.
