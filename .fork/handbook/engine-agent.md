@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558)
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -87,6 +87,7 @@ Verified at: molfar.vertep 6c3f4e0
 - The post-run pass costs one more model call after runs of 8 or more steps.
 - `KEEP_PER_APP` (30) drops old checkpoint records, so their commits can no longer be restored by id.
 - Plan mode also removes `memory_propose` and `checkpoint`.
+- Since pi 1.4 an agent loop attributes its requests to pi (on OpenRouter: `HTTP-Referer` https://pi.dev, `X-OpenRouter-Title` pi). `create` passes `AGENT_IDENTITY` (`attribution: null`) so the engine sends none, as before 1.5.2; `test/agent-identity.test.ts` fails if pi moves this.
 
 ## Tests that guard it
 - `test/agent.test.ts` (writes to `auth.json` refused), `test/context-budget.test.ts`, `test/context-fold.test.ts`, `test/context-split.test.ts`, `test/batch-nudge.test.ts`.

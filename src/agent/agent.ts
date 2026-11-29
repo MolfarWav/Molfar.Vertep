@@ -20,7 +20,7 @@ import type { UserService } from "../users.js";
 import type { McpRegistry, McpToolInfo } from "../mcp/registry.js";
 import { Type } from "typebox";
 import { log } from "../logger.js";
-import { clampThinkingLevel, getCurrentSystemPrompt, getCurrentTools, isContextOverflow, isRetryableAssistantError, toToolDeclaration, type AssistantMessage, type SystemMessage } from "@earendil-works/pi-ai";
+import { clampThinkingLevel, getCurrentSystemPrompt, getCurrentTools, isContextOverflow, isRetryableAssistantError, toToolDeclaration, type AssistantMessage, type ClientIdentity, type SystemMessage } from "@earendil-works/pi-ai";
 import { clampMaxTokens, estimateMessageTokens, estimateTextTokens, fitContext, newTrimState, toolsTokens } from "./context-budget.js";
 import { buildRunTools, newAppRefusal, newPlanState, planGate, type PlanState, type RunToolOptions } from "./run-tools.js";
 import { costChecksApply, effectiveCostChecksMode } from "./cost-checks.js";
@@ -52,6 +52,11 @@ import { listProjects, projectLayout, projectPromptSection, readSettings } from 
 import { rememberSystemParts, type SourceKind, type SourcePart } from "../prompt-sources.js";
 
 const ADMIN_TOOLS_PROMPT = `You are also the ADMIN agent for this instance: create users with admin_create_user, list them with admin_list_users. New user tokens are shown exactly once.`;
+
+/** The identity of the built-in agent's requests. Since pi 1.4 an agent loop attributes its requests to pi
+ *  (on OpenRouter: HTTP-Referer https://pi.dev and X-OpenRouter-Title "pi"). The engine never sent
+ *  attribution, so `null` keeps it off (test/agent-identity.test.ts). */
+export const AGENT_IDENTITY: ClientIdentity = { attribution: null };
 
 export interface AgentRunTurn {
   /** Reasoning text of this internal model turn (display-only). */
@@ -680,6 +685,7 @@ export class UserAgent {
     addPart(promptParts, "rules", "Plan mode", planSection);
     rememberSystemParts(systemPrompt, promptParts);
     const agent: Agent = new Agent({
+      identity: AGENT_IDENTITY,
       transformContext: async (msgs) => {
         // pi-agent-core's contract: this hook must never throw
         try {

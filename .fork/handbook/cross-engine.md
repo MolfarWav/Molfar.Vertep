@@ -23,6 +23,7 @@ Traps:
 - The post-run pass costs one more model call after runs of 8 or more steps.
 - `KEEP_PER_APP` (30) drops old checkpoint records, so their commits can no longer be restored by id.
 - Plan mode also removes `memory_propose` and `checkpoint`.
+- Since pi 1.4 an agent loop attributes its requests to pi (on OpenRouter: `HTTP-Referer` https://pi.dev, `X-OpenRouter-Title` pi). `create` passes `AGENT_IDENTITY` (`attribution: null`) so the engine sends none, as before 1.5.2; `test/agent-identity.test.ts` fails if pi moves this.
 
 
 ## From `engine-apps-bridge.md`
@@ -70,6 +71,7 @@ Change X, touch Y:
 Traps:
 - `embed` drops blank texts before embedding, and `runPassRequests` returns the shorter list unchanged. A plugin can get fewer vectors than texts; check the length and align by position.
 - A default model is swapped silently when its connection goes offline; a named one throws.
+- A custom connection's bare model ids get their sizes from the built-in catalog only at the same endpoint (`catalogEntry` in src/providers/custom.ts). When a pi release moves a provider's URL, a saved connection with the old URL loses its sizes (the context window becomes 0) unless the old URL is in `MOVED_ENDPOINTS` (OpenCode Zen and Go since pi 1.3; `test/apps.test.ts`, curated providers). Diff the catalog's base URLs on each pi bump.
 - Vectors of different models do not compare; `embedInfo` says which model made them.
 - `host.llm.results` exists only in the next pass.
 - A cancelled stream commits nothing; a rate-limit retry does not happen after streamed text was sent.
