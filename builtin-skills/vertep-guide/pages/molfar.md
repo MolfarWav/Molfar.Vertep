@@ -54,6 +54,6 @@ A card that proposes a memory entry or a skill has three answers: "Save", "Later
 ## Good to know
 
 - Small or free models: "Small-model mode" in Settings, Molfar sends a shorter prompt.
-- The eye button, the prompt inspector, shows what the model was really sent.
+- The eye button, the prompt inspector, shows what the model was really sent. Its total with "≈" is the engine's own estimate, counted on the high side; "in / out" is what the provider counted. The Roleplay prompt peek counts with another method, so it shows a lower number for the same prompt.
 - Long chats can be folded into a summary with "Compact conversation" or `/compact`.
 - Words used here are explained in [[glossary]].

@@ -1,4 +1,4 @@
-<!-- source: 6b5436de93e1 -->
+<!-- source: ec924286ccb0 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyorsan ve elle yapmak istemiyorsan bu sayfayı oku.
@@ -55,6 +55,6 @@ Bir bellek girdisi ya da beceri öneren kartın üç yanıtı vardır: "Save", "
 ## Bilinmesi iyi olanlar
 
 - Küçük veya ücretsiz modeller: Ayarlar, Molfar'daki "Küçük model modu" daha kısa bir prompt gönderir.
-- Göz düğmesi, yani prompt denetçisi, modele gerçekte ne gönderildiğini gösterir.
+- Göz düğmesi, yani prompt denetçisi, modele gerçekte ne gönderildiğini gösterir. "≈" ile toplamı, motorun kendi tahminidir ve yüksek taraftan sayılır; "in / out" sağlayıcının saydığıdır. Roleplay prompt önizlemesi başka bir yöntemle sayar, bu yüzden aynı prompt için daha düşük bir sayı gösterir.
 - Uzun sohbetler "Konuşmayı sıkıştır" veya `/compact` ile bir özete indirilebilir.
 - Burada kullanılan kelimeler [[glossary]] içinde açıklanmıştır.

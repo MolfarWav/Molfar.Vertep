@@ -1,4 +1,4 @@
-<!-- source: 6b5436de93e1 -->
+<!-- source: ec924286ccb0 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -55,6 +55,6 @@ Een kaart die een geheugenitem of een vaardigheid voorstelt, heeft drie antwoord
 ## Goed om te weten
 
 - Kleine of gratis modellen: "Modus voor kleine modellen" in Instellingen, Molfar stuurt een kortere prompt.
-- De oogknop, promptinspecteur, toont wat het model echt is gestuurd.
+- De oogknop, promptinspecteur, toont wat het model echt is gestuurd. Het totaal met "≈" is de eigen schatting van de engine, aan de hoge kant gerekend; "in / out" is wat de provider telde. De roleplay-prompt-peek telt met een andere methode en toont daarom een lager getal voor dezelfde prompt.
 - Lange chats kunnen met "Gesprek comprimeren" of `/compact` in een samenvatting worden gevouwen.
 - Woorden die hier worden gebruikt, staan uitgelegd in [[glossary]].

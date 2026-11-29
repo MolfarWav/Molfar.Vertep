@@ -41,6 +41,7 @@ Change X, touch Y:
 - A set or a rule: `SETS` (rules, `tags` from `EXTRA_TAGS`, `templates`), the rule's `when` tags must be offered in that set (`test/rp-direction-sets.test.ts` checks it), the client's composed rule sentences and the `dir.set.*`, `dir.rulename.*`, `dir.tag.*` strings.
 - A new scene kind: `EXTRA_TAGS`, `EXTRA_TAG_WORDS`, the client's `DIRECTION_TAGS` and `dir.tag.*`.
 - The queued note: `cleanNext` in the plugin and `directionScene` in the engine (it counts `next.who` as present).
+- `plugins/world` `directionQueued` repeats `dueAfter` over `next.after` to hold its secret hint for a reply that carries a beat or rule note (#545).
 
 Traps:
 - With no lock and `on` not true, the engine behaves exactly as before: no presence limit, every card whole. The state route then answers `source: "none"`, so the bar and the chips show no marks either (`sceneNow`).
@@ -94,7 +95,7 @@ Change X, touch Y:
 - An error code: `docs/DATA-FORMATS.md` and the `ag.issue.<CODE>` keys read by `src/lib/agent-issues.ts`.
 - A recipe: its file in `.skills/agent-craft/references/`, then the recipe sync script.
 - `expandNames`: five plugins carry a copy (see `docs/COUPLINGS.md`).
-- Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx`, `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
+- Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx` with its Chat picker, which filters by the mirror and reuses `src/components/canvas/chat-picker.tsx` with `allLabel`/`onAll`/`note`; `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
 
 Traps:
 - A hand edit between the markers is overwritten by the next sync, and the generated-block test fails.
@@ -184,6 +185,26 @@ Traps:
 - The server cuts input to 20000 characters and returns only that cut text, so the rest is lost from a replaced message.
 - Keys read the saved text, so a save-stage script changes what the scan sees. A display-only script does not.
 - The two macro readers order differently: `{{getvar::x}}{{setvar::x::1}}` gives `1` in the flat passes and empty in the tree reader (SillyTavern's answer). One nested macro anywhere in a text switches the whole text to the tree reader.
+
+
+## From `roleplay-meanwhile.md`
+
+Change X, touch Y:
+- Event fields or effect types: `cleanEvent`, `cleanEffect`, the prompt's rules in `SYSTEM`, `spoilerView`, `factDraft`, Roleplay `docs/DATA-FORMATS.md`.
+- Who may take part: the checks in `peopleList` and the "player never knows" line in `factDraft`; `test/rp-meanwhile.test.ts` guards both.
+
+Traps:
+- A person in the scene is found through the Dashboard's `personIds` (name to registry id) first, then by name or alias in plain lower case; a name the Dashboard never resolved and the registry spells otherwise is missed.
+- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees only name and place.
+- `inCombat` is never passed: a fight does not stop a pass yet.
+- An event's `where` may be free words; only an `l#` id is checked against the registry.
+- `reconcile` marks events `undone` and keeps them: the caller must retire their facts, then call `dropUndone`, or the facts outlive the swipe.
+- A model that thinks can answer with nothing or stop in the middle of the list; both are asked once more with more room.
+- The World DM's note about a person (`now`) stays as it was until the DM runs again, so a person can be replayed in the same moment. Giving each person their newest off-screen event too was tried on 2026-11-28 and did not lower replays (13% against 12.7% of about 240 events each), so it was left out.
+- The prompt offers no `item_moved`: it lists no things, so an item id could only be made up and the whole event was dropped. The code still accepts one.
+- An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before Roleplay 4.169.0 only `who`, which dropped "the herbalist sets his leg".
+- Nothing applies the effects yet: they are kept with the event and shown only under the Everything spoiler setting.
+- A pass needs Dashboard snapshots; a chat with the Dashboard off is never due (`no-dashboard`).
 
 
 ## From `roleplay-memory-chain.md`
@@ -315,7 +336,7 @@ Change X, touch Y:
 - Add a board switch key: `PROMPT_BOARD_OFF_KEYS`. A key missing from it is erased on save.
 
 Traps:
-- One prompt, two totals: the peek counts with a BPE tokenizer, the inspector with the character estimate.
+- One prompt, two totals: the peek counts with a BPE tokenizer, the inspector with the character estimate. The inspector marks its total "≈" and its tooltip says the provider's count is "in / out" (`sizeLabel` in `client-agent/src/Inspector.tsx`, #388); both methods stay as they are on purpose.
 - The lorebook budget counts characters, not tokens.
 - Only the leading run of system messages is the system prompt. A later system part stays in place (see `generateModel`).
 - World and agent text is joined into the newest user message, not sent as its own turn.
@@ -380,7 +401,7 @@ Change X, touch Y:
 - Deck size: `DECK_MIN`, `DECK_MAX`, `cleanDeck`, `DECK_SYSTEM`.
 
 Traps:
-- `DECK_MIN` (8) is a request in the deck prompt, not a limit: `deckRoute` keeps whatever the model returns (even one card) and only flags `short: true`, which the client shows as a warning. No retry.
+- `DECK_MIN` (8) is a request in the deck prompt, not a limit: `deckRoute` keeps whatever the model returns (even one card) and only flags `short: true`, which the client shows as a warning with a "Build again" action (`DeckLine` in `src/components/world/world-start.tsx`, #388). No automatic retry: a rebuild is the user's press. On the Start tab "New deck" stays beside "N cards left" (before #388 it showed only when the deck was used up, so a short deck could not be rebuilt); Overview shows only the count.
 - The roll_dice tool in `plugins/tools/plugin.js` uses Math.random and is not logged by World. World's dice are seeded per chat, message and swipe.
 - `llmRequest` marks the event sent before the reply exists. A reply that never lands is caught later by `eventLost`.
 - In code mode the model's tick ops are dropped silently.
@@ -391,3 +412,6 @@ Traps:
 - A DM `ref` on a place record is not trusted when the record is a twin of another place record by name or alias (`placeTwin`): it is dropped and the record stays unlinked. A second record can take an id only as a spot of the record that holds it (`spotPair`, #514). Chats linked wrongly before this are not repaired by code.
 - The DM never reads a stored message raw (#520): `updateRoute` passes `unread` and `since` through `storyMsgs(storyView(...))`, and `tidyBook` takes an optional `view`. `storyView` deletes only what the chat's prompt-only regex scripts delete (no macros, no depth limits, no replacements), the same code as in `plugins/relations` and `plugins/litopys`; change one copy, change all three. `namedIn` (the cast) still reads raw text. A new place that feeds a message to a model must go through the view.
 - A held hard event keeps `state.event` pending, and a pending event also keeps people from coming back (`planEntrance` waits while an event waits).
+
+- A secret thread can still leak where code cannot see it: the model may write it into a record (prompt rule only), and a thread event it does not mark is not counted. The run summary is dropped when a thread was added or finished, and the raw text of a bad DM reply is not kept for a chat with threads.
+- Turning threads off keeps them in the state file; nothing is sent.

@@ -47,11 +47,13 @@ function ago(at: number): string {
   return `${Math.floor(min / (24 * 60))} d ago`
 }
 
-/** "6.2k · 19% of 32k", or just "6.2k" when the window is not known. */
+/** "≈6.2k · 19% of 32k", or just "≈6.2k" when the window is not known. The "≈" marks the engine's own estimate
+ *  (`estimateTextTokens`, counted high on purpose because it is also the budget), so it is not read as the provider's
+ *  count, which "in / out" shows beside it, or as Roleplay's peek, which counts with a BPE tokenizer (#388). */
 function sizeLabel(estimate: number, contextWindow?: number): string {
-  if (!contextWindow) return tok(estimate)
+  if (!contextWindow) return `≈${tok(estimate)}`
   const pct = (estimate / contextWindow) * 100
-  return `${tok(estimate)} · ${pct > 0 && pct < 1 ? "<1" : Math.round(pct)}% of ${tok(contextWindow)}`
+  return `≈${tok(estimate)} · ${pct > 0 && pct < 1 ? "<1" : Math.round(pct)}% of ${tok(contextWindow)}`
 }
 
 /** A list that is positional and never reorders, with a key for each item. */
@@ -93,7 +95,7 @@ function Facts({ entry }: { entry: Pick<InspectorSummary, "estimate" | "contextW
   const u = entry.usage
   return (
     <>
-      <span title="Estimated input tokens, and their share of the context window">{sizeLabel(entry.estimate, entry.contextWindow)}</span>
+      <span title="Estimated input tokens (counted on the high side), and their share of the context window. The provider's own count is in / out.">{sizeLabel(entry.estimate, entry.contextWindow)}</span>
       {entry.ms != null ? <span>{duration(entry.ms)}</span> : null}
       {u && (u.input != null || u.output != null) ? (
         <span title="Tokens the provider counted: in / out">

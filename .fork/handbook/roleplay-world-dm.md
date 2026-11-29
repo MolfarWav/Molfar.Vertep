@@ -1,5 +1,5 @@
 # World DM: the plugin that builds a world from the story and moves it during play
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: secret threads #545 and thread age #544: Owners, Data, Flow, What reaches the reply prompt, Traps, Tests); molfar.vertep-roleplay 0b560454 (main, Roleplay 4.156.2; Traps: the story view); molfar.vertep-roleplay branch claude/place-ref-514 (2a590939, Traps: the place ref); molfar.vertep-roleplay 151f6d93 (main, Roleplay 4.155.0; sections: Owners, Data, Flow, Traps, Tests, If you change X: the fan-service level, recent events, the shared reaction rule); 234f1599 (main, Roleplay 4.154.0; What reaches the reply prompt, the pause, the anime level, the life block); Traps e09c2ed; the rest at 91eec33
+Verified at: molfar.vertep-roleplay branch claude/issue-388 (the deck line on the Start tab, #388); molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: secret threads #545 and thread age #544: Owners, Data, Flow, What reaches the reply prompt, Traps, Tests); molfar.vertep-roleplay 0b560454 (main, Roleplay 4.156.2; Traps: the story view); molfar.vertep-roleplay branch claude/place-ref-514 (2a590939, Traps: the place ref); molfar.vertep-roleplay 151f6d93 (main, Roleplay 4.155.0; sections: Owners, Data, Flow, Traps, Tests, If you change X: the fan-service level, recent events, the shared reaction rule); 234f1599 (main, Roleplay 4.154.0; What reaches the reply prompt, the pause, the anime level, the life block); Traps e09c2ed; the rest at 91eec33
 
 ## What it does
 - After a reply, a DM model reads the new part of the story and returns small JSON. Code turns it into the chat's world book: one record per person, place, group, thing or fact that matters beyond the scene.
@@ -99,7 +99,7 @@ The DM's system prompt is never sent with the reply. Records reach the reply thr
 - Deck size: `DECK_MIN`, `DECK_MAX`, `cleanDeck`, `DECK_SYSTEM`.
 
 ## Traps
-- `DECK_MIN` (8) is a request in the deck prompt, not a limit: `deckRoute` keeps whatever the model returns (even one card) and only flags `short: true`, which the client shows as a warning. No retry.
+- `DECK_MIN` (8) is a request in the deck prompt, not a limit: `deckRoute` keeps whatever the model returns (even one card) and only flags `short: true`, which the client shows as a warning with a "Build again" action (`DeckLine` in `src/components/world/world-start.tsx`, #388). No automatic retry: a rebuild is the user's press. On the Start tab "New deck" stays beside "N cards left" (before #388 it showed only when the deck was used up, so a short deck could not be rebuilt); Overview shows only the count.
 - The roll_dice tool in `plugins/tools/plugin.js` uses Math.random and is not logged by World. World's dice are seeded per chat, message and swipe.
 - `llmRequest` marks the event sent before the reply exists. A reply that never lands is caught later by `eventLost`.
 - In code mode the model's tick ops are dropped silently.
