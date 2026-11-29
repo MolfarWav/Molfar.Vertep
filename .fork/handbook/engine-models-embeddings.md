@@ -1,5 +1,5 @@
 # Engine: models, connections, model calls and embeddings
-Verified at: molfar.vertep 5b6f37a (the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465)
+Verified at: molfar.vertep 5b6f37a (the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465)
 
 ## What it does
 - A connection is a user's provider entry; its credentials are read by `readAuth`. `UserModelService` in src/models.ts turns connections into a model list and runs every generation.
@@ -94,6 +94,7 @@ Verified at: molfar.vertep 5b6f37a (the cache lifetime lines on branch claude/ca
 ## Traps
 - `embed` drops blank texts before embedding, and `runPassRequests` returns the shorter list unchanged. A plugin can get fewer vectors than texts; check the length and align by position.
 - A default model is swapped silently when its connection goes offline; a named one throws.
+- A custom connection's bare model ids get their sizes from the built-in catalog only at the same endpoint (`catalogEntry` in src/providers/custom.ts). When a pi release moves a provider's URL, a saved connection with the old URL loses its sizes (the context window becomes 0) unless the old URL is in `MOVED_ENDPOINTS` (OpenCode Zen and Go since pi 1.3; `test/apps.test.ts`, curated providers). Diff the catalog's base URLs on each pi bump.
 - Vectors of different models do not compare; `embedInfo` says which model made them.
 - `host.llm.results` exists only in the next pass.
 - A cancelled stream commits nothing; a rate-limit retry does not happen after streamed text was sent.

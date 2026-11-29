@@ -385,12 +385,30 @@ const endpointKey = (url: string): string => normalizeUrl(url).replace(/\/v1$/, 
 
 let catalogByEndpoint: Map<string, Model<Api>> | null = null;
 
+/** Endpoints the catalog moved, by protocol: a connection saved with the old URL is still that host's
+ *  model list. pi 1.3 to 1.5 moved OpenCode Zen and Go from `opencode.ai/zen` to one path per protocol
+ *  under `opencode.ai/inference`; the old URLs still answer, and a saved connection keeps its URL. */
+const MOVED_ENDPOINTS: Record<string, Partial<Record<Api, string>>> = {
+  "https://opencode.ai/zen": {
+    "openai-completions": "https://opencode.ai/inference/openai/v1",
+    "openai-responses": "https://opencode.ai/inference/openai/v1",
+    "anthropic-messages": "https://opencode.ai/inference/anthropic",
+    "google-generative-ai": "https://opencode.ai/inference/google/v1beta",
+  },
+  "https://opencode.ai/zen/go": {
+    "openai-completions": "https://opencode.ai/inference/go/openai/v1",
+    "openai-responses": "https://opencode.ai/inference/go/openai/v1",
+    "anthropic-messages": "https://opencode.ai/inference/go/anthropic",
+    "google-generative-ai": "https://opencode.ai/inference/go/google/v1beta",
+  },
+};
+
 /** The built-in catalog's entry for this exact model at this exact endpoint.
  *  Many OpenAI-compatible endpoints list bare ids with no sizes; when the user
  *  points a custom connection at an endpoint the catalog already describes,
  *  the catalog's numbers are the real ones for that model. A different
  *  endpoint serving the same id is NOT consulted: sizes vary per host. */
-function catalogEntry(baseUrl: string, id: string): Model<Api> | undefined {
+function catalogEntry(baseUrl: string, id: string, api: Api): Model<Api> | undefined {
   if (!catalogByEndpoint) {
     catalogByEndpoint = new Map();
     for (const provider of getBuiltinProviders()) {
@@ -399,7 +417,10 @@ function catalogEntry(baseUrl: string, id: string): Model<Api> | undefined {
       }
     }
   }
-  return catalogByEndpoint.get(`${endpointKey(baseUrl)}\n${id}`);
+  const hit = catalogByEndpoint.get(`${endpointKey(baseUrl)}\n${id}`);
+  if (hit) return hit;
+  const moved = MOVED_ENDPOINTS[endpointKey(baseUrl)]?.[api];
+  return moved ? catalogByEndpoint.get(`${endpointKey(moved)}\n${id}`) : undefined;
 }
 
 function toModel(m: CustomModelDef, providerId: string, api: Api, def: CustomProviderDef): Model<Api> {
@@ -426,7 +447,7 @@ function toModel(m: CustomModelDef, providerId: string, api: Api, def: CustomPro
   // `system` is accepted everywhere.
   const hostCompat = /^https?:\/\/api\.openai\.com(\/|$)/i.test(baseUrl) ? {} : { maxTokensField: "max_tokens" as const, supportsStore: false, supportsDeveloperRole: false };
   const compat = api === "openai-completions" ? { ...withThinking, ...hostCompat, supportsFinishReason: false } : withThinking;
-  const known = catalogEntry(baseUrl, m.id);
+  const known = catalogEntry(baseUrl, m.id, api);
   const model: Model<Api> = {
     id: m.id,
     name: m.name ?? known?.name ?? m.id,

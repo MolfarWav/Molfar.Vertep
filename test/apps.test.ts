@@ -224,6 +224,11 @@ describe("curated providers", () => {
     // an unknown window is 0, never a guess the context meter would measure against
     expect(models.find((m) => m.id === "not-in-any-catalog")?.contextWindow).toBe(0);
 
+    // the URL above is the one OpenCode Go had before pi 1.3 moved it (MOVED_ENDPOINTS); the new one matches directly
+    expect(listed?.baseUrl).toBe("https://opencode.ai/inference/go/openai/v1");
+    const moved = buildProvider("c_go2", { name: "go", api: "openai-completions", baseUrl: listed?.baseUrl ?? "", models: [{ id: "deepseek-v4-pro" }] });
+    expect(moved.getModels()[0]?.contextWindow).toBe(listed?.contextWindow);
+
     // the same id at a different host is not the catalog's model
     const other = buildProvider("c_other", {
       name: "other",
