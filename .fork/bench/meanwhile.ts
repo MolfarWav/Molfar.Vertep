@@ -158,7 +158,8 @@ async function run(variant: string, plugin: any, model: string, lang: Lang) {
   const dropped = (state.log || []).flatMap((l: any) => l.dropped || []);
   const errors = (state.log || []).filter((l: any) => l.error).map((l: any) => l.error);
   const tag = [variant, model.replace(/[^a-z0-9.]+/gi, "_"), lang].join("__");
-  writeFileSync(path.join(outDir, tag + ".json"), JSON.stringify({ variant, model, lang, events, log: state.log, raw, prompt }, null, 1));
+  const rumours = state.rumours || [];
+  writeFileSync(path.join(outDir, tag + ".json"), JSON.stringify({ variant, model, lang, events, rumours, log: state.log, raw, prompt }, null, 1));
   const share = (f: (e: any) => boolean) => events.filter(f).length;
   console.log([
     variant, model, lang,
@@ -168,6 +169,8 @@ async function run(variant: string, plugin: any, model: string, lang: Lang) {
     "public/local " + share((e) => e.visibility !== "secret"),
     "witnesses " + share((e) => e.witnesses.length > 0),
     "effects " + share((e) => e.effects.length > 0),
+    // #449 S3: rumours born, hops, and the steps left out for want of the model's words
+    "rumours " + rumours.length + " (carriers " + rumours.reduce((n: number, r: any) => n + r.carriers.length, 0) + ", left out " + (state.log || []).flatMap((l: any) => (l.rumours && l.rumours.notes) || []).length + ")",
     "errors " + errors.length + (errors.length ? " (" + String(errors[0]).slice(0, 80) + ")" : ""),
   ].join(" | "));
 }
