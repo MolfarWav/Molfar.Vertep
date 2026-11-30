@@ -1,5 +1,5 @@
 # Dashboard: the sensor pass, relations, the character journal, the clock
-Verified at: molfar.vertep-roleplay 92638da (parts); the Threads rules line at branch claude/dashboard-demand-461 (2f9a08e); rest 1f0a99f; event table and stage at c603c31
+Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 92638da (parts); the Threads rules line at branch claude/dashboard-demand-461 (2f9a08e); rest 1f0a99f; event table and stage at c603c31
 
 ## What it does
 - After a reply, a sensor model call reads the new messages and returns one JSON report: present people, clock, scene, events, each character's mood, condition, outfit, holding and goal, what each learned, what was said or promised, threads (quests), journal lines and edges between people.
@@ -12,6 +12,7 @@ Verified at: molfar.vertep-roleplay 92638da (parts); the Threads rules line at b
 - `plugins/relations/plugin.js` `sensorSystem`: builds the sensor's system prompt from prompt text, event vocabulary and output shape.
 - `plugins/relations/plugin.js` `OUTPUT_SHAPE`: the JSON shape the sensor is asked for; `OUTPUT_SHAPE_NO_JOURNAL` is derived from it.
 - `plugins/relations/plugin.js` `askSensor`: sends the sensor call (model from `sensorModel`, else the chat model; temperature 0.2).
+- The sensor model is one app-wide field that other helpers borrow when their own is empty (Soul rating, Structure it and Fill empty, agents, the World DM and Meanwhile). `src/lib/helper-models.ts` keeps the order of every chain for the read-only page (Settings > Helper models) and the "Model in force" lines under the sensor field in `dash-settings.tsx` (`SensorBorrowers`, `use-helper-models.ts`); a chain changed in a plugin is changed there too (`test/rp-helper-models.test.ts`, #509). `soulModel` is exported for that test.
 - `plugins/relations/plugin.js` `parseSensorText`: reads the JSON, tolerates a code fence, keeps a cut-off reply's complete fields as `__partial`.
 - `plugins/relations/plugin.js` `runUpdate`: runs the passes (rating, sensor, one retry on rate limit, commit).
 - `plugins/relations/plugin.js` `readUpdate`: the `/dashboard/update` route; between passes it returns `__llmPending` with a stash.
