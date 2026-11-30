@@ -81,7 +81,8 @@ mark exists for text and keys: extend it); the library copy (`cleanWorld`, `carr
 
 - Phase 1 (server) and phase 2 (the six tabs) are in Roleplay branch `claude/world-builder`. Start for a saved world is the deck line and "Add to this world" (cards or an interview, a draft over the saved file); the opening is not there: it is a chat thing, a world gets it in New chat in this world.
 - Overview in a world leaves out what needs a run or a chat (World turn, run log, secret threads, tidy, learning, Meanwhile, model, who is due). Secret thread and tidy settings of a world are not editable yet.
-- Not done: phase 3 (fronts and deck-card editor), phase 4 (record abilities).
+- Phase 3 built: the Fronts and Events chips of the World book (a chat behind Show, a saved world open), routes `GET /world/plans`, `PUT /world/fronts`, `PUT /world/deck/cards`, rollback keeps the player's edits.
+- Not done: phase 4 (record abilities).
 
 ## 6. Open
 
