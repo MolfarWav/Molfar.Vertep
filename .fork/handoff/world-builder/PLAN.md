@@ -77,6 +77,12 @@ mark exists for text and keys: extend it); the library copy (`cleanWorld`, `carr
 `undoFrom`) carry the new fields; `docs/DATA-FORMATS.md` and the handbook pages `roleplay-world-dm`,
 `roleplay-lorebooks-regex-macros`, `roleplay-ui-shell` change in the same commit.
 
+## 5b. Built so far (2026-11-30)
+
+- Phase 1 (server) and phase 2 (the six tabs) are in Roleplay branch `claude/world-builder`. Start for a saved world is the deck line and "Add to this world" (cards or an interview, a draft over the saved file); the opening is not there: it is a chat thing, a world gets it in New chat in this world.
+- Overview in a world leaves out what needs a run or a chat (World turn, run log, secret threads, tidy, learning, Meanwhile, model, who is due). Secret thread and tidy settings of a world are not editable yet.
+- Not done: phase 3 (fronts and deck-card editor), phase 4 (record abilities).
+
 ## 6. Open
 
 - Which rows of section 5 go in (owner picks).
