@@ -1,5 +1,5 @@
 # World DM: the plugin that builds a world from the story and moves it during play
-Verified at: molfar.vertep-roleplay branch claude/issue-388 (the deck line on the Start tab, #388); molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: secret threads #545 and thread age #544: Owners, Data, Flow, What reaches the reply prompt, Traps, Tests); molfar.vertep-roleplay 0b560454 (main, Roleplay 4.156.2; Traps: the story view); molfar.vertep-roleplay branch claude/place-ref-514 (2a590939, Traps: the place ref); molfar.vertep-roleplay 151f6d93 (main, Roleplay 4.155.0; sections: Owners, Data, Flow, Traps, Tests, If you change X: the fan-service level, recent events, the shared reaction rule); 234f1599 (main, Roleplay 4.154.0; What reaches the reply prompt, the pause, the anime level, the life block); Traps e09c2ed; the rest at 91eec33
+Verified at: molfar.vertep-roleplay branch claude/world-builder (phase 1 of #569: routeTarget; Owners, Traps, Tests); molfar.vertep-roleplay branch claude/issue-388 (the deck line on the Start tab, #388); molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: secret threads #545 and thread age #544: Owners, Data, Flow, What reaches the reply prompt, Traps, Tests); molfar.vertep-roleplay 0b560454 (main, Roleplay 4.156.2; Traps: the story view); molfar.vertep-roleplay branch claude/place-ref-514 (2a590939, Traps: the place ref); molfar.vertep-roleplay 151f6d93 (main, Roleplay 4.155.0; sections: Owners, Data, Flow, Traps, Tests, If you change X: the fan-service level, recent events, the shared reaction rule); 234f1599 (main, Roleplay 4.154.0; What reaches the reply prompt, the pause, the anime level, the life block); Traps e09c2ed; the rest at 91eec33
 
 ## What it does
 - After a reply, a DM model reads the new part of the story and returns small JSON. Code turns it into the chat's world book: one record per person, place, group, thing or fact that matters beyond the scene.
@@ -39,6 +39,7 @@ Verified at: molfar.vertep-roleplay branch claude/issue-388 (the deck line on th
 - `plugins/world/plugin.js`, `eventLost`: says whether the reply that carried the event is gone.
 - `plugins/world/plugin.js`, `undoFrom`: restores the core keys and keeps the player's own edits.
 - `plugins/world/plugin.js`, `rollbackRoute`: POST /world/rollback, which calls settle.
+- `plugins/world/plugin.js`, `routeTarget`: what a route works on, a chat (`chatId`) or a saved world of the library (`worldId`, #569, the World builder): state, `msgs` [] and `meta` {} for a world, and a `save` that writes it back. Used by `settingsRoute`, `stateRoute` (`viewOf`), `deckRoute`, `castRefillRoute`, `castCardsRoute`, `castRoute`. Records, peek, backgrounds, the draft and carry have their own worldId branches (older).
 - `plugins/world/plugin.js`, `systemFor`: builds the DM system prompt from profile blocks and level rules.
 - `plugins/world/plugin.js`, `applySecrets`, `secretRules`, `secretInput`, `sendSecretHint`, `secretsRoute`, `secretStatus`, `keepPlayerSecrets`: secret threads (#545): the DM ops, the prompt parts, the timed hint, the spoiler route, the spoiler-free status, player edits kept by a rollback.
 - `plugins/world/plugin.js`, `dashThreads`: open quests with "(open for N turns)" (#544).
@@ -114,7 +115,11 @@ The DM's system prompt is never sent with the reply. Records reach the reply thr
 - A secret thread can still leak where code cannot see it: the model may write it into a record (prompt rule only), and a thread event it does not mark is not counted. The run summary is dropped when a thread was added or finished, and the raw text of a bad DM reply is not kept for a chat with threads.
 - Turning threads off keeps them in the state file; nothing is sent.
 
+- A saved world has no messages: `routeTarget` gives it `msgs` [] and `meta` {}, so anything that reads the chat (the scene, replies, the card names, the build model of the chat) answers empty for it. A new route that takes a worldId must not assume a chat. The opening (scenario and first message) stays chat-only: it lives in the chat, a world gets it in the New chat dialog.
+- The library file keeps settings, entities, fronts, deck and cast only (`cleanWorld`): run fields written to a world state (`usage`, `castLog`, `castBuild`) are dropped on save.
+
 ## Tests that guard it
+- `test/rp-world-builder-target.test.ts`: settings, the state view, the deck and the cast deck on a `worldId`, errors, the chat error text unchanged.
 - `test/rp-world-secrets.test.ts`: off changes nothing, add and limit, one in three, deck untouched, timer, holds, swipe, rollback, player edits, no text in the state view.
 - `test/rp-world.test.ts`: tickClocks, clockStep, clockStage, rollFate, diceOutcome, llmRequest, applyLevel.
 - `test/rp-world-rollback.test.ts`: reconcile, firstGone, eventLost, the rollback route.
