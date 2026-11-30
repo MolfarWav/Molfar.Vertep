@@ -99,6 +99,9 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 ## Tests that guard it
 All under `test/`: `rp-agents-plugin.test.ts` (generated block, routes), `rp-agent-run.test.ts`, `rp-agent-check-sandbox.test.ts`, `rp-agent-dry.test.ts`, `rp-agents-dry.test.ts`, `rp-agent-board.test.ts`, `rp-agent-script.test.ts`, `rp-agent-permissions.test.ts`, `rp-dash-agent-writes.test.ts`, `rp-agent-if-memory.test.ts`, `rp-forge.test.ts`, `rp-agent-craft-skill.test.ts`; growth: `rp-agent-growth*.test.ts`, `rp-growth-where.test.tsx`, `rp-memory-growth-block.test.tsx`.
 
+## Model for all agents (#509)
+- `src/components/chat/agents-model.tsx` (top of the Agents sheet): a picker that writes `model` of `agents/config.json` through `PUT /agents/config` (`loadAgentsModel`, `saveAgentsModel` in `src/lib/agents.ts`); empty = the sensor's model, then the chat's. Shows the "Model in force" line from `useHelperModels`, which can lag a few seconds after a save.
+
 ## Not verified
 - The app code that calls `POST /agents/run` after a reply, and the chat UI (`agents-panel.tsx`, `agent-block.tsx`).
 - The assistant's tools (`agent_dry_run`, file writes); they are not in this repo.
