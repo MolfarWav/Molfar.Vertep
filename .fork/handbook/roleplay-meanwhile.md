@@ -1,5 +1,5 @@
 # Meanwhile: life off screen (the rules, the routes, one model call per pass; Litopys reads the events as facts)
-Verified at: molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449
+Verified at: molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449; the model row at molfar.vertep-roleplay branch claude/model-sources-509
 
 ## What it does
 - People who are not in the scene act while time passes, and what they did becomes knowledge (#449). M1a is the rules as pure exported functions; M1b adds the routes (`handleRoute`), one model call per due pass, a log, and the World sheet's card with the switch. M2a: Litopys reads the kept events as facts for each reply (below). The journal line (M2b), letters and Social are not built.
@@ -23,6 +23,8 @@ Verified at: molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, 
 
 ## Data
 `meanwhile/config.json` and `meanwhile/state/<chatId>.json` (events, passes, log, usage); shapes in Roleplay `docs/DATA-FORMATS.md`, "Meanwhile". The pass reads `dashboard/state/<chatId>.json` (snapshots, `personIds`), `registry/<chatId>.json`, `world/state/<chatId>.json` (fronts, people and `regIds`) and the chat files.
+
+- `src/components/world/world-meanwhile.tsx`: the card's "Meanwhile model" row (a picker that writes `model` through `PUT /meanwhile/config`; empty = the chain below), added for Molfar.Vertep#509 (Roleplay claude/model-sources-509).
 
 ## When a model is called
 One call per due pass under the key `meanwhile` (`meanwhile_retry` for the one retry: an empty answer, a rate limit, or an answer cut in the middle of its list, the last with 6000 tokens), model from `modelFor`: its own, the World's, the sensor's, Litopys', the chat's, the app's. `max_tokens` 1500, 6000 on the retry; no reasoning field.

@@ -1,5 +1,5 @@
 # Forge agents: custom agents built on the Canvas and run during play
-Verified at: growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
+Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
 
 ## What it does
 - An agent is one Canvas file of kind `agent`, saved as `data/agents/<id>.vertep-agent.json`. Its cards are wired together on the Agents board. The file is data, not code.
@@ -88,6 +88,7 @@ Verified at: growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-rol
 - Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx` with its Chat picker, which filters by the mirror and reuses `src/components/canvas/chat-picker.tsx` with `allLabel`/`onAll`/`note`; `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
 
 ## Traps
+- `plugins/agents/plugin.js` `modelFor` (the agent's model chain: own role model, the Agents model, the Dashboard sensor, the chat, the app default) is exported so `test/rp-helper-models.test.ts` can compare it with the page's copy in `src/lib/helper-models.ts` (#509). The trial run's `trialModel` skips the sensor step on purpose and the page does not show it.
 - A hand edit between the markers is overwritten by the next sync, and the generated-block test fails.
 - `summary` passes the checker as an Input source, but `sourceValue` returns nothing for it. `preGenInjections` and `parallelResults` are refused by `UNSUPPORTED_NEEDS`.
 - `docs/DATA-FORMATS.md` says the `before` and `parallel` triggers are not yet run. The code runs them (`pickAgents`, `runBefore`), so that note looks stale.
@@ -97,6 +98,9 @@ Verified at: growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-rol
 
 ## Tests that guard it
 All under `test/`: `rp-agents-plugin.test.ts` (generated block, routes), `rp-agent-run.test.ts`, `rp-agent-check-sandbox.test.ts`, `rp-agent-dry.test.ts`, `rp-agents-dry.test.ts`, `rp-agent-board.test.ts`, `rp-agent-script.test.ts`, `rp-agent-permissions.test.ts`, `rp-dash-agent-writes.test.ts`, `rp-agent-if-memory.test.ts`, `rp-forge.test.ts`, `rp-agent-craft-skill.test.ts`; growth: `rp-agent-growth*.test.ts`, `rp-growth-where.test.tsx`, `rp-memory-growth-block.test.tsx`.
+
+## Model for all agents (#509)
+- `src/components/chat/agents-model.tsx` (top of the Agents sheet): a picker that writes `model` of `agents/config.json` through `PUT /agents/config` (`loadAgentsModel`, `saveAgentsModel` in `src/lib/agents.ts`); empty = the sensor's model, then the chat's. Shows the "Model in force" line from `useHelperModels`, which can lag a few seconds after a save.
 
 ## Not verified
 - The app code that calls `POST /agents/run` after a reply, and the chat UI (`agents-panel.tsx`, `agent-block.tsx`).
