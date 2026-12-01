@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-11-30.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-01.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## 2026-12-01: #430 points 6.2 and 6.3 checked in a browser; Roleplay 4.175.1 (PR 241, merge `f227262b`)
+- Checked (throwaway engine, mock model, Roleplay 4.175.0): 6.3 the Start switch "People from the lorebooks" works (on by default, one bench call, three people in the draft, no `bench:false` sent); 6.2 silence by registry id on a chat with a real Dashboard (the sensor's answers scripted by the mock): a sensor name that is only a word of a person's full name resolves to her id, silence 0, then grows by one per reply without her, back to 0 on return; the Cast panel says "followed by id". Not proven: how live models name people.
+- Found and fixed: the Start form's "At least N calls" did not count the bench call (`plannedCalls`, new `bench` argument). Known limit: with no people in the books the line is one too high until the draft starts.
+- #430 stays open: 1 (live models, the owner's play), 3 (left on purpose), 4 (waits for #401, #449), 5 (owner's call). Comments on the issue carry the details.
 
 ## 2026-11-30: #569 World builder: the Worlds tab gets the chat World tab's abilities: RELEASED in Roleplay 4.174.0 (PR 238, merge `9f284022`; owner: "роби все необхідне для якісного релізу"); engine PR 571 carries the plan, handbook and this note
 - Owner: the Worlds tab is the old interface (3 sub-tabs, a spoiler gate on the world book, no DM settings, deck, cast, fronts); the chat has 6. Answers: the same tabs over a world (no second UI), a fronts editor for both, the gate goes for the builder, lorebook abilities picked (secondary keys with logic, scene filter, latch and sticky, priority, folders, a test box; by-meaning, chance, position left for later). Plan, check table and the lorebook list: `.fork/handoff/world-builder/PLAN.md`.
