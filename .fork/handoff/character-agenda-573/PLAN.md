@@ -1,6 +1,6 @@
 # #573: a character's own agenda (plan, 2026-12-02)
 
-Status: plan, no code yet. Owner decisions of 2026-12-02: the sensor keeps it, in the call it already makes; a group or narrator chat can switch between "the people in focus (up to three)" and "everyone present"; Meanwhile is a later, separate step; `claude/user-away` (`userGone`) was rebased and merged first (Roleplay PR 243, in `main`, not yet in a release).
+Status (2026-12-02, later): steps 1 to 4 are built on Roleplay branch `claude/agenda-573` (see `.fork/STATE.md`, "#573 a character's own plans BUILT"); step 5, the bench, is not run. Written as: plan, no code yet. Owner decisions of 2026-12-02: the sensor keeps it, in the call it already makes; a group or narrator chat can switch between "the people in focus (up to three)" and "everyone present"; Meanwhile is a later, separate step; `claude/user-away` (`userGone`) was rebased and merged first (Roleplay PR 243, in `main`, not yet in a release).
 
 ## What the four test chats show (read in the owner's workspace; the chats stay there, nothing is copied into a repo)
 
