@@ -1,5 +1,5 @@
 # Litopys: story memory, who knows what, and the What fired record
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: chapters before arcs #543: What it does, Flow, If you change X); molfar.vertep-roleplay efead2b (sections: Owners, Data, Who knows what, Tests); Owners also 4e0989b; the rest at 91eec33; the habits line (#270) at molfar.vertep-roleplay branch claude/habits-card-lines-270 (on f9b9ed69); the Consolidate lines (#488: When a model is called, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/fold-488 (on b429128); the passage index lines (#539: Owners, Data, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449
+Verified at: the outcome check (#580: Owners, Traps, Tests) at molfar.vertep-roleplay branch claude/outcome-check-580 (on 57fdeb1a, plus the commit of that branch); molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: chapters before arcs #543: What it does, Flow, If you change X); molfar.vertep-roleplay efead2b (sections: Owners, Data, Who knows what, Tests); Owners also 4e0989b; the rest at 91eec33; the habits line (#270) at molfar.vertep-roleplay branch claude/habits-card-lines-270 (on f9b9ed69); the Consolidate lines (#488: When a model is called, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/fold-488 (on b429128); the passage index lines (#539: Owners, Data, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449
 
 ## What it does
 - Litopys keeps one record per chat: chapters (one per closed scene), arcs (older chapters merged), and facts, each with the people who know it. A background worker writes it; the reply hook only reads it.
@@ -11,6 +11,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - `plugins/litopys/plugin.js` `pickWork`: takes the next closed scene without a chapter (list from `workList`).
 - `plugins/litopys/plugin.js` `findScenes`: proposes scene bounds from Dashboard snapshots.
 - `plugins/litopys/plugin.js` `buildWorkerRequest`: the chapter worker's request.
+- `plugins/litopys/plugin.js` `openPlansOf`, `OUTCOME_RULE`, `OUTCOME_OP_SHAPE`, `closesPlan`, `applyClosure`, `closeUndo`: the outcome check (#580). Open plans (type `plan`) of the scene's people go to the worker in their own block; its answer `{op:"update", type:"event"}` becomes a rewrite proposal with `toType: "event"`, and every way a rewrite is applied (`applyQuiet`, `applyRisky`, the proposals route, `undoProposal`) also sets or restores the type.
 - `plugins/litopys/plugin.js` `applyWorkerResult`: writes the chapter (cast = witnesses) and fact ops.
 - `plugins/litopys/plugin.js` `applyTurns`: writes turning points.
 - `plugins/litopys/plugin.js` `saveChatFile`: writer of `litopys/chats/<id>.json`; bumps `rev`, removes the far digest.
@@ -78,6 +79,7 @@ Per chat unless noted.
 - Consolidate's rules: `CONSOLIDATE_PROMPT`, `CONSOLIDATE_FOLD`, `foldable` and the two code guards must agree (a merged or rewritten text over `CONSOLIDATE_TEXT_MAX` is dropped in `parseConsolidateReply`; a merge not shorter than its parts is skipped in `addConsolidateProposals`); the hint `lit.set.autoConsolidateHint` and the guide page `litopys` name the trigger.
 
 ## Traps
+- A worker `update` of an ordinary fact is never silent: it is a `rewrite` proposal, and the worker made almost none before #580 (one in 19 chapters in a long real chat). Before the outcome check nothing in its prompt told it to close a plan, so a done plan stayed `plan`. A closure keeps `toType: "event"`; a new way to apply a rewrite must call `applyClosure` and store `undo.type`, or a closed plan stays listed as open.
 - `witnessed` returns true for a chapter with no `cast`; an old chapter without one is visible to every character.
 - A fact with no `knownBy` is known to whoever is in the scene, not to everyone.
 - `saveChatFile` is the only place that removes the far digest. A new writer of the chat file that skips it leaves a stale far part.
@@ -96,6 +98,7 @@ Names confirmed in `test/`. Coverage claims come from `docs/COUPLINGS.md`; test 
 - `test/rp-litopys-far-turns.test.ts`, `test/rp-chat-links.test.ts`, `test/rp-litopys-causes.test.ts`, `test/rp-litopys-recency.test.ts`, `test/rp-litopys-budget.test.ts`
 - `test/rp-memory-trace.test.ts`, `test/rp-fired-lit.test.ts`, `test/rp-fired-log.test.ts`, `test/rp-verbatim.test.ts`, `test/rp-verbatim-parts.test.ts`, `test/rp-fired-verbatim.test.tsx`
 - `test/rp-knowledge-invariants.test.ts` (remote notes, suspects, the worker's `knows` op, invariants)
+- `test/rp-litopys-outcomes.test.ts` (the outcome check, #580)
 - `test/rp-litopys-consolidate.test.ts`, `test/rp-litopys-wave1.test.ts` (automatic Consolidate), `test/rp-litopys-beliefs.test.ts`, `test/rp-litopys-risky.test.ts`, `test/rp-trace-belief.test.tsx`, `test/rp-presence-cut.test.ts`, `test/rp-studio.test.ts`
 
 ## Not verified
