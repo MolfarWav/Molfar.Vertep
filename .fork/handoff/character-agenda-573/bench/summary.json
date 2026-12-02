@@ -1,0 +1,205 @@
+{
+ "glm": {
+  "label": "GLM 5.3",
+  "callsOn": 48,
+  "callsOff": 48,
+  "errOn": 0,
+  "errOff": 0,
+  "notJsonOn": 0,
+  "notJsonOff": 1,
+  "inOn": 6343,
+  "inOff": 5916,
+  "dIn": 427,
+  "outOn": 550,
+  "outOff": 474,
+  "dOut": 76,
+  "byTurn": [
+   {
+    "n": 1,
+    "dIn": 356,
+    "dOut": 81
+   },
+   {
+    "n": 2,
+    "dIn": 432,
+    "dOut": 64
+   },
+   {
+    "n": 3,
+    "dIn": 457,
+    "dOut": 155
+   },
+   {
+    "n": 4,
+    "dIn": 462,
+    "dOut": 2
+   }
+  ],
+  "msOn": 5,
+  "msOff": 4.8,
+  "reasonOn": 112,
+  "reasonOff": 129,
+  "maxOut": 1058,
+  "cut": 0,
+  "withKey": 39,
+  "turns": 48,
+  "entries": 51,
+  "entUserFlag": 4,
+  "entNamesUserUnflagged": 0,
+  "idUnknown": 0,
+  "entWithId": 33,
+  "restated": 7,
+  "emptyKeyTurns": 0,
+  "unknownDoneDrop": 0,
+  "logs": {
+   "opened: from the card": 18,
+   "opened: the text shows it": 15,
+   "blocked: three plans are open already": 1,
+   "stepped: the text moved it": 26,
+   "ticked: the text moved it": 4,
+   "marked: its words name the user's character": 2,
+   "blocked: only a long-term plan with a clock ticks": 2,
+   "done: the text shows it": 2,
+   "merged: the same plan told again": 2
+  },
+  "plansOpenEnd": 31,
+  "userPlansEnd": 3,
+  "sameAsPrev": 30,
+  "sameAsPrevOf": 55
+ },
+ "gemma": {
+  "label": "Gemma 4 31B",
+  "callsOn": 48,
+  "callsOff": 48,
+  "errOn": 0,
+  "errOff": 0,
+  "notJsonOn": 0,
+  "notJsonOff": 0,
+  "inOn": 6436,
+  "inOff": 6019,
+  "dIn": 417,
+  "outOn": 531,
+  "outOff": 474,
+  "dOut": 58,
+  "byTurn": [
+   {
+    "n": 1,
+    "dIn": 365,
+    "dOut": 95
+   },
+   {
+    "n": 2,
+    "dIn": 435,
+    "dOut": 71
+   },
+   {
+    "n": 3,
+    "dIn": 433,
+    "dOut": 32
+   },
+   {
+    "n": 4,
+    "dIn": 436,
+    "dOut": 32
+   }
+  ],
+  "msOn": 10.1,
+  "msOff": 8.5,
+  "reasonOn": 0,
+  "reasonOff": 0,
+  "maxOut": 1249,
+  "cut": 0,
+  "withKey": 47,
+  "turns": 48,
+  "entries": 50,
+  "entUserFlag": 1,
+  "entNamesUserUnflagged": 0,
+  "idUnknown": 0,
+  "entWithId": 27,
+  "restated": 8,
+  "emptyKeyTurns": 0,
+  "unknownDoneDrop": 0,
+  "logs": {
+   "opened: from the card": 18,
+   "opened: the text shows it": 20,
+   "stepped: the text moved it": 18,
+   "blocked: only a long-term plan with a clock ticks": 21,
+   "done: the text shows it": 5,
+   "ticked: the text moved it": 6,
+   "blocked: three plans are open already": 2,
+   "merged: the same plan told again": 1
+  },
+  "plansOpenEnd": 33,
+  "userPlansEnd": 1,
+  "sameAsPrev": 35,
+  "sameAsPrevOf": 55
+ },
+ "ds": {
+  "label": "DeepSeek V4.1 Flash",
+  "callsOn": 48,
+  "callsOff": 48,
+  "errOn": 0,
+  "errOff": 0,
+  "notJsonOn": 0,
+  "notJsonOff": 0,
+  "inOn": 6402,
+  "inOff": 5966,
+  "dIn": 436,
+  "outOn": 604,
+  "outOff": 483,
+  "dOut": 121,
+  "byTurn": [
+   {
+    "n": 1,
+    "dIn": 359,
+    "dOut": 102
+   },
+   {
+    "n": 2,
+    "dIn": 450,
+    "dOut": 83
+   },
+   {
+    "n": 3,
+    "dIn": 468,
+    "dOut": 161
+   },
+   {
+    "n": 4,
+    "dIn": 465,
+    "dOut": 137
+   }
+  ],
+  "msOn": 5,
+  "msOff": 4.4,
+  "reasonOn": 0,
+  "reasonOff": 0,
+  "maxOut": 1069,
+  "cut": 0,
+  "withKey": 46,
+  "turns": 48,
+  "entries": 79,
+  "entUserFlag": 7,
+  "entNamesUserUnflagged": 2,
+  "idUnknown": 0,
+  "entWithId": 58,
+  "restated": 11,
+  "emptyKeyTurns": 0,
+  "unknownDoneDrop": 0,
+  "logs": {
+   "opened: from the card": 18,
+   "opened: its words name the user's character: marked as about them": 1,
+   "stepped: the text moved it": 43,
+   "done: the text shows it": 5,
+   "opened: the text shows it": 23,
+   "marked: its words name the user's character": 3,
+   "ticked: the text moved it": 5,
+   "merged: the same plan told again": 2,
+   "blocked: only a long-term plan with a clock ticks": 2
+  },
+  "plansOpenEnd": 37,
+  "userPlansEnd": 5,
+  "sameAsPrev": 19,
+  "sameAsPrevOf": 55
+ }
+}
