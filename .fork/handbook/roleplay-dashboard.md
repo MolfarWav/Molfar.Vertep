@@ -1,5 +1,5 @@
 # Dashboard: the sensor pass, relations, the character journal, the clock
-Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 92638da (parts); the Threads rules line at branch claude/dashboard-demand-461 (2f9a08e); rest 1f0a99f; event table and stage at c603c31
+Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 92638da (parts); the Threads rules line at branch claude/dashboard-demand-461 (2f9a08e); rest 1f0a99f; event table and stage at c603c31; the #574 pair lines (edges between characters) at molfar.vertep-roleplay branch claude/relations-574 (f0d21ff4), read in code and run in a throwaway engine, not on a released build
 
 ## What it does
 - After a reply, a sensor model call reads the new messages and returns one JSON report: present people, clock, scene, events, each character's mood, condition, outfit, holding and goal, what each learned, what was said or promised, threads (quests), journal lines and edges between people.
@@ -37,6 +37,12 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 - `plugins/relations/plugin.js` `buildInsert`: builds the reply insert and trims it to budget.
 - `plugins/relations/plugin.js` `withTailInsert`: places a system message before the newest turn.
 - `plugins/relations/plugin.js` `insertCeiling`: the token rows the engine reserves for the Dashboard.
+- `plugins/relations/plugin.js` `cleanEdge`, `mergeEdge`, `mirrorEdgeTies`, `applyEdges` (#574): an edge between two characters (not the user) as stored: `from`, `to`, `role`, `warmth` and the optional `rung`, `feel`, `ties`, `marks`, `ev`, `by`, `origin`. The sensor supplies only the words and `ties`; `mergeEdge` keeps the code's fields; `mirrorEdgeTies` writes the two-sided ties onto the opposite direction.
+- `plugins/relations/plugin.js` `PAIR_EVENTS`, `PAIR_RUNG_FEEL`, `stepPair`, `applyPairEvents` (#574): the 13 events between two other characters, the feeling and rung arithmetic, the guards (four pairs a report, one per pair, not the user, not a hand-set side, not the same event on the next turn).
+- `plugins/relations/plugin.js` `applyPairChange`, `withPairChanges`, `pairRoute` (#574): a hand edit of one direction (`POST /dashboard/pair`) is a record `pairChanges` in the notes overlay, anchored to the message key (`src`); a re-read replays it, a swipe takes it off the line; `auto: true` gives the direction back to the sensor.
+- `plugins/relations/plugin.js` `edgeWords`, `awayWeight`, `edgesLine` (#574): the reply's line about pairs, in words.
+- `src/lib/pair-ties.js` (the vocabulary: `PAIR_RUNGS`, `PAIR_TIE_TYPES`, `pairCleanTies`, `pairMirrorTies`, `pairMirrorOnto`, `pairRungIndex`) and `scripts/sync-pair-ties.ts` (its generated copy in the plugin). The words are the same as Social's Life plugin; Roleplay reads nothing from Social.
+- `src/components/dashboard/dash-relations.tsx` `DashRelations`, `dash-pair-edit.tsx` `PairEditor`, `dash-pair-map.tsx` `PairMap`, `dash-pair-data.ts` (`edgeWarmth`, `WARMTH_FROM`, `mirrorChange`): the Relations box, the map and list dialog, the pair page, the editor.
 - `plugins/relations/plugin.js` `llmRequest`: adds the parts to the reply request and labels them.
 - `plugins/relations/plugin.js` `voicesRoute`: voice colours per chat (UI only).
 - `src/components/dashboard/use-dashboard.ts` `useDashboard`: the UI's calls, among them `/dashboard/update` with `op: send`.
@@ -60,14 +66,15 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 2. Snapshots after the base that no longer match the line are dropped. With no new messages, the update stops with no model call.
 3. `askSensor` sends the prompt. The route returns `__llmPending` with a stash, and the host calls it again when the answer is in.
 4. `commitUpdate` parses the answer. A non-JSON answer sets `lastError` and keeps the old state. Only a rate-limit error is retried.
-5. `applySensor` writes snapshot `K`, then runs `applyNotebook`, `applySaid`, `applyJournal`, `applyThreads` and `applyEdges`, and saves the file only if it changed.
+5. `applySensor` writes snapshot `K`, then runs `applyNotebook`, `applySaid`, `applyJournal`, `applyThreads` and the edges (`withPairChanges` for the hand edits before this message, `applyEdges`, `applyPairEvents`, `withPairChanges` again for the edits on this message), and saves the file only if it changed.
 6. A journal line is stored only about the user or a present character, and only when it differs from the current one. `keepJournalLines` then trims that pair to four sensor lines.
 7. Before the next reply, `llmRequest` calls `buildInsert`, which reads the snapshot the line stands on.
 8. `journalBlock` and the said block follow the Dashboard block; each goes in with `withTailInsert`, in that order.
 9. A swipe rolls back by reading the snapshot before its target. Later snapshots are dropped with `dropSnapshot` and read again from the last one that stands.
 
 ## What reaches the reply prompt
-- "Relationship dashboard": the scene line, a "Bond with <user>" line (the constellation plus up to two tails) before each block's five feelings, one block per focused character (the speaker; in a group chat up to `GROUP_FOCUS` (4), the most recently involved first by `byAttention` (#496); in a narrator card chat up to `FULL_FOCUS` (3)), notebook lines, layout, edges, an "Also present" line, open threads (main quests first, with steps) and a closing line. Words only.
+- "Relationship dashboard": the scene line, a "Bond with <user>" line (the constellation plus up to two tails) before each block's five feelings, one block per focused character (the speaker; in a group chat up to `GROUP_FOCUS` (4), the most recently involved first by `byAttention` (#496); in a narrator card chat up to `FULL_FOCUS` (3)), notebook lines, layout, the pair line (`edgesLine`, #574: role, closeness, warmth and ties as words, four lines at most; a speaker also gets their own side towards up to two people who are away but matter, marked "not here"; a narrator gets none of them; a chat that continues another gets them from the carried start), an "Also present" line, open threads (main quests first, with steps) and a closing line. Words only.
+- While the snapshot has `userGone` (Roleplay branch `claude/user-away`, not merged yet), the scene line leaves the player out of "Present:" and adds "<user> is not in the scene (left <where>). The people here go on with their own business; <user> comes back only when the player writes it." Owners: `userGoneOf` (reads the sensor's `userGone`, carried until the player is back) and `USER_GONE_RULE` (appended in `sensorSystem` and `fastInstructions`). Verify the line on `main` once the branch merges.
 - "Dashboard · journal": `journalBlock` for each focused character whose notebook may show. The thought appears only while fresh (`thoughtTurns`, default 3). People lines are cut to `journal.maxTokens` (40 to 400).
 - "Dashboard · said": a fixed room of `SAID_TOKENS` (120).
 - "Dashboard · note", "reminder" and "fast sensor" appear only with a nudge or fast mode.
@@ -76,6 +83,8 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 ## If you change X, also touch Y
 - Sensor output shape: the default sensor prompt parts, `applySensor` and the apply functions that read each field, `docs/DATA-FORMATS.md` "Dashboard state", `test/rp-dash-journal.test.ts`.
 - Journal fields or caps: `keepJournalLines`, `journalPreviousLines`, `journalBlock`, prompt board key `plugin:journal` in `llmRequest`, the journal row in `docs/COUPLINGS.md`.
+- The pair vocabulary (a rung or a tie type): `src/lib/pair-ties.js`, `bun scripts/sync-pair-ties.ts`, Social's `plugins/life/plugin.js` by hand (`docs/COUPLINGS.md`, pair vocabulary), the Relations UI strings `dash.pair.rung.*` and `dash.pair.tie.*`, `test/rp-pair-ties.test.ts`.
+- The pair events or the sensor's pair rule: `PAIR_EVENTS`, `PAIR_EVENTS_RULE` and a new past sensor prompt (the default before is kept in `PAST_DEFAULT_PROMPTS`; the tests that name past prompts by their place from the end move by one), `OUTPUT_SHAPE`, `dash.pair.event.*`, `docs/DATA-FORMATS.md`, `test/rp-pair-events.test.ts`, `scripts/pair-events-bench.ts`.
 - A new insert part or budget: `insertCeiling` must match `buildInsert`, and the engine's fallback table must change with it (`docs/COUPLINGS.md`).
 - The clock: `advanceClock`, `clockLine`, `NEW_DAY_BACK`, `test/rp-dash-clock.test.ts`. A hand edit (#490): `clockRoute` (`POST /dashboard/clock`) sets `time` and `day` on the newest snapshot's clock and marks it `hand`; `advanceClock` ignores a sensor time while `hand` is set unless the player's lines state one; the UI is the date pencil's popover (`DateEdit`, `useDashboard.setClock`); `test/rp-dash-clock-edit.test.ts`.
 - Lie beliefs: `believersOf` has a copy in the Litopys plugin (`docs/COUPLINGS.md`, beliefs).
@@ -88,6 +97,9 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 - The guards in `applyLedger` (`goneWhere`, `speaksOf`, `sameKindOfGarment`) read English item texts only. An item text in another language passes through as before.
 - An item that is not in `see` stays for ever, and a removal no sentence describes is never reported (#410).
 - A snapshot without `sig` is never read again.
+- (#574) `by: "player"` is per direction. `applyPairEvents` skips a pair only when both directions are hand-set and moves the other direction when one is. Saving one side rewrites the two-sided ties on the other side (a parent here is a child there) and keeps that side's own order (`pairMirrorOnto`); the editor says so before saving. A tie list is at most four on each side, so a mirrored tie can be refused by the other side's limit (`pair-tie-limit`).
+- (#574) A chat that continues another carries the pairs in its inherited start, hand-set sides included (owner, 2026-12-02); the inherited base has no key on the line (`ctx.base.key` is null), so `applySensor` takes the replay start from `B.edges` when `B` exists and the key is null, and the view and `pairRoute` take it from the carried snapshot.
+- (#574) The sensor's `pairEvents` default to quiet: on invented scenes DeepSeek V4.1 Flash reported the right event in 12 to 14 of 24 wanted calls and no false ones between two other characters. A model that thinks first (GLM 5.3 Flash) spends the default 3000 answer tokens on thinking and answers nothing; on 8000 it works. Numbers: `.fork/handoff/character-relations-574/MODEL-SWEEP.md`.
 - The sensor sees the previous people lines but never the previous thought.
 - A clock time the report does not state is marked approximate. The day count only moves forward.
 - A new insert part without a row in `insertCeiling` overflows the window silently.
@@ -99,8 +111,10 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 - `test/rp-dash-journal.test.ts`: `OUTPUT_SHAPE`, `llmRequest`, `journalBlock`.
 - `test/rp-dash-bond.test.ts`: bands, bond line, tails, the switch.
 - `test/rp-insert-ceiling.test.ts`: `insertCeiling` rows.
+- `test/rp-pair-ties.test.ts`, `rp-pair-edges.test.ts`, `rp-pair-events.test.ts`, `rp-pair-edit.test.ts`, `rp-pair-data.test.ts`, `rp-dash-edges.test.ts` (#574): the vocabulary and its copy, the edge shape and merge, the events and the rung, the hand edit route, the words of the Relations box, the reply line.
 - `test/rp-dash-things.test.ts`: item ids in the Previous state, `applyLedger` ("clothes do not pile up").
 ## Not verified
+- (#574) A hand-set pair against a real sensor update (the mock sensor answered `{}`; the repo tests cover the rule), a card-origin tie (`origin: "card"` is read and shown, nothing writes it yet); romance has no age check in Roleplay (owner, 2026-12-02: a card has no age field), a screen reader, the Ukrainian strings on screen, and how live models name pairs in a long chat (only invented scenes were tried).
 - The 10 second plugin limit. `docs/COUPLINGS.md` cites a 10 second sandbox cap and a 20 second `CALL_TIMEOUT_MS`, but that constant is in the engine repo. No route-level limit was found here.
 - The engine's reserve and fallback table for `insertCeiling`.
 - Swipe rollback has no test read here. `test/rp-quests.test.ts` and `test/rp-dash-said.test.ts` were not opened.

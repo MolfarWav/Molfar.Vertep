@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-01.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-02.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## 2026-12-02: #574 relations between characters RELEASED in Roleplay 4.176.0 (PR 242, merge `bdfc3688`; #574 closed with “How it was solved”); #573 agenda filed, waits for the test chats; leftovers in #575
+- Issues filed: #573 (a character’s own agenda; waits for the owner’s test results on the presets, no code), #574 (pairs of characters). Plan, decisions, UI brief and model sweep: `.fork/handoff/character-relations-574/` (PLAN.md, UI-HANDOFF.md, MODEL-SWEEP.md). Owner decisions: every chat starts from nothing and Roleplay never reads or writes Social’s profiles (the card itself may state ties); one `feel` number; the map holds up to 12 people; the reply prompt after the agenda tests (done anyway at the owner’s word, without the agenda part).
+- Built: the shared vocabulary (`src/lib/pair-ties.js` + sync script), edge fields (rung, feel, ties, marks, ev, by, origin), 13 pair events and the sensor’s `pairEvents` (a new default sensor prompt; the old is a past default), the Relations box, map, list, pair page and hand edit (built by Codex on `codex/relations-ui-574`, reviewed and fixed here), the reply line with closeness, ties and up to two people who are away. Docs: Roleplay guide `dashboard.md`, Help article, CHANGELOG Unreleased, DATA-FORMATS, COUPLINGS; here: handbook `roleplay-dashboard.md`, `social-life.md`.
+- Checked: typecheck, the whole Roleplay suite (5628 pass; the 3 known failures), 680 tests in the dashboard, prompt, insert, continued-chat and pair files; a throwaway engine with the fake model, twice (8 defects found and fixed, then 8 of 8 re-checks pass; dark, light, 390 px). Pair events benched on 12 invented scenes: DeepSeek V4.1 Flash 12 to 14 of 24 right and none false; the full model sweep is in MODEL-SWEEP.md (GLM 5.3 full 19 of 24, Qwen 3.6 35B 19, Gemma 4 31B 12; Haiku 5.5 20; models that think first answer nothing on 3000 tokens).
+- Not checked: a hand-set pair against a real sensor update, how live models name pairs in a long chat and in Ukrainian, a card-origin tie (read, never written), screen reader, Ukrainian strings on screen. Guide translations of `dashboard.md` are stale until the release refresh.
+- Owner decisions (2026-12-02), all done: a continued chat carries its pairs; no age check for romantic ties; “Familiar” stays for `penfriend`; Roleplay 4.176.0 (Social is not touched); GLM 5.3 Flash is dropped. Release: version in `manifest.json` and `APP_VERSION`, CHANGELOG heading, the Dashboard guide page refreshed in 13 languages by a model (read by me in Ukrainian only; ja, ko, zh, tr not judged by a native reader), the whole Roleplay suite 5628 pass and 3 that fail the same way on `main` (generated agents block, agent recipes, `openCard`). The audit sheet has #573, #574, #575.
 
 ## 2026-12-01: #430 points 6.2 and 6.3 checked in a browser; Roleplay 4.175.1 (PR 241, merge `f227262b`)
 - Checked (throwaway engine, mock model, Roleplay 4.175.0): 6.3 the Start switch "People from the lorebooks" works (on by default, one bench call, three people in the draft, no `bench:false` sent); 6.2 silence by registry id on a chat with a real Dashboard (the sensor's answers scripted by the mock): a sensor name that is only a word of a person's full name resolves to her id, silence 0, then grows by one per reply without her, back to 0 on return; the Cast panel says "followed by id". Not proven: how live models name people.

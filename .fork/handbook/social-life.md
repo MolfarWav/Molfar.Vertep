@@ -15,6 +15,7 @@ The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (r
 - `plugins/life/plugin.js` `scanPeople`: counts meetings every five minutes.
 - `plugins/life/plugin.js` `noteDue` and `fileNotes`: the daily impression call and its filing.
 - `plugins/life/plugin.js` `setRelation`: hand-set levels and ties, with family and work ties mirrored.
+- `plugins/life/plugin.js` `LEVELS`, `TIE_TYPES`, `cleanTies`, `mirrorTies` (#366) are copied by hand, as words only, into Roleplay’s `src/lib/pair-ties.js` (#574: how two characters of one chat stand to each other in the Roleplay Dashboard). A new level or tie type goes into both repos (`docs/COUPLINGS.md` in Roleplay, "Pair vocabulary"). Roleplay reads nothing from `life/people` and writes nothing to it; the meeting counts (`autoIndex`) are Social’s and are not used there.
 - `plugins/life/plugin.js` `peopleRoute` and `knownBy`: people routes and who holds a character in their list.
 - `plugins/life/plugin.js` `graphView` and `reputationView`: map data and persona summary.
 - `plugins/life/plugin.js` `worldDue`, `requestWorld`, `buildWorld`, `fileWorld`: the news feed.
