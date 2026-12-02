@@ -7,6 +7,7 @@ had reached 488 KB). One file per period, newest first inside each. Nothing here
 
 | File | Covers |
 | --- | --- |
+| `2026-11-25-to-11-27.md` | 2026-11-25 to 2026-11-27: #514 to #516 (place ref, SillyTavern nested macros), Sola V5 Flame as a built-in preset, #526 saved Choices setups, #528 to #530 the Profile tab and Fill empty, #523 and #524 (app update keeps the build), #450 triggers, #449 Meanwhile prompt and real-play fixes; plus the old 4.19.x lines of "Roleplay and Litopys" |
 | `2026-11-23-to-11-24.md` | 2026-11-23 to 2026-11-24: the RPG app P1 (#486), Help articles drift (#507), the fan-service DM level (#506), dialogue colours (#477), #500 to #503 (pause, anime level, dice tumble) |
 | `2026-11-22.md` | 2026-11-22: Direction phases 1 to 4 (Roleplay 4.149 to 4.152), Roleplay 4.148.0 and Social 0.22.2, the card's Stories removed (#492, #495), the Social forum topics (#493) |
 | `2026-11-19-to-11-21.md` | 2026-11-19 to 2026-11-21: the places map step M2, owner's batch #467 to #463, engine 1.20.0 / 1.21.0 with Roleplay 4.141 to 4.147, the fact selector (#488), growth bound to chats (#450), Roleplay #448 steps T3 to T5 |
