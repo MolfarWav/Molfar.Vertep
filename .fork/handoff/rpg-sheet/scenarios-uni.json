@@ -1,12 +1,63 @@
 [
-  { "name": "fresh", "steps": [{ "lines": "none" }] },
-  { "name": "party and wounds", "steps": [
-    { "user": "(sheet: me = Kenji) (sheet: money = 300)", "lines": "join Mira\nhurt Mira: serious legs\nhurt Kenji: light torso\ncond Mira: +poisoned\nmp Kenji: -big\nitem potion: +2\nmoney: -20\nxp Kenji: major\nxp Kenji: major" },
-    { "user": "I heal.", "lines": "heal Mira: treat serious\nheal Kenji: much\nfoe Orc: brute lv 3\nfoe Goblin 2: scout" },
-    { "user": "(sheet: Kenji might +1)", "lines": "foe Orc: hurt grave\nfoe Goblin 2: down", "dash": { "present": "Kenji, Mira, Ais Wallenstein" } },
-    { "lines": "level Ais Wallenstein: 5\nfoes: clear" } ] },
-  { "name": "cyrillic and junk", "steps": [
-    { "user": "(sheet: me = Кенджі)", "lines": "join Міра\ncond Міра: +отруєна\nhurt Міра: light\nmoney: +1500\nitem зілля: +3" },
-    { "lines": "hurt: heavy\nxp Міра: huge\n<b>x</b>\nfoe Орк: brute lv 2" },
-    { "user": "(sheet: reset)", "lines": "none" } ] }
+  {
+    "name": "fresh",
+    "steps": [
+      {
+        "lines": "none"
+      }
+    ]
+  },
+  {
+    "name": "party and wounds",
+    "steps": [
+      {
+        "user": "(sheet: me = Kenji) (sheet: money = 300)",
+        "lines": "join Mira\nhurt Mira: serious legs\nhurt Kenji: light torso\ncond Mira: +poisoned\nmp Kenji: -big\nitem potion: +2\nmoney: -20\nxp Kenji: major\nxp Kenji: major"
+      },
+      {
+        "user": "I heal.",
+        "lines": "heal Mira: treat serious\nheal Kenji: much\nfoe Orc: brute lv 3\nfoe Goblin 2: scout"
+      },
+      {
+        "user": "(sheet: Kenji might +1)",
+        "lines": "foe Orc: hurt grave\nfoe Goblin 2: down",
+        "dash": {
+          "present": "Kenji, Mira, Ais Wallenstein"
+        }
+      },
+      {
+        "lines": "level Ais Wallenstein: 5\nfoes: clear"
+      }
+    ]
+  },
+  {
+    "name": "cyrillic and junk",
+    "steps": [
+      {
+        "user": "(sheet: me = Кенджі)",
+        "lines": "join Міра\ncond Міра: +отруєна\nhurt Міра: light\nmoney: +1500\nitem зілля: +3"
+      },
+      {
+        "lines": "hurt: heavy\nxp Міра: huge\n<b>x</b>\nfoe Орк: brute lv 2"
+      },
+      {
+        "user": "(sheet: reset)",
+        "lines": "none"
+      }
+    ]
+  },
+  {
+    "name": "a big kill, then quiet",
+    "steps": [
+      {
+        "lines": "join Kenji\njoin Mira\nfoe Dragon: brute lv 9\nfoe Dragon: down"
+      },
+      {
+        "lines": "none"
+      },
+      {
+        "lines": "foe Rat: down\nxp Mira: major"
+      }
+    ]
+  }
 ]

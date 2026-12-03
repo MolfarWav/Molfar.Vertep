@@ -31,7 +31,7 @@ for (i2 = 0; i2 < S.members.length; i2++) { sum += S.members[i2].level; n++; }
 var partyLv = n ? Math.round(sum / n) : 1;
 function foeLine(name, rest) {
   var f = find(S.foes, name), r = rest.toLowerCase().replace(/[.`*]+$/, "").trim(), m;
-  if (!f && /^(down|fled|gone)$/.test(r)) return;
+  if (!f && /^(down|fled|gone)$/.test(r)) { if (r === "down" && S.foes.length < 6) S.foes.push({ name: cl(name), level: partyLv, archetype: "balanced", hpNow: 0, state: "down" }); return; }
   if ((m = /^hurt\s+(scratch|light|serious|grave)$/.exec(r))) {
     if (!f) return;
     var mx = foeHp(f), cur = f.hpNow === null ? mx : Math.min(f.hpNow, mx);
@@ -53,6 +53,20 @@ for (k = 0; k < lines.length; k++) {
   var l = lines[k].replace(/−/g, "-").replace(/^[\s>*`•-]+/, "").replace(/[`*\s]+$/, "");
   if (/^foes\s*:\s*clear\.?$/i.test(l)) { if (S.foes.length) say("the foes are gone"); S.foes = []; seen = true; continue; }
   if ((m2 = /^foe\s+(.{1,40}?)\s*:\s*(.{1,40})$/i.exec(l))) { foeLine(m2[1], m2[2]); seen = true; }
+}
+// Experience: a foe that went down pays everyone on the sheet once, by its level minus theirs. Weaker nothing, equal minor 10, one above notable 30, more above major 80 and 40 per extra level, at most 400. Tune here.
+function xpFor(n) { return 50 * n * (n - 1); }
+function worth(g) { return g < 0 ? 0 : g === 0 ? 10 : g === 1 ? 30 : Math.min(400, 80 + 40 * (g - 2)); }
+for (k = 0; k < S.foes.length; k++) {
+  var fo = S.foes[k], j, mb, w;
+  if (fo.state !== "down" || fo.paid) continue;
+  fo.paid = true;
+  for (j = 0; j < S.members.length; j++) {
+    mb = S.members[j]; w = worth(fo.level - mb.level);
+    if (!w || mb.level >= 10) continue;
+    mb.xp = Math.min(1e6, mb.xp + w);
+    while (mb.level < 10 && mb.xp >= xpFor(mb.level + 1)) { mb.level++; mb.unspent += 3; say(mb.name + " reaches level " + mb.level); S.news.push(mb.name.split(" ")[0] + " reached level " + mb.level); }
+  }
 }
 if (seen) S.foesIdle = 0;
 else if (S.foes.length) {

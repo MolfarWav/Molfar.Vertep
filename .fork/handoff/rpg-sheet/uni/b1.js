@@ -14,6 +14,7 @@ function find(list, name) {
   return n === 1 ? hit : null;
 }
 var S = JSON.parse(input.sheet1), unknown = 0;
+S.news = []; // what happened in this run only: told to the next reply, never kept
 function say(t) { S.log.push(cl(t, 120)); if (S.log.length > 8) S.log.shift(); }
 function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); }
 function hpNow(m) { return m.hpNow === null ? hpMax(m) : Math.min(m.hpNow, hpMax(m)); }
@@ -94,7 +95,7 @@ function line(l) {
   } else if (verb === "xp") {
     if (!XP[arg]) return;
     x.xp += XP[arg];
-    while (x.level < 10 && x.xp >= xpFor(x.level + 1)) { x.level++; x.unspent += 3; say(x.name + " reaches level " + x.level); }
+    while (x.level < 10 && x.xp >= xpFor(x.level + 1)) { x.level++; x.unspent += 3; say(x.name + " reaches level " + x.level); S.news.push(x.name.split(" ")[0] + " reached level " + x.level); }
   }
 }
 var lines = String(input.lines || "").split("\n").slice(0, 24), i3;

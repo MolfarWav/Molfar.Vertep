@@ -27,7 +27,13 @@ if (S.members.length || S.foes.length || S.money || S.items.length) {
     ft.push(f.name + " Lv" + f.level + " " + f.archetype + " (" + (f.state !== "fighting" ? f.state : now * 4 <= mx ? "nearly beaten" : now < mx ? "wounded" : "unhurt") + ")");
   }
   for (k = 0; k < S.items.length; k++) its.push(S.items[k].name + " x" + S.items[k].n);
-  var ins = "[Sheet: " + t.join("; ") + (ft.length ? ". Foes: " + ft.join("; ") : "") + ". " + S.money + " " + S.currency + (its.length ? ", " + its.join(", ") : "") + ". Keep wounds, supplies and foes consistent with this.]";
-  out.insert = ins.length > 400 ? ins.slice(0, 340) + "... Keep it consistent.]" : ins;
+  // What the writer should know about growth: this run's level-ups once, and who has points to spend.
+  var news = Array.isArray(S.news) ? S.news : [], un = [];
+  for (k = 0; k < S.members.length; k++) if (S.members[k].unspent > 0) un.push(S.members[k].name.split(" ")[0]);
+  var tail = (news.length ? " Just now: " + news.slice(0, 3).join(", ") + "." : "") + (un.length ? " " + un.slice(0, 3).join(", ") + (un.length > 1 ? " have" : " has") + " points to spend." : "") + " Keep wounds, supplies and foes consistent with this.]";
+  var mk = function (withFoes) { return "[Sheet: " + t.join("; ") + (withFoes && ft.length ? ". Foes: " + ft.join("; ") : "") + ". " + S.money + " " + S.currency + (its.length ? ", " + its.join(", ") : "") + "." + tail; };
+  var ins = mk(true);
+  if (ins.length > 400) ins = mk(false);
+  out.insert = ins.length > 400 ? "[Sheet: " + t.join("; ").slice(0, 389 - tail.length) + "..." + tail : ins;
 }
 return out;
