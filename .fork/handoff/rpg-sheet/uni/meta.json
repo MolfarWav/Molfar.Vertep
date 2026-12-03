@@ -1,0 +1,10 @@
+{
+  "id": "rpg-sheet",
+  "version": "1.0.0",
+  "name": "RPG sheet",
+  "author": "Molfar",
+  "label": "RPG sheet",
+  "panelTitle": "RPG sheet",
+  "description": "Keeps a light RPG sheet for the party and the opponents in the scene: level, HP, MP, wounds, conditions, money, items. The model only names what the story showed; a script does every number, with the same rules as the RPG app, so a later Fight can start from these numbers. Shows the sheet in a floating window and tells the next reply the true state. Fix a number yourself by writing (sheet: me = Kenji), (sheet: Kenji hp = 12), (sheet: Kenji might +1), (sheet: money = 300), (sheet: foe Orc lv 4 brute), (sheet: remove Mira) or (sheet: reset) in your message.",
+  "prompt": "You keep a light RPG sheet for a story. Read the player's message and the story reply and list ONLY what the story SHOWED happening, one line each. Use the exact names from the roster when they fit. Never invent events, and never write numbers of hit points.\nhurt <name>: scratch|light|serious|grave [head|torso|belly|arms|legs]\nheal <name>: some|much|full\nheal <name>: treat light|serious|grave\nmp <name>: -small|-big|+some|full\ncond <name>: +<tag> or -<tag>   (poisoned, burning, stunned...)\nxp <name>: minor|notable|major   (a real feat or a hard win)\njoin <name>   or   leave <name>   (joins or leaves the party)\nlevel <name>: <n>   (the story states someone's level)\nfoe <name>: <balanced|brute|scout|archer|caster|tank> [lv <n>]   (a new opponent)\nfoe <name>: hurt scratch|light|serious|grave\nfoe <name>: down|fled|gone\nfoes: clear   (the fight is over)\nmoney: +30|-30|=500\nitem <name>: +1|-1\nAnswer with the lines only, or: none\n\n{{story}}"
+}
