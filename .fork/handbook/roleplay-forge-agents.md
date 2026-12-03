@@ -1,5 +1,5 @@
 # Forge agents: custom agents built on the Canvas and run during play
-Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
+Verified at: molfar.vertep-roleplay branch claude/rpg-sheet-agent (on a0248dd4) for the RPG sheet recipe lines; molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
 
 ## What it does
 - An agent is one Canvas file of kind `agent`, saved as `data/agents/<id>.vertep-agent.json`. Its cards are wired together on the Agents board. The file is data, not code.
@@ -84,6 +84,7 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 - A permission: `UNSUPPORTED_NEEDS`, the checker's `needs`, and the permission prompt text.
 - An error code: `docs/DATA-FORMATS.md` and the `ag.issue.<CODE>` keys read by `src/lib/agent-issues.ts`.
 - A recipe: its file in `.skills/agent-craft/references/`, then the recipe sync script.
+- The RPG sheet recipe (`recipe-rpg-sheet`, id `rpg-sheet`) carries a copy of the RPG app's rules in the Script cards (`baseHp`, injury shares, `xpFor`, `WEIGHTS`, `foeStats`): a change in `Molfar.Vertep-RPG` `src/rules/tuning.ts` or `foes.ts` needs the rules block of `b1`, `b2`, `c1`, `c2` changed too, and the expected table in `test/rp-rpg-sheet.test.ts` refreshed (entry in `docs/COUPLINGS.md`). Its readable sources and the build script are in `.fork/handoff/rpg-sheet/`; each Script card is limited to 8000 characters, which is why one job runs over five cards.
 - `expandNames`: five plugins carry a copy (see `docs/COUPLINGS.md`).
 - Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx` with its Chat picker, which filters by the mirror and reuses `src/components/canvas/chat-picker.tsx` with `allLabel`/`onAll`/`note`; `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
 
