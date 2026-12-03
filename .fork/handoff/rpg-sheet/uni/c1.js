@@ -25,7 +25,7 @@ function member(m, mode) {
   for (k = 0; k < 5; k++) st += KEY[k] + m.stats[STATS[k]] + " ";
   var head = "<b>" + esc(m.name) + "</b> " + chips(["Lv " + m.level]) + (m.name === S.me ? chips(["you"]) : "") + (m.unspent ? chips(["+" + m.unspent + " to spend"]) : "");
   if (!mode) return '<div style="' + BOX + '">' + head + chips(["HP " + hp(m) + "/" + hpMax(m)].concat(c)) + "</div>";
-  return '<div style="' + BOX + '"><div>' + head + "</div>" + row("HP", hp(m), hpMax(m), hpc) + (mode > 1 ? row("MP", mp(m), mpMax(m), "#4a86d9") + '<div style="font-size:11px;opacity:0.75">' + st + "xp " + m.xp + "</div>" : "") + (c.length ? "<div>" + chips(c) + "</div>" : "") + "</div>";
+  return '<div style="' + BOX + '"><div>' + head + "</div>" + row("HP", hp(m), hpMax(m), hpc) + (mode > 1 ? row("MP", mp(m), mpMax(m), "#4a86d9") + '<div style="font-size:11px;opacity:0.75">' + st + "xp " + m.xp + (m.level < 10 ? "/" + 50 * (m.level + 1) * m.level : "") + "</div>" : "") + (c.length ? "<div>" + chips(c) + "</div>" : "") + "</div>";
 }
 function foe(f, mode) {
   var s = f.stats || [3, 3, 3, 3, 3], mx = f.hpMax || 20, now = f.hpNow === null ? mx : Math.min(f.hpNow, mx), d = danger(f), off = f.state !== "fighting", st = "";

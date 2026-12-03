@@ -31,7 +31,7 @@ function load(s) {
   for (i = 0; i < a.length && o.foes.length < 6; i++) {
     r = a[i];
     if (!r || !cl(r.name)) continue;
-    o.foes.push({ name: cl(r.name), level: iv(r.level, 1, 10, 1), archetype: ARCH.indexOf(r.archetype) >= 0 ? r.archetype : "balanced", hpNow: opt(r.hpNow, 9999), state: ["fighting", "down", "fled", "gone"].indexOf(r.state) >= 0 ? r.state : "fighting" });
+    o.foes.push({ name: cl(r.name), level: iv(r.level, 1, 10, 1), archetype: ARCH.indexOf(r.archetype) >= 0 ? r.archetype : "balanced", hpNow: opt(r.hpNow, 9999), state: ["fighting", "down", "fled", "gone"].indexOf(r.state) >= 0 ? r.state : "fighting", paid: r.paid === true });
   }
   a = Array.isArray(d.items) ? d.items : [];
   for (i = 0; i < a.length && o.items.length < 20; i++) if (a[i] && cl(a[i].name) && iv(a[i].n, 1, 1e6, 0) > 0) o.items.push({ name: cl(a[i].name), n: iv(a[i].n, 1, 1e6, 1) });

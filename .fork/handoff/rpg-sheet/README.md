@@ -1,7 +1,7 @@
 # RPG sheet: the ready agent for a party and its foes (2026-12-03)
 
 Built at the owner's request. The recipe lives in Roleplay: `.skills/agent-craft/references/recipe-rpg-sheet.vertep-agent.json`
-(branch `claude/rpg-sheet-agent`, PR 250, version 4.179.0).
+(PR 250, version 4.179.0; experience added in PR 251, version 4.180.0, branch `claude/rpg-sheet-experience`).
 This folder keeps the readable sources of the five Script cards, because the recipe holds them as escaped JSON text.
 
 ## What it is
