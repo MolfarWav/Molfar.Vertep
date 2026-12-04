@@ -29,6 +29,12 @@ import { ImageError, type ImageAspect, endpointGenerate, endpointPromptStyle, im
 import { acceptsServiceTier, blockFor, blockValues, mergeParams, readModelParams, type AppliedParams } from "./model-params.js";
 import { isClaudeModel, longCacheSupported, readCacheModes, writeCacheMode, type CacheMode } from "./model-cache.js";
 import { CacheKeepalive, type KeepaliveStatus } from "./cache-keepalive.js";
+import { FileModelsStore } from "./model-list-store.js";
+
+/** A connection's model list that failed is asked for again after this long, when a caller needs a model it does not hold. */
+const LIST_RETRY_MS = 30_000;
+/** The longest a call that names a missing model waits for the lists to load. */
+const LIST_WAIT_MS = 20_000;
 
 /** The modify running on each auth.json, so the next one waits for it. */
 const authFileQueue = new Map<string, Promise<void>>();
@@ -504,7 +510,8 @@ export class UserModelService {
   ) {
     migrateRenamedProviders(paths);
     const credentials = new FileCredentialStore(paths.auth);
-    const models = createModels({ credentials });
+    // the last good list of every "auto" connection survives a restart: a start with no network still has its models
+    const models = createModels({ credentials, modelsStore: new FileModelsStore(path.join(path.dirname(paths.auth), "model-lists.json")) });
     // ids a provider serves that the bundled catalog does not know yet come
     // from its live /models (src/providers/live-catalog.ts)
     for (const provider of builtinProviders()) models.setProvider(withLiveCatalog(provider));
@@ -566,9 +573,13 @@ export class UserModelService {
    *  local server can swap models under the same name, so answers expire. */
   private detectedFormats = new Map<string, { id: string | null; source: PromptFormatSource; at: number }>();
 
-  /** Dynamic catalogs (connections / providers.json "auto") need one refresh
-   *  per service lifetime; getAvailable alone returns only the last snapshot. */
+  /** Dynamic catalogs (connections / providers.json "auto") are asked for their model list once, and again
+   *  after a failed ask (see ensureRefreshed); getAvailable alone returns only the last snapshot. */
   private refreshOnce: Promise<void> | null = null;
+  /** The connections whose list failed at the last refresh, with why; empty after a clean one. */
+  private listErrors = new Map<string, string>();
+  private listFailedAt = 0;
+  private refreshing = false;
 
   /** Per-user context-window overrides (model-overrides.json, keyed by
    *  "<provider>/<model>"): the value attached to the model wins over the
@@ -745,21 +756,48 @@ export class UserModelService {
   }
 
 
-  private ensureRefreshed(): Promise<void> {
-    if (!this.refreshOnce) {
+  /**
+   * The model lists of the "auto" connections, asked once and shared by every caller. A list that failed (a timeout, no network at
+   * start, a moved endpoint) is asked again by the next caller that passes `retryFailed`, at most once in LIST_RETRY_MS: before, one
+   * failed ask at start left the connection without models until the engine was restarted, and every call named a key that was fine.
+   */
+  private ensureRefreshed(retryFailed = false): Promise<void> {
+    const again = retryFailed && !!this.refreshOnce && !this.refreshing && this.listErrors.size > 0 && Date.now() - this.listFailedAt >= LIST_RETRY_MS;
+    if (!this.refreshOnce || again) {
+      this.refreshing = true;
       this.refreshOnce = (this.models as unknown as { refresh: () => Promise<unknown> })
         .refresh()
         .then((r) => {
           // a dynamic catalog that fails (a connection's /models refused,
-          // timed out or moved) lists nothing; say which and why
+          // timed out or moved) lists nothing new; say which and why
           const errors = (r as { errors?: ReadonlyMap<string, Error> } | undefined)?.errors;
-          for (const [id, e] of errors ?? []) log.warn(`[models] ${id}: model list failed: ${e.message}`);
+          this.listErrors = new Map([...(errors ?? [])].map(([id, e]) => [id, e.message]));
+          this.listFailedAt = this.listErrors.size ? Date.now() : 0;
+          for (const [id, why] of this.listErrors) log.warn(`[models] ${id}: model list failed: ${why}`);
         })
         .catch((e) => {
+          this.listErrors = new Map([["*", (e as Error).message]]);
+          this.listFailedAt = Date.now();
           log.warn(`[models] catalog refresh failed: ${(e as Error).message}`);
+        })
+        .finally(() => {
+          this.refreshing = false;
         });
     }
     return this.refreshOnce;
+  }
+
+  /** Why a model the caller named is not in the lists: the list of its connection did not load (and is asked again), or it is not there. */
+  private notAvailable(pattern: string): ModelNotConfiguredError {
+    const provider = pattern.includes("/") ? pattern.slice(0, pattern.indexOf("/")) : "";
+    const why = (provider && this.listErrors.get(provider)) || this.listErrors.get("*") || (provider ? "" : [...this.listErrors.values()][0]) || "";
+    if (why) {
+      return new ModelNotConfiguredError(
+        `The model "${pattern}" is not available: the model list of its connection could not be loaded (${why}). ` +
+          `It is asked for again on the next call; check the network and the endpoint.`,
+      );
+    }
+    return new ModelNotConfiguredError(`The model "${pattern}" is not available: its connection is missing, offline, or has no usable key.`);
   }
 
   /** Name of the connection that last answered an embed call (for the
@@ -1001,7 +1039,8 @@ export class UserModelService {
   }
 
   async available(): Promise<ModelInfo[]> {
-    await this.ensureRefreshed();
+    // opening a picker asks a failed list again (at most once in LIST_RETRY_MS)
+    await this.ensureRefreshed(true);
     const overrides = this.contextOverrides();
     const pricing = this.pricingOverrides();
     const cacheModes = readCacheModes(this.paths.root);
@@ -1038,20 +1077,35 @@ export class UserModelService {
   }
 
   private async resolveModel(pattern: string | null | undefined): Promise<Model<Api>> {
-    const available = await this.models.getAvailable();
+    const isNamed = (m: Model<Api>) => `${m.provider}/${m.id}` === pattern || m.id === pattern;
+    let available = await this.models.getAvailable();
+    // a model the lists do not hold yet: the lists may not have been asked for (a plugin call right after start, before anyone opened a
+    // model picker) or the last ask failed. Ask now, then look again; a model that is there is never made to wait.
+    if (pattern ? !available.some(isNamed) : available.length === 0) {
+      // never longer than LIST_WAIT_MS: a list that hangs must not hold every call that names a model it does not have
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const limit = new Promise<void>((done) => { timer = setTimeout(done, LIST_WAIT_MS); });
+      await Promise.race([this.ensureRefreshed(true), limit]);
+      clearTimeout(timer);
+      available = await this.models.getAvailable();
+    }
     if (available.length === 0) {
+      const why = [...this.listErrors.values()][0];
+      // a named model: the same words as when only that model is missing, so the cause (a list that did not load) is in it
+      if (pattern && why) throw this.notAvailable(pattern);
       throw new ModelNotConfiguredError(
-        `No model providers configured for user "${this.username}". ` +
-          `Place a pi-ai auth.json in ${this.paths.auth} (API key or OAuth credential) and restart.`,
+        why
+          ? `No models are available: the model lists could not be loaded (${why}). They are asked for again on the next call; check the network and the endpoints.`
+          : `No model providers configured for user "${this.username}". ` + `Place a pi-ai auth.json in ${this.paths.auth} (API key or OAuth credential) and restart.`,
       );
     }
     if (pattern) {
-      const found = available.find((m) => `${m.provider}/${m.id}` === pattern || m.id === pattern);
+      const found = available.find(isNamed);
       if (found) return this.withOverride(found);
       // a model the caller named is never swapped for another: a chat pinned
       // to a local stack would otherwise go to a cloud provider (and bill it)
       // the moment its connection went offline or lost its key
-      throw new ModelNotConfiguredError(`The model "${pattern}" is not available: its connection is missing, offline, or has no usable key.`);
+      throw this.notAvailable(pattern);
     }
     // user-level default from settings.json (agent-editable, per-user)
     try {
