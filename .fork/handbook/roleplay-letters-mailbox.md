@@ -1,6 +1,6 @@
 # Letters and the mailbox: how a character writes to the user outside a chat
 
-Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters (#449 M3) at molfar.vertep-roleplay branch claude/rumours-449
+Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters (#449 M3) at molfar.vertep-roleplay branch claude/rumours-449; the reader, read letters and Reply (Owners, Data, Flow, Traps, Tests) at molfar.vertep-roleplay branch claude/world-import-letter-reader
 
 ## What it does
 - A card the user has not played for a while can write one short in-character note. The app picks who is due and asks; the plugin enforces the switch and the limits, and makes the one model call.
@@ -15,7 +15,10 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters
 - `roleplay:` `plugins/letters/plugin.js`, `dismissRoute`: deletes letter files, keeps the cooldown.
 - `roleplay:` `src/lib/letters-core.ts`, `candidatesFor`: who is due, idle chats first.
 - `roleplay:` `src/lib/letters.ts`, `runLettersPass`: the client pass that asks the plugin.
-- `roleplay:` `src/components/shell/inbox.tsx`, `useInboxRows`, `openLetter`: letter rows; opening one dismisses it.
+- `roleplay:` `src/components/shell/inbox.tsx`, `useInboxRows`, `openRow`: letter rows; a letter opens in the reader (a read one is grey and marked Read).
+- `roleplay:` `src/components/letters/letter-reader.tsx`, `LetterReader`, `reply`: the reader (mounted once in `app-shell.tsx`): the whole text, Reply, Dismiss, Stop letters, Open the Soul tab.
+- `roleplay:` `src/lib/letters.ts`, `markLettersRead`, `useLetterReader`, `openLetterReader`: opening marks the letter read (`POST /letters/read`); `plugins/letters/plugin.js` `readRoute` sets `readAt` once.
+- `roleplay:` `src/lib/letter-quote.ts`, `quoteOf`, `holdQuote`, `takeQuote`: Reply's quote; for a new chat it waits (10 minutes) until `startChatWith` in `src/lib/store.ts` makes the chat, then goes in as a composer fill of kind `letter`.
 - `roleplay:` `src/components/shell/needs-you-badge.tsx`, `NeedsYouBadge`: the count pill, red for failures.
 - `roleplay:` `plugins/letters/plugin.js`, `newsItem`, `buildLetterRequest`: a `meanwhile` letter (#449 M3) about an off-screen event or a rumour the card carries, read from Meanwhile's file (read only); `src/lib/letters-core.ts` `newsOf`: the client's read of `GET /meanwhile/news`.
 - `roleplay:` `src/components/letters/letters-dialog.tsx`, `LettersDialog`: settings and the failure notice.
@@ -25,7 +28,7 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters
 
 ## Data
 - `letters/config.json` (plugin data root): only fields that differ from the defaults.
-- `letters/inbox/<id>.json`: one unread letter `{v, id, characterId, chatId?, why, text, at, model}`.
+- `letters/inbox/<id>.json`: one letter `{v, id, characterId, chatId?, why, text, at, model, readAt?}`; `readAt` = opened in the reader. It stays until dismissed.
 - `letters/cards/<characterId>.json`: `{v, lastAt, lastWhy, soulAskedAt, muted}`.
 - `letters/day.json`: `{day, n}`, letters written on the UTC day.
 - Browser localStorage: `rp.letters.fails` (the failure streak), `rp.letters.noask` (cards skipped for a day, or 14 days for has-Soul), `rp.letters.offer` ("Not now").
@@ -43,7 +46,7 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters
 1. A day passes and the app's pass runs. `runLettersPass` reads `GET /letters` and builds the candidate list with `candidatesFor`.
 2. For each candidate, the client posts `/letters/write`. The plugin checks the limits. A card refusal sets a skip for that card (24 hours, or 14 days for has-Soul); `off`, `daily`, `no-model` or `error` stops the pass.
 3. On success the plugin writes the letter file, sets the card's `lastAt`, and adds one to today's count. The client clears the streak and shows a toast with an Open action.
-4. The user opens the inbox. A letter row shows its text. Opening it dismisses it and goes to the old chat, a new chat with the card, or the card's Soul tab. The mute button calls `muteCard`, which also deletes that card's unread letters.
+4. The user opens the inbox. A letter row shows its text. Opening it shows the reader and marks it read: off the badge count (`inboxRows`), still listed, unread ones first. Reply dismisses it and puts the letter as a `> ` quote into the message box of the old chat, or of a new chat with the card (`holdQuote`); nothing is sent. A `nosoul` letter also offers the Soul tab. The mute button calls `muteCard`, which also deletes that card's unread letters.
 5. Dismissing calls `POST /letters/dismiss`. It deletes the files and leaves the cooldown in place.
 6. Three passes fail. A pass that asked a card and got `error`, `no-model` or `bad-reply` adds one to the streak. At `FAIL_AFTER` (3) the streak shows as a red failure row and in the Letters dialog (`letters-failing`). A letter, a new model, or switching letters off clears it. A pass that asked nobody, or was refused only for card reasons, leaves it as it was.
 
@@ -54,7 +57,7 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters
 - Nothing may write into a chat.
 
 ## If you change X, also touch Y
-- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; `openLetter` in `src/components/shell/inbox.tsx`. Then the tests below.
+- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; the reader's buttons and the `letters.reader.why.<why>` string in `src/components/letters/letter-reader.tsx`. Then the tests below.
 - Changing a default limit: `DEFAULT_CONFIG` in `plugins/letters/plugin.js` and `DEFAULT_LETTERS_CONFIG` in `src/lib/letters-core.ts` both hold the same values. Change both, and the ranges in `cleanConfig`.
 - Changing the streak: `FAIL_AFTER` and `MODEL_FAILURES` in `src/lib/letters-core.ts`; the streak tests.
 - Changing the helper names: the `expandNames` copies (`plugins/letters` is one of five) listed in `docs/COUPLINGS.md`.
@@ -65,13 +68,14 @@ Verified at: molfar.vertep-roleplay 91eec33, molfar.vertep 8310b23; news letters
 - The failure streak lives in the browser's localStorage, not on the server. Another browser does not see it.
 - The day cap counts only letters that were written, on the UTC day. A failed pass does not use up the cap.
 - The plugin's Soul check (`hasSouls`, the card file) and the client's (`soulsOf`) can disagree. The plugin decides.
-- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter also dismisses it.
+- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter does not dismiss it; Reply and the Soul tab do.
+- A read letter does not count as `waiting` in `limitReason` (`writeRoute` counts only letters without `readAt`): the card may write again after its cooldown while the read one is still listed.
 - `{{user}}` stays raw in unplayed and nosoul letters on purpose (`docs/COUPLINGS.md`).
 - `docs/COUPLINGS.md` has no Letters section. Letters appear only under "Names in helper requests".
 
 ## Tests that guard it
 - `roleplay:` `test/rp-letters-plugin.test.ts` (config, limits, write route, dismiss, helpers)
-- `roleplay:` `test/rp-letters-core.test.ts` (candidates, `lettersOf`, inbox rows, offer card, failure streak)
+- `roleplay:` `test/rp-letters-core.test.ts` (candidates, `lettersOf`, inbox rows, read letters, the quote, offer card, failure streak)
 - `roleplay:` `test/rp-helper-names.test.ts` (the letter request carries the card name)
 - `engine:` `test/mailbox.test.ts` (store, Later and Skip, accept, routes, skills)
 
