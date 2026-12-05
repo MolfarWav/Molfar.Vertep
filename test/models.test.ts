@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fauxProvider, fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
-import { UserModelService, reasoningOffRefusal } from "../src/models.js";
+import { UserModelService, effectiveReasoningLevel, reasoningOffRefusal, starvedRetryLimit } from "../src/models.js";
 import { defaultInstanceConfig } from "../src/config.js";
 import { bootstrapUserDir, userPaths } from "../src/paths.js";
 import { loadCustomProviders, buildProvider } from "../src/providers/custom.js";
@@ -558,6 +558,60 @@ describe("reasoningOffRefusal", () => {
   it("ignores other errors, also about an unsupported level other than none", () => {
     expect(reasoningOffRefusal("429: rate limit")).toBeNull();
     expect(reasoningOffRefusal('Invalid value for reasoning.effort: "xhigh". Supported values are: low, medium')).toBeNull();
+  });
+});
+
+// #588: a model that cannot switch thinking off, and a reply whose limit went to thinking
+describe("thinking that cannot be switched off", () => {
+  const MANDATORY = { off: null, minimal: null, low: "low", medium: "medium", high: "high", xhigh: null, max: null };
+  const model = (over: Record<string, unknown> = {}) => ({ id: "m", reasoning: true, maxTokens: 65536, ...over }) as never;
+
+  it("sends the lowest accepted level when the caller asks for none", () => {
+    expect(effectiveReasoningLevel(model({ thinkingLevelMap: MANDATORY }), undefined)).toBe("low");
+    expect(effectiveReasoningLevel(model({ thinkingLevelMap: MANDATORY }), "off")).toBe("low");
+    expect(effectiveReasoningLevel(model({ thinkingLevelMap: { ...MANDATORY, minimal: "minimal" } }), "off")).toBe("minimal");
+  });
+
+  it("leaves a named level, a model that can switch off, and a model that does not think alone", () => {
+    expect(effectiveReasoningLevel(model({ thinkingLevelMap: MANDATORY }), "high")).toBe("high");
+    expect(effectiveReasoningLevel(model({ thinkingLevelMap: { off: "none" } }), "off")).toBe("off");
+    expect(effectiveReasoningLevel(model(), undefined)).toBeUndefined();
+    expect(effectiveReasoningLevel(model({ reasoning: false, thinkingLevelMap: MANDATORY }), undefined)).toBeUndefined();
+  });
+
+  it("a request with no level reaches such a model at its lowest level", async () => {
+    const svc = makeService();
+    const handle = fauxProvider({ models: [{ id: "faux-thinks", reasoning: true }] });
+    for (const m of handle.provider.getModels()) (m as { thinkingLevelMap?: unknown }).thinkingLevelMap = MANDATORY;
+    let sent: unknown = "unset";
+    handle.setResponses([(_ctx, options) => {
+      sent = options?.reasoning;
+      return fauxAssistantMessage("OK");
+    }]);
+    svc.models.setProvider(handle.provider);
+    await svc.generate({ model: "faux/faux-thinks", messages: [{ role: "user", content: "hi" }] });
+    expect(sent).toBe("low");
+  }, 20_000);
+
+  const usage = (output: number, reasoning: number) => ({ input: 100, output, reasoning, cacheRead: 0, cacheWrite: 0, costTotal: 0, priced: false });
+
+  it("asks again with three times the room when thinking filled the limit (the #588 reply: 1996 of 2000, 1916 thinking)", () => {
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "x", usage: usage(1996, 1916) }, { streamed: false })).toBe(6000);
+    // never above the model's own ceiling, and nothing when the ceiling leaves no more room
+    expect(starvedRetryLimit({ maxTokens: 4096 }, 2000, { model: "x", usage: usage(1996, 1916) }, { streamed: false })).toBe(4096);
+    expect(starvedRetryLimit({ maxTokens: 2000 }, 2000, { model: "x", usage: usage(1996, 1916) }, { streamed: false })).toBeNull();
+  });
+
+  it("does not retry a full answer, a streamed reply, a reply that ran tools, or a call with no limit", () => {
+    // the limit was reached by the answer itself, not by thinking
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "x", usage: usage(1996, 200) }, { streamed: false })).toBeNull();
+    // thinking was long but the answer fit
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "x", usage: usage(1500, 1200) }, { streamed: false })).toBeNull();
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "x", usage: usage(1996, 1916) }, { streamed: true })).toBeNull();
+    const tools = [{ name: "roll", args: {}, resultText: "4", isError: false }];
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "x", usage: usage(1996, 1916), toolTrace: tools }, { streamed: false })).toBeNull();
+    expect(starvedRetryLimit({ maxTokens: 65536 }, undefined, { model: "x", usage: usage(1996, 1916) }, { streamed: false })).toBeNull();
+    expect(starvedRetryLimit({ maxTokens: 65536 }, 2000, { model: "error", usage: usage(1996, 1916) }, { streamed: false })).toBeNull();
   });
 });
 

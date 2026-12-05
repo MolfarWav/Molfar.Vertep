@@ -457,6 +457,39 @@ export function reasoningOffRefusal(message: string): { levels: GenerateRequest[
   return { levels: REASONING_LEVELS.filter((l) => named.includes(l)) };
 }
 
+/** The thinking level a request goes out with. A model whose catalog entry says thinking cannot be
+ *  switched off (pi maps its "off" to null) gets no reasoning field at all when the caller asks for
+ *  none, and the provider then thinks at its own default: Gemini 3.8 Flash on OpenRouter thinks at
+ *  "medium" and spent 1916 of a plugin's 2000 tokens before the answer (#588). Such a model gets its
+ *  lowest accepted level instead, which is the closest thing to off it has. */
+export function effectiveReasoningLevel(model: Model<Api>, level: string | undefined): string | undefined {
+  if (level && level !== "off") return level;
+  if (!model.reasoning) return level;
+  const levels = getSupportedThinkingLevels(model);
+  if (levels.includes("off")) return level;
+  return levels[0] ?? level;
+}
+
+/** The larger output limit for one more try when a reply came back starved by thinking: the model
+ *  filled the limit and most of it was thinking, so the answer was cut or empty (#549, #556, #588).
+ *  Only for a call that streams nothing and ran no tools, so a retry cannot show or do anything twice.
+ *  Three times the limit, as the World DM's retry does, never above the model's own output ceiling. */
+export function starvedRetryLimit(
+  model: Pick<Model<Api>, "maxTokens">,
+  maxTokens: number | undefined,
+  res: Pick<GenerateResult, "usage" | "toolTrace" | "model">,
+  opts: { streamed: boolean },
+): number | null {
+  if (opts.streamed || !maxTokens || maxTokens <= 0 || res.model === "error") return null;
+  if (res.toolTrace?.length) return null;
+  const output = res.usage?.output ?? 0;
+  const thinking = res.usage?.reasoning ?? 0;
+  if (output < maxTokens * 0.9 || thinking < maxTokens * 0.5) return null;
+  const ceiling = model.maxTokens > 0 ? model.maxTokens : Number.POSITIVE_INFINITY;
+  const room = Math.min(maxTokens * 3, ceiling);
+  return room > maxTokens ? room : null;
+}
+
 /** Split raw inline thinking (e.g. "<think>…</think>") out of a reply. Handles
  *  tags anywhere in the text and an unclosed tag (stream cut mid-think). */
 function splitThinkingTags(text: string, open: string, close: string): { reasoning: string; text: string } {
@@ -1427,7 +1460,25 @@ export class UserModelService {
     // keep-alive holds the last reply's request per chat; a new reply for the chat takes over from it
     const warmKey = req.paramsKey === "reply" && req.sessionId ? `${req.sessionId}|${model.provider}/${model.id}` : null;
     if (warmKey) this.keepalive.pause(warmKey);
-    const res = await this.generateResolved(model, req, onDelta, onThinking);
+    let res = await this.generateResolved(model, req, onDelta, onThinking);
+    const room = req.signal?.aborted ? null : starvedRetryLimit(model, req.presetParams?.max_tokens, res, { streamed: !!onDelta });
+    if (room) {
+      log.warn(`[models] ${model.provider}/${model.id}: thinking took ${res.usage.reasoning} of ${req.presetParams?.max_tokens} output tokens, asking again with ${room}`);
+      const first = res.usage;
+      res = await this.generateResolved(model, { ...req, presetParams: { ...req.presetParams, max_tokens: room } }, onDelta, onThinking);
+      // both calls are billed: the usage says so
+      const u = res.usage;
+      res.usage = {
+        ...u,
+        input: u.input + first.input,
+        output: u.output + first.output,
+        reasoning: (u.reasoning ?? 0) + (first.reasoning ?? 0),
+        cacheRead: u.cacheRead + first.cacheRead,
+        cacheWrite: u.cacheWrite + first.cacheWrite,
+        costTotal: u.costTotal + first.costTotal,
+        priced: u.priced && first.priced,
+      };
+    }
     if (warmKey) this.holdForKeepalive(warmKey, model, req, res);
     if (applied.block) {
       res.requestParams = {
@@ -1577,7 +1628,8 @@ export class UserModelService {
     const toolTrace: GenerateResult["toolTrace"] = [];
     // legacy presets write the short level "med"; pi-ai clamps unknown levels
     // to OFF (silently disabling thinking) — normalize to "medium"
-    const reasoningLevel = req.reasoning === "med" ? "medium" : req.reasoning === "min" ? "minimal" : req.reasoning;
+    const named = req.reasoning === "med" ? "medium" : req.reasoning === "min" ? "minimal" : req.reasoning;
+    const reasoningLevel = effectiveReasoningLevel(model, named) as typeof named;
     const MAX_TOOL_ROUNDS = 8;
 
     // Structured output: forced-tool pattern (pi-ai has no first-class
