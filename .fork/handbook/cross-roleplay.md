@@ -123,7 +123,7 @@ Traps:
 ## From `roleplay-letters-mailbox.md`
 
 Change X, touch Y:
-- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; `openLetter` in `src/components/shell/inbox.tsx`. Then the tests below.
+- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; the reader in `src/components/letters/letter-reader.tsx`. Then the tests below.
 - Changing a default limit: `DEFAULT_CONFIG` in `plugins/letters/plugin.js` and `DEFAULT_LETTERS_CONFIG` in `src/lib/letters-core.ts` both hold the same values. Change both, and the ranges in `cleanConfig`.
 - Changing the streak: `FAIL_AFTER` and `MODEL_FAILURES` in `src/lib/letters-core.ts`; the streak tests.
 - Changing the helper names: the `expandNames` copies (`plugins/letters` is one of five) listed in `docs/COUPLINGS.md`.
@@ -134,7 +134,7 @@ Traps:
 - The failure streak lives in the browser's localStorage, not on the server. Another browser does not see it.
 - The day cap counts only letters that were written, on the UTC day. A failed pass does not use up the cap.
 - The plugin's Soul check (`hasSouls`, the card file) and the client's (`soulsOf`) can disagree. The plugin decides.
-- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter also dismisses it.
+- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter only marks it read (`readAt`); Reply dismisses it.
 - `{{user}}` stays raw in unplayed and nosoul letters on purpose (`docs/COUPLINGS.md`).
 - `docs/COUPLINGS.md` has no Letters section. Letters appear only under "Names in helper requests".
 
