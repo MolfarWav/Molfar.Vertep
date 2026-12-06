@@ -1,6 +1,6 @@
 # Install, update and release: the engine, the apps, the Store
 
-Verified at: molfar.vertep 9b8c1fc (sections: Traps); the rest at 2c6d4d0
+Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0
 
 ## What it does
 - A downloaded engine program replaces itself from its release archive. A source checkout runs `Molfar-Vertep.bat`, which checks out the newest release tag, or the newest work branch with `dev`.
@@ -104,7 +104,7 @@ Addons: Roleplay and Social bump their own version, CHANGELOG and merge in their
 
 ## Tests that guard it
 - Engine: `test/self-update.test.ts`, `test/rollback.test.ts`, `test/update-housekeeping.test.ts`.
-- Apps and Store: `test/app-update.test.ts`, `test/app-git.test.ts`, `test/app-store.test.ts`, `test/app-restore.test.ts`, `test/app-contract-on-demand.test.ts`.
+- Apps and Store: `test/app-update.test.ts`, `test/app-git.test.ts`, `test/app-store.test.ts`, `test/app-restore.test.ts`.
 - Distribution: `test/distribution.test.ts`.
 
 These files were checked for existence only; their contents were not read.

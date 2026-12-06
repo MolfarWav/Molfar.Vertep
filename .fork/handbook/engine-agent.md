@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174)
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -38,9 +38,9 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 4. `create` builds the system prompt once, with `systemPromptFor` or `compactPromptFor`, then the memory and project sections.
 5. `runNow` appends any "@path" file contents to the prompt. The stored message keeps only what the user typed.
 6. Before each model call, `transformContext` drops old system messages, folds results, trims to budget, adds the batching reminder and sends the visible tools. If it throws, the untrimmed history goes out.
-7. `beforeToolCall` runs `newAppRefusal`, then `planGate` (only when cost checks are on), then the app-contract hold, then an automatic checkpoint before the first change to an app.
+7. `beforeToolCall` runs `newAppRefusal`, then `planGate` (only when cost checks are on), then an automatic checkpoint before the first change to an app.
 8. A file write checks `agentWriteDenied`, then the protected-path question, then writes and commits to git.
-9. `afterToolCall` unlocks tool groups on a mapped `skill_load`. On the first result that touches an app, it adds the project memory and, with `appContractOnDemand`, the app contract.
+9. `afterToolCall` unlocks tool groups on a mapped `skill_load`. On the first result that touches an app, it adds the project memory. The active app's `AGENTS.md` and `data/README.md` are always in the system prompt (`instructionDocs`): the switch that moved them to the first touch (`appContractOnDemand`, 1.7.3) was removed after real runs showed more steps and worse rule-following (#174).
 10. `runNow` retries dropped calls (`TRANSIENT_DELAYS_MS`), retries an overflow once with a deep trim, and asks again for a malformed tool call.
 11. `runCheckpoints` lists changed apps, `persistRun` writes the record, and `suggestMemoryAfter` may queue memory suggestions.
 12. `POST /v1/agent` auto-compacts when the run's final usage reaches 80 percent of the window (a literal 0.8).

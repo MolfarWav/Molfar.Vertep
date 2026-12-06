@@ -67,6 +67,28 @@ cd $W && bun forge/forge-check.mjs            # 10 checks, exit code 1 on a fail
 - What the 10 checks prove: Daylight theme on the app, installing by file with Allow, a run through the model, hostile text in an `html` widget (escaped, `sandbox=""`, CSP `default-src 'none'`, no request to the hostile host, no script ran), an update that asks for a new permission (waits for Allow, no model call before it), drafts (four recipes pass, a broken one is marked), the Forge editor/Try/sets pages, a contrast sweep (nothing under 2.2:1), no console errors, 390 px wide (no sideways scroll). What they cannot prove: how a real model behaves; see `.fork/handoff/forge-checks/MANUAL.md`.
 - Traps: the shell's tours ("Your apps", "Tabs", "What's new") and the app's tour sit over the page and block clicks (`skipTours`); the shell page does not see inside the app frame (`page.getByRole` never finds app buttons); on a phone the app opens by a tap on its row (no Launch button); the engine logs "Unrecognized Content-Security-Policy directive 'webrtc'" in the browser console (harmless, filtered).
 
+## A real model (issues #141, #174)
+What a fake model cannot prove (does a model follow the app's contract, does a small model answer an agent's JSON) needs a
+real one. start.sh takes it from the environment; without these variables nothing changes.
+```bash
+REAL_MODEL=deepseek/deepseek-v4.1-flash ROLEPLAY=<Roleplay checkout> .claude/skills/browser-check/start.sh $W
+```
+- `REAL_MODEL` turns it on; `REAL_BASE_URL` defaults to the NanoGPT subscription endpoint; `REAL_KEY` defaults to
+  `NANOGPT_API_KEY` from the environment or the ask-model `keys.env` (this repo's copy, then `~/.claude/skills/ask-model/`).
+  The key goes to the engine on stdin: never put it in a file under the repo, a log or an issue. `REAL_CONTEXT` (128000).
+- The real model is then the only shown one, `MODEL_REF` points at it and `MOCK_MODEL_REF` keeps the mock's (the mock still
+  answers embeddings). `ROLEPLAY=` runs `install-roleplay.sh` and makes Roleplay the active app, so its contract is there.
+- `contract-bench.mjs` (#174): seven Molfar tasks (the five of #101 plus a change that belongs in `data/` and an edit to a
+  protected path), on a FRESH engine: `cd $W && LABEL=before bun contract-bench.mjs`; to compare a change, restart on the
+  other build and run `LABEL=after`. It writes `$W/bench-<label>.json`: steps, the run's token split, writes in `src/` and
+  `data/`, cards. `ONLY=1-read,C1-data` runs a few. Open tasks vary a lot between runs: repeat the telling ones (it took
+  three runs each to settle #174). The shell task needs the bash sandbox, which did not attach in headless Chrome.
+- `forge/real-check.mjs` (#141, MANUAL items 2 and 4): Tension meter and Scene recap installed through the file input,
+  ten replies with run status and times per agent, then the hostile echo-board prompt. `startChat(page, app, { model })` picks
+  the real model in the chat.
+- Run these one after another, never two engines with real runs at once, and check the machine's load first: heavy parallel
+  runs have broken a running engine on the same machine.
+
 ## Traps
 - `/v1/models` without `?all=1` lists only shown models; start.sh writes `models-shown.json` so the mock is the only one.
 - The agent page theme comes from `localStorage["molfar-theme"]`, not the OS.
