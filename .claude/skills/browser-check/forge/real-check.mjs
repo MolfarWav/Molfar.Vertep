@@ -12,6 +12,8 @@ import { DATA, WORK, MODEL_REF, ENGINE_URL } from "../pw.mjs"
 import { openRp, setAppTheme, startChat, openAgentSheet, uploadAgent, allowAgent, closeSheet, addAgentToChat, skipTours, close } from "../roleplay.mjs"
 
 const MODEL = MODEL_REF.slice(MODEL_REF.indexOf("/") + 1)
+// the chat's model list shows the last part of the id ("deepseek-v4.1-flash")
+const MODEL_LABEL = MODEL.split("/").pop()
 const OUT = `${WORK}/real-shots`
 fs.mkdirSync(OUT, { recursive: true })
 const APP = `${DATA}/apps/roleplay`
@@ -68,7 +70,7 @@ const { page, app } = await openRp({ theme: "light" })
 page.on("dialog", (d) => { dialogs.push(d.message()); d.dismiss().catch(() => {}) })
 page.on("request", (r) => { const u = r.url(); if (!u.startsWith(ENGINE_URL) && !u.startsWith("data:") && !u.startsWith("blob:") && !u.startsWith("about:")) offHost.push(u) })
 await setAppTheme(page, app, "Daylight")
-await startChat(page, app, { model: MODEL })
+await startChat(page, app, { model: MODEL_LABEL })
 const chat = newestChat()
 console.log(`chat ${chat}, model ${MODEL}`)
 
@@ -192,10 +194,11 @@ const poll = (async () => {
   }
 })()
 const t0 = Date.now()
+// timeout: false: Bun's fetch gives up after 5 minutes, and a Molfar run can take longer
 const craft = await fetch(`${ENGINE_URL}/v1/agent`, {
-  method: "POST", headers: H,
+  method: "POST", headers: H, timeout: false,
   body: JSON.stringify({ sessionId, model: MODEL_REF, message: "Make an agent for a chat: a panel that shows the current mood as text and a small html widget with a coloured box. Use the agent-craft skill." }),
-}).then((r) => r.json())
+}).then((r) => r.json()).catch((e) => ({ error: String(e?.message ?? e) }))
 running = false
 await poll
 const made = (fs.existsSync(drafts) ? fs.readdirSync(drafts) : []).filter((f) => !draftsBefore.has(f) && f.endsWith(".vertep-agent.json"))
