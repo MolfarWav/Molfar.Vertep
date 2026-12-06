@@ -10,12 +10,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## Where things stand (2026-12-06, read from GitHub and the manifests)
-- Engine: last tag v1.22.0; "Unreleased" in the CHANGELOG holds the model-list fix (PR 585). Roleplay: 4.182.0 released 2026-12-06 (the batch section below); 4.181.0 released 2026-12-06 (Roleplay PR 256, merge `a478656a`: PR 254 Relations with World people, PR 255 a world by hand, the letter reader, the bench reading the cards; guide translations of the four pages refreshed). Social: 0.23.0. No open pull requests in the three repositories.
+- Engine: last tag v1.22.0; "Unreleased" in the CHANGELOG holds the model-list fix (PR 585). Roleplay: 4.183.0 released 2026-12-06 (Try tab replay, #211, section below); 4.182.0 released 2026-12-06 (the batch section below); 4.181.0 released 2026-12-06 (Roleplay PR 256, merge `a478656a`: PR 254 Relations with World people, PR 255 a world by hand, the letter reader, the bench reading the cards; guide translations of the four pages refreshed). Social: 0.23.0. No open pull requests in the three repositories.
 - The queue is GitHub (`gh issue list --state open`); `.fork/handoff/START.md` has the owner's order where one is written (parts of it are older than this file: check an item against the sections below and the CHANGELOG).
 - Next pieces that follow from the last sections: a pair with a World person reaching the reply prompt, lorebook-only names in Relations, the sensor-model bench (#576), and a model that spends the whole token budget on thinking (example found and fixed in #588, section below).
 
 
-## 2026-12-06: #189 closed, #211 replay from a run log (Roleplay 4.183.0 PREPARED, PR on branch `claude/forge-replay-211`, not merged)
+## 2026-12-06: #189 closed, #211 replay from a run log (RELEASED in Roleplay 4.183.0: PR 260, merge `76761891`; engine PR 594)
 - #189 (persona Journal) closed as not planned by the owner.
 - #211 second half: the run log keeps `answers` (model text by card id, cut at 6000, `answersCut`; `loggedAnswers` in `commitRun`, failed runs too); Try tab "Answers from a past run" after "Fill from this chat" (`try-chat.tsx`, `useDry().fromLog`, `replayable`), badge "from the log", no model call. The issue's plan said a route change was needed: it was not, `r.answers` already had the `replies` shape `POST /agents/dry` takes.
 - Roleplay 4.183.0 prepared in the PR: manifest, `APP_VERSION`, CHANGELOG, tip `new.forge-replay`, guide `agents` page with 13 translations (cheap model, ru made formal by hand, uk by hand), DATA-FORMATS. Help article `kb.forge-basics` left as it is: it does not describe "A real chat" and is at its 1500-character limit.
