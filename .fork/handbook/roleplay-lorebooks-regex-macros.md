@@ -1,5 +1,5 @@
 # Lorebooks, regex scripts and macros
-Verified at: molfar.vertep-roleplay c54eca7e (the Macros section, nested reader, #516); molfar.vertep-roleplay 4.147.0 (the Regex scripts storage line); earlier: molfar.vertep-roleplay 611d00a (the flags and cap lines); the rest at: molfar.vertep-roleplay efead2b (sections: Owners, Lorebook entry, The scan, secret entries); Owners, Traps also 4e0989b; the rest at 56bf594; scan step 14 (budget) at c603c31
+Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (on a478656a, 4.181.0) for the group names, examples and brace lines (#518); molfar.vertep-roleplay c54eca7e (the Macros section, nested reader, #516); molfar.vertep-roleplay 4.147.0 (the Regex scripts storage line); earlier: molfar.vertep-roleplay 611d00a (the flags and cap lines); the rest at: molfar.vertep-roleplay efead2b (sections: Owners, Lorebook entry, The scan, secret entries); Owners, Traps also 4e0989b; the rest at 56bf594; scan step 14 (budget) at c603c31
 
 ## What it does
 Lorebook entries enter the prompt by keys, by constant status, or by a vector match over a threshold. One server function runs the scan, budget and placement. Regex scripts rewrite text on save, on edit, in the prompt, or only for display. Macros are expanded on the server. The browser shows why each entry fired and runs a keyword test through the same scanner.
@@ -75,6 +75,7 @@ Secret entries: each item gets `secretV` once per scan (known: content; cover; m
 - Messages: `{{lastMessage}}`, `{{lastUserMessage}}`, `{{lastCharMessage}}`, `{{idle_duration}}`, `{{summary}}` (always empty), `{{words}}`, `{{limit}}`.
 - Variables: `{{setvar::}}`, `{{addvar::}}`, `{{incvar::}}`, `{{decvar::}}`, `{{getvar::}}`, `{{var::name}}`, and the bare name of a preset variable. Flags: `{{vertep.*}}`.
 - Other: `{{random::}}`, `{{pick::}}`, `{{roll}}`, `{{trim}}`, `{{//comment}}`, `{{newline}}`.
+- SillyTavern's names and examples (#518): `{{group}}` (`{{charIfNotGroup}}`, `<GROUP>`, `<CHARIFNOTGROUP>`), `{{groupNotMuted}}`, `{{notChar}}` read `mc.groupNames`, `mc.groupNotMuted`, `mc.notChar` (set by `stGroupNames` in `assemble` for a group; unset elsewhere, so they fall back to the character and the user); `{{mesExamplesRaw}}` and `{{mesExamples}}` (`formatMesExamples`) read `mc.mesExamples`, the speaking card's `mes_example`. `unescapeBraces` drops the backslash of `\{` `\}` in `assemble`'s `sub` and `subWI` only, never in regex patterns.
 - Where replaced: `applyRegexScript` (find, replacement and trim strings), `assemble` (prompt parts and lore text, after `rxWI`), transcript and greeting paths, and `saveMacros` on save. The browser Worker's `subMacros` handles only `{{user}}` and `{{char}}`.
 
 ## If you change X, also touch Y
