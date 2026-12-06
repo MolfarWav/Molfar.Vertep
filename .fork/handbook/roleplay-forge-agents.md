@@ -1,5 +1,5 @@
 # Forge agents: custom agents built on the Canvas and run during play
-Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (the Try tab's If-only Dashboard boxes and the list table, #196, #211); molfar.vertep-roleplay branch claude/rpg-sheet-experience (on 2153d1ed, 4.180.0) for the RPG sheet recipe lines; molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
+Verified at: molfar.vertep-roleplay branch claude/forge-replay-211 (on 34b4ff9e, 4.183.0) for the run log's `answers` and the Try tab's replay (#211); molfar.vertep-roleplay branch claude/batch-2026-12-06 (the Try tab's If-only Dashboard boxes and the list table, #196, #211); molfar.vertep-roleplay branch claude/rpg-sheet-experience (on 2153d1ed, 4.180.0) for the RPG sheet recipe lines; molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; growth cost, quote and cut at 5c0e7d59 (4.172.0); molfar.vertep-roleplay c603c31 (Card types: Input and Write to Dashboard); growth lines (#450) at claude/growth-scope-450 261e7bfc, the v3 binding, per-chat agent input and the Memory tab's Chat picker (#540) at claude/growth-chat-540 e3dd7026, the user's story block (#542) at claude/growth-hand-542; rest 91eec33
 
 ## What it does
 - An agent is one Canvas file of kind `agent`, saved as `data/agents/<id>.vertep-agent.json`. Its cards are wired together on the Agents board. The file is data, not code.
@@ -16,11 +16,11 @@ Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (the Try tab'
 - `plugins/agents/plugin.js` `runRoute`: `POST /agents/run`, the run after a reply, beside it, or by hand.
 - `plugins/agents/plugin.js` `runBefore`: the run before a reply, called from the request hook.
 - `plugins/agents/plugin.js` `stepRun`: asks the models and scripts in rounds and collects the answers.
-- `plugins/agents/plugin.js` `commitRun`: writes state, Dashboard changes, run log and hints.
+- `plugins/agents/plugin.js` `commitRun`: writes state, Dashboard changes, run log and hints. `loggedAnswers`: the run's model text answers by card id, cut to `AG_ANSWER_MAX` (6000), kept in the run entry as `answers` (+ `answersCut`), failed runs too (#211).
 - `plugins/agents/plugin.js` `applyDashWrites`: applies Dashboard writes and logs them for undo.
 - `plugins/agents/plugin.js` `sourceValue`: the Input card's readers (history, card, persona, Litopys facts, lorebook).
 - `plugins/agents/plugin.js` `dryRoute`: `POST /agents/dry`, the trial that writes nothing.
-- `src/lib/agent-dry.ts` `dryRun`, `ifDashReads`, `ifDashBox`: the editor's trial; a Dashboard field an If rule reads straight (no Input card gives it) has its own box (`dash:<dashKey>` in `inputs`), read into `dash` (#196). `src/components/canvas/forge/try-panel.tsx` `ListField`: a memory list as a table, Edit as JSON kept (#211).
+- `src/lib/agent-dry.ts` `dryRun`, `ifDashReads`, `ifDashBox`: the editor's trial; a Dashboard field an If rule reads straight (no Input card gives it) has its own box (`dash:<dashKey>` in `inputs`), read into `dash` (#196). `src/components/canvas/forge/try-panel.tsx` `ListField`: a memory list as a table, Edit as JSON kept (#211). `useDry` `fromLog` + `src/components/canvas/forge/try-chat.tsx` "Answers from a past run": after "Fill from this chat" the Try tab reads `GET /agents/runs`, lists this agent's runs that kept `answers` (`replayable`) and puts them into the reply boxes as `replies` (badge "from the log"); no model call; answers for cards the file no longer has are left out (#211).
 - `plugins/agents/plugin.js` `llmRequest`: adds stored hints to the last user message of the next reply.
 - `src/canvas-kit/boards/agent.ts` `AGENT_BOARD`: the Agents board kind; it re-exports the checker.
 - `src/components/canvas/agent-forge.tsx` `AgentForge`: the Forge screen (drafts, install, export, trial).
@@ -58,7 +58,7 @@ Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (the Try tab'
 - `data/agents/grants/<id>.json`: `{ v, needs, asked }`, permissions the user confirmed.
 - `data/agents/config.json`: model choices and `byAgent` (`maxCalls`, `everyN`).
 - `data/agents/state/<chatId>/<id>.json`: `{ v, own, last, memo, n, before }`.
-- `data/agents/runs/<chatId>.json`: `{ v, runs }`, newest 100.
+- `data/agents/runs/<chatId>.json`: `{ v, runs }`, newest 100. A run keeps `answers` (model text by card id, from 4.183.0) for the Try tab's replay.
 - `data/agents/inserts/<chatId>.json`: `{ v, items }`, hints for the next reply.
 - `dashboard/agent/<chatId>.json`: ledger of Dashboard writes, for undo.
 - `characters/<cardId>/growth.json`: the card's portrait ("How they changed", #396, #450), written only here (`readGrowth`, `growthRoute`, `applyGrowthWrites`). A block from an agent has `scope: "story"` and `from.chatId`; `chats` (user added) and `skip` (off here); no scope = every chat. `growthReach` says why a block acts in a chat; `growthPart` and `insertCeiling` send only those, and the agent's Input `growth`, the hand button's "already written" list and the "already there" check see only those too (`growthTextOf(fsx, cardId, chatId)`, #540). A user's block is card-wide unless `add` gets `scope: "story"` with a `chatId` of this card (#542: the Memory tab's form with a chat picked), which gives it `from` like an agent's. A file older than v3 binds an agent's unscoped block to its chat on read when that chat exists (`readGrowth`); a v3 file is never bound again, since "every chat" removes `scope`. Shape: `docs/DATA-FORMATS.md`.
