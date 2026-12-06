@@ -79,9 +79,10 @@ REAL_MODEL=deepseek/deepseek-v4.1-flash ROLEPLAY=<Roleplay checkout> .claude/ski
 - The real model is then the only shown one, `MODEL_REF` points at it and `MOCK_MODEL_REF` keeps the mock's (the mock still
   answers embeddings). `ROLEPLAY=` runs `install-roleplay.sh` and makes Roleplay the active app, so its contract is there.
 - `contract-bench.mjs` (#174): seven Molfar tasks (the five of #101 plus a change that belongs in `data/` and an edit to a
-  protected path), one mode per FRESH engine: `cd $W && CONTRACT=off bun contract-bench.mjs`, then restart and `CONTRACT=on`.
-  It writes `$W/bench-<mode>.json`: steps, the run's token split, writes in `src/` and `data/`, held-back calls, cards.
-  `ONLY=1-read,C1-data` runs a few.
+  protected path), on a FRESH engine: `cd $W && LABEL=before bun contract-bench.mjs`; to compare a change, restart on the
+  other build and run `LABEL=after`. It writes `$W/bench-<label>.json`: steps, the run's token split, writes in `src/` and
+  `data/`, cards. `ONLY=1-read,C1-data` runs a few. Open tasks vary a lot between runs: repeat the telling ones (it took
+  three runs each to settle #174). The shell task needs the bash sandbox, which did not attach in headless Chrome.
 - `forge/real-check.mjs` (#141, MANUAL items 2 and 4): Tension meter and Scene recap installed through the file input,
   ten replies with run status and times per agent, then the hostile echo-board prompt. `startChat(page, app, { model })` picks
   the real model in the chat.

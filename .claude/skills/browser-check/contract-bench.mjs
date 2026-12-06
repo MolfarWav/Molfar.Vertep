@@ -1,8 +1,10 @@
-// Real-model bench for appContractOnDemand (issue #174): seven tasks, one chat each (task 4 continues task 3),
-// on an engine started by start.sh with REAL_MODEL and ROLEPLAY set. One mode per run, on a FRESH engine
-// (the tasks change the app's data):
-//   CONTRACT=off bun contract-bench.mjs      # or CONTRACT=on
-// BROWSER=1 opens the agent page first (needed by the shell task). Writes $WORK/bench-<mode>.json (one record per task) and prints a table. Cards the run opens are answered:
+// Real-model bench of how Molfar follows an app's contract (issue #174): seven tasks, one chat each (task 4
+// continues task 3): the five of #101 plus a change that belongs in data/ and an edit to a protected path. Run it on
+// a FRESH engine started by start.sh with REAL_MODEL and ROLEPLAY set (the tasks change the app's data):
+//   LABEL=before bun contract-bench.mjs      # LABEL names the output and the chats; default "run"
+// Compare two engine builds (or two models) by running it once on each. It measured the removed appContractOnDemand
+// switch, see the #174 comment. BROWSER=1 opens the agent page first (needed by the shell task). Writes
+// $WORK/bench-<label>.json (one record per task) and prints a line per task. Cards the run opens are answered:
 // a protected-path card with "Allow", any other with its first option. No keys or workspace data in the output.
 import fs from "node:fs"
 import path from "node:path"
@@ -15,7 +17,7 @@ const env = Object.fromEntries(
     .map((m) => [m[1], process.platform === "win32" && /^\/[a-zA-Z]\//.test(m[2]) ? `${m[2][1].toUpperCase()}:${m[2].slice(2)}` : m[2]]),
 )
 const URL = env.ENGINE_URL
-const MODE = process.env.CONTRACT === "on" ? "on" : "off"
+const MODE = (process.env.LABEL ?? "run").replace(/[^A-Za-z0-9_-]/g, "-")
 const TIMEOUT_MS = Number(process.env.TASK_TIMEOUT_MS ?? 15 * 60_000)
 const cookie = fs.readFileSync(env.JAR, "utf8").split("\n")
   .filter((l) => l.trim() && (!l.startsWith("#") || l.startsWith("#HttpOnly_")))
@@ -100,8 +102,6 @@ async function runTask(task) {
 // BROWSER=1 keeps the agent page open: the bash tool runs in the browser's sandbox, so without a tab a shell task fails
 const pw = process.env.BROWSER === "1" ? await import(pathToFileURL(path.join(env.WORK, "pw.mjs")).href) : null
 if (pw) await pw.open()
-const put = await api("PUT", "/v1/settings", { appContractOnDemand: MODE === "on" })
-if (put.status !== 200) throw new Error(`settings: ${put.status} ${JSON.stringify(put.body)}`)
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null
 const results = []
 for (const task of TASKS) {

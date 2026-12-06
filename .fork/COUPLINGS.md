@@ -8,11 +8,11 @@ Date: 2026-11-05.
 
 ### Agent system prompt is built once per instance
 - **Touches:** `src/server/app.ts` (every route that changes an input of the prompt calls `evictAgents`); `src/agent/agent.ts` `instructionDocsStamp` (the stamp of the files that feed the prompt); `src/paths.ts` (workspace AGENTS.md text); the project stamp (`projects.projectStamp`, used in the same comparison).
-- **Must stay true:** a change to anything that goes into the system prompt either evicts the cached agents of that user, or changes the stamp the cache compares. The stamp covers the size and mtime of `AGENTS.md`, `persona.md`, `notes/`, the active app's `AGENTS.md` and `data/README.md`, plus the project stamp and one settings flag (`appContractOnDemand`) written into the stamp itself.
+- **Must stay true:** a change to anything that goes into the system prompt either evicts the cached agents of that user, or changes the stamp the cache compares. The stamp covers the size and mtime of `AGENTS.md`, `persona.md`, `notes/`, the active app's `AGENTS.md` and `data/README.md`, plus the project stamp. (The settings flag `appContractOnDemand` was part of it until the switch was removed, #174.)
 - **Enforced in:** `src/server/app.ts` `evictAgents` (called from many routes); the comparison with `instructionDocsStamp(up)` in the same file; `src/agent/agent.ts` `instructionDocsStamp`.
-- **Fails in:** `test/profiles.test.ts` and `test/app-contract-on-demand.test.ts` (both name the stamp). No test checks that each prompt-input route calls `evictAgents`.
+- **Fails in:** `test/profiles.test.ts` (names the stamp). No test checks that each prompt-input route calls `evictAgents`.
 - **Why / history:** a rule in `CLAUDE.md` (no issue number).
-- **Trap:** the settings-change path in `app.ts` evicts unless every changed key is `guide` or `memory suggestions`. A new prompt input that is a setting, not a file, needs either an explicit part in the stamp (as `appContractOnDemand` has) or an eviction call. Otherwise the agent keeps the old prompt until the process restarts.
+- **Trap:** the settings-change path in `app.ts` evicts unless every changed key is `guide` or `memory suggestions`. A new prompt input that is a setting, not a file, needs either an explicit part in the stamp (as `appContractOnDemand` had) or an eviction call. Otherwise the agent keeps the old prompt until the process restarts.
 
 ### Write denylist and protected paths
 - **Touches:** `AGENT_WRITE_DENYLIST` (`src/paths.ts`, "never"); `src/agent/protect.ts` (`ALWAYS_PROTECTED`, `DEFAULT_PROTECTED_PATHS`, `protectedRefusal`, `allow`: "ask first"); the agent's file tools (`write_file`, the memory and skill proposals); app source paths `apps/*/src/**`.
