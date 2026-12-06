@@ -1,5 +1,5 @@
 # Presets: the format, the prompt board, the stock presets, import and shaping
-Verified at: molfar.vertep-roleplay 36e63dd4 (Saved setups, #526); branch claude/sola-stock-preset dadd1645 (Stock presets: the Sola built-in); c54eca7e (the macro rewrite line, #516); the rest at: molfar.vertep-roleplay 607147f
+Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (the import report knows the #518 macros: `SUPPORTED_MACROS`, `RESERVED` in `src/lib/st-structure.ts`); molfar.vertep-roleplay 36e63dd4 (Saved setups, #526); branch claude/sola-stock-preset dadd1645 (Stock presets: the Sola built-in); c54eca7e (the macro rewrite line, #516); the rest at: molfar.vertep-roleplay 607147f
 
 ## What it does
 A preset is the prompt around a chat plus its sampler settings, stored as `data/presets/<id>.json` in the SillyTavern prompt-list shape with a `studio` bag holding the editor's full copy. `presetToEngine` writes the file from the editor's type. When a reply is built, `assemble` turns the chat's preset, variable picks and prompt board switches into messages, depth injections and sampler parameters.

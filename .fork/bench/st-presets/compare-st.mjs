@@ -25,7 +25,9 @@ for (const f of fs.readdirSync(dir)) {
   for (const p of items) {
     const t = String(p.content || "");
     const st = norm(E.expandMacros(stEval(t), { ...base, vars: {} }));
-    const ours = norm(E.expandMacros(t, { ...base, vars }));
+    // the prompt path drops the backslash of \{ and \} after the macros, as SillyTavern does (#518)
+    const unesc = E.unescapeBraces || ((x) => x);
+    const ours = norm(unesc(E.expandMacros(t, { ...base, vars })));
     len += ours.length; frag += (ours.match(/\{\{|\}\}/g) || []).length;
     if (st !== ours) {
       diffs++;
