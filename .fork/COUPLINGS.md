@@ -2,7 +2,7 @@
 
 Purpose: this map names what is tied to what in the engine, which invariant must stay true, where it is enforced, and which test fails when it breaks. It is for a person or a session that changes one area and must not forget a link.
 One entry per area. Each entry points to `CLAUDE.md`, `CHANGELOG.md` and the area's own docs, and writes down only what falls between them or is easy to forget.
-A test that checks the pointers (paths and symbols named here must exist) is planned in #247; until it lands, check them by hand when you touch an entry.
+`test/couplings-pointers.test.ts` checks the pointers (#257): a repository path or a code symbol named on a Touches, Enforced in, Fails in or Read on touch line that no longer exists fails it. A pointer into another repository carries that repository in front (`roleplay:src/...`) and is not checked here.
 Update the entry in the same change that touches the area.
 Date: 2026-11-05.
 
