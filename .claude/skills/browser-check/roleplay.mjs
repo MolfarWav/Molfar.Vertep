@@ -43,7 +43,9 @@ export async function openRp(opts = {}) {
     await skipTours(page)
     // on a phone a tap on the row opens the app; there is no Launch button
     await page.getByRole("button", { name: /Launch/ }).click({ timeout: 4000 }).catch(() => {})
-    for (let i = 0; i < 120 && !frame; i++) { await page.waitForTimeout(2000); frame = find() }
+    // the first build runs in the browser; on a loaded machine it can pass the default 4 minutes (RP_BUILD_WAIT_S)
+    const tries = Math.ceil(Number(process.env.RP_BUILD_WAIT_S ?? 240) / 2)
+    for (let i = 0; i < tries && !frame; i++) { await page.waitForTimeout(2000); frame = find() }
   }
   if (!frame) throw new Error("the Roleplay frame never appeared (build failed? see engine.log)")
   await frame.getByRole("button", { name: /^Home$/ }).first().waitFor({ timeout: 90000 })
@@ -62,15 +64,16 @@ export async function setAppTheme(page, app, name = "Daylight") {
   await page.waitForTimeout(400)
 }
 
-/** Open the first character's chat (Start chat on Home), pick the mock model in the chat's switcher. */
-export async function startChat(page, app) {
+/** Open the first character's chat (Start chat on Home), pick a model in the chat's switcher (the mock by default;
+ *  start.sh with REAL_MODEL passes that id). */
+export async function startChat(page, app, { model = "mock-model" } = {}) {
   await app.getByRole("button", { name: /^Home$/ }).first().click()
   await app.getByRole("button", { name: /Start chat/ }).first().click()
   await app.getByRole("button", { name: /^Start$/ }).click()
   await app.getByLabel("Message input").waitFor({ timeout: 30000 })
   await skipTours(page, app)
   await switchTab(page, app, "Model")
-  await app.locator("[cmdk-item]", { hasText: "mock-model" }).first().click()
+  await app.locator("[cmdk-item]", { hasText: model }).first().click()
   await page.waitForTimeout(500)
 }
 
