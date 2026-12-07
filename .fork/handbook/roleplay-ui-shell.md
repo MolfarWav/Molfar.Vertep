@@ -1,5 +1,5 @@
 # Roleplay UI: shell, sections, navigation, themes, shared pieces, languages
-Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0)
+Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74)
 
 ## What it does
 - The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and an optional drawer (`drawer`).
@@ -9,10 +9,11 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 ## Owners
 - `src/components/shell/app-shell.tsx` `AppShell`: boot gate, layout rules.
 - `src/components/shell/app-shell.tsx` `renderView`: ViewKey to view.
-- `src/components/shell/app-shell.tsx` `SectionDrawer`: drawer on desktop and phone.
+- `src/components/shell/app-shell.tsx` `SectionDrawer`: drawer on desktop and phone. A desktop drawer has a title bar; a phone drawer (only over a chat) has none and ends with the Back to chat bar, hidden while the keyboard is up (#511). The chat header's arrow closes the drawer first.
 - `src/components/shell/app-shell.tsx` `IconRail`: rail items.
 - `src/components/shell/sections.ts` `SECTIONS`: sections, label keys, groups, hues.
 - `src/components/shell/sections.ts` `PHONE_TABS`: the three phone tabs.
+- `src/components/shell/sections.ts` `CHAT_MENU_TILES`: Go to in the chat's phone Menu, every section but Home and Chats (#511).
 - `src/components/shell/sections.ts` `itemActive`, `prepareItem`: which rail or sheet item is current, and the board or tab a link item (Agents, DM) opens; the rail and the phone sheet both use them.
 - `src/lib/world-nav.ts` `useWorldTop`, `writeWorldTop`: the World section's Chats | Worlds | DM switch, shared with the rail (session storage).
 - `src/components/shell/section-page.tsx` `SectionPage`: page title row.
@@ -210,7 +211,8 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 ## Traps
 - `settings` has group `'none'` (off the rail); Home's Settings button opens it.
 - Two arrays are named `SECTIONS`: `sections.ts` and `settings-view.tsx`.
-- Agents and Canvas share the key `canvas`, so `SectionDrawer` titles an open Agents drawer "Canvas".
+- Agents and Canvas share the key `canvas`; titles come from `sectionItemOf(key, board)`, so the Agents board reads "Agents".
+- In a phone drawer `SectionPage` adds no title: a view needs its own `PaneTitle` there (Canvas has one in `CanvasView`; Settings has none).
 - DM and World share the key `world`; the drawer and page keep the title "World" on the DM tab (`sectionItemOf` has no tab argument). A rail click on World or DM switches the tab without the World view's unsaved-profile guard.
 - `ViewKey` also holds `connections` (shows Home) and `chat`; neither is in `SECTIONS`.
 - On desktop a persisted section view becomes a drawer over Home; `drawer` is not persisted.
