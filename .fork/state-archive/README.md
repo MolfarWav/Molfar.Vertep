@@ -7,6 +7,7 @@ had reached 488 KB). One file per period, newest first inside each. Nothing here
 
 | File | Covers |
 | --- | --- |
+| `2026-11-30.md` | 2026-11-30: #569 the Worlds tab gets the chat World tab abilities (Roleplay 4.174.0), #509 which model each helper runs on (4.173.0), How they changed tokens per block |
 | `2026-11-28-to-11-29.md` | 2026-11-28 to 2026-11-29: Roleplay 4.164.0 to 4.170.0 (#535, #537 parts of a long chat, #540 and #542 How they changed, #543 to #545 chapters, secret threads, #449 round 2 rumours and proof), engine 1.21.2, 1.21.3 and 1.22.0 (#558 pi 1.5.2), Social 0.22.3 and 0.23.0 (#556 output limits), #388, the issue-sheet leftovers |
 | `2026-11-25-to-11-27.md` | 2026-11-25 to 2026-11-27: #514 to #516 (place ref, SillyTavern nested macros), Sola V5 Flame as a built-in preset, #526 saved Choices setups, #528 to #530 the Profile tab and Fill empty, #523 and #524 (app update keeps the build), #450 triggers, #449 Meanwhile prompt and real-play fixes; plus the old 4.19.x lines of "Roleplay and Litopys" |
 | `2026-11-23-to-11-24.md` | 2026-11-23 to 2026-11-24: the RPG app P1 (#486), Help articles drift (#507), the fan-service DM level (#506), dialogue colours (#477), #500 to #503 (pause, anime level, dice tumble) |
