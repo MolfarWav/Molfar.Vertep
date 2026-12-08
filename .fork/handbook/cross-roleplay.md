@@ -166,6 +166,7 @@ Change X, touch Y:
 - Consolidate's rules: `CONSOLIDATE_PROMPT`, `CONSOLIDATE_FOLD`, `foldable` and the two code guards must agree (a merged or rewritten text over `CONSOLIDATE_TEXT_MAX` is dropped in `parseConsolidateReply`; a merge not shorter than its parts is skipped in `addConsolidateProposals`); the hint `lit.set.autoConsolidateHint` and the guide page `litopys` name the trigger.
 
 Traps:
+- A failed model call names its reason through `badReply`: a reply that filled its limit (`*_MAX_TOKENS`) says it was cut, and how much was thinking (#588). A new Library call gets its limit as a constant and uses it.
 - A worker `update` of an ordinary fact is never silent: it is a `rewrite` proposal, and the worker made almost none before #580 (one in 19 chapters in a long real chat). Before the outcome check nothing in its prompt told it to close a plan, so a done plan stayed `plan`. A closure keeps `toType: "event"`; a new way to apply a rewrite must call `applyClosure` and store `undo.type`, or a closed plan stays listed as open.
 - `witnessed` returns true for a chapter with no `cast`; an old chapter without one is visible to every character.
 - A fact with no `knownBy` is known to whoever is in the scene, not to everyone.

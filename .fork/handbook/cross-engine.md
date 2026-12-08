@@ -16,6 +16,9 @@ Change X, touch Y:
 
 Traps:
 - `appTools` does not reach this loop.
+- A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
+- A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
+- The step question (`STEP_CHECKPOINT`, 150) is a cost question: not asked with cost checks off or with nobody to ask. It is asked in Accept mode too. Any answer but "Go on", no answer included, ends the run with a report.
 - `planGate` is off when cost checks are off. In `auto` mode that happens for a model on a local endpoint, so such a model can write many files without a plan.
 - `transformContext` must not throw. When it does, the window can overflow with no retry.
 - The system prompt is frozen per cached agent; an input missing from the stamp goes stale until restart.

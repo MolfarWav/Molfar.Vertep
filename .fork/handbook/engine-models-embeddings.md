@@ -1,5 +1,5 @@
 # Engine: models, connections, model calls and embeddings
-Verified at: molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465)
+Verified at: molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465); mandatory thinking from the model lists at branch claude/loop-guard-596 (#588)
 
 ## What it does
 - A connection is a user's provider entry; its credentials are read by `readAuth`. `UserModelService` in src/models.ts turns connections into a model list and runs every generation.
@@ -49,6 +49,7 @@ Verified at: molfar.vertep 5b6f37a (thinking floor and starved retry on branch c
 - `systemPrompt`: the system prompt. `sessionId`: the key for provider prompt caching.
 - `presetParams` (temperature, max_tokens, params): the block wins field by field unless `paramsSource` is "request" (`mergeParams`). `reasoning`, `thinkingBudget`, `reasoningTags` merge the same way.
 - Thinking that cannot be switched off (#588): a request with no level or "off" goes out at the model's lowest accepted level when pi's catalog maps its "off" to null (`effectiveReasoningLevel` in `generateModel`). Without it pi sends no reasoning field and the provider thinks at its default (Gemini 3.8 Flash on OpenRouter: "medium"). A refusal of "off" by a model the catalog thinks can switch off is the older path (`reasoningOffRefusal`, `reasoningFloor`).
+- A model the catalog does not know gets the same from its list: `mapOpenAiModelsResponse` (`src/providers/custom.ts`) turns OpenRouter's `reasoning.mandatory` and `supported_efforts` into a `thinkingLevelMap` (`mandatoryThinking`), used by custom connections and by `liveAdditions`, where it beats the sibling's map.
 - A reply starved by thinking (#588): `generateInner` asks once more with three times `max_tokens` (capped by the model's own output ceiling) when the output reached 90% of the limit and thinking took at least half of the limit (`starvedRetryLimit`). Only for calls that stream nothing and ran no tools; the result's `usage` adds both calls; the log has a `[models] ... thinking took` warning.
 - `images`: sent with the last user turn; a model without image support refuses. `promptFormat`: text-completion connections only.
 - Blocks, chosen by `blockFor`: `chat` (app reply, key "reply", and API callers), `plugins`, `plugin:<app>/<plugin>` over `plugins`, and `molfar` for the built-in agent.
