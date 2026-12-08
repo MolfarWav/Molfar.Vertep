@@ -95,6 +95,33 @@ describe("three-way plan", () => {
     expect(groupConflicts(["w/notes/body-parts/a.md"]).map((x) => x.id)).toEqual(["w/notes/body-parts/a"]);
   });
 
+  it("puts every conflict in a folder of the list the user answers", () => {
+    const rp = "w/apps/roleplay/data/";
+    const cases: [string, string, string][] = [
+      [`${rp}chats/c1.jsonl`, "app:roleplay", "chats"],
+      [`${rp}lorebooks/mine.json`, "app:roleplay", "lorebooks"],
+      [`${rp}lorebooks/world-c1.json`, "app:roleplay", "world"],
+      [`${rp}world/snaps/c1.json`, "app:roleplay", "world"],
+      [`${rp}litopys/embed-auto.json`, "app:roleplay", "memory"],
+      [`${rp}settings.json`, "app:roleplay", "settings"],
+      [`${rp}constructor/x.json`, "app:roleplay", "other"],
+      ["w/apps/social/data/city/now.json", "app:social", "city"],
+      ["w/apps/social/data/forum/log.json", "app:social", "forum"],
+      ["w/apps/roleplay/src/app.tsx", "app:roleplay", "code"],
+      ["w/apps/roleplay/.memory/MEMORY.md", "molfar", "notes"],
+      ["w/agent/chats/x.jsonl", "molfar", "chats"],
+      ["w/projects/p/PROJECT.md", "molfar", "projects"],
+      ["w/persona.md", "molfar", "notes"],
+      ["w/settings.json", "engine", "settings"],
+      ["w/plugins/x/plugin.js", "engine", "plugins"],
+      ["p/connections.json", "engine", "connections"],
+      [SECRETS_PATH, "engine", "connections"],
+    ];
+    for (const [key, section, kind] of cases) {
+      expect([key, groupConflicts([key])[0]]).toMatchObject([key, { section, kind }]);
+    }
+  });
+
   it("refuses paths that leave the workspace or touch git and keys", () => {
     for (const bad of ["w/../x", "w/.git/config", "w/a/.git/hooks/x", "p/auth.json", "p/mcp.json", "w/apps/x/node_modules/a.js", "w/apps/x/dist/i.html", "w/C:/x", "w/a\\..\\b", "w//x", "x/y", "w/nul", "w/apps/x/con.txt"]) {
       expect(syncPathOk(bad)).toBe(false);
@@ -179,6 +206,22 @@ describe("push and pull between two devices", () => {
     expect(read(a, "apps/roleplay/data/chats/c1.meta.json")).toBe('{"title":"Phone"}');
     expect(r.savedTo).toBeTruthy();
     expect(fs.readFileSync(path.join(r.savedTo!, "apps/roleplay/data/chats/c1.jsonl"), "utf8")).toBe("desktop version\n");
+  });
+
+  it("a state file named by a chat id carries the chat's name and the app's", async () => {
+    await firstRound();
+    const snap = "apps/roleplay/data/world/snaps/c1.json";
+    const book = "apps/roleplay/data/dashboard/state/c1.json";
+    put(b, snap, "[1]");
+    put(b, book, "{}");
+    await push(ctx(b));
+    put(a, snap, "[2]");
+    put(a, book, '{"v":1}');
+    const r = await check(ctx(a));
+    expect(r.conflicts.map((g) => [g.label, g.title, g.appName])).toEqual([
+      ["dashboard/state/c1", "First", "Roleplay"],
+      ["world/snaps/c1", "First", "Roleplay"],
+    ]);
   });
 
   it("keep mine leaves the local version, and the next push sends it", async () => {

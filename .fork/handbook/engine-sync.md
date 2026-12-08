@@ -1,6 +1,6 @@
 # Sync between a user's devices
 
-Verified at: molfar.vertep db72c64 (the `x.parts/` grouping on branch claude/build-catchup-535)
+Verified at: molfar.vertep 4e1a79d plus branch claude/sync-conflict-groups (the conflict folders)
 
 ## What it does
 - Compares a user's workspace files by SHA-256 hash against one shared store: a Google Drive folder or a local folder.
@@ -30,7 +30,10 @@ Verified at: molfar.vertep db72c64 (the `x.parts/` grouping on branch claude/bui
 - `src/profile-backup.ts` `PLAIN_PRIVATE`, `SECRET_FILES`, `sealSecrets`: private files, key files, passphrase sealing.
 - `src/paths.ts` `APP_CACHE`, `isDiscardDir`: the app cache and discard folder patterns.
 - `src/server/app.ts` `syncCtx`, `setSyncTarget`, `agentBusy`: helpers the sync routes use.
-- `client/src/sync-settings.tsx` `SyncTab`, `ConflictPanel`: the settings tab and the conflict choice panel.
+- `src/sync/manifest.ts` `areaOf`, `DATA_KINDS`: the section (`app:<id>`, `molfar`, `engine`) and folder of a conflict group.
+- `src/sync/engine.ts` `titled`, `linkedName`: the app's name, and the thing's name from its own JSON or from the chat, group, profile or card its id points to.
+- `client/src/sync-settings.tsx` `SyncTab`: the settings tab.
+- `client/src/sync-conflicts.tsx` `ConflictPanel`: the choice list, sections with closed folders; the folder words live here.
 
 ## What is synced and what is not
 Synced (`w/` is a workspace file, `p/` a private file):
@@ -80,6 +83,7 @@ Not synced:
 - A key file: `SECRET_FILES` in `src/profile-backup.ts`, then `readSecretBundle` in `src/sync/local.ts`.
 - A store: implement `SyncStore` in `src/sync/store.ts`, then `storeFor` in `src/sync/service.ts`.
 - The manifest or blob format: bump `SYNC_FORMAT` in `src/sync/manifest.ts`; check `encodeBlob` and `decodeBlob` in `src/sync/engine.ts`.
+- A new data folder in Roleplay or Social that can collide: add it to `DATA_KINDS`, or it lands in "Other"; a new folder kind also needs a name and a place in `KINDS` in `client/src/sync-conflicts.tsx`, in 14 locales.
 - A route or setting: `src/server/app.ts`, `viewOf`, `client/src/sync-settings.tsx`, `test/sync-routes.test.ts`.
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 

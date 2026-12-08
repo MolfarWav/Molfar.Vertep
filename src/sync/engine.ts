@@ -145,22 +145,53 @@ export async function check(ctx: SyncContext): Promise<CheckResult> {
   };
 }
 
-/** A readable name for a conflict: the title or name in the thing's JSON
- *  file as this device has it (a chat's meta, a card), when there is one. */
+/** The `title` or `name` of a JSON file as this device has it, or "". */
+function nameIn(p: UserPaths, key: string): string {
+  if (!key.endsWith(".json") || !key.startsWith("w/")) return "";
+  const abs = diskPath(p, key);
+  try {
+    if (!abs || fs.statSync(abs).size > 256 * 1024) return "";
+    const j = JSON.parse(fs.readFileSync(abs, "utf8")) as { title?: unknown; name?: unknown };
+    const t = typeof j.title === "string" ? j.title : typeof j.name === "string" ? j.name : "";
+    return t.trim().slice(0, 120);
+  } catch {
+    return ""; // not there or not JSON
+  }
+}
+
+/** Most of an app's state files are named by an id (`world/snaps/<chatId>`):
+ *  the name of the chat, group, profile or card with that id says what the
+ *  file is about. */
+function linkedName(p: UserPaths, g: ConflictGroup): string {
+  const m = /^(w\/apps\/[^/]+\/data\/)(.+)$/.exec(g.id);
+  if (!m) return "";
+  for (const seg of m[2]!.split("/").reverse()) {
+    const id = seg.replace(/^world-/, "");
+    for (const at of [`chats/${id}.meta.json`, `groups/${id}.json`, `profiles/${id}.json`, `characters/${id}/card.json`]) {
+      const name = nameIn(p, m[1] + at);
+      if (name) return name;
+    }
+  }
+  return "";
+}
+
+/** Readable names for the conflicts: the app's, and the thing's own, from the
+ *  thing's JSON file (a chat's meta, a card) or the one its id points to. */
 function titled(p: UserPaths, groups: ConflictGroup[]): ConflictGroup[] {
+  const apps = new Map<string, string>();
+  const appName = (id: string): string => {
+    if (!apps.has(id)) apps.set(id, nameIn(p, `w/apps/${id}/manifest.json`) || id);
+    return apps.get(id)!;
+  };
   return groups.map((g) => {
     // a chat's .jsonl collides alone; its name is in the .meta.json beside it
+    let title = "";
     for (const k of new Set([...g.files, `${g.id}.meta.json`, `${g.id}.json`])) {
-      if (!k.endsWith(".json") || !k.startsWith("w/")) continue;
-      const abs = diskPath(p, k);
-      try {
-        if (!abs || fs.statSync(abs).size > 256 * 1024) continue;
-        const j = JSON.parse(fs.readFileSync(abs, "utf8")) as { title?: unknown; name?: unknown };
-        const t = typeof j.title === "string" ? j.title : typeof j.name === "string" ? j.name : "";
-        if (t.trim()) return { ...g, title: t.trim().slice(0, 120) };
-      } catch { /* not there or not JSON */ }
+      title = nameIn(p, k);
+      if (title) break;
     }
-    return g;
+    title ||= linkedName(p, g);
+    return { ...g, ...(title ? { title } : {}), ...(g.app ? { appName: appName(g.app) } : {}) };
   });
 }
 
