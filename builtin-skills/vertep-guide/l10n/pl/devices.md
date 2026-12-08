@@ -1,4 +1,4 @@
-<!-- source: b34e59fa6a0c -->
+<!-- source: a4cc9e6957bf -->
 # Urządzenia, synchronizacja i kopie zapasowe
 
 Jak używać Molfar Vertep na telefonie, przenosić swoje historie między urządzeniami, instalować go jak aplikację i przenosić na nowy komputer.
@@ -16,7 +16,9 @@ W Ustawieniach, Serwerze „Zezwól innym urządzeniom w mojej sieci” pozwala 
 „Synchronizuj urządzenia” w menu konta lub Ustawienia, Synchronizacja. Zaloguj się przez Google raz na każdym urządzeniu. Gdy kończysz grę, naciśnij „Wyślij”; na drugim urządzeniu naciśnij „Pobierz” i graj dalej. Po pierwszym razie podróżują tylko zmiany. To, jakiego modelu embeddingów używa urządzenie (Ustawienia, Pamięć), nie jest synchronizowane: każde urządzenie zachowuje własny wybór.
 
 - Ty wybierasz, co podróżuje: aplikacje i ich dane, czaty i projekty Molfara, obrazy, dźwięk i wideo oraz klucze API z ustawieniami MCP. Klucze podróżują tylko, jeśli je włączysz, zabezpieczone frazą hasła, którą wpisujesz na każdym urządzeniu.
-- Jeśli ten sam czat zmienił się na obu urządzeniach, wybierasz, którą wersję zachować. Druga jest zapisywana na 30 dni.
+- Jeśli to samo zmieniło się na obu urządzeniach, wybierasz, którą wersję zachować. Lista jest posortowana według aplikacji (Roleplay, Social, Molfar i własne ustawienia silnika), a pod każdą na zamknięte foldery: Czaty, Presety, Lorebooki, Świat i tak dalej. „Moje” lub „Zsynchronizowane” na folderze odpowiada za wszystko w nim; otwórz folder, aby odpowiadać jedno po drugim. „Zachowaj moje” i „Weź zsynchronizowane” na górze odpowiadają za wszystko naraz. Wersja, której nie zachowujesz, jest zapisywana na 30 dni.
+- Czat Roleplay to jeden wybór. Jego Świat, Dashboard i pamięć idą z nim, a wiersz pod czatem mówi, które z nich obejmuje wybór. Nigdy więc nie kończysz z wiadomościami z jednego urządzenia i Światem z drugiego.
+- Pliki, które Roleplay i Social zapisują dla siebie (liczniki, timery, listy, które budują ponownie), nie są brane pod uwagę. Wygrywa nowsza wersja, a lista mówi, ile zostało tak rozstrzygniętych.
 - Jest też opcja „Folder” dla folderu synchronizowanego (Syncthing, Google Drive na komputer) lub pamięci USB.
 
 ## Kopia zapasowa

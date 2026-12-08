@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.22.1 (2026-12-08)
+
 - **Settings > Sync: "Changed on both devices" is sorted into folders.** It was one flat list of file paths, and `world/snaps/<chat id>` said nothing about what it was. The list is now grouped by app (Roleplay, Social, Molfar, engine settings) and under each into closed folders (Chats, Presets, Lorebooks, World, Memory, City...), each with its own Mine / Synced for everything inside. A state file named by an id now shows the chat's, profile's or card's name, with the path under it. A line beside the pull button says how many are left to choose.
 
 - **Settings > Sync asks less, and a chat is one choice (#609).** Files Roleplay and Social write for themselves (where everyone is, the forum's counters, the last look for missing vectors and the like) no longer wait for "Mine or Synced": the newer side wins, and the list says how many were settled that way. A Roleplay chat, its World, Dashboard and memory are one choice now; they were separate rows, so a pull could end with the messages of one device and the World of the other. Rollback snapshots, dice and traces go where their chat goes. The version not kept is now saved under `data/backups/sync-conflicts` for "Mine" too (in its `synced/` folder), as the list already promised.

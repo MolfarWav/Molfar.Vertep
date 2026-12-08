@@ -1,4 +1,4 @@
-<!-- source: b34e59fa6a0c -->
+<!-- source: a4cc9e6957bf -->
 # Cihazlar, eşitleme ve yedekler
 
 Molfar Vertep'i telefonda nasıl kullanacağın, hikayelerini cihazlar arasında nasıl taşıyacağın, onu bir uygulama gibi nasıl kuracağın ve yeni bir bilgisayara nasıl taşıyacağın.
@@ -16,7 +16,9 @@ Hesap menüsündeki "Uygulamayı yükle", Molfar Vertep'i ana ekranına veya bil
 Hesap menüsünde "Cihazları eşitle" veya Ayarlar, Eşitleme. Her cihazda bir kez Google ile oturum aç. Oynamayı bıraktığında "Gönder"e bas; diğer cihazda "Çek"e bas ve devam et. İlk seferden sonra yalnızca değişenler taşınır. Bir cihazın hangi gömme modelini kullandığı (Ayarlar, Bellek) eşitlenmez: her cihaz kendi seçimini korur.
 
 - Nelerin taşınacağını sen seçersin: uygulamalar ve verileri, Molfar'ın sohbetleri ve projeleri, resimler, ses ve video ve MCP ayarlarıyla birlikte API anahtarları. Anahtarlar yalnızca, her cihazda yazdığın bir parolayla kilitlenmiş olarak açarsan taşınır.
-- Aynı sohbet her iki cihazda da değiştiyse, hangi sürümü tutacağını seçersin. Diğeri 30 gün boyunca saklanır.
+- Aynı şey her iki cihazda da değiştiyse, hangi sürümü tutacağını seçersin. Liste uygulamaya göre sıralanır (Rol Yapma, Sosyal, Molfar ve motorun kendi ayarları) ve her birinin altında kapalı klasörlere ayrılır: Sohbetler, Hazır Ayarlar, Lorebook'lar, Dünya ve benzeri. Bir klasördeki "Benimki" veya "Eşitlenen", içindeki her şeye cevap verir; tek tek cevaplamak için bir klasör aç. En üstteki "Benimkini tut" ve "Eşitleneni al" her şeye birden cevap verir. Tutmadığın sürüm 30 gün boyunca saklanır.
+- Bir Rol Yapma sohbeti tek bir seçimdir. Dünyası, Panosu ve belleği onunla birlikte gider ve sohbetin altındaki satır seçimin bunlardan hangilerini kapsadığını söyler. Böylece asla bir cihazdan mesajlarla diğerinden Dünya ile kalmazsın.
+- Rol Yapma ve Sosyal'in kendileri için yazdığı dosyalar (sayaçlar, zamanlayıcılar, yeniden oluşturdukları listeler) sorulmaz. Daha yeni sürüm kazanır ve liste kaç tanesinin bu şekilde çözüldüğünü söyler.
 - Eşitlenen bir klasör (Syncthing, masaüstü için Google Drive) veya bir USB bellek için bir "Klasör" seçeneği de vardır.
 
 ## Yedek

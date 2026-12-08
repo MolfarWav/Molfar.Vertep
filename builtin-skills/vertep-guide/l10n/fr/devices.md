@@ -1,4 +1,4 @@
-<!-- source: b34e59fa6a0c -->
+<!-- source: a4cc9e6957bf -->
 # Appareils, synchronisation et sauvegardes
 
 Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l’installer comme une app et déménager vers un nouvel ordinateur.
@@ -16,7 +16,9 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 « Synchroniser les appareils » dans le menu du compte, ou Paramètres, Synchro. Connectez-vous avec Google une fois sur chaque appareil. Quand vous arrêtez de jouer, appuyez sur « Envoyer » ; sur l’autre appareil appuyez sur « Récupérer » et continuez. Après la première fois, seuls les changements circulent. Le modèle d’embeddings qu’un appareil utilise (Paramètres, Mémoire) n’est pas synchronisé : chaque appareil garde son propre choix.
 
 - Vous choisissez ce qui circule : les apps et leurs données, les chats et projets de Molfar, les images, le son et la vidéo, ainsi que les clés API et les paramètres MCP. Les clés ne circulent que si vous les activez, verrouillées par une phrase secrète que vous saisissez sur chaque appareil.
-- Si le même chat a changé sur les deux appareils, vous choisissez la version à garder. L’autre est conservée pendant 30 jours.
+- Si la même chose a changé sur les deux appareils, vous choisissez la version à garder. La liste est triée par app (Roleplay, Social, Molfar et les propres paramètres du moteur), et sous chacune en dossiers fermés : Chats, Presets, Lorebooks, World et ainsi de suite. « La mienne » ou « Synchronisée » sur un dossier répond pour tout ce qu’il contient ; ouvrez un dossier pour répondre une par une. « Garder la mienne » et « Prendre la synchronisée » en haut répondent à tout d’un coup. La version que vous ne gardez pas est conservée pendant 30 jours.
+- Un chat Roleplay est un seul choix. Son World, son Dashboard et sa mémoire l’accompagnent, et la ligne sous le chat indique lesquels le choix couvre. Ainsi vous ne vous retrouvez jamais avec les messages d’un appareil et le World de l’autre.
+- Les fichiers que Roleplay et Social écrivent pour eux-mêmes (compteurs, minuteurs, listes qu’ils reconstruisent) ne sont pas demandés. La version la plus récente l’emporte, et la liste indique combien ont été réglés ainsi.
 - Il existe aussi une option « Dossier » pour un dossier synchronisé (Syncthing, Google Drive pour ordinateur) ou une clé USB.
 
 ## Sauvegarde

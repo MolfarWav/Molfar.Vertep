@@ -1,4 +1,4 @@
-<!-- source: b34e59fa6a0c -->
+<!-- source: a4cc9e6957bf -->
 # Dispositivi, sincronizzazione e backup
 
 Come usare Molfar Vertep su un telefono, portare le tue storie tra i dispositivi, installarlo come un'app e passare a un nuovo computer.
@@ -16,7 +16,9 @@ In Impostazioni, Server, "Consenti altri dispositivi della mia rete" permette a 
 "Sincronizza dispositivi" nel menu account, o Impostazioni, Sincronizzazione. Accedi con Google una volta su ogni dispositivo. Quando smetti di giocare, premi "Invia"; sull'altro dispositivo premi "Ricevi" e continua. Dopo la prima volta viaggia solo ciò che è cambiato. Quale modello di embedding usa un dispositivo (Impostazioni, Memoria) non viene sincronizzato: ogni dispositivo conserva la propria scelta.
 
 - Scegli tu cosa viaggia: app e i loro dati, chat e progetti di Molfar, immagini, audio e video, e chiavi API con impostazioni MCP. Le chiavi viaggiano solo se le attivi, protette da una passphrase che digiti su ogni dispositivo.
-- Se la stessa chat è cambiata su entrambi i dispositivi, scegli quale versione tenere. L'altra viene salvata per 30 giorni.
+- Se la stessa cosa è cambiata su entrambi i dispositivi, scegli quale versione tenere. L'elenco è ordinato per app (Roleplay, Social, Molfar e le impostazioni proprie del motore), e sotto ciascuna in cartelle chiuse: Chat, Preset, Lorebook, World e così via. "Mia" o "Sincronizzata" su una cartella risponde per tutto ciò che contiene; apri una cartella per rispondere uno per uno. "Tieni la mia" e "Prendi quella sincronizzata" in alto rispondono a tutto in una volta. La versione che non tieni viene salvata per 30 giorni.
+- Una chat di Roleplay è una sola scelta. Il suo World, la Dashboard e la memoria vanno con essa, e la riga sotto la chat dice quale di essi copre la scelta. Così non ti ritrovi mai con i messaggi di un dispositivo e il World dell'altro.
+- I file che Roleplay e Social scrivono per sé (contatori, timer, elenchi che ricostruiscono) non vengono chiesti. Vince la versione più recente, e l'elenco dice quanti sono stati risolti così.
 - C'è anche un'opzione "Cartella" per una cartella sincronizzata (Syncthing, Google Drive per desktop) o una chiavetta USB.
 
 ## Backup

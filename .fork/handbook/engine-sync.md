@@ -1,6 +1,6 @@
 # Sync between a user's devices
 
-Verified at: molfar.vertep 5120555 plus #609 on branch claude/trusting-mendel-2e64f0 (what is not asked, one choice per chat)
+Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one choice per chat)
 
 ## What it does
 - Compares a user's workspace files by SHA-256 hash against one shared store: a Google Drive folder or a local folder.
