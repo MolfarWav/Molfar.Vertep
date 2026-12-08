@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/*.md", "!**/*.css", "!.fork/**/*.html"]
+    "includes": ["**", "!**/*.md", "!**/*.css", "!.fork/**/*.html", "!.fork/handoff/rpg-sheet/uni/*.js"]
   },
   "formatter": {
     "enabled": false
