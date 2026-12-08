@@ -34,6 +34,8 @@ export const CALLS_AFTER_STOP = 3;
 export const LOOP_CUT_NOTE =
   "Stopped here: the same calls kept giving the same answers. What was changed stays; say what to do next, or ask again with more detail.";
 
+export const STOPPED_NOTE = "Stopped here, as you asked. What was changed stays.";
+
 export interface LoopState {
   calls: number;
   byTool: Map<string, number>;
@@ -167,5 +169,11 @@ export function countRejected(st: LoopState, tool: string, args: unknown, conten
   return false;
 }
 
-/** Was the run closed by the repeat guard (not by the user)? */
-export const closedForRepeats = (st: LoopState): boolean => st.stop?.by === "repeats";
+/**
+ * The line that ends a closed run for the user, or nothing. After repeats it is
+ * always said; after the user's "Stop" only when the model left no report.
+ */
+export function closingNote(st: LoopState, reply: string): string | undefined {
+  if (st.stop?.by === "repeats") return LOOP_CUT_NOTE;
+  return st.stop?.by === "user" && !reply ? STOPPED_NOTE : undefined;
+}

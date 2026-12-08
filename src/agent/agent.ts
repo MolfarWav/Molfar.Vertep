@@ -24,7 +24,7 @@ import { clampThinkingLevel, getCurrentSystemPrompt, getCurrentTools, isContextO
 import { clampMaxTokens, estimateMessageTokens, estimateTextTokens, fitContext, newTrimState, toolsTokens } from "./context-budget.js";
 import { buildRunTools, newAppRefusal, newPlanState, planGate, type PlanState, type RunToolOptions } from "./run-tools.js";
 import { costChecksApply, effectiveCostChecksMode } from "./cost-checks.js";
-import { checkCall, clearRepeats, closedForRepeats, countRejected, LOOP_CUT_NOTE, newLoopState, noteResult, type LoopState } from "./loop-guard.js";
+import { checkCall, clearRepeats, closingNote, countRejected, newLoopState, noteResult, type LoopState } from "./loop-guard.js";
 import { foldToolResults } from "./context-fold.js";
 import { nudgeBatching } from "./batch-nudge.js";
 import { memorySuggestEnabled, settingsFileOf, shouldSuggest, suggestMemory } from "./memory-suggest.js";
@@ -1101,13 +1101,20 @@ export class UserAgent {
         tools,
       });
     }
-    // the repeat guard closed the run: say so, since the model may not. In the
-    // last turn too: the chat shows the turns, live and after a reload.
-    if (closedForRepeats(this.runState.loop)) {
-      log.warn(`[agent:${this.sessionId}] run closed by the repeat guard`);
-      text = text ? `${text}\n\n${LOOP_CUT_NOTE}` : LOOP_CUT_NOTE;
+    // the guard closed the run: say so at its end, since the model may not.
+    // A turn of its own: the chat shows the turns, live and after a reload,
+    // and a turn's text sits above its tool calls.
+    const closing = closingNote(this.runState.loop, text);
+    if (closing) {
+      log.warn(`[agent:${this.sessionId}] run closed by the loop guard (${this.runState.loop.stop?.by})`);
+      text = text ? `${text}
+
+${closing}` : closing;
       const last = turns.at(-1);
-      if (last) last.text = last.text ? `${last.text}\n\n${LOOP_CUT_NOTE}` : LOOP_CUT_NOTE;
+      if (last && !last.tools.length) last.text = last.text ? `${last.text}
+
+${closing}` : closing;
+      else turns.push({ text: closing, tools: [] });
     }
     const toolTrace = turns.flatMap((t) => t.tools);
     const usageRaw = (finalAssistant as { usage?: { input: number; output: number; cacheRead: number } } | undefined)?.usage;

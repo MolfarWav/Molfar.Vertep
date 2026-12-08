@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fauxProvider, fauxAssistantMessage } from "@earendil-works/pi-ai/providers/faux";
 import { UserAgent } from "../src/agent/agent.js";
-import { checkCall, CALLS_AFTER_STOP, LOOP_CUT_NOTE, newLoopState, noteResult, REFUSALS_TO_STOP, REPEAT_LIMIT, REPEAT_NOTE, STEP_CHECKPOINT, type LoopState } from "../src/agent/loop-guard.js";
+import { checkCall, CALLS_AFTER_STOP, closingNote, LOOP_CUT_NOTE, STOPPED_NOTE, newLoopState, noteResult, REFUSALS_TO_STOP, REPEAT_LIMIT, REPEAT_NOTE, STEP_CHECKPOINT, type LoopState } from "../src/agent/loop-guard.js";
 import { UserModelService } from "../src/models.js";
 import { defaultInstanceConfig } from "../src/config.js";
 import { bootstrapUserDir, userPaths } from "../src/paths.js";
@@ -70,6 +70,16 @@ describe("loop guard", () => {
     expect((await call(st, "read_file", { path: "z" })).refused).toBeDefined();
   });
 
+  it("says the run was stopped when the model leaves no report", () => {
+    const st = newLoopState();
+    expect(closingNote(st, "")).toBeUndefined();
+    st.stop = { by: "user" };
+    expect(closingNote(st, "")).toBe(STOPPED_NOTE);
+    expect(closingNote(st, "Done: the draft.")).toBeUndefined();
+    st.stop = { by: "repeats" };
+    expect(closingNote(st, "Done.")).toBe(LOOP_CUT_NOTE);
+  });
+
   it("asks after 150 calls, goes on when told to, and stops with what the user said", async () => {
     const st = newLoopState();
     const questions: string[] = [];
@@ -122,6 +132,6 @@ describe("a looping run", () => {
     const result = await agent.run("look around");
     expect(n).toBeLessThan(REPEAT_LIMIT + REFUSALS_TO_STOP + CALLS_AFTER_STOP + 3);
     expect(result.finalText).toContain(LOOP_CUT_NOTE);
-    expect(result.turns.at(-1)?.text).toContain(LOOP_CUT_NOTE);
+    expect(result.turns.at(-1)).toEqual({ text: LOOP_CUT_NOTE, tools: [] });
   });
 });
