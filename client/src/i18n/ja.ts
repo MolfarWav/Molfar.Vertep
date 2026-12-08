@@ -1038,6 +1038,8 @@ const dict = {
   "mixed choice": "混在した選択",
   "{done} of {n} chosen": "{n}件中{done}件を選択済み",
   "Left to choose: {n}": "未選択: {n}",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "アプリが自動で書き込む内部ファイルは一覧に表示しません（{n} 件）。新しい方が使われます。",
+  "Also covers: {list}": "あわせて対象: {list}",
 }
 
 export default dict

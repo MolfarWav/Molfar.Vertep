@@ -3,7 +3,7 @@ import { Button } from "./ui/button"
 import { Icon } from "./ui/icon"
 import { tr } from "./i18n/index"
 
-export type ConflictGroup = { id: string; app: string | null; label: string; title?: string; appName?: string; section: string; kind: string; files: string[] }
+export type ConflictGroup = { id: string; app: string | null; label: string; title?: string; appName?: string; section: string; kind: string; files: string[]; parts?: string[] }
 export type Choice = "mine" | "theirs"
 
 /** The order folders are listed in inside a section. */
@@ -77,7 +77,10 @@ function Pick(props: { value: Choice | undefined; onPick: (c: Choice) => void; o
   )
 }
 
-export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; onResolve: (res: Record<string, Choice>) => void; onCancel: () => void; busy: boolean }) {
+/** What a chat's choice covers besides the chat itself, in the folders' words. */
+const partNames = (parts: string[]) => [...parts].sort((a, b) => KINDS.indexOf(a) - KINDS.indexOf(b)).map(kindName).join(", ")
+
+export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; settled: number; onResolve: (res: Record<string, Choice>) => void; onCancel: () => void; busy: boolean }) {
   const sections = sectionsOf(props.conflicts)
   const [choices, setChoices] = useState<Record<string, Choice>>({})
   // folders start closed; a single one has nothing to hide behind
@@ -91,6 +94,7 @@ export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; 
       <div className="flex flex-col gap-1">
         <h3 className="text-14 font-semibold text-ink">{tr("Changed on both devices")}</h3>
         <p className="text-12 text-ink-muted">{tr("Choose which version to keep. The one you do not keep is saved in the engine's data/backups/sync-conflicts folder for 30 days.")}</p>
+        {props.settled > 0 && <p className="text-12 text-ink-muted">{tr("Service files the apps write by themselves are not listed: {n}. The newer version wins.", { n: props.settled })}</p>}
       </div>
       <div className="flex flex-wrap gap-2">
         <span className="text-12 text-ink-muted self-center">{tr("For all:")}</span>
@@ -134,6 +138,7 @@ export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; 
                         <div className="flex flex-col gap-0.5 min-w-0 flex-1 basis-24">
                           <span className="text-13 text-ink break-words">{nameOf(g)}</span>
                           {g.id !== "secrets.enc" && nameOf(g) !== g.label && <span className="text-12 text-ink-faint break-all">{g.label}</span>}
+                          {g.parts && <span className="text-12 text-ink-muted break-words">{tr("Also covers: {list}", { list: partNames(g.parts) })}</span>}
                         </div>
                         <div className="ml-auto"><Pick value={choices[g.id]} onPick={(c) => choose([g], c)} of={nameOf(g)} /></div>
                       </div>

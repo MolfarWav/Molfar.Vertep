@@ -1038,6 +1038,8 @@ const dict = {
   "mixed choice": "karışık seçim",
   "{done} of {n} chosen": "{n} öğeden {done} tanesi seçildi",
   "Left to choose: {n}": "Seçilecek kalan: {n}",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "Uygulamaların kendi yazdığı hizmet dosyaları listede yok: {n}. Daha yeni sürüm geçerli olur.",
+  "Also covers: {list}": "Şunları da kapsar: {list}",
 }
 
 export default dict

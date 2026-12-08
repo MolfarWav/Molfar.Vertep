@@ -15,7 +15,9 @@ In Settings, Server, "Allow other devices on my network" lets a phone or another
 "Sync devices" in the account menu, or Settings, Sync. Sign in with Google once on each device. When you stop playing, press "Push"; on the other device press "Pull" and go on. After the first time only what changed travels. Which embeddings model a device uses (Settings, Memory) is not synced: each device keeps its own choice.
 
 - You choose what travels: apps and their data, Molfar's chats and projects, pictures, sound and video, and API keys with MCP settings. Keys travel only if you switch them on, locked with a passphrase you type on each device.
-- If the same thing changed on both devices, you choose which version to keep. The list is sorted by app (Roleplay, Social, Molfar and the engine's own settings), and under each into closed folders: Chats, Presets, Lorebooks, World and so on. "Mine" or "Synced" on a folder answers everything in it; open a folder to answer one by one. "Keep mine" and "Take the synced one" at the top answer everything at once. If you take the synced one, yours is saved for 30 days.
+- If the same thing changed on both devices, you choose which version to keep. The list is sorted by app (Roleplay, Social, Molfar and the engine's own settings), and under each into closed folders: Chats, Presets, Lorebooks, World and so on. "Mine" or "Synced" on a folder answers everything in it; open a folder to answer one by one. "Keep mine" and "Take the synced one" at the top answer everything at once. The version you do not keep is saved for 30 days.
+- A Roleplay chat is one choice. Its World, Dashboard and memory go with it, and the line under the chat says which of them the choice covers. So you never end up with the messages from one device and the World from the other.
+- Files that Roleplay and Social write for themselves (counters, timers, lists they build again) are not asked about. The newer version wins, and the list says how many were settled that way.
 - There is also a "Folder" option for a synced folder (Syncthing, Google Drive for desktop) or a USB stick.
 
 ## Backup

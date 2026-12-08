@@ -1038,6 +1038,8 @@ const dict = {
   "mixed choice": "gemischte Wahl",
   "{done} of {n} chosen": "{done} von {n} gewählt",
   "Left to choose: {n}": "Noch zu wählen: {n}",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "Dienstdateien, die die Apps selbst schreiben, sind nicht aufgeführt: {n}. Die neuere Version gewinnt.",
+  "Also covers: {list}": "Umfasst auch: {list}",
 }
 
 export default dict

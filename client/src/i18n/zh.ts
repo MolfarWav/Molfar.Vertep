@@ -1038,6 +1038,8 @@ const dict = {
   "mixed choice": "选择不一",
   "{done} of {n} chosen": "已选择 {done}/{n}",
   "Left to choose: {n}": "待选择：{n}",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "应用自行写入的内部文件未列出：{n} 个。以较新的版本为准。",
+  "Also covers: {list}": "同时包含：{list}",
 }
 
 export default dict

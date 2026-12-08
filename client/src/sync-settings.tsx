@@ -11,7 +11,7 @@ type Scope = { agent: boolean; media: boolean; secrets: boolean }
 type Progress = { phase: "scan" | "remote" | "upload" | "download" | "apply" | "finish"; done: number; total: number; bytes: number }
 type Job = {
   id: number; kind: "check" | "push" | "pull"; running: boolean; progress: Progress; startedAt: string; finishedAt?: string
-  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number }
+  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number; settled?: number }
   result?: any
 }
 type CheckResult = { remote: { rev: number; device: string; pushedAt: string } | null; behind: boolean; push: { files: number; bytes: number }; pull: { files: number; bytes: number }; conflicts: ConflictGroup[] }
@@ -141,6 +141,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
   const [busy, setBusy] = useState<string>("")
   const [conflicts, setConflicts] = useState<ConflictGroup[] | null>(null)
   const [conflictRev, setConflictRev] = useState<number | null>(null)
+  const [settled, setSettled] = useState(0)
   const [renameOpen, setRenameOpen] = useState(false)
   const [deviceName, setDeviceName] = useState("")
   const [folderPath, setFolderPath] = useState("")
@@ -193,6 +194,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
       if (job.kind === "pull" && job.error.conflicts?.length) {
         setConflicts(job.error.conflicts)
         setConflictRev(job.error.rev ?? null)
+        setSettled(job.error.settled ?? 0)
       } else setError(job.error.message || tr("Sync error"))
       return
     }
@@ -556,6 +558,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
               <ConflictPanel
                 conflicts={conflicts}
                 rev={conflictRev}
+                settled={settled}
                 busy={anyBusy}
                 onCancel={() => { setConflicts(null); setConflictRev(null) }}
                 onResolve={async (resolutions) => {

@@ -1,11 +1,11 @@
 # Sync between a user's devices
 
-Verified at: molfar.vertep 4e1a79d plus branch claude/sync-conflict-groups (the conflict folders)
+Verified at: molfar.vertep 5120555 plus #609 on branch claude/trusting-mendel-2e64f0 (what is not asked, one choice per chat)
 
 ## What it does
 - Compares a user's workspace files by SHA-256 hash against one shared store: a Google Drive folder or a local folder.
 - Works like git with three lists: local files, the base (state at this device's last push or pull), and the remote head.
-- Push uploads what changed here; pull applies what changed there. Files changed on both sides wait for a choice.
+- Push uploads what changed here; pull applies what changed there. Files changed on both sides wait for a choice, except app bookkeeping, which is settled by itself (#609).
 - Runs only when asked (check, push, pull). No timer in `src/sync/` or the sync routes was found.
 - Key files (`auth.json`, `mcp.json`) travel only sealed with a passphrase, and only when the keys switch is on.
 
@@ -13,6 +13,9 @@ Verified at: molfar.vertep 4e1a79d plus branch claude/sync-conflict-groups (the 
 - `src/sync/manifest.ts` `plan`: sorts each path into up, down, conflicts or agreed.
 - `src/sync/manifest.ts` `inScope`: applies the agent, media and secrets switches.
 - `src/sync/manifest.ts` `syncPathOk`: checks each path of a remote manifest; one bad path refuses the pull.
+- `src/sync/settle.ts` `sortPlan`: turns the plan into what is asked, what is settled without a question and what is just applied.
+- `src/sync/settle.ts` `SERVICE`, `isService`: bookkeeping files of the official apps (`roleplay`, `social`); `CHAT_CONTENT`, `CHAT_UPKEEP`, `chatOf`: which files belong to a Roleplay chat.
+- `src/sync/engine.ts` `newerSide`: the file's mtime here against the `pushedAt` of the sync.
 - `src/sync/manifest.ts` `groupConflicts`: merges a chat's files (`x.jsonl`, `x.meta.json`, and every file in `x.parts/`, where Roleplay keeps a long chat's older messages, #537) into one choice.
 - `src/sync/engine.ts` `check`: computes what a push and a pull would do, with no writes.
 - `src/sync/engine.ts` `push`: uploads blobs, then the manifest, then `head.json` last.
@@ -63,9 +66,13 @@ Not synced:
 
 ## Conflicts and deletions
 - A conflict is a path changed on both sides to different content. Pull needs `mine` or `theirs` per group, or one `all` choice.
-- `mine`: the local file stays and the base moves to the remote, so the next push sends it. The remote version is not saved locally.
-- `theirs`: the local version is copied to `data/backups/sync-conflicts/<user>-<timestamp>/` first, then the remote version is applied.
-- Backup folders older than 30 days are removed only when a `theirs` choice creates a new folder.
+- A Roleplay chat is one group (id `w/apps/roleplay/data/chats/<id>`) when any of its content files collides. The group holds every file of the chat that differs, also one changed on one side only: the chosen side takes all of them. `parts` names the folders besides the chat that the choice covers.
+- Chat upkeep (World snapshots and dice, traces, run logs, recall index) never asks. Colliding alone, it follows the side that changed the chat's content; with no such side, the newer one.
+- Bookkeeping (`SERVICE`) never asks: the newer side wins. `all` does not apply to it.
+- `mine`: the local file stays and the base moves to the remote, so the next push sends it. The remote version is copied to `data/backups/sync-conflicts/<user>-<timestamp>/synced/`; a blob that fails its check is skipped.
+- `theirs`: the local version is copied to `data/backups/sync-conflicts/<user>-<timestamp>/` first, then the remote version is applied (a file the remote lacks is deleted).
+- `savedTo` in the result is null when nothing was asked, though settled copies are saved too.
+- Backup folders older than 30 days are removed only when a pull creates a new folder.
 - A file deleted here leaves the manifest, so the deletion travels. A file deleted there is removed by pull, with empty folders above it.
 - Out-of-scope paths keep the remote's entry on push, so switching a switch off never deletes anything remote.
 - Keys removed here are never deleted by pull or push.
@@ -83,6 +90,7 @@ Not synced:
 - A key file: `SECRET_FILES` in `src/profile-backup.ts`, then `readSecretBundle` in `src/sync/local.ts`.
 - A store: implement `SyncStore` in `src/sync/store.ts`, then `storeFor` in `src/sync/service.ts`.
 - The manifest or blob format: bump `SYNC_FORMAT` in `src/sync/manifest.ts`; check `encodeBlob` and `decodeBlob` in `src/sync/engine.ts`.
+- A new data folder in Roleplay or Social that is keyed by a chat id: add it to `CHAT_CONTENT` or `CHAT_UPKEEP` in `src/sync/settle.ts`, or the chat's choice leaves it behind. A new bookkeeping file nobody edits: add it to `SERVICE`.
 - A new data folder in Roleplay or Social that can collide: add it to `DATA_KINDS`, or it lands in "Other"; a new folder kind also needs a name and a place in `KINDS` in `client/src/sync-conflicts.tsx`, in 14 locales.
 - A route or setting: `src/server/app.ts`, `viewOf`, `client/src/sync-settings.tsx`, `test/sync-routes.test.ts`.
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
@@ -90,7 +98,8 @@ Not synced:
 ## Traps
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.
-- Keep mine saves nothing locally; the design says the version not kept is saved. Only `theirs` saves.
+- "Newer" is approximate: the sync keeps no time per file, so a file here is compared with the time of the whole push.
+- `SERVICE` and the chat lists name `roleplay` and `social` by app id; an app installed under another id gets a question for each file.
 - Workspace-root `.cache/` is synced. Only `apps/<id>/data/.cache/` is excluded.
 - Drive has no compare-and-swap. Push re-reads the head, but a race window of seconds remains.
 - The refresh token and passphrase sit in plain JSON in `sync.json`.
@@ -99,7 +108,7 @@ Not synced:
 - Sync is manual; an idle device stays stale.
 
 ## Tests that guard it
-- `test/sync.test.ts`: the three-way plan, two-device push and pull, keep mine, replace, keys and scope, crafted manifests, bad blobs, the Drive store through a fake Drive, and the area summary.
+- `test/sync.test.ts`: the three-way plan, two-device push and pull, keep mine, what is not asked and one choice per chat (#609), replace, keys and scope, crafted manifests, bad blobs, the Drive store through a fake Drive, and the area summary.
 - `test/sync-routes.test.ts`: push and pull through the routes with a conflict group, the admin folder rule and passphrase minimum, and the public Google callback.
 
 ## Not verified

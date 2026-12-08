@@ -219,6 +219,8 @@ export interface ConflictGroup {
   /** the folder inside the section the list groups by; the client has the words */
   kind: string;
   files: string[];
+  /** a chat's group: the folders besides the chat itself that its choice covers */
+  parts?: string[];
 }
 
 /** The first folder under an app's `data/` to the folder the user sees. A name

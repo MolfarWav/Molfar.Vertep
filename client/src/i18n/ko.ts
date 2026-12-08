@@ -1038,6 +1038,8 @@ const dict = {
   "mixed choice": "혼합 선택",
   "{done} of {n} chosen": "{n}개 중 {done}개 선택됨",
   "Left to choose: {n}": "남은 선택: {n}",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "앱이 스스로 쓰는 내부 파일은 목록에 없습니다: {n}개. 더 새로운 버전이 적용됩니다.",
+  "Also covers: {list}": "함께 적용: {list}",
 }
 
 export default dict

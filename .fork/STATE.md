@@ -18,6 +18,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## 2026-12-08: sync conflicts sorted into folders (engine branch `claude/sync-conflict-groups`, not merged, "Unreleased")
 - Owner: the flat "Changed on both devices" list did not say what belongs to what. Now app headings (Roleplay, Social, Molfar, engine settings) with closed folders under each, Mine/Synced per folder, and the chat/profile/card name on id-named state files. `areaOf`/`DATA_KINDS` in `src/sync/manifest.ts`, UI in `client/src/sync-conflicts.tsx`.
 - Checked: typecheck, client build, sync tests, browser (two devices on a folder sync: 1280 dark, 390 light Ukrainian, no sideways scroll, no console errors). Not checked: the owner's own real conflict list, Google Drive (the same panel), third-party apps' folders (they land in "Other").
+- #609 on top of it (engine branch `claude/trusting-mendel-2e64f0`, owner's call: settle silently): `src/sync/settle.ts`. Bookkeeping of Roleplay and Social is not asked (newer wins); a Roleplay chat with its World, Dashboard and memory is one choice; "Mine" saves the synced copy too. Same checks; not run on the owner's real data.
 - Idea, not decided: files the apps make by themselves (`litopys/embed-auto`, `world/snaps`, `city/now`, `forum/log`) could settle without asking.
 
 ## 2026-12-07: the three sensor models checked live, #576 and #573 closed (RELEASED in Roleplay 4.187.0: PR 265; engine branch `claude/sensor-576`)

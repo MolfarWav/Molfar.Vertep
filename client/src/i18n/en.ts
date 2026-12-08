@@ -1040,6 +1040,8 @@ const en = {
   "mixed choice": "",
   "{done} of {n} chosen": "",
   "Left to choose: {n}": "",
+  "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "",
+  "Also covers: {list}": "",
 } as const
 
 export default en
