@@ -22,6 +22,11 @@ When this file passes about 60 KB again, move the sections older than a week the
 - #573 live logs (16 chats, local, counts only): 278 steps, 68 opened, the user-plan guard refused 25, reopen guard 2, nothing stuck or aged yet.
 - Checked: the whole Roleplay suite, typecheck, the touched tests; the screen-reader pass (a Sonnet subagent, Chromium accessibility trees and Tab walks, desktop and 390 px) and a second browser run of the fixes. Not checked: a real screen reader; the Plan check and stuck plans in a live chat; the map's line colours (warm, cold, split) still differ by colour only.
 
+## 2026-12-08: a World DM event is set up one reply before it lands (#606; Roleplay branch `claude/world-dm-seed`, a04045dd, NOT merged, NOT released; engine branch of the same name: handbook and this note)
+- Owner's choices: every level with hard events except Total chaos; ON by default; the DM may not skip the set-up; a mark under the reply (switch off by default).
+- `event.seedAfter` is the only new stage state; the next request sends the event with no DM run in between. Also fixed on the way: the places map's travel note and the Storyteller hint (missed in 4.188.0) said the event happens at once.
+- Checked: typecheck, biome on the touched code, full suite 5882 pass with the 3 known failures, new `rp-world-lead`; a throwaway engine with a fake model: both stages, state and log, marks, the sheet chip, the profile switch (none on Total chaos), dark, light, 390 px, no sideways scroll, no console errors. Not checked: a real model (does it hold the event back?), a swipe in the browser, Ukrainian on a phone; guide translations of `world-dm` stale until the release.
+
 ## 2026-12-08: World DM events need a way to reach the characters (#605; RELEASED in Roleplay 4.188.0: PR 266, merge `eeebf5b2`; engine branch `claude/world-dm-reach`: handbook and this note)
 - From the owner's prompt audit: reach and knowledge rules in the shared block, a fallback in the hard event note, no "someone arrives" examples, the repeat guard counts the way in. `chaos` keeps its old texts. Prompt growth (estimate): DM system +165 to +224 tokens, hard event note +58.
 - The audit's prompt-only "seed first" was left out on purpose: the code would not carry it (#606 has why and a design).
