@@ -21,7 +21,7 @@ export interface Job {
   progress: Progress;
   startedAt: string;
   finishedAt?: string;
-  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number };
+  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number; settled?: number };
   result?: CheckResult | PushResult | PullResult;
 }
 
@@ -52,7 +52,7 @@ export class SyncJobs {
         job.result = r;
       } catch (e) {
         job.error = e instanceof ConflictError
-          ? { message: e.message, status: 409, conflicts: e.groups, rev: e.rev }
+          ? { message: e.message, status: 409, conflicts: e.groups, rev: e.rev, settled: e.settled }
           : { message: (e as Error).message, status: e instanceof SyncError ? e.status : 500 };
       } finally {
         job.running = false;

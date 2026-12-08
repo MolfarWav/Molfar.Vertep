@@ -95,6 +95,33 @@ describe("three-way plan", () => {
     expect(groupConflicts(["w/notes/body-parts/a.md"]).map((x) => x.id)).toEqual(["w/notes/body-parts/a"]);
   });
 
+  it("puts every conflict in a folder of the list the user answers", () => {
+    const rp = "w/apps/roleplay/data/";
+    const cases: [string, string, string][] = [
+      [`${rp}chats/c1.jsonl`, "app:roleplay", "chats"],
+      [`${rp}lorebooks/mine.json`, "app:roleplay", "lorebooks"],
+      [`${rp}lorebooks/world-c1.json`, "app:roleplay", "world"],
+      [`${rp}world/snaps/c1.json`, "app:roleplay", "world"],
+      [`${rp}litopys/embed-auto.json`, "app:roleplay", "memory"],
+      [`${rp}settings.json`, "app:roleplay", "settings"],
+      [`${rp}constructor/x.json`, "app:roleplay", "other"],
+      ["w/apps/social/data/city/now.json", "app:social", "city"],
+      ["w/apps/social/data/forum/log.json", "app:social", "forum"],
+      ["w/apps/roleplay/src/app.tsx", "app:roleplay", "code"],
+      ["w/apps/roleplay/.memory/MEMORY.md", "molfar", "notes"],
+      ["w/agent/chats/x.jsonl", "molfar", "chats"],
+      ["w/projects/p/PROJECT.md", "molfar", "projects"],
+      ["w/persona.md", "molfar", "notes"],
+      ["w/settings.json", "engine", "settings"],
+      ["w/plugins/x/plugin.js", "engine", "plugins"],
+      ["p/connections.json", "engine", "connections"],
+      [SECRETS_PATH, "engine", "connections"],
+    ];
+    for (const [key, section, kind] of cases) {
+      expect([key, groupConflicts([key])[0]]).toMatchObject([key, { section, kind }]);
+    }
+  });
+
   it("refuses paths that leave the workspace or touch git and keys", () => {
     for (const bad of ["w/../x", "w/.git/config", "w/a/.git/hooks/x", "p/auth.json", "p/mcp.json", "w/apps/x/node_modules/a.js", "w/apps/x/dist/i.html", "w/C:/x", "w/a\\..\\b", "w//x", "x/y", "w/nul", "w/apps/x/con.txt"]) {
       expect(syncPathOk(bad)).toBe(false);
@@ -168,10 +195,11 @@ describe("push and pull between two devices", () => {
     expect(err).toBeInstanceOf(ConflictError);
     const groups = (err as ConflictError).groups;
     expect(groups).toHaveLength(1);
-    expect(groups[0]!.files).toEqual(["w/apps/roleplay/data/chats/c1.jsonl"]);
+    // the meta file did not collide, but it is the same chat: one choice
+    expect(groups[0]!.files).toEqual(["w/apps/roleplay/data/chats/c1.jsonl", "w/apps/roleplay/data/chats/c1.meta.json"]);
     // named after the chat, from the meta file beside it
     expect(groups[0]!.title).toBe("First");
-    // the meta file did not collide: nothing was written before the choice
+    // nothing was written before the choice
     expect(read(a, "apps/roleplay/data/chats/c1.meta.json")).toBe('{"title":"First"}');
 
     const r = await pull(ctx(a), { resolutions: { [groups[0]!.id]: "theirs" } });
@@ -181,6 +209,19 @@ describe("push and pull between two devices", () => {
     expect(fs.readFileSync(path.join(r.savedTo!, "apps/roleplay/data/chats/c1.jsonl"), "utf8")).toBe("desktop version\n");
   });
 
+  it("a state file named by an id carries the name it points to and the app's", async () => {
+    await firstRound();
+    const draft = "apps/roleplay/data/profile-drafts/belle.json";
+    put(a, "apps/roleplay/data/characters/belle/card.json", '{"name":"Belle"}');
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    put(b, draft, "[1]");
+    await push(ctx(b));
+    put(a, draft, "[2]");
+    const r = await check(ctx(a));
+    expect(r.conflicts.map((g) => [g.label, g.title, g.appName])).toEqual([["profile-drafts/belle", "Belle", "Roleplay"]]);
+  });
+
   it("keep mine leaves the local version, and the next push sends it", async () => {
     await firstRound();
     put(b, "apps/roleplay/data/chats/c1.jsonl", "phone\n");
@@ -188,6 +229,7 @@ describe("push and pull between two devices", () => {
     put(a, "apps/roleplay/data/chats/c1.jsonl", "desktop\n");
     const r = await pull(ctx(a), { all: "mine" });
     expect(r.kept).toBe(1);
+    expect(fs.readFileSync(path.join(r.savedTo!, "synced/apps/roleplay/data/chats/c1.jsonl"), "utf8")).toBe("phone\n");
     expect(read(a, "apps/roleplay/data/chats/c1.jsonl")).toBe("desktop\n");
     expect((await push(ctx(a))).changed).toBe(1);
     await pull(ctx(b), {});
@@ -230,6 +272,131 @@ describe("push and pull between two devices", () => {
     put(a, "notes/x.md", "x");
     await push(ctx(a));
     await expect(pull(ctx(b), { rev: 1 })).rejects.toThrow(/changed since/);
+  });
+});
+
+describe("what is not asked (#609)", () => {
+  const rp = "apps/roleplay/data/";
+  const social = "apps/social/data/";
+  /** Make a file look written long ago or in the future, for "the newer wins". */
+  const age = (d: Device, rel: string, ms: number) => {
+    const t = new Date(Date.now() + ms);
+    fs.utimesSync(path.join(d.p.root, rel), t, t);
+  };
+  /** Both devices hold `files`, then each writes its own version of them. */
+  async function bothChange(files: string[]): Promise<void> {
+    await firstRound();
+    for (const f of files) put(a, f, "{}");
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    for (const f of files) put(b, f, '"phone"');
+    await push(ctx(b));
+    for (const f of files) put(a, f, '"desktop"');
+  }
+
+  it("settles an app's bookkeeping by itself: the newer side wins", async () => {
+    const older = `${social}city/now.json`;
+    const newer = `${social}forum/log.json`;
+    const stamp = `${rp}litopys/embed-auto.json`;
+    await bothChange([older, newer, stamp]);
+    age(a, older, -3600_000);
+    age(a, newer, 3600_000);
+    age(a, stamp, -3600_000);
+    const seen = await check(ctx(a));
+    expect(seen.conflicts).toEqual([]);
+    expect(seen.pull.files).toBe(2);
+    const r = await pull(ctx(a), {});
+    expect(r.settled).toBe(3);
+    expect(read(a, older)).toBe('"phone"');
+    expect(read(a, stamp)).toBe('"phone"');
+    expect(read(a, newer)).toBe('"desktop"');
+    // nobody chose, so nothing is announced; both losing copies are still there
+    expect(r.savedTo).toBeNull();
+    const dir = path.join(a.dataDir, "backups", "sync-conflicts");
+    const kept = path.join(dir, fs.readdirSync(dir)[0]!);
+    expect(fs.readFileSync(path.join(kept, older), "utf8")).toBe('"desktop"');
+    expect(fs.readFileSync(path.join(kept, "synced", newer), "utf8")).toBe('"phone"');
+    // the side that won here goes up with the next push
+    expect((await push(ctx(a))).changed).toBe(1);
+  });
+
+  it("asks about another app's file even under a bookkeeping name", async () => {
+    await bothChange(["apps/diary/data/city/now.json", `${rp}city/now.json`]);
+    const r = await check(ctx(a));
+    expect(r.conflicts.map((g) => g.id)).toEqual(["w/apps/diary/data/city/now", "w/apps/roleplay/data/city/now"]);
+  });
+
+  const chat = `${rp}chats/c1.jsonl`;
+  const world = `${rp}world/state/c1.json`;
+  const snaps = `${rp}world/snaps/c1.json`;
+  const book = `${rp}lorebooks/world-c1.json`;
+  const dash = `${rp}dashboard/state/c1.json`;
+  const memory = `${rp}litopys/chats/c1.json`;
+
+  /** The chat collides; the rest of it changed on one side only. */
+  async function splitChat(): Promise<void> {
+    await firstRound();
+    for (const f of [world, snaps, book, dash, memory]) put(a, f, "{}");
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    put(b, chat, "phone\n");
+    put(b, world, '"phone"');
+    put(b, dash, '"phone"');
+    await push(ctx(b));
+    put(a, chat, "desktop\n");
+    put(a, memory, '"desktop"');
+    put(a, book, '{"name":"A world book"}');
+  }
+
+  it("asks once for a chat and all that belongs to it", async () => {
+    await splitChat();
+    const r = await check(ctx(a));
+    expect(r.conflicts).toHaveLength(1);
+    expect(r.conflicts[0]).toMatchObject({ id: "w/apps/roleplay/data/chats/c1", kind: "chats", title: "First" });
+    expect([...r.conflicts[0]!.parts!].sort()).toEqual(["dashboard", "memory", "world"]);
+    expect(r.pull.files).toBe(0);
+  });
+
+  it("keeping my chat does not take the synced World and Dashboard of it", async () => {
+    await splitChat();
+    const r = await pull(ctx(a), { all: "mine" });
+    expect(read(a, world)).toBe("{}");
+    expect(read(a, dash)).toBe("{}");
+    expect(fs.readFileSync(path.join(r.savedTo!, "synced", world), "utf8")).toBe('"phone"');
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    expect(read(b, world)).toBe("{}");
+    expect(read(b, chat)).toBe("desktop\n");
+    expect(read(b, memory)).toBe('"desktop"');
+  });
+
+  it("taking the synced chat puts back what only this device changed in it", async () => {
+    await splitChat();
+    const r = await pull(ctx(a), { all: "theirs" });
+    expect(read(a, chat)).toBe("phone\n");
+    expect(read(a, world)).toBe('"phone"');
+    expect(read(a, memory)).toBe("{}");
+    expect(read(a, book)).toBe("{}");
+    expect(fs.readFileSync(path.join(r.savedTo!, memory), "utf8")).toBe('"desktop"');
+    expect((await check(ctx(a))).push.files).toBe(0);
+  });
+
+  it("a chat's snapshots alone go where the chat's World went", async () => {
+    await firstRound();
+    put(a, world, "{}");
+    put(a, snaps, "{}");
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    put(b, world, '"phone"');
+    put(b, snaps, '"phone"');
+    await push(ctx(b));
+    put(a, snaps, '"desktop"');
+    // newer here, but the World itself came from the phone
+    age(a, snaps, 3600_000);
+    const r = await pull(ctx(a), {});
+    expect(r.settled).toBe(1);
+    expect(read(a, snaps)).toBe('"phone"');
+    expect(read(a, world)).toBe('"phone"');
   });
 });
 

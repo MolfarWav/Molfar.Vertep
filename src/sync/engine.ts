@@ -6,8 +6,8 @@
  * manifest, then head.json last; it is refused when the store moved on since
  * (pull first). Pull downloads what changed there into a staging folder,
  * checks every hash, then writes; files changed on both sides wait for the
- * user's choice per group, and the version not kept is saved under
- * data/backups/sync-conflicts.
+ * user's choice per group (settle.ts says what is asked at all), and the
+ * version not kept is saved under data/backups/sync-conflicts.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -19,8 +19,9 @@ import { applyFile, bundleHash, conflictsDir, diskPath, keepCopy, readSecretBund
 import {
   type ConflictGroup, type FileEntry, type Files, type SyncHead, type SyncManifest,
   SECRETS_PATH, SYNC_FORMAT, SYNC_KIND, SYNC_PRODUCT, SyncError,
-  appDataKey, checkHead, checkManifest, groupConflicts, inScope, plan, pushedFiles,
+  appDataKey, checkHead, checkManifest, inScope, plan, pushedFiles,
 } from "./manifest.js";
+import { type Choice, sortPlan } from "./settle.js";
 import { type SyncState, readCache, readState, writeCache, writeState } from "./state.js";
 import type { SyncStore } from "./store.js";
 
@@ -41,7 +42,7 @@ export interface SyncContext {
 }
 
 export class ConflictError extends SyncError {
-  constructor(readonly groups: ConflictGroup[], readonly rev: number) {
+  constructor(readonly groups: ConflictGroup[], readonly rev: number, readonly settled = 0) {
     super("files changed on both devices: choose which version to keep", 409);
   }
 }
@@ -116,6 +117,20 @@ function scan(ctx: SyncContext) {
 
 const bytesOf = (files: Files, keys: string[]): number => keys.reduce((n, k) => n + (files[k]?.s ?? 0), 0);
 
+/** Which side of a colliding file was written later: the file here against the
+ *  time of the push that holds the other one (a sync keeps no time per file). */
+function newerSide(where: Record<string, string>, pushedAt: string): (key: string) => Choice {
+  const at = Date.parse(pushedAt);
+  return (key) => {
+    const abs = where[key];
+    try {
+      return abs && fs.statSync(abs).mtimeMs > at ? "mine" : "theirs";
+    } catch {
+      return "theirs"; // gone here since the scan
+    }
+  };
+}
+
 // ---------- check ----------
 
 export interface CheckResult {
@@ -130,37 +145,71 @@ export interface CheckResult {
 export async function check(ctx: SyncContext): Promise<CheckResult> {
   const state = readState(credDir(ctx.paths));
   ctx.progress?.({ phase: "scan", done: 0, total: 0, bytes: 0 });
-  const { local } = scan(ctx);
+  const { scan: s, local } = scan(ctx);
   ctx.progress?.({ phase: "remote", done: 0, total: 0, bytes: 0 });
   const { head, manifest } = await readRemote(ctx.store);
   const remote = compareRemote(manifest);
   const base = state.base?.files ?? {};
   const p = plan(local, base, remote, state.scope);
+  const sorted = sortPlan(p, newerSide(s.where, manifest?.pushedAt ?? ""));
+  const incoming = [...sorted.down, ...Object.keys(sorted.settled).filter((k) => sorted.settled[k] === "theirs")];
   return {
     remote: head ? { rev: head.rev, device: head.device.name, pushedAt: head.pushedAt } : null,
     behind: !!head && head.rev !== state.base?.rev,
     push: { files: p.up.length, bytes: bytesOf(local, p.up) },
-    pull: { files: p.down.length, bytes: bytesOf(remote, p.down) },
-    conflicts: titled(ctx.paths, groupConflicts(p.conflicts)),
+    pull: { files: incoming.length, bytes: bytesOf(remote, incoming) },
+    conflicts: titled(ctx.paths, sorted.groups),
   };
 }
 
-/** A readable name for a conflict: the title or name in the thing's JSON
- *  file as this device has it (a chat's meta, a card), when there is one. */
-function titled(p: UserPaths, groups: ConflictGroup[]): ConflictGroup[] {
-  return groups.map((g) => {
-    // a chat's .jsonl collides alone; its name is in the .meta.json beside it
-    for (const k of new Set([...g.files, `${g.id}.meta.json`, `${g.id}.json`])) {
-      if (!k.endsWith(".json") || !k.startsWith("w/")) continue;
-      const abs = diskPath(p, k);
-      try {
-        if (!abs || fs.statSync(abs).size > 256 * 1024) continue;
-        const j = JSON.parse(fs.readFileSync(abs, "utf8")) as { title?: unknown; name?: unknown };
-        const t = typeof j.title === "string" ? j.title : typeof j.name === "string" ? j.name : "";
-        if (t.trim()) return { ...g, title: t.trim().slice(0, 120) };
-      } catch { /* not there or not JSON */ }
+/** The `title` or `name` of a JSON file as this device has it, or "". */
+function nameIn(p: UserPaths, key: string): string {
+  if (!key.endsWith(".json") || !key.startsWith("w/")) return "";
+  const abs = diskPath(p, key);
+  try {
+    if (!abs || fs.statSync(abs).size > 256 * 1024) return "";
+    const j = JSON.parse(fs.readFileSync(abs, "utf8")) as { title?: unknown; name?: unknown };
+    const t = typeof j.title === "string" ? j.title : typeof j.name === "string" ? j.name : "";
+    return t.trim().slice(0, 120);
+  } catch {
+    return ""; // not there or not JSON
+  }
+}
+
+/** Most of an app's state files are named by an id (`world/snaps/<chatId>`):
+ *  the name of the chat, group, profile or card with that id says what the
+ *  file is about. */
+function linkedName(p: UserPaths, g: ConflictGroup): string {
+  const m = /^(w\/apps\/[^/]+\/data\/)(.+)$/.exec(g.id);
+  if (!m) return "";
+  for (const seg of m[2]!.split("/").reverse()) {
+    const id = seg.replace(/^world-/, "");
+    for (const at of [`chats/${id}.meta.json`, `groups/${id}.json`, `profiles/${id}.json`, `characters/${id}/card.json`]) {
+      const name = nameIn(p, m[1] + at);
+      if (name) return name;
     }
-    return g;
+  }
+  return "";
+}
+
+/** Readable names for the conflicts: the app's, and the thing's own, from the
+ *  thing's JSON file (a chat's meta, a card) or the one its id points to. */
+function titled(p: UserPaths, groups: ConflictGroup[]): ConflictGroup[] {
+  const apps = new Map<string, string>();
+  const appName = (id: string): string => {
+    if (!apps.has(id)) apps.set(id, nameIn(p, `w/apps/${id}/manifest.json`) || id);
+    return apps.get(id)!;
+  };
+  return groups.map((g) => {
+    // a chat's name is in its .meta.json; other files of the chat have names of
+    // their own (its world book), so the thing's own files are asked first
+    let title = "";
+    for (const k of new Set([`${g.id}.meta.json`, `${g.id}.json`, ...g.files])) {
+      title = nameIn(p, k);
+      if (title) break;
+    }
+    title ||= linkedName(p, g);
+    return { ...g, ...(title ? { title } : {}), ...(g.app ? { appName: appName(g.app) } : {}) };
   });
 }
 
@@ -327,12 +376,14 @@ async function collectGarbage(store: SyncStore, current: SyncManifest, previous:
 
 // ---------- pull ----------
 
-export type Choice = "mine" | "theirs";
+export type { Choice };
 
 export interface PullResult {
   rev: number;
   applied: number;
   kept: number;
+  /** collisions settled without a question */
+  settled: number;
   /** where the versions not kept were saved, when there were any */
   savedTo: string | null;
   keys: boolean;
@@ -355,21 +406,37 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
   const cd = credDir(ctx.paths);
   const state = readState(cd);
   ctx.progress?.({ phase: "scan", done: 0, total: 0, bytes: 0 });
-  const { local } = scan(ctx);
+  const { scan: s, local } = scan(ctx);
   ctx.progress?.({ phase: "remote", done: 0, total: 0, bytes: 0 });
   const { head, manifest } = await readRemote(ctx.store);
   if (!head || !manifest) throw new SyncError("nothing was pushed here yet: push from the device that has your games first", 404);
   if (opts.rev !== undefined && opts.rev !== head.rev) throw new SyncError("the sync changed since you looked: check again", 409);
   const remote = compareRemote(manifest);
   const pl = plan(local, state.base?.files ?? {}, remote, state.scope);
-  const groups = titled(ctx.paths, groupConflicts(pl.conflicts));
+  const sorted = sortPlan(pl, newerSide(s.where, manifest.pushedAt));
+  const groups = titled(ctx.paths, sorted.groups);
+  const settled = Object.keys(sorted.settled).length;
   const choiceOf = (g: ConflictGroup): Choice | undefined => opts.resolutions?.[g.id] ?? opts.all;
-  if (groups.some((g) => !choiceOf(g))) throw new ConflictError(groups, head.rev);
+  if (groups.some((g) => !choiceOf(g))) throw new ConflictError(groups, head.rev, settled);
 
-  const take = new Set(pl.down);
-  const theirs = new Set<string>();
-  for (const g of groups) if (choiceOf(g) === "theirs") for (const k of g.files) { take.add(k); theirs.add(k); }
-  const kept = pl.conflicts.length - theirs.size;
+  // what this pull writes, and whose changes it drops: `replaced` were changed
+  // here and lose, `passedOver` were changed there and are not taken
+  const take = new Set(sorted.down);
+  const replaced = new Set<string>();
+  const passedOver = new Set<string>();
+  const up = new Set(pl.up);
+  const down = new Set(pl.down);
+  const decide = (k: string, side: Choice): void => {
+    if (side === "mine") {
+      if (!up.has(k)) passedOver.add(k);
+      return;
+    }
+    take.add(k);
+    if (!down.has(k)) replaced.add(k);
+  };
+  for (const g of groups) for (const k of g.files) decide(k, choiceOf(g)!);
+  for (const [k, side] of Object.entries(sorted.settled)) decide(k, side);
+  const kept = passedOver.size;
 
   // the keys first: a wrong passphrase stops the pull before anything changes
   let keys: Record<string, Buffer> | null = null;
@@ -411,14 +478,27 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
       ctx.progress?.({ phase: "download", done: ++done, total: wanted.length, bytes });
     });
 
-    // the versions a "take theirs" replaces are kept first
-    let savedTo: string | null = null;
-    for (const k of theirs) {
+    // the versions not kept are saved first: what is replaced here, and under
+    // `synced/` what stays in the sync and goes with the next push
+    let backups: string | null = null;
+    for (const k of replaced) {
       if (k === SECRETS_PATH) continue;
       const abs = diskPath(ctx.paths, k);
       if (!abs || !fs.existsSync(abs)) continue;
-      savedTo ??= conflictsDir(ctx.dataDir, ctx.username);
-      keepCopy(savedTo, k, fs.readFileSync(abs));
+      backups ??= conflictsDir(ctx.dataDir, ctx.username);
+      keepCopy(backups, k, fs.readFileSync(abs));
+    }
+    for (const k of passedOver) {
+      const e = manifest.files[k];
+      if (!e || k === SECRETS_PATH) continue;
+      let body: Buffer;
+      try {
+        body = decodeBlob(await ctx.store.getBlob(e.h), e);
+      } catch {
+        continue; // a damaged copy nobody asked for does not stop the pull
+      }
+      backups ??= conflictsDir(ctx.dataDir, ctx.username);
+      keepCopy(path.join(backups, "synced"), k, body);
     }
 
     const apps = new Set<string>();
@@ -461,7 +541,9 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
     state.last = { rev: head.rev, at: new Date().toISOString(), direction: "pull" };
     writeState(cd, state);
     ctx.progress?.({ phase: "finish", done: order.length, total: order.length, bytes });
-    return { rev: head.rev, applied, kept, savedTo, keys: !!keys, apps: [...apps].sort(), dataChanged, moved, device: head.device.name };
+    // nobody chose anything: there is no copy to point the user to
+    const savedTo = groups.length ? backups : null;
+    return { rev: head.rev, applied, kept, settled, savedTo, keys: !!keys, apps: [...apps].sort(), dataChanged, moved, device: head.device.name };
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }

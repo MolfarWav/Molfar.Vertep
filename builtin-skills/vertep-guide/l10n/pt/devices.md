@@ -1,4 +1,4 @@
-<!-- source: b34e59fa6a0c -->
+<!-- source: a4cc9e6957bf -->
 # Dispositivos, sincronização e backups
 
 Como usar o Molfar Vertep em um celular, levar suas histórias entre dispositivos, instalá-lo como um app e mudar para um computador novo.
@@ -16,7 +16,9 @@ Em Configurações, Servidor, "Permitir outros dispositivos da minha rede" deixa
 "Sincronizar dispositivos" no menu da conta, ou Configurações, Sincronização. Entre com o Google uma vez em cada dispositivo. Quando parar de jogar, pressione "Enviar"; no outro dispositivo, pressione "Receber" e continue. Depois da primeira vez, só o que mudou viaja. Qual modelo de embeddings um dispositivo usa (Configurações, Memória) não é sincronizado: cada dispositivo mantém a sua própria escolha.
 
 - Você escolhe o que viaja: apps e seus dados, os chats e projetos do Molfar, imagens, som e vídeo, e chaves de API com configurações MCP. As chaves viajam apenas se você ligá-las, protegidas com uma frase-passe que você digita em cada dispositivo.
-- Se o mesmo chat mudou nos dois dispositivos, você escolhe qual versão manter. A outra fica salva por 30 dias.
+- Se a mesma coisa mudou nos dois dispositivos, você escolhe qual versão manter. A lista é ordenada por app (Roleplay, Social, Molfar e as próprias configurações do motor), e sob cada um em pastas fechadas: Chats, Presets, Livros de Lore, Mundo e assim por diante. "Minha" ou "Sincronizada" em uma pasta responde tudo nela; abra uma pasta para responder uma por uma. "Manter a minha" e "Pegar a sincronizada" no topo respondem tudo de uma vez. A versão que você não mantém fica salva por 30 dias.
+- Um chat de Roleplay é uma escolha. Seu Mundo, Painel e memória vão com ele, e a linha sob o chat diz quais deles a escolha cobre. Assim você nunca acaba com as mensagens de um dispositivo e o Mundo do outro.
+- Arquivos que o Roleplay e o Social escrevem para si mesmos (contadores, temporizadores, listas que eles constroem de novo) não são perguntados. A versão mais nova vence, e a lista diz quantos foram resolvidos assim.
 - Há também uma opção "Pasta" para uma pasta sincronizada (Syncthing, Google Drive para computador) ou um pen drive.
 
 ## Backup

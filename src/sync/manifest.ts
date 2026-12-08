@@ -212,7 +212,62 @@ export interface ConflictGroup {
   label: string;
   /** the thing's own name, read from this device's copy when there is one */
   title?: string;
+  /** the app's name from its manifest, when they are app files */
+  appName?: string;
+  /** the part of the workspace: `app:<id>`, `molfar` or `engine` */
+  section: string;
+  /** the folder inside the section the list groups by; the client has the words */
+  kind: string;
   files: string[];
+  /** a chat's group: the folders besides the chat itself that its choice covers */
+  parts?: string[];
+}
+
+/** The first folder under an app's `data/` to the folder the user sees. A name
+ *  that is not here (another app's own) lands in `other`. */
+const DATA_KINDS: Record<string, string> = {
+  chats: "chats", groups: "chats", chatter: "chats",
+  characters: "characters", "profile-drafts": "characters",
+  personas: "personas",
+  profiles: "profiles", you: "profiles", follows: "profiles",
+  presets: "presets", "preset-defaults": "presets", "preset-setups": "presets",
+  lorebooks: "lorebooks", "lore-known": "lorebooks",
+  databank: "databank", "databank-vectors": "databank", "databank-trace": "databank",
+  regex: "regex",
+  litopys: "memory", memory: "memory", archivarius: "memory",
+  world: "world", worlds: "world", meanwhile: "world", direction: "world",
+  dashboard: "dashboard", registry: "dashboard",
+  agents: "agents", tools: "agents", extensions: "agents",
+  forum: "forum", clubs: "forum",
+  city: "city",
+  life: "life", journal: "life", stories: "life",
+  stickers: "stickers",
+  settings: "settings", library: "settings", themes: "settings",
+};
+
+/** Which part of the workspace a conflict group is, for the folders of the
+ *  list the user answers. */
+export function areaOf(stem: string): { section: string; kind: string } {
+  if (!stem.startsWith("w/")) return { section: "engine", kind: "connections" };
+  const segs = stem.slice(2).split("/");
+  const head = segs[0]!;
+  if (head === "apps" && segs.length > 2) {
+    const [, id, part, first = "", second = ""] = segs;
+    if (part === ".memory" || part === ".skills") return { section: "molfar", kind: "notes" };
+    if (part === ".project") return { section: "molfar", kind: "projects" };
+    const section = `app:${id}`;
+    if (part !== "data") return { section, kind: "code" };
+    // a chat's World DM book is part of its world, not of the user's lorebooks
+    if (first === "lorebooks" && second.startsWith("world-")) return { section, kind: "world" };
+    return { section, kind: Object.hasOwn(DATA_KINDS, first) ? DATA_KINDS[first]! : "other" };
+  }
+  if (head === "agent" || head === "uploads") return { section: "molfar", kind: "chats" };
+  if (head === "projects") return { section: "molfar", kind: "projects" };
+  if (["memory", "skills", "notes", "commands", "persona", "AGENTS"].includes(head)) return { section: "molfar", kind: "notes" };
+  if (["settings", "providers", "themes"].includes(head)) return { section: "engine", kind: "settings" };
+  if (head === "plugins") return { section: "engine", kind: "plugins" };
+  if (head === "assets-store" || head === "store") return { section: "engine", kind: "files" };
+  return { section: "engine", kind: "other" };
 }
 
 /** One chat is `x.jsonl` + `x.meta.json`: group files by their path without
@@ -238,7 +293,7 @@ export function groupConflicts(keys: string[]): ConflictGroup[] {
       const rel = stem.startsWith("w/") ? stem.slice(2) : stem;
       const app = /^apps\/([^/]+)\//.exec(rel)?.[1] ?? null;
       const label = stem === SECRETS_PATH ? "keys" : stem.startsWith("p/") ? stem.slice(2) : app ? rel.slice(`apps/${app}/`.length).replace(/^data\//, "") : rel;
-      g = { id: stem, app, label, files: [] };
+      g = { id: stem, app, label, ...areaOf(stem), files: [] };
       groups.set(stem, g);
     }
     g.files.push(k);

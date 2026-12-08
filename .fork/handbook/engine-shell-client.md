@@ -41,7 +41,7 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - Images (`ImagesTab`, `client/src/image-settings.tsx`): image endpoints and favourites. A ComfyUI address of the form `https://api.runpod.ai/v2/<id>` (`RUNPOD_ADDRESS`, `isRunpod`; the engine side is `runpodEndpointId` in `src/images.ts`, #471) shows the Models field (typed checkpoint names), makes the key required and leaves the sampler and LoRA lists as plain fields; "Check" asks the worker's `/health`.
 - Memory (`MemoryTab`; `MemoryMeaningSection` in `settings.tsx` mounts `LocalEmbeddings`).
 - Storage (`StorageTab`, `client/src/storage-settings.tsx`): cleanup plan and skipped files.
-- Sync (`SyncTab`, `client/src/sync-settings.tsx`): sync settings, with `ConflictPanel` for conflicts.
+- Sync (`SyncTab`, `client/src/sync-settings.tsx`): sync settings; conflicts are `ConflictPanel` (`client/src/sync-conflicts.tsx`), sorted by app into closed folders.
 - Server (`ServerTab`, `client/src/server-settings.tsx`): paths, phone QR code and engine install via `EngineUpdateButton`.
 - App detail (`AppDetail`, `App.tsx`): file tree, `AppUpdateBanner`, `AppReadsPanel`, and `AppNoticeSwitch` for official apps.
 - Store (`StoreDialog`, mounted by `LaunchPicker`), install (`InstallDialog`), bug report (`BugReportDialog`) and the guide (`GuideHost`, mounted by `Shell`).

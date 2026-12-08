@@ -5,13 +5,13 @@ import { Icon, IconSmall } from "./ui/icon"
 import { cn } from "./ui/cn"
 import { tr, getLocale } from "./i18n/index"
 import { Pane, inputClass } from "./settings"
+import { ConflictPanel, type ConflictGroup } from "./sync-conflicts"
 
 type Scope = { agent: boolean; media: boolean; secrets: boolean }
-type ConflictGroup = { id: string; app: string | null; label: string; title?: string; files: string[] }
 type Progress = { phase: "scan" | "remote" | "upload" | "download" | "apply" | "finish"; done: number; total: number; bytes: number }
 type Job = {
   id: number; kind: "check" | "push" | "pull"; running: boolean; progress: Progress; startedAt: string; finishedAt?: string
-  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number }
+  error?: { message: string; status: number; conflicts?: ConflictGroup[]; rev?: number; settled?: number }
   result?: any
 }
 type CheckResult = { remote: { rev: number; device: string; pushedAt: string } | null; behind: boolean; push: { files: number; bytes: number }; pull: { files: number; bytes: number }; conflicts: ConflictGroup[] }
@@ -96,52 +96,6 @@ function ProgressLine(props: { progress: Progress }) {
   )
 }
 
-function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; onResolve: (res: Record<string, "mine" | "theirs">) => void; onCancel: () => void; busy: boolean }) {
-  const [choices, setChoices] = useState<Record<string, "mine" | "theirs">>({})
-  const allChosen = props.conflicts.every((g) => choices[g.id])
-  return (
-    <div className="rounded-lg border border-line p-3 flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <h3 className="text-13 font-medium text-ink">{tr("Changed on both devices")}</h3>
-        <p className="text-12 text-ink-muted">{tr("Choose which version to keep. The one you do not keep is saved in the engine's data/backups/sync-conflicts folder for 30 days.")}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <span className="text-12 text-ink-muted self-center">{tr("For all:")}</span>
-        <Button variant="outline" size="small" onClick={() => setChoices(Object.fromEntries(props.conflicts.map((g) => [g.id, "mine" as const])))}>{tr("Keep mine")}</Button>
-        <Button variant="outline" size="small" onClick={() => setChoices(Object.fromEntries(props.conflicts.map((g) => [g.id, "theirs" as const])))}>{tr("Take the synced one")}</Button>
-      </div>
-      <div className="flex flex-col">
-        {props.conflicts.map((g) => (
-          <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 min-w-0">
-            <div className="flex flex-col gap-0.5 min-w-0 flex-1">
-              <span className="text-13 text-ink break-words">{g.id === "secrets.enc" ? tr("API keys and MCP settings") : g.title || g.label}</span>
-              {g.id !== "secrets.enc" && <span className="text-11 text-ink-faint break-all">{g.app ? `${g.app} · ${g.label}` : g.label}</span>}
-            </div>
-            <div className="flex gap-1 shrink-0">
-              <Button
-                variant={choices[g.id] === "mine" ? "contrast" : "ghost"}
-                size="small"
-                aria-pressed={choices[g.id] === "mine"}
-                onClick={() => setChoices((c) => ({ ...c, [g.id]: "mine" }))}
-              >{tr("Mine")}</Button>
-              <Button
-                variant={choices[g.id] === "theirs" ? "contrast" : "ghost"}
-                size="small"
-                aria-pressed={choices[g.id] === "theirs"}
-                onClick={() => setChoices((c) => ({ ...c, [g.id]: "theirs" }))}
-              >{tr("Synced")}</Button>
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="primary" size="normal" disabled={!allChosen || props.busy} onClick={() => props.onResolve(choices)}>{tr("Pull with these choices")}</Button>
-        <Button variant="ghost" size="normal" disabled={props.busy} onClick={props.onCancel}>{tr("Cancel")}</Button>
-      </div>
-    </div>
-  )
-}
-
 /** Your own Google client instead of the built-in one, folded away. */
 function AdvancedClient(props: { open: boolean; onToggle: () => void; ownClient: boolean; busy: boolean; onSave: (id: string, secret: string) => void; onClear: () => void }) {
   const [clientId, setClientId] = useState("")
@@ -187,6 +141,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
   const [busy, setBusy] = useState<string>("")
   const [conflicts, setConflicts] = useState<ConflictGroup[] | null>(null)
   const [conflictRev, setConflictRev] = useState<number | null>(null)
+  const [settled, setSettled] = useState(0)
   const [renameOpen, setRenameOpen] = useState(false)
   const [deviceName, setDeviceName] = useState("")
   const [folderPath, setFolderPath] = useState("")
@@ -239,6 +194,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
       if (job.kind === "pull" && job.error.conflicts?.length) {
         setConflicts(job.error.conflicts)
         setConflictRev(job.error.rev ?? null)
+        setSettled(job.error.settled ?? 0)
       } else setError(job.error.message || tr("Sync error"))
       return
     }
@@ -602,6 +558,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
               <ConflictPanel
                 conflicts={conflicts}
                 rev={conflictRev}
+                settled={settled}
                 busy={anyBusy}
                 onCancel={() => { setConflicts(null); setConflictRev(null) }}
                 onResolve={async (resolutions) => {

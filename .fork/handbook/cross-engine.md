@@ -128,13 +128,16 @@ Change X, touch Y:
 - A key file: `SECRET_FILES` in `src/profile-backup.ts`, then `readSecretBundle` in `src/sync/local.ts`.
 - A store: implement `SyncStore` in `src/sync/store.ts`, then `storeFor` in `src/sync/service.ts`.
 - The manifest or blob format: bump `SYNC_FORMAT` in `src/sync/manifest.ts`; check `encodeBlob` and `decodeBlob` in `src/sync/engine.ts`.
+- A new data folder in Roleplay or Social that is keyed by a chat id: add it to `CHAT_CONTENT` or `CHAT_UPKEEP` in `src/sync/settle.ts`, or the chat's choice leaves it behind. A new bookkeeping file nobody edits: add it to `SERVICE`.
+- A new data folder in Roleplay or Social that can collide: add it to `DATA_KINDS`, or it lands in "Other"; a new folder kind also needs a name and a place in `KINDS` in `client/src/sync-conflicts.tsx`, in 14 locales.
 - A route or setting: `src/server/app.ts`, `viewOf`, `client/src/sync-settings.tsx`, `test/sync-routes.test.ts`.
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 
 Traps:
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.
-- Keep mine saves nothing locally; the design says the version not kept is saved. Only `theirs` saves.
+- "Newer" is approximate: the sync keeps no time per file, so a file here is compared with the time of the whole push.
+- `SERVICE` and the chat lists name `roleplay` and `social` by app id; an app installed under another id gets a question for each file.
 - Workspace-root `.cache/` is synced. Only `apps/<id>/data/.cache/` is excluded.
 - Drive has no compare-and-swap. Push re-reads the head, but a race window of seconds remains.
 - The refresh token and passphrase sit in plain JSON in `sync.json`.

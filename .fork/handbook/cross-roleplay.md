@@ -9,9 +9,12 @@ rebuild this file. The page named in each heading has the detail.
 Change X, touch Y:
 - Sensor output shape: the default sensor prompt parts, `applySensor` and the apply functions that read each field, `docs/DATA-FORMATS.md` "Dashboard state", `test/rp-dash-journal.test.ts`.
 - Journal fields or caps: `keepJournalLines`, `journalPreviousLines`, `journalBlock`, prompt board key `plugin:journal` in `llmRequest`, the journal row in `docs/COUPLINGS.md`.
+- The pair vocabulary (a rung or a tie type): `src/lib/pair-ties.js`, `bun scripts/sync-pair-ties.ts`, Social's `plugins/life/plugin.js` by hand (`docs/COUPLINGS.md`, pair vocabulary), the Relations UI strings `dash.pair.rung.*` and `dash.pair.tie.*`, `test/rp-pair-ties.test.ts`.
+- The pair events or the sensor's pair rule: `PAIR_EVENTS`, `PAIR_EVENTS_RULE` (each event has a trigger line, and a routing sentence sends a deed between two other characters to `pairEvents`, never to `events`; the first wording is `PAIR_EVENTS_RULE_OLD`, past default 27) and a new past sensor prompt (the default before is kept in `PAST_DEFAULT_PROMPTS`; the tests that name past prompts by their place from the end move by one), `OUTPUT_SHAPE`, `dash.pair.event.*`, `docs/DATA-FORMATS.md`, `test/rp-pair-events.test.ts`, `scripts/pair-events-bench.ts`, and a run of `scripts/sensor-bench.ts` on the three working sensor models before and after (#576: keep its table with the change), `PAIR_EVENT_ALIASES` when an event is added or renamed.
 - A new insert part or budget: `insertCeiling` must match `buildInsert`, and the engine's fallback table must change with it (`docs/COUPLINGS.md`).
 - The clock: `advanceClock`, `clockLine`, `NEW_DAY_BACK`, `test/rp-dash-clock.test.ts`. A hand edit (#490): `clockRoute` (`POST /dashboard/clock`) sets `time` and `day` on the newest snapshot's clock and marks it `hand`; `advanceClock` ignores a sensor time while `hand` is set unless the player's lines state one; the UI is the date pencil's popover (`DateEdit`, `useDashboard.setClock`); `test/rp-dash-clock-edit.test.ts`.
 - Lie beliefs: `believersOf` has a copy in the Litopys plugin (`docs/COUPLINGS.md`, beliefs).
+- Roleplay UI, `src/components/dashboard/dash-merge.tsx` `ManagePerson` (Not in the scene / Put back in the scene, `leave-scene` / `enter-scene`) and `PutBackButton` (#598: the same `enter-scene` on every absent row, only on the newest state); `dash-wide.tsx` puts it on Ensemble rows, `dash-cards.tsx` `AwayList` ("Not in the scene" box under the Person panel, `dash-tabs.tsx`) on the phone and the strip. `leave-scene` folds the person (`compact`), and a folded absent person cannot be opened, so the row button is the way back.
 - Name helpers: `askSensor` depends on `expandNamesFor`, which has copies in other plugins (`docs/COUPLINGS.md`, helper names).
 
 Traps:
@@ -21,6 +24,14 @@ Traps:
 - The guards in `applyLedger` (`goneWhere`, `speaksOf`, `sameKindOfGarment`) read English item texts only. An item text in another language passes through as before.
 - An item that is not in `see` stays for ever, and a removal no sentence describes is never reported (#410).
 - A snapshot without `sig` is never read again.
+- (#574) `by: "player"` is per direction. `applyPairEvents` skips a pair only when both directions are hand-set and moves the other direction when one is. Saving one side rewrites the two-sided ties on the other side (a parent here is a child there) and keeps that side's own order (`pairMirrorOnto`); the editor says so before saving. A tie list is at most four on each side, so a mirrored tie can be refused by the other side's limit (`pair-tie-limit`).
+- (#574) A chat that continues another carries the pairs in its inherited start, hand-set sides included (owner, 2026-12-02); the inherited base has no key on the line (`ctx.base.key` is null), so `applySensor` takes the replay start from `B.edges` when `B` exists and the key is null, and the view and `pairRoute` take it from the carried snapshot.
+- (#575) With the real event vocabulary the default sensor model filed pair deeds in `events` instead of `pairEvents` (3 to 8 of 24 came through on invented Ukrainian scenes); the routing sentence of the rule took it to 18 to 21 of 24 with no false events (`.fork/handoff/character-relations-574/MODEL-SWEEP-3.md`). `applyPairEvents` already drops any row that names the user and any event outside the list, whatever the wording.
+- (#574) The sensor's `pairEvents` default to quiet: on invented scenes DeepSeek V4.1 Flash reported the right event in 12 to 14 of 24 wanted calls and no false ones between two other characters. A model that thinks first (GLM 5.3 Flash) spends the default 3000 answer tokens on thinking and answers nothing; on 8000 it works. Numbers: `.fork/handoff/character-relations-574/MODEL-SWEEP.md`.
+- (#573) Fast mode does not carry the agenda key: with `mode: "fast"` the plans stand still. A plan said again as it was is no event and no log line (a sensor that repeats it each turn would fill the 60 lines). A plan set by hand (`by: "player"`) keeps its words, finish line and horizon against the sensor and never ages. The log lines of a swiped snapshot go with it (`dropSnapshot`); a re-read of one message writes its lines again, not twice.
+- (#573, 4.186.0) A want the story presses every turn moves its step every turn, so `quiet` never grows and the plan never ages; told to the reply every turn, it kept itself alive (a real chat: a "today" plan open 25 turns over three story days, the character hostile to the player throughout). Only the Plan check, by age from `born`, catches it. Fast mode asks nothing and counts nothing. The same chat showed the sensor closing a plan as done and opening it again in the same words in one report; a new plan that overlaps one ended less than `AGENDA_REOPEN_TURNS` (10) ago is blocked.
+- (#573) The first browser run found two defects the tests did not: a duplicate `agenda` key in the state view (the config object overwrote the plans), and the plan form had no visible labels once its fields were filled.
+- (#598) On a narrator card every message's name is the card's, so "speaks" by message name never fires there; before #598 a `notHere` mark was permanent on such a chat while the sensor listed the person every turn, and `applySaid` dropped their lines as said by someone absent (`keptOut` row `absent`).
 - The sensor sees the previous people lines but never the previous thought.
 - A clock time the report does not state is marked approximate. The day count only moves forward.
 - A new insert part without a row in `insertCeiling` overflows the window silently.
@@ -94,10 +105,12 @@ Change X, touch Y:
 - A permission: `UNSUPPORTED_NEEDS`, the checker's `needs`, and the permission prompt text.
 - An error code: `docs/DATA-FORMATS.md` and the `ag.issue.<CODE>` keys read by `src/lib/agent-issues.ts`.
 - A recipe: its file in `.skills/agent-craft/references/`, then the recipe sync script.
+- The RPG sheet recipe (`recipe-rpg-sheet`, id `rpg-sheet`) carries a copy of the RPG app's rules in the Script cards (`baseHp`, injury shares, `xpFor`, `WEIGHTS`, `foeStats`): a change in `Molfar.Vertep-RPG` `src/rules/tuning.ts` or `foes.ts` needs the rules block of `b1`, `b2`, `c1`, `c2` changed too, and the expected table in `test/rp-rpg-sheet.test.ts` refreshed (entry in `docs/COUPLINGS.md`). Its readable sources and the build script are in `.fork/handoff/rpg-sheet/`; each Script card is limited to 8000 characters, which is why one job runs over five cards. Experience (4.180.0): Script `b2` pays everyone on the sheet once when a foe's state becomes `down` (`paid` flag on the foe; `worth(level gap)`: 0, 10, 30, then 80 + 40 per level, at most 400, the agent's own tuning), `b1` and `b2` put "X reached level N" into `S.news`, which `c2` turns into "Just now: ..." in the hint; `news` is reset by `b1` every run and `a.js` `load` drops it, while `load` must keep `paid` on a foe.
 - `expandNames`: five plugins carry a copy (see `docs/COUPLINGS.md`).
 - Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx` with its Chat picker, which filters by the mirror and reuses `src/components/canvas/chat-picker.tsx` with `allLabel`/`onAll`/`note`; `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
 
 Traps:
+- `plugins/agents/plugin.js` `modelFor` (the agent's model chain: own role model, the Agents model, the Dashboard sensor, the chat, the app default) is exported so `test/rp-helper-models.test.ts` can compare it with the page's copy in `src/lib/helper-models.ts` (#509). The trial run's `trialModel` skips the sensor step on purpose and the page does not show it.
 - A hand edit between the markers is overwritten by the next sync, and the generated-block test fails.
 - `summary` passes the checker as an Input source, but `sourceValue` returns nothing for it. `preGenInjections` and `parallelResults` are refused by `UNSUPPORTED_NEEDS`.
 - `docs/DATA-FORMATS.md` says the `before` and `parallel` triggers are not yet run. The code runs them (`pickAgents`, `runBefore`), so that note looks stale.
@@ -123,7 +136,7 @@ Traps:
 ## From `roleplay-letters-mailbox.md`
 
 Change X, touch Y:
-- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; the reader in `src/components/letters/letter-reader.tsx`. Then the tests below.
+- Adding a letter `why`: `WHYS` and `buildLetterRequest` in `plugins/letters/plugin.js`; `LetterWhy`, `candidatesFor` and `CARD_REFUSALS` in `src/lib/letters-core.ts`; the reader's buttons and the `letters.reader.why.<why>` string in `src/components/letters/letter-reader.tsx`. Then the tests below.
 - Changing a default limit: `DEFAULT_CONFIG` in `plugins/letters/plugin.js` and `DEFAULT_LETTERS_CONFIG` in `src/lib/letters-core.ts` both hold the same values. Change both, and the ranges in `cleanConfig`.
 - Changing the streak: `FAIL_AFTER` and `MODEL_FAILURES` in `src/lib/letters-core.ts`; the streak tests.
 - Changing the helper names: the `expandNames` copies (`plugins/letters` is one of five) listed in `docs/COUPLINGS.md`.
@@ -134,7 +147,8 @@ Traps:
 - The failure streak lives in the browser's localStorage, not on the server. Another browser does not see it.
 - The day cap counts only letters that were written, on the UTC day. A failed pass does not use up the cap.
 - The plugin's Soul check (`hasSouls`, the card file) and the client's (`soulsOf`) can disagree. The plugin decides.
-- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter only marks it read (`readAt`); Reply dismisses it.
+- `dismissLetters` keeps the cooldown, so a dismissed card waits. Opening a letter does not dismiss it; Reply and the Soul tab do.
+- A read letter does not count as `waiting` in `limitReason` (`writeRoute` counts only letters without `readAt`): the card may write again after its cooldown while the read one is still listed.
 - `{{user}}` stays raw in unplayed and nosoul letters on purpose (`docs/COUPLINGS.md`).
 - `docs/COUPLINGS.md` has no Letters section. Letters appear only under "Names in helper requests".
 
@@ -152,6 +166,7 @@ Change X, touch Y:
 - Consolidate's rules: `CONSOLIDATE_PROMPT`, `CONSOLIDATE_FOLD`, `foldable` and the two code guards must agree (a merged or rewritten text over `CONSOLIDATE_TEXT_MAX` is dropped in `parseConsolidateReply`; a merge not shorter than its parts is skipped in `addConsolidateProposals`); the hint `lit.set.autoConsolidateHint` and the guide page `litopys` name the trigger.
 
 Traps:
+- A worker `update` of an ordinary fact is never silent: it is a `rewrite` proposal, and the worker made almost none before #580 (one in 19 chapters in a long real chat). Before the outcome check nothing in its prompt told it to close a plan, so a done plan stayed `plan`. A closure keeps `toType: "event"`; a new way to apply a rewrite must call `applyClosure` and store `undo.type`, or a closed plan stays listed as open.
 - `witnessed` returns true for a chapter with no `cast`; an old chapter without one is visible to every character.
 - A fact with no `knownBy` is known to whoever is in the scene, not to everyone.
 - `saveChatFile` is the only place that removes the far digest. A new writer of the chat file that skips it leaves a stale far part.
@@ -386,7 +401,8 @@ Change X, touch Y:
 Traps:
 - `settings` has group `'none'` (off the rail); Home's Settings button opens it.
 - Two arrays are named `SECTIONS`: `sections.ts` and `settings-view.tsx`.
-- Agents and Canvas share the key `canvas`, so `SectionDrawer` titles an open Agents drawer "Canvas".
+- Agents and Canvas share the key `canvas`; titles come from `sectionItemOf(key, board)`, so the Agents board reads "Agents".
+- In a phone drawer `SectionPage` adds no title: a view needs its own `PaneTitle` there (Canvas has one in `CanvasView`; Settings has none).
 - DM and World share the key `world`; the drawer and page keep the title "World" on the DM tab (`sectionItemOf` has no tab argument). A rail click on World or DM switches the tab without the World view's unsaved-profile guard.
 - `ViewKey` also holds `connections` (shows Home) and `chat`; neither is in `SECTIONS`.
 - On desktop a persisted section view becomes a drawer over Home; `drawer` is not persisted.
@@ -414,8 +430,22 @@ Traps:
 - A chat with no state file counts as on at chronicler; only level `off` in a state file keeps it off.
 - `breath` is not in `CORE_KEYS`: a rollback does not restore it. It is checked against the chat's messages instead, so a deleted carrier frees the pause, and a swipe of the carrier clears it in `llmRequest`.
 - A DM `ref` on a place record is not trusted when the record is a twin of another place record by name or alias (`placeTwin`): it is dropped and the record stays unlinked. A second record can take an id only as a spot of the record that holds it (`spotPair`, #514). Chats linked wrongly before this are not repaired by code.
+- Keys of a record (`weakKey`, `strongKeys`, `KEYS_SYSTEM`, the aliases rule in `CHRONICLER_RULES`): a record's book keys are its name plus aliases. A MODEL-written alias that is one bare common noun of a place or a thing ("kitchen" for "DST kitchen"; English words, Ukrainian and Russian stems) is dropped in `applyReport` and the key route; the prompts ask for the record's own name or owner and for English twins when the story is not English. Aliases the player types are never filtered. Branch claude/relations-look (57e7a9be).
 - The DM never reads a stored message raw (#520): `updateRoute` passes `unread` and `since` through `storyMsgs(storyView(...))`, and `tidyBook` takes an optional `view`. `storyView` deletes only what the chat's prompt-only regex scripts delete (no macros, no depth limits, no replacements), the same code as in `plugins/relations` and `plugins/litopys`; change one copy, change all three. `namedIn` (the cast) still reads raw text. A new place that feeds a message to a model must go through the view.
+- The set-up note is headed `[COMING NEXT`, never `[WORLD EVENT`: the shipped presets tell the model such a note happens in that reply (#606). The two stages are carried by code, not by the DM: `delivered` is judged only on the landing.
+- A test about hard events that does not set `settings.leadUp: "off"` gets the set-up note first.
 - A held hard event keeps `state.event` pending, and a pending event also keeps people from coming back (`planEntrance` waits while an event waits).
 
 - A secret thread can still leak where code cannot see it: the model may write it into a record (prompt rule only), and a thread event it does not mark is not counted. The run summary is dropped when a thread was added or finished, and the raw text of a bad DM reply is not kept for a chat with threads.
 - Turning threads off keeps them in the state file; nothing is sent.
+
+- A saved world has no messages: `routeTarget` gives it `msgs` [] and `meta` {}, so anything that reads the chat (the scene, replies, the card names, the build model of the chat) answers empty for it. A new route that takes a worldId must not assume a chat. The opening (scenario and first message) stays chat-only: it lives in the chat, a world gets it in the New chat dialog.
+- A saved world's `lorebookIds` is not part of `normalizeState`: `startTarget` carries it in the draft's head so accepting "Add to this world" writes it back, and `routeTarget`'s save spreads the saved file. A new path that rebuilds a saved world from its state must keep it the same way.
+- A chat has no list of its own books: the client rewrites `meta.lorebookIds` from the cards and global books before every send (`scopeBookIds`). That is why a world's lore is copied into the chat's world book instead of linking the lorebook to the chat. The copy is made once, at carry: later edits in Lorebooks reach new chats only. A world carried from another chat (`fromChatId`) or saved from a chat does not take `lorebookIds`.
+- The library file keeps settings, entities, fronts, deck and cast only (`cleanWorld`): run fields written to a world state (`usage`, `castLog`, `castBuild`) are dropped on save.
+
+- `WorldControls` works for a saved world through `isWorldKey(chatId)`: it hides the World turn, last run, run log, secret threads, tidy, learning, Meanwhile, the model section and the cast status. A new card in the Overview must decide what it does for a world, and `loadWorldDice` answers empty for one.
+
+- A new field on a front must be kept by `cleanFront`, written by `frontsRoute` and drawn by `FrontCard` and `FrontForm`. A clock set to full by hand means the goal comes true at the next due run: the form says so.
+
+- A new field of `lore` must go through `cleanLore`, `entryOf` (set it, and delete it from the entry when absent, because `...old` would keep it), `LoreFold` and the DATA-FORMATS line. The engine's scan must already read the field on an entry. A retired record's order stays 50 (`entryOf`).
