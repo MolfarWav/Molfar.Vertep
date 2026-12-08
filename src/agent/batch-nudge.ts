@@ -24,7 +24,8 @@ export const BATCH_NUDGE =
 type Block = { type?: string; name?: string; arguments?: unknown };
 type Msg = { role?: string; timestamp?: number; content?: unknown };
 
-function isLookup(b: Block): boolean {
+/** A call that only looks: it cannot have changed anything. */
+export function isLookup(b: Block): boolean {
   if (!b.name) return false;
   if (LOOKUPS.has(b.name)) return true;
   if (b.name !== "bash") return false;

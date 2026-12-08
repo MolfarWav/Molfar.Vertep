@@ -24,6 +24,7 @@ import { clampThinkingLevel, getCurrentSystemPrompt, getCurrentTools, isContextO
 import { clampMaxTokens, estimateMessageTokens, estimateTextTokens, fitContext, newTrimState, toolsTokens } from "./context-budget.js";
 import { buildRunTools, newAppRefusal, newPlanState, planGate, type PlanState, type RunToolOptions } from "./run-tools.js";
 import { costChecksApply, effectiveCostChecksMode } from "./cost-checks.js";
+import { checkCall, clearRepeats, closedForRepeats, countRejected, LOOP_CUT_NOTE, newLoopState, noteResult, type LoopState } from "./loop-guard.js";
 import { foldToolResults } from "./context-fold.js";
 import { nudgeBatching } from "./batch-nudge.js";
 import { memorySuggestEnabled, settingsFileOf, shouldSuggest, suggestMemory } from "./memory-suggest.js";
@@ -84,6 +85,8 @@ interface RunState {
   startedAt: number;
   /** Plan first for big tasks (run-tools.ts planGate); reset in place per run. */
   plan: PlanState;
+  /** Repeated calls and the step question (loop-guard.ts); new per run. */
+  loop: LoopState;
   /** Where this run's input went, summed over its model calls (context-split.ts). */
   split: RunSplit;
 }
@@ -446,7 +449,7 @@ export class UserAgent {
     /** The project this session belongs to (null: a plain chat). */
     readonly project: string | null = null,
     /** Checkpoints the current run took (reset at each run). */
-    private runState: RunState = { username: "", label: "", checkpoints: new Map(), startedAt: 0, plan: newPlanState(), split: newRunSplit() },
+    private runState: RunState = { username: "", label: "", checkpoints: new Map(), startedAt: 0, plan: newPlanState(), loop: newLoopState(), split: newRunSplit() },
     private root = "",
   ) {}
 
@@ -494,7 +497,7 @@ export class UserAgent {
       }
     }
     const projectSettings = project ? readSettings(paths.root, projectLayout(paths.root, project)) : null;
-    const runState: RunState = { username, label: "", checkpoints: new Map(), startedAt: 0, plan: newPlanState(), split: newRunSplit() };
+    const runState: RunState = { username, label: "", checkpoints: new Map(), startedAt: 0, plan: newPlanState(), loop: newLoopState(), split: newRunSplit() };
 
     let tools: AgentTool[] = [
       ...buildUserTools(username, paths, {
@@ -702,6 +705,12 @@ export class UserAgent {
       // the first change to an app in a run takes a checkpoint first, so a
       // build that goes wrong has a known point to go back to
       beforeToolCall: async (ctx) => {
+        // a run going in circles ends here, before anything else is asked about the call
+        const looping = await checkCall(runState.loop, ctx.toolCall.name, ctx.args, costChecks ? opts.ask : undefined);
+        if (looping) {
+          runState.loop.handled.add(ctx.toolCall.id);
+          return looping;
+        }
         // plan first: only where someone can answer the card, and not when the
         // user chose Accept (run without asking) or Plan (writes are off anyway)
         const notAnApp = newAppRefusal(paths.root, ctx.toolCall.name, ctx.args);
@@ -732,6 +741,9 @@ export class UserAgent {
       // a project's memory and skills ride on the first tool result that
       // touches that app, once per agent (see memory.ts)
       afterToolCall: async (ctx) => {
+        runState.loop.handled.add(ctx.toolCall.id);
+        const note = noteResult(runState.loop, ctx.toolCall.name, ctx.args, ctx.result.content ?? [], ctx.isError);
+        const noted = note ? { content: [...(ctx.result.content ?? []), { type: "text" as const, text: `\n\n${note}` }] } : undefined;
         try {
           if (!ctx.isError) {
             const loaded = ctx.toolCall.name === "skill_load" ? (ctx.args as { name?: unknown } | undefined)?.name : undefined;
@@ -740,13 +752,13 @@ export class UserAgent {
           }
           const appId = appTouched(ctx.toolCall.name, ctx.args);
           if (small ? appId : appCodeTouched(ctx.toolCall.name, ctx.args)) unlocked.add("app");
-          if (!appId || shownProjects.has(appId)) return undefined;
+          if (!appId || shownProjects.has(appId)) return noted;
           shownProjects.add(appId);
           const extra = projectContextFor(paths.root, appId);
-          if (!extra) return undefined;
-          return { content: [...(ctx.result.content ?? []), { type: "text", text: `\n\n${extra}` }] };
+          if (!extra) return noted;
+          return { content: [...(noted?.content ?? ctx.result.content ?? []), { type: "text", text: `\n\n${extra}` }] };
         } catch {
-          return undefined;
+          return noted;
         }
       },
       // every tool stays executable; transformContext above sends only the visible ones
@@ -761,6 +773,17 @@ export class UserAgent {
       },
     });
     agentRef = agent;
+    // calls refused before the hooks above (unknown tool, bad arguments, a gate's "no") still count as repeats
+    const argsByCall = new Map<string, unknown>();
+    agent.subscribe((ev) => {
+      if (ev.type === "tool_execution_start") argsByCall.set(ev.toolCallId, ev.args);
+      if (ev.type !== "tool_execution_end") return;
+      const args = argsByCall.get(ev.toolCallId);
+      argsByCall.delete(ev.toolCallId);
+      if (runState.loop.handled.delete(ev.toolCallId)) return;
+      const content = (ev.result as { content?: { type: string; text?: string }[] } | undefined)?.content ?? [];
+      if (ev.isError && countRejected(runState.loop, ev.toolName, args, content)) agent.abort();
+    });
     const created = new UserAgent(agent, sessionId, sFile, budget, svc, project, runState, paths.root);
     if (opts.ask) created.memoryAsk = opts.ask;
     created.planMode = opts.mode === "plan";
@@ -807,6 +830,7 @@ export class UserAgent {
 
   /** Queue a user message to be injected mid-run (after the current tool batch). */
   steer(text: string): void {
+    clearRepeats(this.runState.loop);
     this.steered.push(text);
     this.agent.steer({ role: "user", content: [{ type: "text", text }], timestamp: Date.now() } as unknown as Parameters<typeof this.agent.steer>[0]);
   }
@@ -887,6 +911,7 @@ export class UserAgent {
     this.runState.checkpoints.clear();
     this.runState.plan.answer = "none";
     this.runState.plan.written.clear();
+    this.runState.loop = newLoopState();
     this.runState.startedAt = Date.now();
     this.runState.split = newRunSplit();
     // what the user allowed in protected paths covers one request
@@ -1019,7 +1044,7 @@ export class UserAgent {
     const transcript = this.agent.state.messages;
     const fresh = transcript.slice(before);
     const finalAssistant = [...fresh].reverse().find((m) => m.role === "assistant");
-    const text = agentText(finalAssistant);
+    let text = agentText(finalAssistant);
     // tool results by call id + args from the assistant toolCall blocks
     const resultsByCall = new Map<string, { ok: boolean; summary: string; output?: string }>();
     for (const m of fresh) {
@@ -1075,6 +1100,14 @@ export class UserAgent {
         ...(turnText ? { text: turnText } : {}),
         tools,
       });
+    }
+    // the repeat guard closed the run: say so, since the model may not. In the
+    // last turn too: the chat shows the turns, live and after a reload.
+    if (closedForRepeats(this.runState.loop)) {
+      log.warn(`[agent:${this.sessionId}] run closed by the repeat guard`);
+      text = text ? `${text}\n\n${LOOP_CUT_NOTE}` : LOOP_CUT_NOTE;
+      const last = turns.at(-1);
+      if (last) last.text = last.text ? `${last.text}\n\n${LOOP_CUT_NOTE}` : LOOP_CUT_NOTE;
     }
     const toolTrace = turns.flatMap((t) => t.tools);
     const usageRaw = (finalAssistant as { usage?: { input: number; output: number; cacheRead: number } } | undefined)?.usage;
