@@ -95,6 +95,8 @@ export function liveAdditions(known: readonly Model<Api>[], listed: unknown, sou
       cost: m.cost ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
       contextWindow: m.contextWindow ?? 0,
       maxTokens: m.maxTokens ?? like.maxTokens,
+      // what the list says about this model beats the sibling's map
+      ...(m.thinkingLevelMap ? { thinkingLevelMap: m.thinkingLevelMap } : {}),
     };
     // a sibling's thinking map means nothing to a model that does not think
     if (!reasoning) delete (model as { thinkingLevelMap?: unknown }).thinkingLevelMap;

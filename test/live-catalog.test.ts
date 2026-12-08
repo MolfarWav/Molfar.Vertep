@@ -4,9 +4,10 @@
  * sibling; the catalog's own entries are never replaced.
  */
 import { describe, expect, it } from "bun:test";
-import type { Api, Model, RefreshModelsContext } from "@earendil-works/pi-ai";
+import { getSupportedThinkingLevels, type Api, type Model, type RefreshModelsContext } from "@earendil-works/pi-ai";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { LIVE_SOURCES, liveAdditions, withLiveCatalog } from "../src/providers/live-catalog.js";
+import { effectiveReasoningLevel } from "../src/models.js";
 
 const builtin = (id: string) => {
   const p = builtinProviders().find((x) => x.id === id);
@@ -75,6 +76,25 @@ describe("live additions", () => {
 });
 
 describe("withLiveCatalog", () => {
+  it("takes the lowest listed level for a new model that cannot switch thinking off", () => {
+    const listed = {
+      data: [
+        { id: "newvendor/always-thinks", supported_parameters: ["reasoning"], reasoning: { mandatory: true, supported_efforts: ["max", "high", "low"], default_effort: "max" } },
+        { id: "newvendor/no-levels", reasoning: { mandatory: true } },
+        { id: "newvendor/optional", supported_parameters: ["reasoning"], reasoning: { mandatory: false, supported_efforts: ["high"] } },
+      ],
+    };
+    const openrouter = builtin("openrouter").getModels() as Model<Api>[];
+    const [fixed, bare, optional] = liveAdditions(openrouter, listed, LIVE_SOURCES.openrouter!);
+    expect(getSupportedThinkingLevels(fixed!)).toEqual(["low", "high", "max"]);
+    expect(effectiveReasoningLevel(fixed!, undefined)).toBe("low");
+    expect(bare!.reasoning).toBe(true);
+    expect(getSupportedThinkingLevels(bare!)).not.toContain("off");
+    // thinking that can be switched off is left as the sibling has it
+    const [plain] = liveAdditions(openrouter, { data: [{ id: "newvendor/optional", supported_parameters: ["reasoning"] }] }, LIVE_SOURCES.openrouter!);
+    expect(optional!.thinkingLevelMap).toEqual(plain!.thinkingLevelMap);
+  });
+
   it("lists the additions after a refresh and keeps the catalog", async () => {
     const base = builtin("openrouter");
     const fetchFn = (async () => new Response(JSON.stringify({ data: [{ id: "newvendor/live-one", context_length: 4096 }] }))) as unknown as typeof fetch;

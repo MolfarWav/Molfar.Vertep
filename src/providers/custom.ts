@@ -25,6 +25,8 @@ export interface CustomModelDef {
   contextWindow?: number;
   maxTokens?: number;
   reasoning?: boolean;
+  /** Which thinking levels the model takes, when its list says thinking cannot be switched off. */
+  thinkingLevelMap?: Model<Api>["thinkingLevelMap"];
   /** Accepts image parts in the prompt. */
   vision?: boolean;
   /** Per-million-token rates, when the endpoint quotes them. */
@@ -315,6 +317,19 @@ function mapPricing(v: unknown): CustomModelDef["cost"] {
   return cost;
 }
 
+const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
+
+/** OpenRouter's `reasoning` block for a model that always thinks: "off" is not a level it has, and
+ *  only the listed efforts are. Without this a plugin's "no thinking" goes out as nothing, the
+ *  provider thinks at its default (up to "max") and spends the whole output limit (#588). */
+function mandatoryThinking(raw: unknown): Model<Api>["thinkingLevelMap"] | undefined {
+  const r = raw as { mandatory?: unknown; supported_efforts?: unknown } | null | undefined;
+  if (r?.mandatory !== true) return undefined;
+  const listed = Array.isArray(r.supported_efforts) ? r.supported_efforts : [];
+  if (!EFFORTS.some((e) => listed.includes(e))) return { off: null };
+  return { off: null, ...Object.fromEntries(EFFORTS.map((e) => [e, listed.includes(e) ? e : null])) };
+}
+
 /** Map an OpenAI-compatible GET /models response to model defs. The spec only
  *  guarantees `id`; aggregator catalogs also quote a display name, context
  *  size and token prices, and those are the numbers the client reports as
@@ -335,7 +350,8 @@ export function mapOpenAiModelsResponse(data: unknown): CustomModelDef[] {
     const cost = mapPricing(raw.pricing);
     const params = raw.supported_parameters;
     const caps = (raw.capabilities ?? {}) as Record<string, unknown>;
-    const reasoning = (Array.isArray(params) && params.includes("reasoning")) || caps.reasoning === true;
+    const thinkingLevelMap = mandatoryThinking(raw.reasoning);
+    const reasoning = (Array.isArray(params) && params.includes("reasoning")) || caps.reasoning === true || !!thinkingLevelMap;
     const modalities = ((raw.architecture ?? {}) as Record<string, unknown>).input_modalities;
     const vision = caps.vision === true || (Array.isArray(modalities) && modalities.includes("image"));
     out.push({
@@ -344,6 +360,7 @@ export function mapOpenAiModelsResponse(data: unknown): CustomModelDef[] {
       ...(contextWindow ? { contextWindow } : {}),
       ...(maxTokens ? { maxTokens } : {}),
       ...(reasoning ? { reasoning } : {}),
+      ...(thinkingLevelMap ? { thinkingLevelMap } : {}),
       ...(vision ? { vision } : {}),
       ...(cost ? { cost } : {}),
     });
@@ -461,6 +478,7 @@ function toModel(m: CustomModelDef, providerId: string, api: Api, def: CustomPro
     // the context meter instead of measuring against an invented window
     contextWindow: m.contextWindow ?? known?.contextWindow ?? 0,
     maxTokens: m.maxTokens ?? known?.maxTokens ?? 8192,
+    ...(m.thinkingLevelMap ? { thinkingLevelMap: m.thinkingLevelMap } : {}),
     ...(headers ? { headers } : {}),
   };
   // `compat` is typed per-api on Model; it is only built for the
