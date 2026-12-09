@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -27,6 +27,9 @@ Najpierw patrzy, zanim zmieni, pracuje małymi krokami, sprawdza swoją pracę i
 - **Chronione pliki.** Domyślnie pliki źródłowe aplikacji i jej główna strona są chronione, tak samo jak jego własne stałe instrukcje i plik parametrów modelu. Karta pyta „Zezwól” lub „Nie zezwalaj”, a odpowiedź obejmuje tylko tę jedną prośbę. Listę edytujesz w Ustawieniach, Molfar.
 - **Koszt.** Przed dużym zadaniem, płatnym generowaniem testowym lub płatnym obrazem pokazuje szacunek i czeka na Twoje „tak”. Zmień to w Ustawieniach, Molfar, Kontrola kosztów.
 - **Polecenia powłoki.** Zależnie od trybu, poniżej.
+- **Bardzo długie zadanie.** Po każdych 150 wywołaniach narzędzi pyta, czy kontynuować; „Stop” sprawia, że raportuje, co jest zrobione, a co zostało. Przy wyłączonej kontroli kosztów nie pyta.
+
+Zatrzymuje się też sam, gdy kręci się w kółko: to samo wywołanie z tą samą odpowiedzią jest odrzucane od piątego razu, a po wielu odrzuceniach przebieg kończy się wierszem, który o tym mówi. To, co zmienił, zostaje.
 
 ## Tryb
 

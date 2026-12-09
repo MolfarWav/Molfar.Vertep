@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, il tuo agente
 
 Molfar è l'agente AI integrato in Molfar Vertep. Qui tutto è file semplici, e lui modifica quei file per te. Leggi questa pagina se vuoi cambiare qualcosa delle tue app e non vuoi farlo a mano.
@@ -27,6 +27,9 @@ Guarda prima di cambiare, lavora a piccoli passi, controlla il suo lavoro, e fin
 - **File protetti.** Per impostazione predefinita i file sorgente di un'app e la sua pagina principale sono protetti, e lo sono anche le sue istruzioni permanenti e il file dei parametri del modello. Una scheda chiede "Consenti" o "Non consentire", e la risposta copre solo quella richiesta. Modifichi l'elenco in Impostazioni, Molfar.
 - **Costi.** Prima di un compito grande, di una generazione di prova a pagamento o di un'immagine a pagamento, mostra una stima e attende il tuo sì. Cambia questo in Impostazioni, Molfar, Controlli dei costi.
 - **Comandi della shell.** A seconda della modalità, sotto.
+- **A very long task.** Dopo ogni 150 chiamate agli strumenti chiede se proseguire; "Stop" lo fa riferire cosa è stato fatto e cosa resta. Con i controlli dei costi disattivati non chiede.
+
+Si ferma anche da solo quando gira a vuoto: la stessa chiamata con la stessa risposta viene rifiutata dalla quinta volta, e dopo molti rifiuti l'esecuzione termina con una riga che lo indica. Quello che ha cambiato resta.
 
 ## Modalità
 

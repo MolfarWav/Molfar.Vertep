@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596)
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -29,6 +29,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/agent/small-window.ts` `visibleTools`: the tools sent on each call.
 - `src/agent/checkpoints.ts` `restoreCheckpoint`: puts an app's code back to a checkpoint.
 - `src/agent/cost-checks.ts` `costChecksApply`: whether the plan gate and cost questions are on.
+- `src/agent/loop-guard.ts` `checkCall`, `noteResult`, `countRejected`: the repeat guard and the question every 150 tool calls.
 - `src/plugins/runtime.ts` `collectSiblingTools`: plugin `appTools`, which does not feed this loop.
 
 ## A turn, step by step
@@ -38,7 +39,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 4. `create` builds the system prompt once, with `systemPromptFor` or `compactPromptFor`, then the memory and project sections.
 5. `runNow` appends any "@path" file contents to the prompt. The stored message keeps only what the user typed.
 6. Before each model call, `transformContext` drops old system messages, folds results, trims to budget, adds the batching reminder and sends the visible tools. If it throws, the untrimmed history goes out.
-7. `beforeToolCall` runs `newAppRefusal`, then `planGate` (only when cost checks are on), then an automatic checkpoint before the first change to an app.
+7. `beforeToolCall` runs `checkCall` first (repeats and the step question), then `newAppRefusal`, then `planGate` (only when cost checks are on), then an automatic checkpoint before the first change to an app.
 8. A file write checks `agentWriteDenied`, then the protected-path question, then writes and commits to git.
 9. `afterToolCall` unlocks tool groups on a mapped `skill_load`. On the first result that touches an app, it adds the project memory. The active app's `AGENTS.md` and `data/README.md` are always in the system prompt (`instructionDocs`): the switch that moved them to the first touch (`appContractOnDemand`, 1.7.3) was removed after real runs showed more steps and worse rule-following (#174).
 10. `runNow` retries dropped calls (`TRANSIENT_DELAYS_MS`), retries an overflow once with a deep trim, and asks again for a malformed tool call.
@@ -80,6 +81,9 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 
 ## Traps
 - `appTools` does not reach this loop.
+- A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
+- A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
+- The step question (`STEP_CHECKPOINT`, 150) is a cost question: not asked with cost checks off or with nobody to ask. It is asked in Accept mode too. Any answer but "Go on", no answer included, ends the run with a report.
 - `planGate` is off when cost checks are off. In `auto` mode that happens for a model on a local endpoint, so such a model can write many files without a plan.
 - `transformContext` must not throw. When it does, the window can overflow with no retry.
 - The system prompt is frozen per cached agent; an input missing from the stamp goes stale until restart.
@@ -93,6 +97,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `test/agent.test.ts` (writes to `auth.json` refused), `test/context-budget.test.ts`, `test/context-fold.test.ts`, `test/context-split.test.ts`, `test/batch-nudge.test.ts`.
 - `test/small-window.test.ts`, `test/run-tools.test.ts` (`planGate`), `test/cost-checks.test.ts` (`newAppRefusal`).
 - `test/memory-suggest.test.ts`, `test/mailbox.test.ts`, `test/agent-memory.test.ts`, `test/protect.test.ts`, `test/checkpoints.test.ts`.
+- `test/agent-loop-guard.test.ts` (repeats, the step question, a looping run end to end).
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 
 ## Not verified

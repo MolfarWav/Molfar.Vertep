@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyorsan ve elle yapmak istemiyorsan bu sayfayı oku.
@@ -27,6 +27,9 @@ Değiştirmeden önce bakar, küçük adımlarla çalışır, işini kontrol ede
 - **Korumalı dosyalar.** Varsayılan olarak bir uygulamanın kaynak dosyaları ve ana sayfası, kendi kalıcı talimatları ve model parametreleri dosyası korunur. Bir kart "İzin ver" veya "İzin verme" diye sorar ve yanıt yalnızca o isteği kapsar. Listeyi Ayarlar, Molfar'da düzenlersin.
 - **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Bunu Ayarlar, Molfar, Maliyet kontrolleri'nde değiştir.
 - **Kabuk komutları.** Aşağıda, moda bağlı olarak.
+- **Çok uzun bir görev.** Her 150 araç çağrısından sonra devam edip etmeyeceğini sorar; "Stop" onun neyin yapıldığını ve neyin kaldığını bildirmesini sağlar. Maliyet kontrolleri kapalıyken sormaz.
+
+Ayrıca aynı döngüye girdiğinde kendi kendine durur: aynı çağrı aynı yanıtla beşinci seferden itibaren reddedilir ve çok sayıda reddin ardından çalışma bunu belirten bir satırla sona erer. Değiştirdikleri kalır.
 
 ## Mod
 

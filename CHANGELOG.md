@@ -7,6 +7,12 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.22.2 (2026-12-09)
+
+- **Molfar no longer goes in circles until you stop him (#596).** One run tried the same draft of an agent 236 times after it was done and was stopped by hand at about 19.5M tokens. The same call giving the same answer is now noted on the third time, refused from the fifth, and after ten refusals the run is told to reply and then ends, with a line saying why. A change the run has not made before starts the count over, so "edit, test, edit, test" is untouched. And after every 150 tool calls he asks whether to go on (not with cost checks off).
+
+- **A model newer than the built-in catalog that cannot switch thinking off is also asked for its lowest level (#588).** 1.22.1 read this from the catalog, which knows nothing of the newest models: they copied a neighbour's levels. OpenRouter's model list says it per model, and the engine now reads it.
+
 ## 1.22.1 (2026-12-08)
 
 - **Settings > Sync: "Changed on both devices" is sorted into folders.** It was one flat list of file paths, and `world/snaps/<chat id>` said nothing about what it was. The list is now grouped by app (Roleplay, Social, Molfar, engine settings) and under each into closed folders (Chats, Presets, Lorebooks, World, Memory, City...), each with its own Mine / Synced for everything inside. A state file named by an id now shows the chat's, profile's or card's name, with the path under it. A line beside the pull button says how many are left to choose.
