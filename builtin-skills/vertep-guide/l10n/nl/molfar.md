@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -27,6 +27,9 @@ Hij kijkt voordat hij verandert, werkt in kleine stappen, controleert zijn werk 
 - **Beschermde bestanden.** Standaard zijn de bronbestanden van een app en de hoofdpagina beschermd, en ook zijn eigen vaste instructies en het modelparametersbestand. Een kaart vraagt "Toestaan" of "Niet toestaan", en het antwoord geldt alleen voor dat ene verzoek. Je bewerkt de lijst in Instellingen, Molfar.
 - **Kosten.** Voor een grote taak, een betaalde testgeneratie of een betaald beeld toont hij een schatting en wacht op je ja. Verander dit in Instellingen, Molfar, Kostencontroles.
 - **Shell-commando's.** Afhankelijk van de modus, hieronder.
+- **A very long task.** Na elke 150 tool calls vraagt hij of hij door moet gaan; met "Stop" laat hij weten wat klaar is en wat er nog rest. Met kostencontroles uit vraagt hij het niet.
+
+Hij stopt ook uit zichzelf wanneer hij in cirkels draait: dezelfde call met hetzelfde antwoord wordt vanaf de vijfde keer geweigerd, en na veel weigeringen eindigt de run met een regel die dat zegt. Wat hij heeft gewijzigd, blijft staan.
 
 ## Modus
 

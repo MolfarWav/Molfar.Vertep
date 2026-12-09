@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, votre agent
 
 Molfar est l’agent IA intégré à Molfar Vertep. Tout ici est constitué de simples fichiers, et il modifie ces fichiers pour vous. Lisez cette page si vous voulez changer quelque chose dans vos apps et ne voulez pas le faire à la main.
@@ -27,6 +27,9 @@ Il regarde avant de modifier, travaille par petites étapes, vérifie son travai
 - **Fichiers protégés.** Par défaut, les fichiers source d’une app et sa page principale sont protégés, ainsi que ses propres instructions permanentes et le fichier des paramètres du modèle. Une carte demande « Autoriser » ou « Ne pas autoriser », et la réponse ne vaut que pour cette seule demande. Vous modifiez la liste dans Paramètres, Molfar.
 - **Coût.** Avant une grosse tâche, une génération de test payante ou une image payante, il montre une estimation et attend votre accord. Modifiez ceci dans Paramètres, Molfar, Contrôles de coût.
 - **Commandes shell.** Selon le mode, ci-dessous.
+- **Une tâche très longue.** Tous les 150 appels d'outils, il demande s'il doit continuer ; « Stop » l'amène à signaler ce qui est fait et ce qui reste. Quand les contrôles de coût sont désactivés, il ne demande pas.
+
+Il s'arrête aussi de lui-même lorsqu'il tourne en rond : le même appel avec la même réponse est refusé à partir de la cinquième fois, et après de nombreux refus, l'exécution se termine par une ligne l'indiquant. Ce qu'il a modifié reste.
 
 ## Mode
 

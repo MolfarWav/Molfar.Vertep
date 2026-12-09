@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.22.2 (2026-12-09)
+
 - **Molfar no longer goes in circles until you stop him (#596).** One run tried the same draft of an agent 236 times after it was done and was stopped by hand at about 19.5M tokens. The same call giving the same answer is now noted on the third time, refused from the fifth, and after ten refusals the run is told to reply and then ends, with a line saying why. A change the run has not made before starts the count over, so "edit, test, edit, test" is untouched. And after every 150 tool calls he asks whether to go on (not with cost checks off).
 
 - **A model newer than the built-in catalog that cannot switch thinking off is also asked for its lowest level (#588).** 1.22.1 read this from the catalog, which knows nothing of the newest models: they copied a neighbour's levels. OpenRouter's model list says it per model, and the engine now reads it.

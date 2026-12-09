@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, tu agente
 
 Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos simples, y él edita esos archivos por ti. Lee esta página si quieres cambiar algo de tus apps y no quieres hacerlo a mano.
@@ -27,6 +27,9 @@ Mira antes de cambiar, trabaja en pasos pequeños, revisa su trabajo y termina c
 - **Archivos protegidos.** Por defecto, los archivos fuente de una app y su página principal están protegidos, igual que sus propias instrucciones permanentes y el archivo de parámetros del modelo. Una tarjeta pregunta «Permitir» o «No permitir», y la respuesta cubre solo esa solicitud. Editas la lista en Ajustes, Molfar.
 - **Coste.** Antes de una tarea grande, una generación de prueba de pago o una imagen de pago, muestra una estimación y espera tu sí. Cambia esto en Ajustes, Molfar, Control de costes.
 - **Comandos de shell.** Según el modo, abajo.
+- **Una tarea muy larga.** Cada 150 llamadas de herramientas pregunta si seguir; "Stop" hace que informe lo que está hecho y lo que queda. Con las comprobaciones de coste desactivadas, no pregunta.
+
+También se detiene por sí mismo cuando entra en un bucle: la misma llamada con la misma respuesta se rechaza a partir de la quinta vez, y tras muchos rechazos la ejecución termina con una línea que lo indica. Lo que cambió se mantiene.
 
 ## Modo
 

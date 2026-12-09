@@ -1,4 +1,4 @@
-<!-- source: ec924286ccb0 -->
+<!-- source: a1a0921d14dc -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -27,6 +27,9 @@ Er schaut, bevor er ändert, arbeitet in kleinen Schritten, prüft seine Arbeit 
 - **Geschützte Dateien.** Standardmäßig sind der Quellcode einer App und ihre Hauptseite geschützt, ebenso seine eigenen festen Anweisungen und die Datei mit den Modellparametern. Eine Karte fragt „Erlauben“ oder „Nicht erlauben“, und die Antwort gilt nur für diese eine Anfrage. Du bearbeitest die Liste in Einstellungen, Molfar.
 - **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
 - **Shell-Befehle.** Je nach Modus, siehe unten.
+- **Eine sehr lange Aufgabe.** Nach jeweils 150 Tool-Aufrufen fragt er, ob er weitermachen soll; "Stop" lässt ihn berichten, was erledigt ist und was noch aussteht. Bei ausgeschalteter Kostenprüfung fragt er nicht.
+
+Er stoppt auch von selbst, wenn er sich im Kreis dreht: Derselbe Aufruf mit derselben Antwort wird ab dem fünften Mal abgelehnt, und nach vielen Ablehnungen endet der Lauf mit einer Zeile, die das sagt. Was er geändert hat, bleibt.
 
 ## Modus
 
