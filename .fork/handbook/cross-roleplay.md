@@ -260,6 +260,10 @@ Change X, touch Y:
 
 Traps:
 - The profile plugin never writes a card or a persona, and it never writes `molfar_soul`. Only the Soul tab writes the Soul.
+- One person is one set of words (`personKey` in `card-relations.ts`, `personWords` in the relations plugin): "Yu Ji-eun" and "Ji-eun Yu" are one node, the first spelling met stands for them (`nameResolver`), and `{{user}}` is never a node. Remove writes `molfar_relations.hidden`; the tab hides those people and the seed skips every row of that card that names one. If a person "will not go away", look for another spelling of their words in `hidden`.
+- Suggest never sees a secret or disabled lorebook entry, on purpose: a starting pair built from a secret would give it away to the cast. If a proposal looks thin, a secret fact may be the reason.
+- Suggest's draft is not the Structure it draft: `relations-<id>.json` and `<id>.json` are separate files and separate routes, so one never replaces the other.
+- The proposal's names must be spelled as the graph has them: the plugin drops a pair whose name is not in the list the app sent, so a model that shortens "Prof. Venn" to "Venn" loses that pair.
 - A card's compiled text is overwritten on the next save after a hand edit, once the app has asked.
 - `chatPersona` must not call `chatUserName`: the comment in the engine says the recursion overflowed the stack.
 - Helper calls with no chat leave `{{user}}` raw on purpose.
@@ -279,7 +283,7 @@ Change X, touch Y:
 - Picture modes: `IMAGE_PROMPT_MODES` in `plugins/engine/plugin.js` and `IMAGE_MODES` in `src/lib/image-gen.ts`.
 - Picture tool text: `handleTool` and `IMAGE_TAGS_DESCRIPTION` in `plugins/tools/plugin.js`.
 - Portrait text: `portraitRoute` in `plugins/profile/plugin.js` and `portraitPrompt` in `src/lib/portrait-draw.ts`.
-- Any call that sends a picture: `images: [img]` in `fillRoute` and `structureRoute` (`plugins/profile/plugin.js`), and `useFillEmpty` in `structure-draft.tsx`, which sends the portrait only with the Appearance fields (the warning there is for a portrait file that could not be read).
+- Any call that sends a picture (Suggest, `relationsRoute`, sends none): `images: [img]` in `fillRoute` and `structureRoute` (`plugins/profile/plugin.js`), and `useFillEmpty` in `structure-draft.tsx`, which sends the portrait only with the Appearance fields (the warning there is for a portrait file that could not be read).
 
 Traps:
 - A sprite with no URL is an empty slot. `spritePool` leaves it out.

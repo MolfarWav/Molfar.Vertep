@@ -1,6 +1,6 @@
 # Task for Molfar (paste into the agent chat on each machine)
 
-Roleplay 4.192.0 gives a character card a Relations tab (next to Profile and Soul). It keeps how the card's people STAND to each other
+Roleplay 4.192.0 (4.193.0 adds `hidden` and Suggest) gives a character card a Relations tab (next to Profile and Soul). It keeps how the card's people STAND to each other
 when a new chat begins in its own object, `extensions.molfar_relations`. A feud, a clique or an old friendship between two characters goes
 there, never into the Soul (the Soul is only the character's attitude to the user).
 
@@ -17,7 +17,9 @@ there, never into the Soul (the Soul is only the character's attitude to the use
    > sibling, relative, colleague, boss, subordinate, rival, crush, dating, partner, ex, or `{ "type": "other", "label": "mentor" }`); `role`
    > is the card's word. A feud, a clique or an old friendship between two characters goes here, never into the Soul. It is static: only new
    > chats read it, an existing chat keeps its pairs, and nothing is compiled into the text. A cold `feel` (-10 or lower) keeps a `rung`
-   > above 2 down to 2, and a `rung` from 2 up lifts a `feel` below what it needs.
+   > above 2 down to 2, and a `rung` from 2 up lifts a `feel` below what it needs. `hidden` (optional, a list of names) holds people the owner
+   > removed from the graph: no pair is shown or started with them, so never write a row that names one. A name with the same words in
+   > another order is the same person ("Yu Ji-eun", "Ji-eun Yu"); `{{user}}` is never a person here.
 
 3. In `card-craft`, in the step about the Profile fields, after `relationships`, add: "(who the character knows; how characters STAND to each
    other in a new chat, closeness, feeling and ties, goes to `extensions.molfar_relations`, the card's Relations tab; a feud between characters
