@@ -1,6 +1,6 @@
 # Personas, the character Profile and Soul, and the small plugins (profile, polish, tools)
 
-Verified at: molfar.vertep-roleplay 607147f (the Personas section and the Lorebooks tab at branch claude/personas-import-463, 4ac7ac0); Fill empty, the Models panel and the Profile tab actions (#528 to #530) at branch claude/profile-fill-528-530, 8368f3f (Roleplay 4.162.0, PR 214 merged)
+Verified at: molfar.vertep-roleplay branch claude/card-relations-612 (4.191.0) for the Relationships rows' starting pair (#612), read in code, by tests and in a browser (dark, light, 390 px); molfar.vertep-roleplay 607147f (the Personas section and the Lorebooks tab at branch claude/personas-import-463, 4ac7ac0); Fill empty, the Models panel and the Profile tab actions (#528 to #530) at branch claude/profile-fill-528-530, 8368f3f (Roleplay 4.162.0, PR 214 merged)
 
 ## What it does
 - A persona is the user's side of a chat, stored as `data/personas/<id>.json`; its description reaches the prompt in a knowledge frame.
@@ -46,6 +46,7 @@ Verified at: molfar.vertep-roleplay 607147f (the Personas section and the Lorebo
 ## Profile and Soul of a character
 - Fields (`SHAPE` in `plugins/profile/plugin.js`): identity, appearance (height, weight, measurements among the text fields), lists (strengths, flaws, traits, values, fears and others), behaviors, goals, background, trauma, sexuality, and relationships. No field is called needs, preferences or braveness; `traits` is the closest.
 - Stored as `extensions.molfar_profile`, with a hash of the compiled text so a hand edit is detected.
+- A `relationships[]` row (and the same on each `cast` member) may carry `rung`, `feel`, `ties` (#612): the starting state of the pair between this character and the named one in a new chat, read only by the Dashboard's `seedCardPairs` (handbook `roleplay-dashboard.md`) and never compiled into the text (`compileProfile` is unchanged, a test checks it). The Profile tab shows them as a folded **Starting pair** block under each row (`src/components/profile/card-pair-fields.tsx`, shared controls from `dash-pair-fields.tsx`), for a character card and its cast, not for a persona. `normalizeProfile` keeps the keys (it spreads the row); the form's `set` drops a cleared key so a card never saves `rung: undefined` or an empty `ties`. The feeling is stored as one of five numbers (`PAIR_FEELS`), a hand-written number is kept.
 - Filled by Structure it (`/profile/structure`, which reads long cards in parts) and Fill empty (`/profile/fill`, which fills only empty fields). The model comes from the request, then `characters/<id>/card-tasks.json`, then `ui.cardTasks.model`, then the Dashboard sensor model, then the app default.
 - The portrait goes only with the `appearance` fields (#528). `useFillEmpty` makes a text call (every other field, the card's task model, no picture) and an Appearance call (the portrait, the card's picture model, that model's own limits); the second names the first draft with `mergeAt` and `fillRoute` joins them (`models` lists both). The picture model is `visionModel` in `card-tasks.json` (`none`, `settings` or a ref; a persona keeps it in `cardTasks`); the old browser key `rp.profile.visionModel` is read only while a card has none. Read from picture reads with the Vision model even when the choice is `none`.
 - A card longer than `limits.inputChars` (#529): `cardTextFor` sends pieces by the fields asked (Personality text first for lists, behaviors, goals, trauma, sexuality; Description first for the rest; both in turn for a mixed request), and the draft has `read: { used, total }`. Structure it still reads every part.
@@ -84,7 +85,7 @@ Verified at: molfar.vertep-roleplay 607147f (the Personas section and the Lorebo
 - Custom tool handlers are stored code run with the host object. Treat imported tools as code.
 
 ## Tests that guard it
-- `test/rp-profile.test.ts`, `test/rp-profile-structure.test.ts`, `test/rp-profile-ideas.test.ts`, `test/rp-profile-cast.test.ts`, `test/rp-profile-marks.test.ts`
+- `test/rp-profile.test.ts`, `test/rp-profile-structure.test.ts`, `test/rp-profile-ideas.test.ts`, `test/rp-profile-cast.test.ts`, `test/rp-profile-marks.test.ts`, `test/rp-profile-pair-start.test.tsx`
 - `test/rp-profile-fill-split.test.ts`
 - `test/rp-persona-frame.test.ts`, `test/rp-persona-new.test.ts`, `test/rp-persona-list.test.ts`, `test/rp-persona-page.test.ts`
 - `test/rp-polish.test.ts`, `test/rp-tools.test.ts`, `test/rp-dice-note.test.ts`, `test/rp-talkativeness.test.ts`, `test/rp-soul.test.ts`
