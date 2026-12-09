@@ -377,6 +377,8 @@ Change X, touch Y:
 - A new composer fill kind: `ComposerFill`, the composer's offer toast, both languages of its text.
 
 Traps:
+- The hand-over names the app by id: Roleplay's `reads` and `openApp` say `rpg`. The Store installs under the catalog's `id`; an import by link without an id names the folder after the repository (`molfarvertep-rpg`), and then the button is hidden, the reads grant points at nothing and the shell finds no app `rpg`. Install the RPG app from the Store, or rename it to `rpg`.
+- An app version with a suffix (`0.3.0-preview`) compares equal to the plain one (`compareVersions` reads three numbers), so a test version is marked in words, not in the version.
 - The shell op is for official apps only and only from the app on screen. A copy of Roleplay or of the RPG app that is not official gets "not allowed for this app": the Fight window then says the fight is saved.
 - The id is a view name (lower case, a letter first, 32 at most). A different id shape is refused by the shell, silently dropped by an old engine.
 - `reads` is a grant the user gives on Home, per app and per pattern. Without it `GET /rpg/results` answers `state: "closed"` and the RPG app cannot read the outbox.
@@ -384,6 +386,7 @@ Traps:
 - The RPG app's repository must hold a `data/` folder: without it the engine refuses every write of the app ("path resolves outside app data dir").
 - The first open of an app builds it and the shell may make its frame again, so the id handed over by `openApp` can be lost; the RPG app then offers the waiting fight in a banner (the fallback is tested).
 - A foe that the Dashboard also lists as present is a party member: the model's opponents are only added by the player's window, never taken from `present` (a test keeps a "Goblin" in `present` as a member, on purpose).
+- No RPG app, no button: a user without RPG sees nothing new. The result card still opens when the shell hands an `enc-` id over.
 - Results are not applied to the story: injuries stay in the result and the RPG app. Rollback by swipe (plan section 5.4) is not built; the result is tied to a chat, not to a message.
 - `cleanResult` and the RPG app's `parseResult` are two copies; the fixtures are what keep them alike.
 

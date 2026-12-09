@@ -1,9 +1,11 @@
 // A fight from a Roleplay chat to the RPG app and back, in a throwaway engine (Molfar.Vertep#486). About 20 checks, exit code 1 on a miss.
-// Needs an engine whose client has the openApp view change (branch claude/open-app-view, then `bun run build:client`), a FRESH start.sh, and:
-//   1. Roleplay (branch claude/rpg-handoff): .claude/skills/browser-check/install-roleplay.sh $W <Roleplay checkout>
-//   2. the RPG app: copy its checkout (without .git and node_modules) to $DATA/apps/rpg, then `bun install --frozen-lockfile` there
-//   3. both are "official": write {"git":"https://github.com/MolfarWav/Molfar.Vertep-Roleplay","ref":"HEAD"} to
-//      $W/data/credentials/molfar/app-upstream/roleplay.source.json, and the same for Molfar.Vertep-RPG as rpg.source.json
+// Needs a FRESH start.sh (the engine's openApp view is in main since 1.21.1), and:
+//   1. Roleplay with the hand-over (branch claude/rpg-handoff-test until it is merged): .claude/skills/browser-check/install-roleplay.sh $W <Roleplay checkout>
+//   2. the RPG app the way the Store installs it: POST $ENGINE_URL/v1/apps/import {"gitUrl":"https://github.com/MolfarWav/Molfar.Vertep-RPG","id":"rpg"},
+//      the same again with "confirm":"rpg" and the "head" it answered, then POST /v1/apps/rpg/install (the Store client calls it; without it
+//      the build fails with 'Could not resolve "react/jsx-dev-runtime"'). Or copy a checkout to $DATA/apps/rpg and `bun install` there.
+//   3. Roleplay is "official": write {"git":"https://github.com/MolfarWav/Molfar.Vertep-Roleplay","ref":"HEAD"} to
+//      $W/data/credentials/molfar/app-upstream/roleplay.source.json (the import writes rpg.source.json itself)
 //   4. the grants, from outside the bridge: PUT $ENGINE_URL/v1/apps/rpg/reads/roleplay and /v1/apps/roleplay/reads/rpg with {"granted":true}
 // Then:  cd $W && cp <this file> . && bun rpg-handoff-check.mjs   (the first open builds both apps in the browser; about six minutes in all)
 // What it found when first written: no data folder in the RPG repo (every save failed), a reply role that was wrong in the plugin, a race that

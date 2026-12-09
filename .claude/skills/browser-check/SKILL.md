@@ -108,5 +108,7 @@ Map levels and "Draw a map" (#473, #475) have their own script, `placemap-levels
 
 ## A fight from a chat to the RPG app and back (issue #486)
 `rpg-handoff-check.mjs` plays the whole round trip with the real shell: the Fight button in a Roleplay chat, opponents from the fake model, the
-encounter file, the RPG app opening on the muster, a fight to the end, the result file, and the result card back in Roleplay. The setup (the
-engine branch with `openApp(id, view)`, both apps, the "official" records and the two read grants) is in the script's header. Run it on a fresh engine.
+encounter file, the RPG app opening on the muster, a fight to the end, the result file, and the result card back in Roleplay. The setup (both
+apps, the RPG app imported under the id `rpg` with its package install, the "official" record and the two read grants) is in the script's header. Run it
+on a fresh engine. Then `rpg-phone-check.mjs` on the same engine: the chat at 390 px in the light themes, the Fight row in the phone Menu, the
+window's fields fitting, the RPG app on a phone, and (it removes the RPG app) no Fight button without it.
