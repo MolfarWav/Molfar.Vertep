@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## A changed picture in a hot update (2026-12-11, branch `claude/dev-asset-rebuild`)
+- `DevSession.update()` forgets the dist names of changed files, so they are hashed and copied again. A stylesheet's `url()` files are inputs of its module; a file `index.html` shows rebuilds in full (the plan holds its name).
+- Checked: `test/builder-dev-assets.test.ts` (8, all failed before), typecheck, client build; the suite fails the same 36 tests with and without the change on this Windows machine. Not checked: a real browser with a running engine.
+
 ## Places on the card's graph (2026-12-10, Roleplay 4.193.1, Roleplay PR 272)
 - On a phone the editor's tab row has Relations inside the Profile list (six tabs). Not checked: the row with the longer Ukrainian labels.
 - Lorebook places stood in the card's Relations tab as people. A lorebook entry now puts itself on the graph only when it reads as a person (`readsAsPerson`: age or a person's fields, not in a folder of places). Pronouns are not a usable sign: place entries use them too. A person the test misses is added from the list. Also: bracketed notes of a title are no longer part of the name; the Remove button is bordered and nameless.
