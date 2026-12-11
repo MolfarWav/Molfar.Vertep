@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **A picture changed while an app is open now shows.** The app's hot update kept the old copy: the new file never reached the built app, so a replaced sprite sheet ran under its new frame list until a full rebuild. This covers pictures the app imports, links from a stylesheet or `index.html`, or uses in a worker. An app that already shows an old picture needs one full rebuild.
+
 ## 1.22.2 (2026-12-09)
 
 - **Molfar no longer goes in circles until you stop him (#596).** One run tried the same draft of an agent 236 times after it was done and was stopped by hand at about 19.5M tokens. The same call giving the same answer is now noted on the third time, refused from the fifth, and after ten refusals the run is told to reply and then ends, with a line saying why. A change the run has not made before starts the count over, so "edit, test, edit, test" is untouched. And after every 150 tool calls he asks whether to go on (not with cost checks off).

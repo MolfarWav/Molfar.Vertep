@@ -112,6 +112,8 @@ export class DevSession {
   private depIds = new Set<string>();
   private emitter: Emitter;
   private sentCopies = new Set<string>();
+  /** files index.html shows: the plan holds their dist names */
+  private htmlAssets = new Set<string>();
   meta: DevMeta | null = null;
 
   constructor(private ctx: BuildContext, prior: DevMeta | null) {
@@ -445,6 +447,7 @@ export class DevSession {
     this.sentCopies.clear();
     if (!(await this.ctx.fs.isFile("index.html"))) throw new Error("this app has no index.html");
     this.plan = await planHtml(await this.ctx.fs.readText("index.html"), this.ctx.fs, this.emitter, this.ctx.metaEnv);
+    this.htmlAssets = new Set(this.emitter.copies.keys());
     if (!this.plan.entries.length) throw new Error('index.html has no <script type="module"> or stylesheet to build');
     const roots: Mod[] = [];
     for (const e of this.plan.entries) {
@@ -556,6 +559,7 @@ export class DevSession {
     this.entryIds = ids;
     this.plan = plan;
     this.emitter = emitter;
+    this.htmlAssets = new Set(emitter.copies.keys());
     this.sentCopies.clear();
     for (const c of emitter.copies.values()) this.sentCopies.add(c.to);
     emitter.files.clear();
@@ -574,7 +578,11 @@ export class DevSession {
     const { fs, tailwind, resolver } = this.ctx;
     fs.invalidate(changed);
     tailwind.invalidate(changed);
-    if (!this.meta || !this.plan || changed.some((p) => FULL_REBUILD.test(p))) {
+    const changedSet = new Set(changed);
+    // a removed, renamed or moved directory arrives as its own path only
+    const under = changed.map((p) => `${p}/`);
+    const hit = (p: string) => changedSet.has(p) || under.some((d) => p.startsWith(d));
+    if (!this.meta || !this.plan || changed.some((p) => FULL_REBUILD.test(p)) || [...this.htmlAssets].some(hit)) {
       resolver.reset();
       // package/lock changes move what the filesystem holds under us (an
       // install writes node_modules, invisible to the watcher): negative
@@ -582,10 +590,8 @@ export class DevSession {
       fs.invalidate("all");
       return this.full();
     }
-    const changedSet = new Set(changed);
-    // a removed, renamed or moved directory arrives as its own path only
-    const under = changed.map((p) => `${p}/`);
-    const hit = (p: string) => changedSet.has(p) || under.some((d) => p.startsWith(d));
+    // a dist name is a hash of the content: a changed file needs a new one
+    for (const from of this.emitter.copies.keys()) if (hit(from)) this.emitter.copies.delete(from);
     const known = new Set<string>();
     const affected = new Set<Mod>();
     for (const m of this.mods.values()) {

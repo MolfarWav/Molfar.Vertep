@@ -270,7 +270,7 @@ export function transformNewUrl(src: string): string {
  * file. Returns esbuild's resolve shape; the dev transform maps namespaces
  * onto its own module kinds.
  */
-export async function resolveImport(o: Pick<PluginOptions, "fs" | "resolver" | "emitter" | "cssAssetRef">, rawSpec: string, importer: string, kind: esbuild.ImportKind): Promise<esbuild.OnResolveResult> {
+export async function resolveImport(o: Pick<PluginOptions, "fs" | "resolver" | "emitter" | "cssAssetRef" | "onLoadFile">, rawSpec: string, importer: string, kind: esbuild.ImportKind): Promise<esbuild.OnResolveResult> {
   const [spec, query] = splitQuery(rawSpec);
   if (/^(?:data|https?|blob):|^\/\//i.test(rawSpec) || (kind === "url-token" && rawSpec.startsWith("#"))) {
     return { path: rawSpec, external: true };
@@ -294,7 +294,11 @@ export async function resolveImport(o: Pick<PluginOptions, "fs" | "resolver" | "
   if ("empty" in resolved) return { path: spec, namespace: "empty", pluginData: { reason: resolved.empty } };
   const file = resolved.path;
   if (kind === "url-token") {
-    if (ASSET_EXTS.has(extname(file)) || qk === "url") return { path: o.cssAssetRef(await o.emitter.asset(file)), external: true };
+    if (ASSET_EXTS.has(extname(file)) || qk === "url") {
+      // linked rather than loaded, but the stylesheet holds its dist name
+      o.onLoadFile?.(file);
+      return { path: o.cssAssetRef(await o.emitter.asset(file)), external: true };
+    }
   }
   if (qk === "raw") return { path: file, namespace: "raw" };
   if (qk === "inline") return { path: file, namespace: "inline" };
