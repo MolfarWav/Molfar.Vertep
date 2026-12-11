@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Dev builder asset refresh (2026-12-11)
+- Changed asset paths and paths beneath changed directories are removed from the emitter copy cache before rebuilding. A changed import receives a new content-hashed URL and copy.
+- Checked: typecheck and builder dev deletion and asset regression tests. Not checked: a live browser session. Full tests were stopped after unrelated setup errors; the client build could not resolve dependencies through the linked node_modules.
+
 ## Places on the card's graph (2026-12-10, Roleplay 4.193.1, Roleplay PR 272)
 - On a phone the editor's tab row has Relations inside the Profile list (six tabs). Not checked: the row with the longer Ukrainian labels.
 - Lorebook places stood in the card's Relations tab as people. A lorebook entry now puts itself on the graph only when it reads as a person (`readsAsPerson`: age or a person's fields, not in a folder of places). Pronouns are not a usable sign: place entries use them too. A person the test misses is added from the list. Also: bracketed notes of a title are no longer part of the name; the Remove button is bordered and nameless.

@@ -586,6 +586,8 @@ export class DevSession {
     // a removed, renamed or moved directory arrives as its own path only
     const under = changed.map((p) => `${p}/`);
     const hit = (p: string) => changedSet.has(p) || under.some((d) => p.startsWith(d));
+    // Changed assets need a fresh content hash and a new copy, including directory changes.
+    for (const from of this.emitter.copies.keys()) if (hit(from)) this.emitter.copies.delete(from);
     const known = new Set<string>();
     const affected = new Set<Mod>();
     for (const m of this.mods.values()) {

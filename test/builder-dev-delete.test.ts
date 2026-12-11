@@ -47,6 +47,25 @@ const snapshotOf = async (dev: DevSession) => (await dev.full()).files.find((f) 
 
 const html = '<script type="module" src="/src/main.ts"></script>';
 
+
+describe("dev builder: changed assets", () => {
+  it("emits a new copy and URL after an image changes, including a directory change", async () => {
+    const app = await devApp({
+      "index.html": html,
+      "src/main.ts": 'import image from "./image.png"; console.log(image);',
+      "src/image.png": "first image",
+    });
+    const first = app.full.copies.find((c) => c.from === "src/image.png");
+    expect(first).toBeDefined();
+    app.write("src/image.png", "second image");
+    const out = await app.dev.update(["src"]);
+    const next = out.copies.find((c) => c.from === "src/image.png");
+    expect(next).toBeDefined();
+    if (!next || !first) throw new Error("asset copy missing");
+    expect(next.to).not.toBe(first.to);
+    expect(hotText(out)).toContain(next.to);
+  }, 30_000);
+});
 describe("dev builder: deleted files and removed imports", () => {
   it("an import removed with its file deleted leaves no error and no module behind", async () => {
     const app = await devApp({
