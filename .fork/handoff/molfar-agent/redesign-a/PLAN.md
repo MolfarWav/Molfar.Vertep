@@ -72,8 +72,8 @@ F1 and F2 are bugs; file them as `bug` issues for the Tuesday batch if they are 
   Retry. A step that waits for the person carries the approval itself (A4). Errors are named on the card.
 - Master view: the same run as a monospace log: tool name, arguments, duration, tokens per model call (input,
   cached, output), with a link "prompt in Inspector →" that opens the Inspector filtered to this run.
-- Toggle: "Steps / Master view" at the top of a reply's ledger; the choice is remembered per person
-  (localStorage), not per chat.
+- Toggle: "Steps / Master view" at the top of a reply's ledger. Owner (2026-12-14): the last choice sticks; a
+  chat opened next shows the view that was picked last (one localStorage value, updated on every toggle).
 - Data: everything needed is already in the stream (`streaming.ts` events, `runs.ts` parts). Step grouping is
   client code: consecutive read-only tools fold into "Looked around"; each write is its own step.
 - The same marks show for other agent actions in the chat (memory saved, skill changed, checkpoint made) as small
@@ -91,7 +91,7 @@ F1 and F2 are bugs; file them as `bug` issues for the Tuesday batch if they are 
   per-run spend in RunInfo, but no live cap. The bar shows spend so far against the run's estimate from
   `run_budget` when there is one: "80% of the estimate · $0.40 of $0.50", with Review (opens the ledger in Master
   view) and Stop. Without an estimate it shows nothing.
-- Open question for the owner: a hard per-run cap in settings (engine work) or only the estimate.
+- Owner (2026-12-14): only the estimate, no hard cap.
 
 ### A6. Inbox split from memory
 - The Mailbox leaves the Memory dialog (`MemoryPanel.tsx:690-699`) and becomes the Inbox bell in the header:
@@ -130,7 +130,7 @@ in the same change (CLAUDE.md), then `bun scripts/skill-digests.ts`.
 3. A1 run bar + A2 header (with #627's mode control), phone sheet.
 4. A3 ledger with Master view, A4 approvals (engine `kind` field + tests).
 5. A6 Inbox, A7 card-grid popups (Memory and skills first, then project settings).
-6. A8 run report with Undo, A5 budget bar (after the owner's answer on caps).
+6. A8 run report with Undo, A5 budget bar (estimate only).
 7. Guide pages and handbook page `engine-agent.md` for every step above.
 
 ## Checks
@@ -140,6 +140,5 @@ in the same change (CLAUDE.md), then `bun scripts/skill-digests.ts`.
   "not checked in a browser".
 
 ## Open questions for the owner
-1. Budget: a hard per-run cap, or only the estimate from `run_budget`?
-2. Master view remembered per person (planned) or per chat?
-3. Does the project full page go entirely, or stay reachable as "Open as page" for long instructions?
+Answered 2026-12-14: budget is the estimate only; Master view follows the last choice.
+1. Does the project full page go entirely, or stay reachable as "Open as page" for long instructions?
