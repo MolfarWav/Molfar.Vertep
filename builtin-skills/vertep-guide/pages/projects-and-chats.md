@@ -30,7 +30,7 @@ There are two sorts:
 
 ## Where to find a project
 
-Select it in the sidebar. In a project chat, the header button "Show the project pane" opens a side pane next to the chat; its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone a Chat | Project switch does the same.
+Select it in the sidebar. In a project chat, "Show the project pane" in the ⋯ menu at the top opens a side pane next to the chat; its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone, tap the project name above the chat title.
 
 ## How they relate
 

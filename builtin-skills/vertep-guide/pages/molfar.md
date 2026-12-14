@@ -58,11 +58,11 @@ Under a reply that changed an app you see "Changed <app> · N files · Undo". Un
 
 ## Memory and skills
 
-The brain button opens "Memory and skills". Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
+"Memory and skills" is in the ⋯ menu at the top of the chat. Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
 
 ### The Inbox
 
-The bell at the top of the page (on a phone, "Inbox") holds what waits for you, with a number when something does. A card that proposes a memory entry or a skill has three answers: "Save", "Later" and "Skip". "Later" leaves the proposal in the Inbox, and so does a card nobody answered, and a suggestion Molfar makes after a long task.
+The bell at the top of the page holds what waits for you, with a number when something does. A card that proposes a memory entry or a skill has three answers: "Save", "Later" and "Skip". "Later" leaves the proposal in the Inbox, and so does a card nobody answered, and a suggestion Molfar makes after a long task.
 
 - A memory entry can be edited before you save it. A skill is shown whole, or as a diff when it changes a skill you already have, and is saved as it is shown. To change it, skip it and tell Molfar what to fix.
 - "Skip" is remembered, so Molfar does not bring the same proposal back. "Skip all" clears the list.
@@ -71,6 +71,6 @@ The bell at the top of the page (on a phone, "Inbox") holds what waits for you, 
 ## Good to know
 
 - Small or free models: "Small-model mode" in Settings, Molfar sends a shorter prompt.
-- The eye button, the prompt inspector, shows what the model was really sent. Its total with "≈" is the engine's own estimate, counted on the high side; "in / out" is what the provider counted. The Roleplay prompt peek counts with another method, so it shows a lower number for the same prompt.
+- The prompt inspector (⋯ menu at the top) shows what the model was really sent. Its total with "≈" is the engine's own estimate, counted on the high side; "in / out" is what the provider counted. The Roleplay prompt peek counts with another method, so it shows a lower number for the same prompt.
 - Long chats can be folded into a summary with "Compact conversation" or `/compact`.
 - Words used here are explained in [[glossary]].

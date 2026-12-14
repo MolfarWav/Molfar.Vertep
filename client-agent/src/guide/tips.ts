@@ -198,8 +198,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "The context meter and cost", uk: "Лічильник контексту й вартість" },
     body: {
-      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply; a tap on either (or on a run’s figures under a reply) explains them, and when a price is missing it has a button to set it in Settings.",
-      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді; дотик до будь-якого з них (або до цифр запуску під відповіддю) пояснює їх, а коли ціни немає — там є кнопка, щоб задати її в Settings.",
+      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply; a tap on either (or on a run’s figures under a reply) explains them, and when a price is missing it has a button to set it in Settings. On a phone both are at the top of the ⋯ menu.",
+      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді; дотик до будь-якого з них (або до цифр запуску під відповіддю) пояснює їх, а коли ціни немає — там є кнопка, щоб задати її в Settings. На телефоні обидва — угорі меню ⋯.",
     },
   },
   {
@@ -228,8 +228,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Prompt inspector", uk: "Інспектор промптів" },
     body: {
-      en: "The eye button shows what the model was really sent: the system prompt, the tools, the messages, and the output, each with its tokens. Use it when a small model struggles or a chat costs more than you expect. You can limit it to this chat.",
-      uk: "Кнопка з оком показує, що насправді надіслано моделі: системний промпт, інструменти, повідомлення й вивід, кожне з токенами. Користуйтеся нею, коли мала модель не справляється або чат коштує більше, ніж очікуєте. Можна обмежити її цим чатом.",
+      en: "Prompt inspector, in the ⋯ menu at the top, shows what the model was really sent: the system prompt, the tools, the messages, and the output, each with its tokens. Use it when a small model struggles or a chat costs more than you expect. You can limit it to this chat.",
+      uk: "«Prompt inspector» у меню ⋯ угорі показує, що насправді надіслано моделі: системний промпт, інструменти, повідомлення й вивід, кожне з токенами. Користуйтеся нею, коли мала модель не справляється або чат коштує більше, ніж очікуєте. Можна обмежити її цим чатом.",
     },
   },
 
@@ -245,8 +245,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Memory", uk: "Пам’ять" },
     body: {
-      en: "The brain button opens Memory and skills. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
-      uk: "Кнопка з мозком відкриває «Memory and skills». «Memory» містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
+      en: "Memory and skills is in the ⋯ menu at the top. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
+      uk: "«Memory and skills» — у меню ⋯ угорі. «Memory» містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
     },
   },
   {
@@ -322,8 +322,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Project pane and page", uk: "Панель і сторінка проєкту" },
     body: {
-      en: "In a project chat, the header button Show the project pane opens it beside the chat (drag its edge to resize); its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone a Chat | Project switch does the same.",
-      uk: "У чаті проєкту кнопка в шапці «Show the project pane» відкриває панель поруч із чатом (перетягніть край, щоб змінити розмір); кнопка зі стрілками відкриває повну сторінку з вкладками «Overview», «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків) і «Files». На телефоні те саме робить перемикач «Chat | Project».",
+      en: "In a project chat, Show the project pane in the ⋯ menu opens it beside the chat (drag its edge to resize); its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone, tap the project name above the chat title.",
+      uk: "У чаті проєкту «Show the project pane» в меню ⋯ відкриває панель поруч із чатом (перетягніть край, щоб змінити розмір); кнопка зі стрілками відкриває повну сторінку з вкладками «Overview», «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків) і «Files». На телефоні торкніться назви проєкту над назвою чату.",
     },
   },
   {
@@ -367,8 +367,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Help and tours", uk: "Довідка й тури" },
     body: {
-      en: "This list is the Help button: in the header on a computer, in the sidebar on a phone. A short tour starts the first time you open this page and the project page. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
-      uk: "Цей список — кнопка «Help»: у шапці на комп’ютері, у бічній панелі на телефоні. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й сторінку проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
+      en: "This list is Help: in the ⋯ menu at the top, and in the sidebar. A short tour starts the first time you open this page and the project page. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
+      uk: "Цей список — «Help»: у меню ⋯ угорі й у бічній панелі. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й сторінку проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
     },
   },
 
@@ -394,19 +394,10 @@ export const AGENT_TIPS: Tip[] = [
   {
     id: "tour.chat.memory",
     target: "agent.memory",
-    title: { en: "Memory and skills", uk: "Пам’ять і навички" },
+    title: { en: "Memory, skills and help", uk: "Пам’ять, навички й довідка" },
     body: {
-      en: "What Molfar remembers between chats, and the skills he can load. He proposes entries in the chat and saves them only when you agree.",
-      uk: "Те, що Мольфар пам’ятає між чатами, і навички, які він може завантажити. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь.",
-    },
-  },
-  {
-    id: "tour.chat.help",
-    target: "agent.help",
-    title: { en: "Help", uk: "Довідка" },
-    body: {
-      en: "Short answers about this page, searchable. Show me takes you to the place.",
-      uk: "Короткі відповіді про цю сторінку, з пошуком. «Show me» веде до потрібного місця.",
+      en: "The ⋯ menu: Memory and skills (what Molfar remembers between chats; he saves an entry only when you agree), the prompt inspector, and Help with short searchable answers.",
+      uk: "Меню ⋯: «Memory and skills» (що Мольфар пам’ятає між чатами; запис він зберігає, лише коли ви погодитесь), інспектор промптів і «Help» з короткими відповідями й пошуком.",
     },
   },
   {
@@ -448,6 +439,6 @@ export const AGENT_TIPS: Tip[] = [
 ]
 
 export const AGENT_TOURS: Tour[] = [
-  { id: "agent.chat", place: "agent.chat", steps: ["tour.chat.composer", "tour.chat.mode", "tour.chat.memory", "tour.chat.help"] },
+  { id: "agent.chat", place: "agent.chat", steps: ["tour.chat.composer", "tour.chat.mode", "tour.chat.memory"] },
   { id: "agent.project", place: "agent.project", steps: ["tour.project.tabs", "tour.project.instructions", "tour.project.checkpoints", "tour.project.files"] },
 ]

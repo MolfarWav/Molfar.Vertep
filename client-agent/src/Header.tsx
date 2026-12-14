@@ -2,7 +2,7 @@ import { ModelSelector, type ModelOption } from "@/components/assistant-ui/eleme
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CaretDown, Folder, GearSix, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
+import { Brain, CaretDown, DotsThree, Eye, Folder, GearSix, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { focusSidebarSearch } from "./Sidebar"
 import { modelShowsCost } from "@/lib/cost-display"
@@ -10,7 +10,7 @@ import { compactTokens, usd } from "@/lib/format"
 import { CommandItem } from "@/components/ui/command"
 import { currentProjectId, effectiveModel, effectiveReasoning, useAgent } from "./store"
 import { Inspector } from "./Inspector"
-import { openHelp } from "./guide/events"
+import { openHelp, panel } from "./guide/events"
 import { Inbox } from "./Inbox"
 import { MemoryPanel } from "./MemoryPanel"
 import { InfoRows, InfoTip, SettingsLink } from "./InfoTip"
@@ -375,17 +375,16 @@ export function ChatSpend({ className }: { className?: string }): ReactNode {
 }
 
 /** Green dot while the live connection holds; a red dot and "Offline" when it does not. */
-export function ConnectionDot({ showWord = false }: { showWord?: boolean }): ReactNode {
+export function ConnectionDot(): ReactNode {
   const wsDown = useAgent((s) => s.wsDown)
   return wsDown ? (
-    <span className={cn("text-destructive flex shrink-0 items-center font-medium", showWord ? "h-12 w-14 flex-col justify-center gap-1.5 text-[10px] leading-3" : "gap-1.5 text-xs")} role="status">
+    <span className="text-destructive flex shrink-0 items-center gap-1.5 text-xs font-medium" role="status">
       <span className="bg-destructive size-2 rounded-full" />
       Offline
     </span>
   ) : (
-    <span role="status" aria-label="Connected" title="Connected" className={cn("flex shrink-0 items-center", showWord ? "text-muted-foreground h-12 w-14 flex-col justify-center gap-1.5 text-[10px] leading-3" : "size-4 justify-center")}>
+    <span role="status" aria-label="Connected" title="Connected" className="flex size-4 shrink-0 items-center justify-center">
       <span className="size-2 rounded-full bg-emerald-500" />
-      {showWord ? "Connected" : null}
     </span>
   )
 }
@@ -480,11 +479,72 @@ function ChatTitle({ className }: { className?: string }): ReactNode {
   )
 }
 
+/** One row of the ⋯ menu. */
+function MenuRow({ icon, label, hint, onClick, pressed }: { icon: ReactNode; label: string; hint?: string; onClick: () => void; pressed?: boolean }): ReactNode {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      aria-pressed={pressed}
+      className="hover:bg-muted focus-visible:bg-muted flex min-h-9 w-full items-center gap-2.5 rounded-md px-2 text-start text-sm outline-none pointer-coarse:min-h-11"
+      onClick={onClick}
+    >
+      <span className="text-muted-foreground shrink-0 [&_svg]:size-[18px]">{icon}</span>
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      {hint ? <span className="text-muted-foreground shrink-0 text-xs">{hint}</span> : null}
+    </button>
+  )
+}
+
+/** The header's ⋯ (redesign A2): what is used now and then leaves the header row. The dialogs stay
+ *  mounted in the header without buttons (`bare`), so a skill chip or a memory mark still opens them.
+ *  The button carries the guide names of what moved in here, so a tip about them points at it. */
+function MoreMenu({ phone = false }: { phone?: boolean }): ReactNode {
+  const [open, setOpen] = useState(false)
+  const { project } = useHeaderProject()
+  const paneOpen = useAgent((s) => s.pane.open)
+  const run = (fn: () => void) => () => {
+    setOpen(false)
+    fn()
+  }
+  return (
+    <>
+      <Inspector bare />
+      <MemoryPanel bare />
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger render={<Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="More" title="More" data-guide="agent.more agent.memory agent.inspector agent.help agent.project-pane-toggle" data-testid="header-more" />}>
+          <DotsThree size={20} weight="bold" />
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-64 gap-0.5 p-1.5" role="menu" aria-label="More">
+          {phone ? (
+            <div className="grid gap-1 px-2 pt-1 pb-2 text-xs">
+              <ContextMeter compact />
+              <ChatSpend className="text-muted-foreground w-fit" />
+            </div>
+          ) : null}
+          <MenuRow icon={<Brain />} label="Memory and skills" onClick={run(() => panel("memory", true))} />
+          <MenuRow icon={<Eye />} label="Prompt inspector" onClick={run(() => panel("inspector", true))} />
+          {phone ? null : <MenuRow icon={<MagnifyingGlass />} label="Search chats" onClick={run(focusSidebarSearch)} />}
+          {project && !phone ? (
+            <MenuRow
+              icon={<SidebarSimple className="-scale-x-100" />}
+              label={paneOpen ? "Hide the project pane" : "Show the project pane"}
+              pressed={paneOpen}
+              onClick={run(() => useAgent.getState().setPane({ open: !paneOpen }))}
+            />
+          ) : null}
+          {project && phone ? <MenuRow icon={<Folder />} label={`Project: ${project.title}`} onClick={run(() => useAgent.getState().openProject(project.id))} /> : null}
+          <MenuRow icon={<Question />} label="Help" onClick={run(openHelp)} />
+        </PopoverContent>
+      </Popover>
+    </>
+  )
+}
+
+/** Desktop: project › title · context · connection · Inbox · ⋯ */
 function DesktopHeader(): ReactNode {
   const { project } = useHeaderProject()
   const openProject = useAgent((s) => s.openProject)
-  const paneOpen = useAgent((s) => s.pane.open)
-  const setPane = useAgent((s) => s.setPane)
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 px-3 md:px-4">
       <SidebarToggle />
@@ -505,88 +565,40 @@ function DesktopHeader(): ReactNode {
         <ContextMeter />
         <ConnectionDot />
         <div className="flex shrink-0 items-center">
-          <Inspector />
-          <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Search chats" title="Search chats" onClick={focusSidebarSearch}>
-            <MagnifyingGlass size={18} />
-          </Button>
           <Inbox />
-          <MemoryPanel />
-          <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Help" title="Help" data-guide="agent.help" onClick={openHelp}>
-            <Question size={18} />
-          </Button>
-          {project ? (
-            <Button
-              variant="ghost"
-              size="icon"
-              data-guide="agent.project-pane-toggle"
-              className={cn("size-9 shrink-0", paneOpen && "bg-muted")}
-              aria-label={paneOpen ? "Hide the project pane" : "Show the project pane"}
-              aria-pressed={paneOpen}
-              title={paneOpen ? "Hide the project pane" : "Show the project pane"}
-              onClick={() => setPane({ open: !paneOpen })}
-            >
-              <SidebarSimple size={18} className="-scale-x-100" weight={paneOpen ? "fill" : "regular"} />
-            </Button>
-          ) : null}
+          <MoreMenu />
         </div>
       </div>
     </header>
   )
 }
 
-/** Phone: a top bar, the Chat | Project switch under it, and a one-line strip with model, context and cost. */
+/** Phone: one row, ≡ · project over the title · Inbox · ⋯. The model is in the run bar's chip; the
+ *  context meter and the chat's spend are at the top of ⋯. The connection shows only when it is lost. */
 function PhoneHeader(): ReactNode {
   const { project } = useHeaderProject()
-  const phoneTab = useAgent((s) => s.phoneTab)
-  const setPhoneTab = useAgent((s) => s.setPhoneTab)
-  const reasoning = useAgent(effectiveReasoning)
-  const models = useAgent((s) => s.models)
-  const model = useAgent(effectiveModel)
-  const { name } = useCurrentModel()
-  const current = model ? models.find((m) => `${m.provider}/${m.modelId}` === model) : models.find((m) => m.shown)
-  const hasLevels = !!current?.reasoning && current.reasoningLevels.includes(reasoning)
+  const openProject = useAgent((s) => s.openProject)
+  const wsDown = useAgent((s) => s.wsDown)
   return (
-    <header className="shrink-0 border-b">
-      <div className="flex h-14 items-center gap-1 px-2">
-        <SidebarToggle />
-        <div className="min-w-0 flex-1 px-1">
-          {project ? <div className="text-muted-foreground truncate text-xs leading-4">{project.title}</div> : null}
-          <div className="flex min-w-0"><ChatTitle className="min-w-0 max-w-full text-sm leading-5 font-medium" /></div>
-        </div>
-        <Inspector caption="Prompts" />
-        <Inbox caption="Inbox" />
-        <MemoryPanel caption="Memory" />
-        <ConnectionDot showWord />
+    <header className="flex h-14 shrink-0 items-center gap-1 border-b px-2">
+      <SidebarToggle />
+      <div className="min-w-0 flex-1 px-1">
+        {project ? (
+          <button
+            type="button"
+            className="text-muted-foreground flex max-w-full items-center gap-1 truncate text-xs leading-4"
+            onClick={() => openProject(project.id)}
+            aria-label={`Open the ${project.title} project`}
+          >
+            {project.icon ? <span aria-hidden>{project.icon}</span> : null}
+            <span className="truncate">{project.title}</span>
+          </button>
+        ) : null}
+        <div className="flex min-w-0"><ChatTitle className="min-w-0 max-w-full text-sm leading-5 font-medium" /></div>
       </div>
-      {project ? (
-        <div role="tablist" aria-label="Chat or project" className="bg-muted mx-4 mb-2 grid grid-cols-2 gap-1 rounded-lg p-1">
-          {(["chat", "project"] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={phoneTab === tab}
-              className={cn(
-                "h-9 rounded-md border-b-2 text-sm font-medium capitalize transition-colors",
-                phoneTab === tab ? "bg-card text-foreground border-brand shadow-xs" : "text-muted-foreground border-transparent",
-              )}
-              onClick={() => setPhoneTab(tab)}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-      ) : null}
-      <div className="text-muted-foreground flex h-8 items-center gap-2 px-4 text-xs">
-        <span className="flex min-w-0 shrink items-center gap-1">
-          <span className="text-foreground truncate font-medium">{name ?? "No model"}</span>
-          {hasLevels ? <span className="shrink-0">· {capitalize(reasoning)}</span> : null}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-2">
-          <ContextMeter compact />
-          <ChatSpend className="shrink-0" />
-        </span>
-      </div>
+      {wsDown ? <ConnectionDot /> : null}
+      <Inbox />
+      <MoreMenu phone />
     </header>
   )
 }

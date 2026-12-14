@@ -558,7 +558,8 @@ function SuggestSwitch({ onError }: { onError: (e: unknown) => void }): ReactNod
   )
 }
 
-export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
+/** `bare`: no button of its own; the header's ⋯ menu opens it through `panel("memory", true)`. */
+export function MemoryPanel({ caption, bare = false }: { caption?: string; bare?: boolean } = {}): ReactNode {
   const [open, setOpen] = useState(false)
   // what waits for the person (proposals, finished chats) is in the Inbox now (Inbox.tsx)
   const [tab, setTab] = useState<"memory" | "skills">("memory")
@@ -651,18 +652,20 @@ export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size={caption ? "default" : "icon"}
-        aria-label="Memory and skills"
-        data-guide="agent.memory"
-        title="Memory and skills"
-        onClick={() => setOpen(true)}
-        className={cn(caption ? "relative h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "relative size-9 shrink-0")}
-      >
-        <Brain size={18} />
-        {caption}
-      </Button>
+      {bare ? null : (
+        <Button
+          variant="ghost"
+          size={caption ? "default" : "icon"}
+          aria-label="Memory and skills"
+          data-guide="agent.memory"
+          title="Memory and skills"
+          onClick={() => setOpen(true)}
+          className={cn(caption ? "relative h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "relative size-9 shrink-0")}
+        >
+          <Brain size={18} />
+          {caption}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
