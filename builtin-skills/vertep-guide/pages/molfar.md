@@ -54,7 +54,7 @@ The permissions picker in that row (the shield) decides what he may do without a
 
 ## How to undo
 
-Under a reply that changed an app you see "Changed <app> · N files · Undo". Undo asks first, then puts the app's code back as it was before that run. Your chats and uploads stay. An app's project settings also have Checkpoints: saved points of the app's code, which Molfar takes before he changes the app. You can add your own with "Save checkpoint", and Restore asks first. Every restore is itself saved, so it can be undone.
+Under a reply that changed something you see one line, such as "Changed 3 files · memory +1 · 2 questions", with "What changed" (the list of files, memory entries and skills) and Undo. Undo asks first, then puts each app's code back as it was before that run and forgets the memory entries the run saved. Your chats and uploads stay. A skill the run saved, or an entry that replaced an older one, is not undone there; change those in Memory and skills. An app's project settings also have Checkpoints: saved points of the app's code, which Molfar takes before he changes the app. You can add your own with "Save checkpoint", and Restore asks first. Every restore is itself saved, so it can be undone.
 
 ## Memory and skills
 

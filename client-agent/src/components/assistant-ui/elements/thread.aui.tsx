@@ -46,7 +46,7 @@ import { ArrowDown, ArrowUp, Check, CaretLeft, CaretRight, Copy, DownloadSimple,
 import { useEnterSends } from "@/hooks/use-touch-ui";
 import { currentProjectId, useAgent as useAgentStore } from "@/store";
 import type { EngineSession } from "@/api";
-import { RunCheckpoints } from "@/Checkpoints";
+import { RunReport } from "@/RunReport";
 import { RunInfo } from "@/RunInfo";
 import { whenLabel } from "@/lib/format";
 import { MolfarAvatar, MolfarHalo } from "@/MolfarAvatar";
@@ -698,7 +698,7 @@ const AssistantMessage: FC = () => {
         <MessageError />
       </div>
       <div className="-ms-2">
-        <RunCheckpoints />
+        <RunReport />
         <RunInfo />
       </div>
 
