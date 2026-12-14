@@ -65,6 +65,8 @@ export interface EngineRun {
   title?: string
   summary?: string
   checkpoints?: RunCheckpoint[]
+  /** the person pressed Stop during this run */
+  stopped?: boolean
 }
 
 /** What one run used across its model calls; cost in USD, null when the

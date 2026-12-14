@@ -1,7 +1,7 @@
 // Under an assistant message: the skills the run loaded (each opens in the
 // memory panel) and what the run really took (steps, tokens, price).
 import { useAuiState } from "@assistant-ui/react"
-import { BookOpen, Brain } from "@phosphor-icons/react"
+import { BookOpen, Brain, StopCircle } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 import type { RunSkill, RunSpend } from "./api"
 import { modelShowsCost } from "./lib/cost-display"
@@ -57,9 +57,16 @@ export function RunInfo(): ReactNode {
   const chips = msg.skills?.length ? mergeSkills(msg.skills) : []
   const spend = msg.spend && spendTokens(msg.spend) > 0 ? msg.spend : null
   const memory = msg.memory ?? []
-  if (!chips.length && !memory.length && !spend) return null
+  if (!chips.length && !memory.length && !spend && !msg.stopped) return null
   return (
     <div className="text-muted-foreground ms-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs" data-testid="run-info">
+      {msg.stopped ? (
+        // without it a run cut short reads as a finished answer
+        <span className="flex items-center gap-1 font-medium text-amber-700 dark:text-amber-400" data-testid="run-stopped">
+          <StopCircle size={14} weight="fill" aria-hidden />
+          Stopped · the reply is cut short
+        </span>
+      ) : null}
       {chips.length ? (
         <div className="flex min-w-0 flex-wrap items-center gap-1" data-testid="run-skills">
           <BookOpen size={14} className="shrink-0" aria-hidden />

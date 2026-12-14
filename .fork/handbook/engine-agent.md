@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark at branch claude/molfar-redesign-a
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -14,7 +14,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/agent/agent.ts` `runNow`: one run, from prompt to persisted record, including retries.
 - `src/agent/agent.ts` `systemPromptFor`: the rules and workspace sections of the full prompt.
 - `src/agent/agent.ts` `instructionDocsStamp`: decides whether a cached agent is still valid.
-- `src/agent/agent.ts` `persistRun`: appends the run record, which `loadSessionDialogue` reads back.
+- `src/agent/agent.ts` `persistRun`: appends the run record, which `loadSessionDialogue` reads back. A run the person stopped is saved with `stopped: true` (quick runs too); the agent page shows "Stopped" under that reply (`RunInfo.tsx`).
 - `src/agent/agent.ts` `suggestMemoryAfter`: the post-run memory pass.
 - `src/server/app.ts` `getAgent`: the agent cache; `evictAgents` drops one user's agents.
 - `src/agent/tools.ts` `buildUserTools`: file, git, app, bash and ask_user tools.

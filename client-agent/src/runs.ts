@@ -49,11 +49,18 @@ export interface Msg {
   skills?: RunSkill[]
   /** memory entries the run relied on (memory_search hits) */
   memory?: RunMemory[]
+  /** the person pressed Stop: the reply is cut short, not finished */
+  stopped?: boolean
 }
 
 /** The run facts a message carries, from a run record or a run result. */
-export function runInfo(r: { spend?: RunSpend; skills?: RunSkill[]; memory?: RunMemory[] }): Pick<Msg, "spend" | "skills" | "memory"> {
-  return { ...(r.spend ? { spend: r.spend } : {}), ...(r.skills?.length ? { skills: r.skills } : {}), ...(r.memory?.length ? { memory: r.memory } : {}) }
+export function runInfo(r: { spend?: RunSpend; skills?: RunSkill[]; memory?: RunMemory[]; stopped?: boolean }): Pick<Msg, "spend" | "skills" | "memory" | "stopped"> {
+  return {
+    ...(r.spend ? { spend: r.spend } : {}),
+    ...(r.skills?.length ? { skills: r.skills } : {}),
+    ...(r.memory?.length ? { memory: r.memory } : {}),
+    ...(r.stopped ? { stopped: true } : {}),
+  }
 }
 
 let seq = 0
@@ -155,7 +162,8 @@ export function msgsFromRuns(runs: EngineRun[]): Msg[] {
     const parts = turns.length
       ? partsFromTurns(turns.slice(from))
       : partsLegacy({ thinking: run.thinking, thinkingMs: run.thinkingMs, tools: run.tools, text: run.assistant })
-    if (parts.length)
+    // a run stopped before it wrote anything still gets its line, or the stop looks like silence
+    if (parts.length || run.stopped)
       msgs.push({ id: `a${run.at}`, runAt: run.at, role: "assistant", parts, ...(run.checkpoints?.length ? { checkpoints: run.checkpoints } : {}), ...runInfo(run) })
   }
   return msgs

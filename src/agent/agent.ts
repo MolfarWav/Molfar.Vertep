@@ -191,6 +191,8 @@ export interface SessionRunRecord {
   steers?: RunSteer[];
   /** Set by a quick answer (issue #621, quick.ts); absent: a full agent run. */
   runMode?: "quick";
+  /** The person pressed Stop: the reply is cut short, not finished. */
+  stopped?: true;
 }
 
 /** A message the user sent during a run (steer), and how many turns came before it. */
@@ -1116,7 +1118,7 @@ ${closing}` : closing;
     // (stop/length/aborted) diagnosable from the engine log
     if (!text) log.warn(`[agent:${this.sessionId}] run settled with no reply: stop=${stop ?? "none"} out=${(finalAssistant as { usage?: { output?: number } } | undefined)?.usage?.output ?? "?"}`);
     const checkpoints = await this.runCheckpoints();
-    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers);
+    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers, stop === "aborted");
     const resolvedModel = (this.agent.state as { model?: { contextWindow?: number } }).model;
     return {
       finalText: text || emptyNote || "",
@@ -1260,6 +1262,7 @@ ${closing}` : closing;
     skills: RunSkill[] = [],
     memory: RunMemory[] = [],
     steers: RunSteer[] = [],
+    stopped = false,
   ): void {
     try {
       fs.mkdirSync(path.dirname(this.sFile), { recursive: true });
@@ -1301,6 +1304,7 @@ ${closing}` : closing;
         ...(skills.length ? { skills } : {}),
         ...(memory.length ? { memory } : {}),
         ...(steers.length ? { steers } : {}),
+        ...(stopped ? { stopped: true as const } : {}),
       };
       fs.appendFileSync(this.sFile, JSON.stringify(rec) + "\n", "utf8");
     } catch (e) {

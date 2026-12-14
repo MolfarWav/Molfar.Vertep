@@ -237,6 +237,7 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
       ...(usage ? { usage } : {}),
       ...(spend ? { spend } : {}),
       runMode: "quick",
+      ...(stopped ? { stopped: true as const } : {}),
     };
     fs.appendFileSync(file, `${JSON.stringify(rec)}\n`, "utf8");
   }
