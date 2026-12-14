@@ -151,7 +151,10 @@ export interface AgentState {
   draftProject: string | null
   openProject: (id: string) => void
   showChat: () => void
+  /** the open chat's permission mode (each chat keeps its own; a new chat starts with the last pick) */
   mode: "normal" | "plan" | "accept"
+  /** permission mode per chat, keyed by session id ("new" for a chat not created yet) */
+  sessionModes: Record<string, AgentState["mode"]>
   wsDown: boolean
   usage: EngineUsage | null
   /** the open session's totals over every run that reported them */
@@ -243,6 +246,17 @@ const storedMode = (): AgentState["mode"] => {
   const v = prefs.get("agent-ui-mode")
   return MODES.find((m) => m === v) ?? "normal"
 }
+const MODES_KEY = "agent-ui-session-modes"
+function storedModes(): Record<string, AgentState["mode"]> {
+  const out: Record<string, AgentState["mode"]> = {}
+  for (const [k, v] of Object.entries(readMap(MODES_KEY))) {
+    const m = MODES.find((x) => x === v)
+    if (m) out[k] = m
+  }
+  return out
+}
+/** The mode a chat opens with: its own pick, else the last pick anywhere (the default for new chats). */
+const modeOf = (modes: Record<string, AgentState["mode"]>, key: string): AgentState["mode"] => modes[key] ?? storedMode()
 
 /** The open thread is remembered so a reload — the rebuild reload the app does
  *  to itself included — lands back in the conversation instead of a blank new
@@ -402,7 +416,8 @@ export const useAgent = create<AgentState>()((set, get) => {
     draftSeed: 0,
     checkpointsRev: 0,
     undone: {},
-    mode: storedMode(),
+    mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
+    sessionModes: storedModes(),
     wsDown: false,
     usage: null,
     spend: null,
@@ -509,6 +524,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         liveId = back.liveId
         set({
           sessionId: id,
+          mode: modeOf(get().sessionModes, id),
           draftProject: null,
           view: { kind: "chat" },
           msgs: back.msgs.slice(),
@@ -524,7 +540,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         void syncPendingAsk(true)
         return
       }
-      set({ sessionId: id, draftProject: null, view: { kind: "chat" }, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
+      set({ sessionId: id, mode: modeOf(get().sessionModes, id), draftProject: null, view: { kind: "chat" }, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
       try {
         const [r] = await Promise.all([sessionsApi.get(id), get().refreshSessions()])
         if (get().sessionId === id) {
@@ -610,10 +626,14 @@ export const useAgent = create<AgentState>()((set, get) => {
       rememberSession(null)
       const sessionModels = without(get().sessionModels, NEW_KEY)
       const sessionReasoning = without(get().sessionReasoning, NEW_KEY)
+      const sessionModes = without(get().sessionModes, NEW_KEY)
       writeMap("agent-ui-session-models", sessionModels)
       writeMap("agent-ui-session-reasoning", sessionReasoning)
+      writeMap(MODES_KEY, sessionModes)
       set({
         sessionId: null,
+        sessionModes,
+        mode: storedMode(),
         draftProject: project ?? null,
         view: { kind: "chat" },
         sessionModels,
@@ -797,12 +817,14 @@ export const useAgent = create<AgentState>()((set, get) => {
         const rest = get().sessions.filter((x) => x.sessionId !== id)
         const sessionModels = without(get().sessionModels, id)
         const sessionReasoning = without(get().sessionReasoning, id)
+        const sessionModes = without(get().sessionModes, id)
         writeMap("agent-ui-session-models", sessionModels)
         writeMap("agent-ui-session-reasoning", sessionReasoning)
+        writeMap(MODES_KEY, sessionModes)
         parked.delete(id)
         const unseen = without(get().unseen, id)
         if (unseen !== get().unseen) saveUnseen(unseen)
-        set({ sessions: rest, sessionModels, sessionReasoning, unseen })
+        set({ sessions: rest, sessionModels, sessionReasoning, sessionModes, unseen })
         if (get().sessionId === id) {
           rememberSession(null)
           set({ sessionId: null, msgs: [], spend: null })
@@ -865,6 +887,8 @@ export const useAgent = create<AgentState>()((set, get) => {
           const re = sessionReasoning[sid]
           if (m) updateMaps({ sessionModels: { ...sessionModels, [r.sessionId]: m } })
           if (re) updateMaps({ sessionReasoning: { ...sessionReasoning, [r.sessionId]: re } })
+          const mo = get().sessionModes[sid]
+          if (mo) updateMaps({ sessionModes: { ...get().sessionModes, [r.sessionId]: mo } })
         }
         await get().refreshSessions()
         await get().open(r.sessionId)
@@ -917,7 +941,9 @@ export const useAgent = create<AgentState>()((set, get) => {
     },
 
     setMode: (m) => {
+      // this chat keeps the pick; the next new chat starts with it too
       prefs.set("agent-ui-mode", m)
+      updateMaps({ sessionModes: { ...get().sessionModes, [get().sessionId ?? NEW_KEY]: m } })
       set({ mode: m })
     },
 
@@ -938,22 +964,25 @@ export const useAgent = create<AgentState>()((set, get) => {
   }
 })
 
-function updateMaps(patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning">>): void {
+function updateMaps(patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning" | "sessionModes">>): void {
   if (patch.sessionModels) writeMap("agent-ui-session-models", patch.sessionModels)
   if (patch.sessionReasoning) writeMap("agent-ui-session-reasoning", patch.sessionReasoning)
+  if (patch.sessionModes) writeMap(MODES_KEY, patch.sessionModes)
   useAgent.setState(patch)
 }
 
 /** The engine names a new chat only when it answers: the picks made before
  *  that move from the "new" key to the real id. */
 function adoptSessionKey(id: string): void {
-  const { sessionModels, sessionReasoning } = useAgent.getState()
-  const patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning">> = {}
+  const { sessionModels, sessionReasoning, sessionModes } = useAgent.getState()
+  const patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning" | "sessionModes">> = {}
+  const mo = sessionModes[NEW_KEY]
+  if (mo) patch.sessionModes = { ...without(sessionModes, NEW_KEY), [id]: sessionModes[id] ?? mo }
   const m = sessionModels[NEW_KEY]
   if (m) patch.sessionModels = { ...without(sessionModels, NEW_KEY), [id]: sessionModels[id] ?? m }
   const r = sessionReasoning[NEW_KEY]
   if (r !== undefined) patch.sessionReasoning = { ...without(sessionReasoning, NEW_KEY), [id]: sessionReasoning[id] ?? r }
-  if (patch.sessionModels || patch.sessionReasoning) updateMaps(patch)
+  if (patch.sessionModels || patch.sessionReasoning || patch.sessionModes) updateMaps(patch)
 }
 
 // ---- WS feed: text deltas + lifecycle events for the live run ----

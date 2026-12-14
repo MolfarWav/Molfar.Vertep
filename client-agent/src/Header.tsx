@@ -2,7 +2,7 @@ import { ModelSelector, type ModelOption } from "@/components/assistant-ui/eleme
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CaretDown, Folder, MagnifyingGlass, Question, SidebarSimple } from "@phosphor-icons/react"
+import { CaretDown, Folder, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
 import { focusSidebarSearch } from "./Sidebar"
 import { modelShowsCost } from "@/lib/cost-display"
@@ -160,51 +160,51 @@ function ReasoningSelect(): ReactNode {
   )
 }
 
-const MODE_LABEL = { normal: "Full", accept: "Accept", plan: "Plan" } as const
+/** Permission modes in plain words. "Accept" read as "accepts everything" while it means the
+ *  opposite (it asks before each command), so the names say what the person will see. */
+export const MODE_LABEL = { normal: "Works on its own", accept: "Asks before commands", plan: "Only plans" } as const
 
-/** What each permission mode does, as the engine runs it (src/agent/agent.ts, tools.ts): Full plans
- *  big changes first and runs commands; Accept skips the plan step and asks before each shell
- *  command; Plan is read-only. */
-const MODE_HELP = {
-  full: "Plans big changes first, then edits and runs commands",
-  accept: "No plan step; asks before each shell command",
-  plan: "Only reads and plans, changes nothing",
+/** What each permission mode does, as the engine runs it (src/agent/agent.ts, tools.ts): normal plans
+ *  big changes first and runs commands; accept skips the plan step and asks before each shell
+ *  command; plan is read-only. */
+export const MODE_HELP = {
+  normal: "Plans big changes first, then edits files and runs commands without asking.",
+  accept: "No plan step. Shows each shell command and waits for your yes.",
+  plan: "Only reads and plans. Changes nothing.",
 } as const
+
+const MODE_ORDER = ["normal", "accept", "plan"] as const
 
 function ModeSelect({ className }: { className?: string }): ReactNode {
   const mode = useAgent((s) => s.mode)
   const setMode = useAgent((s) => s.setMode)
   return (
     <Select
-      items={[
-        { label: "Full", value: "full" },
-        { label: "Accept", value: "accept" },
-        { label: "Plan", value: "plan" },
-      ]}
-      value={mode === "normal" ? "full" : mode}
+      items={MODE_ORDER.map((m) => ({ label: MODE_LABEL[m], value: m }))}
+      value={mode}
       onValueChange={(v) => {
-        const next = v === "full" ? "normal" : v
-        if (next === "accept" || next === "plan" || next === "normal") setMode(next)
+        const next = MODE_ORDER.find((m) => m === v)
+        if (next) setMode(next)
       }}
     >
       <SelectTrigger
         className={cn("h-8 shrink-0 gap-1 rounded-full border-0 bg-transparent px-1.5 text-xs", className)}
-        aria-label="Permission mode"
+        aria-label="Permissions for this chat"
         data-guide="agent.mode"
-        title="Permission mode: what the agent may do without asking"
       >
-        <span className="text-muted-foreground">Mode:</span>
+        <ShieldCheck size={14} className="text-muted-foreground" aria-hidden />
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="w-72" side="top" alignItemWithTrigger={false}>
-        {(["full", "accept", "plan"] as const).map((m) => (
+        {MODE_ORDER.map((m) => (
           <SelectItem key={m} value={m} className="text-xs">
             <span className="flex flex-col gap-0.5">
-              <span className="font-medium">{capitalize(m)}</span>
+              <span className="font-medium">{MODE_LABEL[m]}</span>
               <span className="text-muted-foreground text-[11px] leading-4 whitespace-normal">{MODE_HELP[m]}</span>
             </span>
           </SelectItem>
         ))}
+        <div className="text-muted-foreground border-t px-2 pt-1.5 pb-1 text-[11px] leading-4">Applies to this chat. A new chat starts with your last pick.</div>
       </SelectContent>
     </Select>
   )
@@ -247,7 +247,7 @@ function PhoneComposerChip(): ReactNode {
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button variant="ghost" size="sm" className="h-9 min-w-0 max-w-full shrink justify-start gap-1 rounded-full px-2.5 text-xs font-normal" aria-label="Model, reasoning and mode" data-guide="agent.mode agent.model" />}
+        render={<Button variant="ghost" size="sm" className="h-9 min-w-0 max-w-full shrink justify-start gap-1 rounded-full px-2.5 text-xs font-normal" aria-label="Model, reasoning and permissions" data-guide="agent.mode agent.model" />}
       >
         <span className="truncate font-medium">{name ?? "Model"}</span>
         {hasLevels ? <span className="text-muted-foreground shrink-0">· {capitalize(reasoning)}</span> : null}
@@ -263,7 +263,7 @@ function PhoneComposerChip(): ReactNode {
             <div className="flex"><ReasoningSelect /></div>
           </>
         ) : null}
-        <div className="text-muted-foreground text-xs">Mode</div>
+        <div className="text-muted-foreground text-xs">Permissions</div>
         <div className="flex"><ModeSelect /></div>
       </PopoverContent>
     </Popover>

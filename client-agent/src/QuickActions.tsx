@@ -151,10 +151,10 @@ export function ReplyQuickActions(): ReactNode {
         <button
           type="button"
           className={BTN_MAIN}
-          title="Leave plan mode and carry out the plan in this reply"
-          aria-label="Apply proposal: leave plan mode and carry out the plan in this reply"
+          title="Switch to Works on its own and carry out the plan in this reply"
+          aria-label="Apply proposal: switch to Works on its own and carry out the plan in this reply"
           onClick={() => {
-            // plan mode cannot change anything: the message goes out in Full mode
+            // Only plans cannot change anything: the message goes out with Works on its own
             setMode("normal")
             void send("Apply what you proposed.")
           }}

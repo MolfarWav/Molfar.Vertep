@@ -34,11 +34,11 @@ He also stops by himself when he goes in circles: the same call with the same an
 
 ## Mode
 
-The mode picker in the header decides what he may do without asking:
+The permissions picker beside the message box (the shield) decides what he may do without asking. Each chat keeps its own choice; a new chat starts with your last one.
 
-- **Full** plans big changes first, then edits and runs commands.
-- **Accept** skips the plan step and asks before each shell command.
-- **Plan** only reads and plans, and changes nothing. After a plan, "Apply proposal" leaves the mode and carries it out.
+- **Works on its own** plans big changes first, then edits and runs commands.
+- **Asks before commands** skips the plan step and shows each shell command for your yes.
+- **Only plans** only reads and plans, and changes nothing. After a plan, "Apply proposal" switches to Works on its own and carries it out.
 
 ## How to undo
 

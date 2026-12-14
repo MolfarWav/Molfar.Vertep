@@ -103,13 +103,13 @@ export const AGENT_TIPS: Tip[] = [
     open: { view: "agent", panel: "chat" },
     help: "safety",
     keywords: {
-      en: "mode full accept plan permission ask before shell commands read only safe",
+      en: "mode permissions works on its own asks before commands only plans full accept plan shell read only safe",
       uk: "режим full accept plan дозвіл питати перед командами оболонки лише читання безпечно",
     },
-    title: { en: "Mode: Full, Accept, Plan", uk: "Режим: Full, Accept, Plan" },
+    title: { en: "Permissions: on its own, asks first, only plans", uk: "Дозволи: сам, питає, лише план" },
     body: {
-      en: "Mode is what Molfar may do without asking. Full plans big changes first, then edits and runs commands. Accept skips the plan step and asks before each shell command. Plan only reads and plans, and changes nothing. The choice is kept in this browser.",
-      uk: "«Mode» — що Мольфар може робити, не питаючи. «Full» спершу планує великі зміни, потім редагує й виконує команди. «Accept» пропускає крок плану й питає перед кожною командою оболонки. «Plan» лише читає й планує та нічого не змінює. Вибір зберігається в цьому браузері.",
+      en: "The shield beside the message box is what Molfar may do without asking in this chat. Works on its own plans big changes first, then edits and runs commands. Asks before commands skips the plan step and shows each shell command for your yes. Only plans reads and plans, and changes nothing. Each chat keeps its own choice; a new chat starts with your last one.",
+      uk: "Щит біля поля повідомлення — що Мольфар може робити в цьому чаті, не питаючи. «Works on its own» спершу планує великі зміни, потім редагує й виконує команди. «Asks before commands» пропускає крок плану й показує кожну команду оболонки, чекаючи вашого «так». «Only plans» лише читає й планує та нічого не змінює. Кожен чат має свій вибір; новий чат починає з останнього.",
     },
   },
   {
@@ -121,8 +121,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "When Molfar asks", uk: "Коли Мольфар питає" },
     body: {
-      en: "Molfar asks before it changes a protected file: a card with Allow or Don’t allow, valid for that request only (the next one asks again). That includes shell commands that write to such a file, in any mode. By default the protected files are an app’s src folder and index.html; persona.md and model-params.json are always protected. The list is in the shell’s Settings, Molfar, Protected files. In Accept mode every shell command also waits for a card with Run it or Skip. In Full mode a big change first shows a plan card (Go on, Smaller, Stop). Nothing runs until you answer.",
-      uk: "Мольфар питає перед зміною захищеного файлу: картка з «Allow» або «Don’t allow» діє лише для цього запиту (наступний питатиме знову). Це стосується й команд оболонки, що пишуть у такий файл, у будь-якому режимі. За замовчуванням захищені тека src застосунку та index.html; persona.md і model-params.json захищені завжди. Список — у «Налаштуваннях» оболонки, «Мольфар», «Захищені файли». У режимі «Accept» кожна команда оболонки теж чекає картку з «Run it» або «Skip». У режимі «Full» велика зміна спершу показує картку плану («Go on», «Smaller», «Stop»). Нічого не виконується, доки ви не відповісте.",
+      en: "Molfar asks before it changes a protected file: a card with Allow or Don’t allow, valid for that request only (the next one asks again). That includes shell commands that write to such a file, in any mode. By default the protected files are an app’s src folder and index.html; persona.md and model-params.json are always protected. The list is in the shell’s Settings, Molfar, Protected files. With Asks before commands every shell command also waits for a card with Run it or Skip. With Works on its own a big change first shows a plan card (Go on, Smaller, Stop). Nothing runs until you answer.",
+      uk: "Мольфар питає перед зміною захищеного файлу: картка з «Allow» або «Don’t allow» діє лише для цього запиту (наступний питатиме знову). Це стосується й команд оболонки, що пишуть у такий файл, у будь-якому режимі. За замовчуванням захищені тека src застосунку та index.html; persona.md і model-params.json захищені завжди. Список — у «Налаштуваннях» оболонки, «Мольфар», «Захищені файли». У режимі «Asks before commands» кожна команда оболонки теж чекає картку з «Run it» або «Skip». У режимі «Works on its own» велика зміна спершу показує картку плану («Go on», «Smaller», «Stop»). Нічого не виконується, доки ви не відповісте.",
     },
   },
   {
@@ -357,8 +357,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.mode",
     title: { en: "What Molfar may do", uk: "Що дозволено Мольфару" },
     body: {
-      en: "Full plans, edits and runs commands. Accept asks before each shell command. Plan only reads and plans. Change it any time.",
-      uk: "«Full» планує, редагує й виконує команди. «Accept» питає перед кожною командою оболонки. «Plan» лише читає й планує. Змінюйте будь-коли.",
+      en: "Works on its own plans, edits and runs commands. Asks before commands waits for your yes on each shell command. Only plans reads and plans. Each chat keeps its own choice.",
+      uk: "«Works on its own» планує, редагує й виконує команди. «Asks before commands» чекає вашого «так» на кожну команду оболонки. «Only plans» лише читає й планує. Кожен чат має свій вибір.",
     },
   },
   {
