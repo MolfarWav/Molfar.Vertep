@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-05.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-14.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Batch queries and card operations (2026-12-14, #622 and #623, branches `claude/molfar-batch` here and in Roleplay; no PR, not merged, not released)
+- #622: `json_batch` (select, filter, sort, group, compare, check over many JSON files; capped replies and result pages) and `json_batch_set` (checked first, one approval, one commit). Started by another agent, finished here. Stub-model measure: 9 model rounds to 3, estimated input 81k to 28k tokens; no real model tried.
+- #623 (Roleplay 4.194.0 prepared): the `studio-cards` plugin, `/card-ops` routes, core in `src/lib/card-ops.ts` shared with the editor draft. Page: `handbook/roleplay-card-ops.md`.
+- Limits found: a plugin cannot write a file over 4 MB (cards with inline images; the existing card PATCH has the same limit). Guide translations of the new `characters` paragraph are not refreshed.
 
 ## Molfar agent page redesign: Foundation, A1, A2, A3, A4, A5, A6 (Inbox), A7 and A8 built: variant A complete (2026-12-14, branch `claude/molfar-redesign-a`, not merged)
 - Owner chose Foundation + variant A first, variant B (project as context, Ctrl+K) after it, and from variant C a run report with Undo and picking the mode by what you want done. Extra wishes: a step ledger with a "Master view" console, and card-grid nested popups like Roleplay's World DM instead of long panels. Owner's answers: the budget bar shows spend against the estimate only; Master view remembers the last choice; the full project page goes, a gear beside a project opens its settings popup and a click lists its recent chats. The plan: `.fork/handoff/molfar-agent/redesign-a/PLAN.md`.

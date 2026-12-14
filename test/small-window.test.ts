@@ -156,6 +156,18 @@ describe("what a small model is sent", () => {
 });
 
 describe("hidden tools", () => {
+  it("loads only the batch group for a JSON query and keeps it off the initial prompt", async () => {
+    const seen = await run({
+      window: 128_000,
+      steps: [call("tools_enable", { group: "batch" }), call("json_batch", { paths: ["missing.json"], pointers: [] }), () => fauxAssistantMessage("done")],
+    });
+    const [initial, enabled] = seen;
+    if (!initial || !enabled) throw new Error("Expected a tool unlock and a query");
+    expect(names(initial)).not.toContain("json_batch");
+    expect(names(enabled)).toContain("json_batch");
+    expect(names(enabled)).not.toContain("app_check");
+    expect(seen).toHaveLength(3);
+  });
   it("touching an app shows the app tools from the next step", async () => {
     makeApp("rp");
     const seen = await run({ window: 16_000, steps: [call("read_file", { path: "apps/rp/manifest.json" }), () => fauxAssistantMessage("done")] });

@@ -7,6 +7,7 @@
 import { buildChatsTool, removeTranscript } from "./chats.js";
 import { beginWork, endWork, isWorking } from "./neighbours.js";
 import fs from "node:fs";
+import { batchPaths } from "./batch-write.js";
 import path from "node:path";
 import crypto from "node:crypto";
 import { Agent, type AgentTool, type AgentMessage } from "@earendil-works/pi-agent-core";
@@ -75,7 +76,7 @@ const AGENT_RETRIES = 5;
  *  after these waits. The provider layer retries a call that fails before its answer starts; this
  *  covers the stream that breaks in the middle (a free provider closing the socket on a long prompt). */
 const TRANSIENT_DELAYS_MS = [2_000, 6_000, 15_000];
-const AUTO_CHECKPOINT_TOOLS = new Set(["write_file", "edit_file", "json_set", "bash", "app_deps"]);
+const AUTO_CHECKPOINT_TOOLS = new Set(["write_file", "edit_file", "json_set", "json_batch_set", "bash", "app_deps"]);
 
 interface RunState {
   username: string;
@@ -717,10 +718,16 @@ export class UserAgent {
         }
         try {
           if (!AUTO_CHECKPOINT_TOOLS.has(ctx.toolCall.name)) return undefined;
-          const appId = appTouched(ctx.toolCall.name, ctx.args);
-          if (!appId || runState.checkpoints.has(appId)) return undefined;
-          if (!fs.existsSync(path.join(paths.root, "apps", appId, "manifest.json"))) return undefined;
-          runState.checkpoints.set(appId, await createCheckpoint(paths.root, username, appId, `before: ${runState.label}`, true));
+          // a batch write may reach several apps: each gets its own checkpoint
+          const touched =
+            ctx.toolCall.name === "json_batch_set"
+              ? batchPaths(ctx.args).map((file) => appTouched("json_set", { path: file }))
+              : [appTouched(ctx.toolCall.name, ctx.args)];
+          for (const appId of new Set(touched)) {
+            if (!appId || runState.checkpoints.has(appId)) continue;
+            if (!fs.existsSync(path.join(paths.root, "apps", appId, "manifest.json"))) continue;
+            runState.checkpoints.set(appId, await createCheckpoint(paths.root, username, appId, `before: ${runState.label}`, true));
+          }
         } catch (e) {
           log.warn(`[agent:${sessionId}] auto checkpoint failed: ${(e as Error).message}`);
         }
