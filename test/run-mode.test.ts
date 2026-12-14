@@ -1,0 +1,212 @@
+// Run modes (issue #621): the request boundary, the policy, and a quick answer that
+// carries nothing an earlier Agent run left behind.
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai/providers/faux";
+import { UserAgent, sessionFile } from "../src/agent/agent.js";
+import { setBuiltinSkillsDir } from "../src/agent/memory.js";
+import { guideExcerpts, NEEDS_AGENT, QUICK_LIMITS, quickModel, quickRequest, runQuick } from "../src/agent/quick.js";
+import { parseRunMode, resolveRunPolicy } from "../src/agent/run-mode.js";
+import { defaultInstanceConfig } from "../src/config.js";
+import { pageHash } from "../src/guide-pages.js";
+import type { GenerateRequest, GenerateResult } from "../src/models.js";
+import { UserModelService } from "../src/models.js";
+import { bootstrapUserDir, userPaths, type UserPaths } from "../src/paths.js";
+import { UserService } from "../src/users.js";
+
+const put = (root: string, rel: string, text: string): void => {
+  fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+  fs.writeFileSync(path.join(root, rel), text);
+};
+const SKILL = (name: string): string => `---\nname: ${name}\ndescription: test\n---\nbody\n`;
+const usage = { input: 40, output: 9, cacheRead: 0, cacheWrite: 0, costTotal: 0, priced: false };
+/** Tool names a request declares: pi puts them on the transcript's system messages. */
+const toolNames = (ctx: { messages: unknown[] }): string[] =>
+  (ctx.messages as Array<{ role?: string; toolsAdded?: Array<{ name: string }> }>)
+    .filter((m) => m.role === "system")
+    .flatMap((m) => (m.toolsAdded ?? []).map((t) => t.name));
+const records = (p: UserPaths, id: string) =>
+  fs.readFileSync(sessionFile(p, id), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as Record<string, unknown>);
+
+let tmp: string;
+let dataDir: string;
+let p: UserPaths;
+beforeEach(() => {
+  tmp = fs.mkdtempSync(path.join(os.tmpdir(), "run-mode-"));
+  dataDir = path.join(tmp, "data");
+  p = bootstrapUserDir(dataDir, "mia");
+  const builtin = path.join(tmp, "builtin");
+  setBuiltinSkillsDir(builtin);
+  put(builtin, "vertep-guide/SKILL.md", SKILL("vertep-guide"));
+  put(builtin, "vertep-guide/pages/index.md", "# Start here\n\nWelcome to the guide.\n");
+  put(builtin, "vertep-guide/pages/models.md", "# Models\n\nModels answer your messages.\n\n## Add a connection\n\nOpen Settings, then Connections, and paste the key.\n\n## Pick a default model\n\nThe star marks the default.\n");
+  put(builtin, "vertep-guide/pages/apps.md", "# Apps\n\n## Install an app\n\nOpen the Store.\n");
+});
+afterEach(() => {
+  setBuiltinSkillsDir(null);
+  try { fs.rmSync(tmp, { recursive: true, force: true }); } catch { /* watcher races */ }
+});
+
+describe("run mode at the request boundary", () => {
+  it("leaving it out keeps the Agent; unknown values and the unbuilt assistant are refused", () => {
+    expect(parseRunMode(undefined)).toEqual({ ok: true, mode: "agent" });
+    expect(parseRunMode("quick")).toEqual({ ok: true, mode: "quick" });
+    expect(parseRunMode("agent")).toEqual({ ok: true, mode: "agent" });
+    expect(parseRunMode("assistant")).toMatchObject({ ok: false, status: 501 });
+    expect(parseRunMode("turbo")).toMatchObject({ ok: false, status: 400 });
+    expect(parseRunMode(1)).toMatchObject({ ok: false, status: 400 });
+  });
+
+  it("the policy only narrows: quick has no tools, no history, one call; plan keeps the agent read-only", () => {
+    expect(resolveRunPolicy("quick", "accept")).toEqual({ mode: "quick", tools: "none", history: "none", maxGenerations: 1, writes: false });
+    expect(resolveRunPolicy("agent", "plan").writes).toBe(false);
+    expect(resolveRunPolicy("agent", "normal")).toMatchObject({ tools: "granted", history: "session", maxGenerations: null, writes: true });
+  });
+});
+
+describe("guide sections for a quick answer", () => {
+  it("picks the sections that share words with the question, heading first", () => {
+    const ex = guideExcerpts(p.root, "How do I add a connection key?");
+    expect(ex[0]).toMatchObject({ book: "vertep", page: "models", heading: "Add a connection" });
+    expect(ex.some((e) => e.page === "apps")).toBe(false);
+  });
+
+  it("finds nothing for a question with no matching words, and stays inside the budget", () => {
+    expect(guideExcerpts(p.root, "zzz qqq")).toEqual([]);
+    put(path.join(tmp, "builtin"), "vertep-guide/pages/long.md", `# Long\n\n${"connection ".repeat(3000)}\n`);
+    const ex = guideExcerpts(p.root, "connection");
+    expect(ex.length).toBeLessThanOrEqual(QUICK_LIMITS.excerpts);
+    expect(ex.reduce((n, e) => n + e.text.length, 0)).toBeLessThanOrEqual(QUICK_LIMITS.excerptChars + QUICK_LIMITS.excerpts);
+  });
+
+  it("reads a current translation too, so a question in Ukrainian finds its page", () => {
+    put(path.join(tmp, "builtin"), "vertep-guide/l10n/uk/models.md", "# Моделі\n\n## Додати підключення\n\nВідкрийте Налаштування.\n");
+    // the translation's source hash is wrong: it is stale, so English is served and nothing Ukrainian matches
+    expect(guideExcerpts(p.root, "як додати підключення", "uk")).toEqual([]);
+    const en = fs.readFileSync(path.join(tmp, "builtin", "vertep-guide/pages/models.md"), "utf8");
+    put(path.join(tmp, "builtin"), "vertep-guide/l10n/uk/models.md", `<!-- source: ${pageHash(en)} -->\n# Моделі\n\n## Додати підключення\n\nВідкрийте Налаштування.\n`);
+    expect(guideExcerpts(p.root, "як додати підключення", "uk")[0]).toMatchObject({ page: "models", heading: "Додати підключення" });
+  });
+
+  it("the request holds the message, the instruction and the sections: no history, no tools", () => {
+    const req = quickRequest("add a connection", guideExcerpts(p.root, "add a connection"), { sessionId: "s1" });
+    expect(req.messages).toEqual([{ role: "user", content: "add a connection" }]);
+    expect(req.tools).toBeUndefined();
+    expect(req.sessionId).toBe("s1-quick");
+    expect(req.systemPrompt).toContain("paste the key");
+  });
+});
+
+describe("a quick answer", () => {
+  const fakeGenerate = (text: string, seen: GenerateRequest[] = []) =>
+    async (req: GenerateRequest): Promise<GenerateResult> => {
+      seen.push(req);
+      return { text, model: "faux/a", usage };
+    };
+
+  it("makes one call and saves the run marked quick, so the chat keeps it", async () => {
+    const seen: GenerateRequest[] = [];
+    const r = await runQuick({ generate: fakeGenerate("Settings, then Connections.", seen), paths: p, sessionId: "q1", message: "where do I add a key?" });
+    expect(seen.length).toBe(1);
+    expect(r).toMatchObject({ runMode: "quick", finalText: "Settings, then Connections.", toolTrace: [], spend: { calls: 1, cost: null } });
+    const recs = records(p, "q1");
+    expect(recs.map((x) => x.type)).toEqual(["start", "run"]);
+    expect(recs[1]).toMatchObject({ runMode: "quick", user: "where do I add a key?", tools: [] });
+  });
+
+  it("a request that needs the workspace comes back as a switch to Agent, with the reason", async () => {
+    const r = await runQuick({ generate: fakeGenerate(`${NEEDS_AGENT} it has to edit the card file.`), paths: p, sessionId: "q2", message: "fix my card" });
+    expect(r.needsAgent).toBe(true);
+    expect(r.finalText).toBe("it has to edit the card file.");
+  });
+
+  it("Stop during the call: reported as stopped, nothing saved but the chat's start", async () => {
+    const abort = new AbortController();
+    const r = await runQuick({
+      generate: async (req) => {
+        abort.abort();
+        expect(req.signal?.aborted).toBe(true);
+        return { text: "", model: "faux/a", usage };
+      },
+      paths: p,
+      sessionId: "q3",
+      message: "hello",
+      signal: abort.signal,
+    });
+    expect(r.stopped).toBe(true);
+    expect(r.error).toBeUndefined();
+    expect(records(p, "q3").map((x) => x.type)).toEqual(["start"]);
+  });
+
+  it("after an Agent run the quick request carries none of its tool results; Agent comes back with its tools", async () => {
+    const users = new UserService(dataDir);
+    users.create("admin", "admin", { password: "admin-pass-1" });
+    users.create("mia", "user", { password: "test-pass-1" });
+    const svc = new UserModelService("mia", userPaths(dataDir, "mia"), defaultInstanceConfig());
+    const handle = fauxProvider({ models: [{ id: "faux-a" }] });
+    svc.models.setProvider(handle.provider);
+    put(p.root, "notes.txt", "SENTINEL-FROM-A-TOOL-RESULT");
+
+    handle.setResponses([
+      fauxAssistantMessage([{ type: "toolCall", id: "tc1", name: "read_file", arguments: { path: "notes.txt" } }], { stopReason: "toolUse" }),
+      fauxAssistantMessage("The notes hold a sentinel."),
+    ]);
+    const agent = await UserAgent.create("mia", svc, p, users, defaultInstanceConfig());
+    await agent.run("read notes.txt");
+    expect(JSON.stringify(records(p, agent.sessionId))).toContain("SENTINEL-FROM-A-TOOL-RESULT");
+
+    let quickPayload = "";
+    let quickTools = -1;
+    handle.setResponses([
+      (ctx) => {
+        quickPayload = JSON.stringify(ctx);
+        quickTools = toolNames(ctx).length;
+        return fauxAssistantMessage("Quick answer.");
+      },
+    ]);
+    // the same model the Agent run used, not whatever generate() would default to
+    const model = await quickModel(svc, "mia", p, defaultInstanceConfig(), null);
+    expect(model).toBe(agent.model.ref);
+    const q = await runQuick({ generate: (req, onDelta) => svc.generate(req, onDelta), paths: p, sessionId: agent.sessionId, message: "what is a model?", model });
+    expect(q.finalText).toBe("Quick answer.");
+    expect(quickTools).toBe(0);
+    expect(quickPayload).not.toContain("SENTINEL-FROM-A-TOOL-RESULT");
+    expect(quickPayload).not.toContain("read notes.txt");
+    expect(quickPayload).not.toContain("read_file");
+
+    // back to Agent in the same chat: its tools return, and it sees the quick exchange
+    let agentTools: string[] = [];
+    let agentPayload = "";
+    handle.setResponses([
+      (ctx) => {
+        agentTools = toolNames(ctx);
+        agentPayload = JSON.stringify(ctx.messages);
+        return fauxAssistantMessage("Back.");
+      },
+    ]);
+    const again = await UserAgent.create("mia", svc, p, users, defaultInstanceConfig(), { sessionId: agent.sessionId });
+    await again.run("and now?");
+    expect(agentTools).toContain("read_file");
+    expect(agentPayload).toContain("Quick answer.");
+    expect(agentPayload).toContain("what is a model?");
+  }, 30_000);
+});
+
+describe("POST /v1/agent runMode", () => {
+  it("refuses an unknown mode and the unbuilt assistant before any run", async () => {
+    const { buildApp } = await import("../src/server/app.js");
+    const { SessionService } = await import("../src/sessions.js");
+    const { EventBus } = await import("../src/server/ws.js");
+    const users = new UserService(dataDir);
+    users.create("admin", "admin", { password: "admin-pass-1" });
+    const { token } = users.create("mia", "user", { password: "test-pass-1" });
+    const app = buildApp({ users, sessions: new SessionService(dataDir), config: defaultInstanceConfig(), dataDir, bus: new EventBus() as never });
+    const post = (body: unknown) =>
+      app.request("/v1/agent", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect((await post({ message: "hi", runMode: "turbo" })).status).toBe(400);
+    expect((await post({ message: "hi", runMode: "assistant" })).status).toBe(501);
+    expect(fs.existsSync(path.join(p.root, "agent", "sessions")) ? fs.readdirSync(path.join(p.root, "agent", "sessions")) : []).toEqual([]);
+  });
+});

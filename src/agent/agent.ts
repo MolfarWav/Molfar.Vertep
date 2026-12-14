@@ -165,7 +165,7 @@ function toolResultText(content: { type: string; text?: string }[]): { summary: 
     : { summary: text };
 }
 
-interface SessionRunRecord {
+export interface SessionRunRecord {
   type: "run";
   at: number;
   user: string;
@@ -189,6 +189,8 @@ interface SessionRunRecord {
   memory?: RunMemory[];
   /** Messages the user sent while the run worked, each after `turn` turns. */
   steers?: RunSteer[];
+  /** Set by a quick answer (issue #621, quick.ts); absent: a full agent run. */
+  runMode?: "quick";
 }
 
 /** A message the user sent during a run (steer), and how many turns came before it. */
@@ -556,35 +558,11 @@ export class UserAgent {
     // when the session auto-compacts
     // the dynamic catalogs (connections, OpenRouter's live list) refresh once per service lifetime;
     // without it a model the picker shows may not be in the snapshot yet
-    const listed = await svc.available();
+    const model = await pickAgentModel(svc, username, paths, cfg, opts.model, projectSettings?.model ?? undefined);
+    // model_try may name another model: the same catalog the pick used
     const available = (await svc.models.getAvailable()).map((m) => svc.withOverride(m));
-    if (available.length === 0) throw new Error(`no models configured for ${username}`);
-    // Deterministic pick: request model → project default → user settings
-    // default → instance default → the first shown (what the pickers show; faux wins in tests
-    // while nothing is ticked) → sorted first. The first one
-    // NAMED decides: a named model that is missing is an error, never a quiet
-    // swap to another (a user who picked a cheap model was billed for the
-    // alphabetically first one), the same rule as models.ts resolveModel.
-    const userDefault = readUserDefaultModel(paths);
     const pick = (pattern: string | undefined) =>
       pattern ? available.find((m) => `${m.provider}/${m.id}` === pattern || m.id === pattern) : undefined;
-    const named = [opts.model, projectSettings?.model ?? undefined, userDefault, cfg.defaultModel ?? undefined]
-      .find((x): x is string => typeof x === "string" && x.trim() !== "");
-    if (named && !pick(named)) {
-      throw new ModelNotConfiguredError(`The model "${named}" is not available: its connection is missing, offline, or has no usable key. Pick another model.`);
-    }
-    // nothing named: the model the pickers show as current, the first shown one in their
-    // order. Sorting the whole catalog instead ran OpenRouter's "~anthropic/…" alias
-    // while the picker showed the one model the user had ticked.
-    const shown = new Set(svc.shownModels());
-    const filtered = listed.some((m) => shown.has(`${m.provider}/${m.modelId}`));
-    const firstShown = listed.find((m) => !filtered || shown.has(`${m.provider}/${m.modelId}`));
-    const model =
-      (named ? pick(named) : undefined) ??
-      (filtered && firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
-      available.find((m) => m.provider === "faux") ??
-      (firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
-      [...available].sort((x, y) => (x.provider + "/" + x.id).localeCompare(y.provider + "/" + y.id))[0]!;
 
     // tools that reach past the files (run-tools.ts): built after the model
     // pick, since model_try and run_budget price on it
@@ -1551,6 +1529,49 @@ function humanizeProviderError(raw: string | undefined): string {
     break;
   }
   return String(value).slice(0, 300);
+}
+
+/** The model a run of the agent uses (also a quick answer, quick.ts, so both answer on the
+ *  model the picker shows). Deterministic pick: request model, project default, user
+ *  settings default, instance default, the first shown, sorted first. */
+export async function pickAgentModel(
+  svc: UserModelService,
+  username: string,
+  paths: UserPaths,
+  cfg: InstanceConfig,
+  requested?: string,
+  projectModel?: string,
+) {
+  const listed = await svc.available();
+  const available = (await svc.models.getAvailable()).map((m) => svc.withOverride(m));
+  if (available.length === 0) throw new Error(`no models configured for ${username}`);
+  // Deterministic pick: request model → project default → user settings
+  // default → instance default → the first shown (what the pickers show; faux wins in tests
+  // while nothing is ticked) → sorted first. The first one
+  // NAMED decides: a named model that is missing is an error, never a quiet
+  // swap to another (a user who picked a cheap model was billed for the
+  // alphabetically first one), the same rule as models.ts resolveModel.
+  const userDefault = readUserDefaultModel(paths);
+  const pick = (pattern: string | undefined) =>
+    pattern ? available.find((m) => `${m.provider}/${m.id}` === pattern || m.id === pattern) : undefined;
+  const named = [requested, projectModel, userDefault, cfg.defaultModel ?? undefined]
+    .find((x): x is string => typeof x === "string" && x.trim() !== "");
+  if (named && !pick(named)) {
+    throw new ModelNotConfiguredError(`The model "${named}" is not available: its connection is missing, offline, or has no usable key. Pick another model.`);
+  }
+  // nothing named: the model the pickers show as current, the first shown one in their
+  // order. Sorting the whole catalog instead ran OpenRouter's "~anthropic/…" alias
+  // while the picker showed the one model the user had ticked.
+  const shown = new Set(svc.shownModels());
+  const filtered = listed.some((m) => shown.has(`${m.provider}/${m.modelId}`));
+  const firstShown = listed.find((m) => !filtered || shown.has(`${m.provider}/${m.modelId}`));
+  const model =
+    (named ? pick(named) : undefined) ??
+    (filtered && firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
+    available.find((m) => m.provider === "faux") ??
+    (firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
+    [...available].sort((x, y) => (x.provider + "/" + x.id).localeCompare(y.provider + "/" + y.id))[0]!;
+  return model;
 }
 
 /** User-level default model from settings.json ("provider/id" or "id"). */
