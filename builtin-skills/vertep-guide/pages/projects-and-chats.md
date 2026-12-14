@@ -4,7 +4,7 @@ There are two kinds of chats in Molfar Vertep, and they are easy to confuse. Thi
 
 ## Chats with Molfar
 
-These are conversations with the agent about your apps, files and settings. They live on the agent page, in the sidebar. "New chat" starts one in the project you are in (the button says which); "New chat without a project" under it starts one outside any project. The search box finds old ones. A chat's menu has Rename, Move to project, Archive and Delete; archived chats are under Archived. Delete asks first, and for 10 seconds after it an Undo note brings the chat back. You can also drag a chat onto a project. The sidebar folds to a thin strip, and on a phone it is a drawer.
+These are conversations with the agent about your apps, files and settings. They live on the agent page, in the sidebar. "New chat" starts one in the project you are in (the button says which); "New chat without a project" under it starts one outside any project. The search box finds old ones. A chat's menu has Rename, Move to project, Archive and Delete, and a click on the open chat's title at the top renames it too; archived chats are under Archived. Delete asks first, and for 10 seconds after it an Undo note brings the chat back. You can also drag a chat onto a project. The sidebar folds to a thin strip, and on a phone it is a drawer.
 
 Hover a message for its buttons: Copy, Refresh (asks again) on a reply, Edit on your own message. Edit and Refresh remove that message and everything after it, then run again from there. They do not undo changes already made to apps; use Undo for that (see [[molfar]]).
 

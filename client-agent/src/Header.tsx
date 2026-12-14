@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { CaretDown, Folder, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { focusSidebarSearch } from "./Sidebar"
 import { modelShowsCost } from "@/lib/cost-display"
 import { compactTokens, usd } from "@/lib/format"
@@ -356,8 +356,73 @@ function useHeaderProject() {
   return { title: title?.trim() || "New chat", project }
 }
 
+/** The open chat's title: a click turns it into a field. Enter or leaving the field saves,
+ *  Escape keeps the old name. A chat with no messages yet has no file to rename, so its
+ *  "New chat" stays plain text. */
+function ChatTitle({ className }: { className?: string }): ReactNode {
+  const sessionId = useAgent((s) => s.sessionId)
+  const rename = useAgent((s) => s.rename)
+  const { title } = useHeaderProject()
+  // the field belongs to one chat: opening another drops the half-typed name
+  const [edit, setEdit] = useState<{ id: string; text: string } | null>(null)
+  const draft = edit && edit.id === sessionId ? edit.text : null
+  const input = useRef<HTMLInputElement>(null)
+  // Enter and Escape already settled it: a blur from the field going away must not save again
+  const settled = useRef(false)
+  const editing = draft !== null
+  useEffect(() => {
+    if (editing) input.current?.select()
+  }, [editing])
+  if (!sessionId) return <span className={cn("truncate", className)}>{title}</span>
+  if (draft === null)
+    return (
+      <button
+        type="button"
+        className={cn("hover:bg-muted -mx-1 truncate rounded px-1 text-left", className)}
+        title="Rename this chat"
+        aria-label={`Chat title: ${title}. Click to rename`}
+        data-testid="chat-title"
+        onClick={() => {
+          settled.current = false
+          setEdit({ id: sessionId, text: title })
+        }}
+      >
+        {title}
+      </button>
+    )
+  const save = () => {
+    if (settled.current) return
+    settled.current = true
+    const next = draft.trim()
+    setEdit(null)
+    if (next && next !== title) void rename(sessionId, next)
+  }
+  return (
+    <input
+      ref={input}
+      value={draft}
+      aria-label="Chat title"
+      data-testid="chat-title-input"
+      maxLength={200}
+      className={cn("border-input bg-background min-w-0 rounded border px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50", className)}
+      onChange={(e) => setEdit({ id: sessionId, text: e.target.value })}
+      onBlur={save}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault()
+          save()
+        } else if (e.key === "Escape") {
+          e.preventDefault()
+          settled.current = true
+          setEdit(null)
+        }
+      }}
+    />
+  )
+}
+
 function DesktopHeader(): ReactNode {
-  const { title, project } = useHeaderProject()
+  const { project } = useHeaderProject()
   const openProject = useAgent((s) => s.openProject)
   const paneOpen = useAgent((s) => s.pane.open)
   const setPane = useAgent((s) => s.setPane)
@@ -376,7 +441,7 @@ function DesktopHeader(): ReactNode {
           <span aria-hidden>/</span>
         </button>
       ) : null}
-      <span className="min-w-0 flex-1 truncate text-sm font-medium">{title}</span>
+      <div className="flex min-w-0 flex-1"><ChatTitle className="min-w-0 max-w-full text-sm font-medium" /></div>
       <div className="flex min-w-0 shrink-[2] items-center gap-2" role="group" aria-label="Chat status">
         <div className="flex min-w-0 shrink items-center"><ModelPicker /></div>
         <ContextMeter />
@@ -412,7 +477,7 @@ function DesktopHeader(): ReactNode {
 
 /** Phone: a top bar, the Chat | Project switch under it, and a one-line strip with model, context and cost. */
 function PhoneHeader(): ReactNode {
-  const { title, project } = useHeaderProject()
+  const { project } = useHeaderProject()
   const phoneTab = useAgent((s) => s.phoneTab)
   const setPhoneTab = useAgent((s) => s.setPhoneTab)
   const spend = useAgent((s) => s.spend)
@@ -430,7 +495,7 @@ function PhoneHeader(): ReactNode {
         <SidebarToggle />
         <div className="min-w-0 flex-1 px-1">
           {project ? <div className="text-muted-foreground truncate text-xs leading-4">{project.title}</div> : null}
-          <div className="truncate text-sm leading-5 font-medium">{title}</div>
+          <div className="flex min-w-0"><ChatTitle className="min-w-0 max-w-full text-sm leading-5 font-medium" /></div>
         </div>
         <Inspector caption="Prompts" />
         <MemoryPanel caption="Memory" />

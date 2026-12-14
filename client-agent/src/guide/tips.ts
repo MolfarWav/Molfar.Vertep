@@ -307,8 +307,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Your chats", uk: "Ваші чати" },
     body: {
-      en: "The sidebar lists your chats; New chat starts one in the project you are in (New chat without a project is under it) and the box searches them. A chat’s menu has Rename, Move to project, Archive and Delete (it asks first, and Undo brings the chat back for 10 seconds), and you can drag a chat onto a project. Archived chats are under Archived. The sidebar folds to a rail; on a phone it is a drawer.",
-      uk: "Бічна панель перелічує ваші чати; «New chat» починає новий у проєкті, де ви зараз («New chat without a project» — під ним), а поле шукає серед них. У меню чату є «Rename», «Move to project», «Archive» і «Delete» (воно питає, а «Undo» повертає чат протягом 10 секунд), а чат можна перетягнути на проєкт. Архівовані чати — у «Archived». Панель згортається в смужку; на телефоні це висувна панель.",
+      en: "The sidebar lists your chats; New chat starts one in the project you are in (New chat without a project is under it) and the box searches them. A chat’s menu has Rename, Move to project, Archive and Delete (it asks first, and Undo brings the chat back for 10 seconds), and you can drag a chat onto a project. A click on the chat’s title at the top renames it. Archived chats are under Archived. The sidebar folds to a rail; on a phone it is a drawer.",
+      uk: "Бічна панель перелічує ваші чати; «New chat» починає новий у проєкті, де ви зараз («New chat without a project» — під ним), а поле шукає серед них. У меню чату є «Rename», «Move to project», «Archive» і «Delete» (воно питає, а «Undo» повертає чат протягом 10 секунд), а чат можна перетягнути на проєкт. Клік на назву чату вгорі перейменовує його. Архівовані чати — у «Archived». Панель згортається в смужку; на телефоні це висувна панель.",
     },
   },
 
