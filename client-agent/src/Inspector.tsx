@@ -13,6 +13,7 @@ import { inspectorApi, type InspectorEntry, type InspectorSummary } from "./api"
 import { MarkedText, SourcesPanel } from "./inspector-sources"
 import { modelShowsCost } from "@/lib/cost-display"
 import { useAgent } from "./store"
+import { confirmAction } from "./confirm"
 
 /** A text longer than this starts collapsed. */
 const COLLAPSE_AT = 600
@@ -383,7 +384,8 @@ function Detail({ id, chatId, onBack }: { id: string; chatId: string | null; onB
   )
 }
 
-export function Inspector({ caption }: { caption?: string } = {}): ReactNode {
+/** `bare`: no button of its own; the header's ⋯ menu opens it through `panel("inspector", true)`. */
+export function Inspector({ caption, bare = false }: { caption?: string; bare?: boolean } = {}): ReactNode {
   const [open, setOpen] = useState(false)
   // the guide's "Show me" opens and closes this dialog
   useEffect(() => {
@@ -416,18 +418,20 @@ export function Inspector({ caption }: { caption?: string } = {}): ReactNode {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size={caption ? "default" : "icon"}
-        className={caption ? "h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "size-9 shrink-0"}
-        aria-label="Prompt inspector"
-        data-guide="agent.inspector"
-        title="Prompt inspector: what the model was sent"
-        onClick={() => setOpen(true)}
-      >
-        <Eye size={18} />
-        {caption}
-      </Button>
+      {bare ? null : (
+        <Button
+          variant="ghost"
+          size={caption ? "default" : "icon"}
+          className={caption ? "h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "size-9 shrink-0"}
+          aria-label="Prompt inspector"
+          data-guide="agent.inspector"
+          title="Prompt inspector: what the model was sent"
+          onClick={() => setOpen(true)}
+        >
+          <Eye size={18} />
+          {caption}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="grid-cols-1 overflow-x-hidden max-sm:max-h-[calc(100dvh-1rem)] max-sm:max-w-[calc(100%-1rem)] max-sm:p-3 sm:max-w-4xl">
           {selected ? (
@@ -448,8 +452,8 @@ export function Inspector({ caption }: { caption?: string } = {}): ReactNode {
                   variant="outline"
                   size="sm"
                   disabled={!entries?.length}
-                  onClick={() => {
-                    if (!window.confirm("Clear the inspector? The recorded requests are forgotten.")) return
+                  onClick={async () => {
+                    if (!(await confirmAction({ title: "Clear the inspector?", body: "The recorded requests are forgotten.", confirm: "Clear", destructive: true }))) return
                     inspectorApi.clear().then(load, (e: Error) => setError(e.message))
                   }}
                 >

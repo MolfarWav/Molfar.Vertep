@@ -26,7 +26,9 @@ import {
 } from "./api"
 import { foldParked, newSessionId, type ParkedRun } from "./parallel"
 import { applyStreamEvent, keepShownIds, msgsFromRuns, partsFromResponse, runInfo, uid, type Msg, type PartData } from "./runs"
+import { confirmAction } from "./confirm"
 import { announceAsk, announceNotice } from "./shell"
+import { ACTION_MS, dismissToast, NOTE_MS, pushToast, updateToast } from "./toasts"
 import { createStreamDeltaBatcher, type AskOption, type AskQuestion, type StreamEvent } from "./streaming"
 
 export interface PendingAsk {
@@ -39,6 +41,9 @@ export interface PendingAsk {
   questions?: AskQuestion[]
   detail?: string
   detailKind?: "diff"
+  /** "approval": Allow / Skip of a step; drawn inside that step when it is on screen (A4) */
+  kind?: "approval" | "question"
+  toolCallId?: string
 }
 
 export interface Banner {
@@ -86,28 +91,6 @@ export function lastUsage(runs: readonly EngineRun[]): EngineUsage | null {
   return null
 }
 
-export type View = { kind: "chat" } | { kind: "project"; id: string }
-
-/** The project pane beside the chat (desktop): shown or folded, its width in px. */
-export interface PaneState {
-  open: boolean
-  width: number
-}
-
-export const PANE_MIN = 280
-export const PANE_MAX = 560
-export const PANE_DEFAULT = 340
-
-function storedPane(): PaneState {
-  try {
-    const v = JSON.parse(prefs.get("agent-ui-pane") ?? "{}") as Partial<PaneState>
-    const width = typeof v.width === "number" ? Math.min(PANE_MAX, Math.max(PANE_MIN, Math.round(v.width))) : PANE_DEFAULT
-    return { open: v.open !== false, width }
-  } catch {
-    return { open: true, width: PANE_DEFAULT }
-  }
-}
-
 /** Session key of a chat that has no id yet. */
 const NEW_KEY = "new"
 
@@ -121,6 +104,9 @@ export interface AgentState {
   unseen: Record<string, true>
   banner: Banner | null
   ask: PendingAsk | null
+  /** the id of the ask a step card in the reply is drawing (StepApproval): the bar above the
+   *  composer then only points to it */
+  askInStep: string | null
   /** corrections sent during a run that the model has not read yet (message id + text) */
   steerPending: { id: string; text: string }[]
   models: EngineModel[]
@@ -140,16 +126,22 @@ export interface AgentState {
   sessionReasoning: Record<string, string>
   projects: ProjectSummary[]
   refreshProjects: () => Promise<void>
-  /** full detail per project id, for the context line and the project page */
+  /** full detail per project id, for the context line and the project settings */
   projectDetails: Record<string, ProjectDetail>
   loadProject: (id: string, force?: boolean) => Promise<ProjectDetail | null>
   setProjectDetail: (d: ProjectDetail) => void
-  view: View
+  /** the project whose settings popup is open (ProjectSettings.tsx), or none */
+  projectDialog: string | null
   /** project a not-yet-created chat will start in */
   draftProject: string | null
+  /** opens the project's settings popup */
   openProject: (id: string) => void
+  /** closes the project popup: back to the chat */
   showChat: () => void
+  /** the open chat's permission mode (each chat keeps its own; a new chat starts with the last pick) */
   mode: "normal" | "plan" | "accept"
+  /** permission mode per chat, keyed by session id ("new" for a chat not created yet) */
+  sessionModes: Record<string, AgentState["mode"]>
   wsDown: boolean
   usage: EngineUsage | null
   /** the open session's totals over every run that reported them */
@@ -160,12 +152,6 @@ export interface AgentState {
    *  the transient drawer (sidebarOpen) */
   sidebarPinned: boolean
   setSidebarPinned: (pinned: boolean) => void
-  /** the project pane beside the chat, persisted in this browser */
-  pane: PaneState
-  setPane: (patch: Partial<PaneState>) => void
-  /** phones: which half the segmented control shows */
-  phoneTab: "chat" | "project"
-  setPhoneTab: (tab: "chat" | "project") => void
   /** a "from memory" mark under a message asks the memory panel to open this entry */
   memoryRequest: { file: string; text: string; scope?: string } | null
   openMemory: (req: { file: string; text: string; scope?: string } | null) => void
@@ -191,7 +177,8 @@ export interface AgentState {
   /** a skill chip under a message asks the memory panel to open this skill */
   skillRequest: { scope: string; name: string; file?: string } | null
   openSkill: (req: { scope: string; name: string; file?: string } | null) => void
-  send: (text: string, images?: Array<{ data: string; mimeType: string }>, urls?: string[]) => Promise<void>
+  /** `runMode` overrides the run bar's pick for this one message ("Ask again in Agent mode"). */
+  send: (text: string, images?: Array<{ data: string; mimeType: string }>, urls?: string[], runMode?: RunMode) => Promise<void>
   stop: () => Promise<void>
   answer: (text: string) => Promise<void>
   rename: (id: string, title: string) => Promise<void>
@@ -199,10 +186,22 @@ export interface AgentState {
   /** move a chat into a project, or out of one (null) */
   move: (id: string, project: string | null) => Promise<void>
   remove: (id: string) => Promise<void>
+  /** chats deleted from the list whose file waits for the Undo toast to end */
+  hidden: Record<string, true>
+  /** ask, take the chat out of the list, and remove it for good once the Undo toast ends */
+  askDelete: (id: string) => Promise<void>
   compact: () => Promise<void>
   setModel: (m: string) => void
   setReasoning: (r: string) => void
   setMode: (m: AgentState["mode"]) => void
+  /** how the next message runs: one quick answer, or the agent with its tools (#621); the last pick sticks */
+  runMode: RunMode
+  setRunMode: (m: RunMode) => void
+  /** how a reply's steps show: plain-words cards, or the raw log (Master view); the last pick sticks */
+  ledgerView: LedgerView
+  /** the running run's spend so far and its agreed estimate, for the budget bar (A5); null between runs */
+  liveSpend: { cost: number | null; tokens: number; calls: number; estimate: number | null } | null
+  setLedgerView: (v: LedgerView) => void
   setSidebar: (open: boolean) => void
   setBanner: (b: Banner | null) => void
 }
@@ -237,6 +236,36 @@ const storedMode = (): AgentState["mode"] => {
   const v = prefs.get("agent-ui-mode")
   return MODES.find((m) => m === v) ?? "normal"
 }
+const MODES_KEY = "agent-ui-session-modes"
+function storedModes(): Record<string, AgentState["mode"]> {
+  const out: Record<string, AgentState["mode"]> = {}
+  for (const [k, v] of Object.entries(readMap(MODES_KEY))) {
+    const m = MODES.find((x) => x === v)
+    if (m) out[k] = m
+  }
+  return out
+}
+/** How a message runs (#621): quick is one model call that answers from the guide with no tools;
+ *  agent is the full run. Assistant (small safe steps) waits for the engine's trusted task. */
+export type RunMode = "quick" | "agent"
+const RUN_MODE_KEY = "agent-ui-run-mode"
+const storedRunMode = (): RunMode => (prefs.get(RUN_MODE_KEY) === "quick" ? "quick" : "agent")
+/** Steps shows a reply's work in plain words; Master view shows the raw tool log. One value for every chat. */
+export type LedgerView = "steps" | "master"
+const LEDGER_VIEW_KEY = "agent-ui-ledger-view"
+const storedLedgerView = (): LedgerView => (prefs.get(LEDGER_VIEW_KEY) === "master" ? "master" : "steps")
+/** The shell's language (two letters), for the guide sections a quick answer reads. */
+const pageLang = (): string | undefined => {
+  try {
+    const v = (localStorage.getItem("molfar-lang") || "").slice(0, 2).toLowerCase()
+    return /^[a-z]{2}$/.test(v) ? v : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The mode a chat opens with: its own pick, else the last pick anywhere (the default for new chats). */
+const modeOf = (modes: Record<string, AgentState["mode"]>, key: string): AgentState["mode"] => modes[key] ?? storedMode()
 
 /** The open thread is remembered so a reload — the rebuild reload the app does
  *  to itself included — lands back in the conversation instead of a blank new
@@ -275,6 +304,17 @@ export function currentProjectId(s: Pick<AgentState, "sessions" | "sessionId" | 
   return row ? (row.project ?? null) : s.draftProject
 }
 
+/** The project a "New chat" press starts in: the one on screen (its page or one of its chats). */
+export function hereProjectId(s: Pick<AgentState, "sessions" | "sessionId" | "draftProject" | "projectDialog">): string | null {
+  return s.projectDialog ?? currentProjectId(s)
+}
+
+/** New chat in the project the person is in; `newChat()` alone starts one outside any project. */
+export function newChatHere(): void {
+  const s = useAgent.getState()
+  s.newChat(hereProjectId(s) ?? undefined)
+}
+
 /** The model the pickers show as current when none is picked: the first shown one. */
 export function firstShownRef(models: EngineModel[]): string | null {
   const m = models.find((x) => x.shown)
@@ -307,6 +347,18 @@ export function effectiveReasoning(s: ModelView): string {
 }
 
 let liveId: string | null = null
+
+/** How long a deleted chat can be brought back before its file is removed. */
+const DELETE_UNDO_MS = 10_000
+/** Chats deleted in the list whose Undo time is still running. Leaving the page deletes them now:
+ *  the person meant it, and a chat that came back after a reload would look like a failed delete. */
+const pendingDeletes = new Set<string>()
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    for (const id of pendingDeletes) sessionsApi.removeOnLeave(id)
+    pendingDeletes.clear()
+  })
+}
 
 /** Runs of chats the user left while they went on (#69), kept so opening the chat again
  *  shows the live progress. Not reactive: only the chat list's marks come from the engine. */
@@ -368,7 +420,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     msgs: [],
     running: false,
     banner: null,
-    ask: null, steerPending: [],
+    ask: null, askInStep: null, steerPending: [],
     unseen: storedUnseen(),
     models: [],
     modelsFiltered: false,
@@ -379,20 +431,22 @@ export const useAgent = create<AgentState>()((set, get) => {
     sessionReasoning: readMap("agent-ui-session-reasoning"),
     projects: [],
     projectDetails: {},
-    view: { kind: "chat" },
+    projectDialog: null,
     draftProject: null,
     draftSeed: 0,
     checkpointsRev: 0,
     undone: {},
-    mode: storedMode(),
+    mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
+    runMode: storedRunMode(),
+    ledgerView: storedLedgerView(),
+    liveSpend: null,
+    sessionModes: storedModes(),
     wsDown: false,
     usage: null,
     spend: null,
     mcp: [],
     sidebarOpen: false,
     sidebarPinned: prefs.get("agent-ui-sidebar") !== "closed",
-    pane: storedPane(),
-    phoneTab: "chat",
     memoryRequest: null,
 
     init: async () => {
@@ -415,7 +469,9 @@ export const useAgent = create<AgentState>()((set, get) => {
 
     refreshSessions: async () => {
       try {
-        const sessions = await sessionsApi.list()
+        // a chat deleted in the list waits for its Undo time: it stays out of every list until then
+        const hidden = get().hidden
+        const sessions = (await sessionsApi.list()).filter((x) => !hidden[x.sessionId])
         // a chat that is not open began to wait for an answer: the shell may tell the user
         if (seenList) {
           const open = get().sessionId
@@ -458,8 +514,8 @@ export const useAgent = create<AgentState>()((set, get) => {
 
     setProjectDetail: (d) => set((st) => ({ projectDetails: { ...st.projectDetails, [d.id]: d } })),
 
-    openProject: (id) => set({ view: { kind: "project", id }, sidebarOpen: false }),
-    showChat: () => set({ view: { kind: "chat" } }),
+    openProject: (id) => set({ projectDialog: id, sidebarOpen: false }),
+    showChat: () => set({ projectDialog: null }),
 
     refreshMcp: async () => {
       try {
@@ -489,10 +545,12 @@ export const useAgent = create<AgentState>()((set, get) => {
         liveId = back.liveId
         set({
           sessionId: id,
+          mode: modeOf(get().sessionModes, id),
           draftProject: null,
-          view: { kind: "chat" },
+          projectDialog: null,
           msgs: back.msgs.slice(),
           running: true,
+          liveSpend: null,
           steerPending: back.steerPending,
           spend: back.spend as SessionSpend | null,
           usage: back.usage as EngineUsage | null,
@@ -504,7 +562,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         void syncPendingAsk(true)
         return
       }
-      set({ sessionId: id, draftProject: null, view: { kind: "chat" }, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
+      set({ sessionId: id, mode: modeOf(get().sessionModes, id), draftProject: null, projectDialog: null, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
       try {
         const [r] = await Promise.all([sessionsApi.get(id), get().refreshSessions()])
         if (get().sessionId === id) {
@@ -590,12 +648,16 @@ export const useAgent = create<AgentState>()((set, get) => {
       rememberSession(null)
       const sessionModels = without(get().sessionModels, NEW_KEY)
       const sessionReasoning = without(get().sessionReasoning, NEW_KEY)
+      const sessionModes = without(get().sessionModes, NEW_KEY)
       writeMap("agent-ui-session-models", sessionModels)
       writeMap("agent-ui-session-reasoning", sessionReasoning)
+      writeMap(MODES_KEY, sessionModes)
       set({
         sessionId: null,
+        sessionModes,
+        mode: storedMode(),
         draftProject: project ?? null,
-        view: { kind: "chat" },
+        projectDialog: null,
         sessionModels,
         sessionReasoning,
         msgs: [],
@@ -608,8 +670,9 @@ export const useAgent = create<AgentState>()((set, get) => {
       })
     },
 
-    send: async (text, images, urls) => {
+    send: async (text, images, urls, runModeOnce) => {
       const s = get()
+      const runMode = runModeOnce ?? s.runMode
       if (s.running && s.sessionId) {
         const live = uid("live")
         const steerId = uid("m")
@@ -654,6 +717,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         sessionId: sid,
         msgs: [...s.msgs, userMsg, { id, role: "assistant", parts: [], streaming: true }],
         running: true,
+        liveSpend: null,
         banner: null,
         usage: null,
       })
@@ -665,6 +729,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           model,
           reasoning,
           mode: s.mode,
+          ...(runMode === "quick" ? { runMode, lang: pageLang() } : {}),
           images: images?.length ? images : undefined,
         })
         inflight.delete(sid)
@@ -777,12 +842,14 @@ export const useAgent = create<AgentState>()((set, get) => {
         const rest = get().sessions.filter((x) => x.sessionId !== id)
         const sessionModels = without(get().sessionModels, id)
         const sessionReasoning = without(get().sessionReasoning, id)
+        const sessionModes = without(get().sessionModes, id)
         writeMap("agent-ui-session-models", sessionModels)
         writeMap("agent-ui-session-reasoning", sessionReasoning)
+        writeMap(MODES_KEY, sessionModes)
         parked.delete(id)
         const unseen = without(get().unseen, id)
         if (unseen !== get().unseen) saveUnseen(unseen)
-        set({ sessions: rest, sessionModels, sessionReasoning, unseen })
+        set({ sessions: rest, sessionModels, sessionReasoning, sessionModes, unseen })
         if (get().sessionId === id) {
           rememberSession(null)
           set({ sessionId: null, msgs: [], spend: null })
@@ -790,6 +857,47 @@ export const useAgent = create<AgentState>()((set, get) => {
       } catch (e) {
         set({ banner: { kind: "error", text: e instanceof Error ? e.message : String(e) } })
       }
+    },
+
+    hidden: {},
+
+    askDelete: async (id) => {
+      const s = get()
+      const row = s.sessions.find((x) => x.sessionId === id)
+      if (row?.running || (s.sessionId === id && s.running)) {
+        set({ banner: { kind: "error", text: "This chat is still working. Press Stop first, then delete it." } })
+        return
+      }
+      const title = row?.title?.trim() || "Untitled"
+      const ok = await confirmAction({
+        title: `Delete "${title}"?`,
+        body: "The chat and all its messages are removed. You can undo it for 10 seconds.",
+        confirm: "Delete chat",
+        destructive: true,
+      })
+      if (!ok) return
+      const wasOpen = get().sessionId === id
+      set((st) => ({ hidden: { ...st.hidden, [id]: true }, sessions: st.sessions.filter((x) => x.sessionId !== id) }))
+      if (wasOpen) get().newChat(row?.project ?? undefined)
+      pendingDeletes.add(id)
+      pushToast({
+        kind: "info",
+        text: `Deleted "${title}"`,
+        ttl: DELETE_UNDO_MS,
+        action: { label: "Undo", run: () => undefined },
+        onEnd: (how) => {
+          pendingDeletes.delete(id)
+          const show = () => set((st) => ({ hidden: without(st.hidden, id) }))
+          if (how === "action") {
+            show()
+            void get().refreshSessions()
+            if (wasOpen && !get().sessionId) void get().open(id)
+            return
+          }
+          // remove() takes the row out of the list; on failure the chat comes back with the error
+          void get().remove(id).finally(show)
+        },
+      })
     },
 
     compact: async () => {
@@ -804,6 +912,8 @@ export const useAgent = create<AgentState>()((set, get) => {
           const re = sessionReasoning[sid]
           if (m) updateMaps({ sessionModels: { ...sessionModels, [r.sessionId]: m } })
           if (re) updateMaps({ sessionReasoning: { ...sessionReasoning, [r.sessionId]: re } })
+          const mo = get().sessionModes[sid]
+          if (mo) updateMaps({ sessionModes: { ...get().sessionModes, [r.sessionId]: mo } })
         }
         await get().refreshSessions()
         await get().open(r.sessionId)
@@ -855,8 +965,20 @@ export const useAgent = create<AgentState>()((set, get) => {
       set({ reasoning: r })
     },
 
+    setRunMode: (m) => {
+      prefs.set(RUN_MODE_KEY, m)
+      set({ runMode: m })
+    },
+
+    setLedgerView: (v) => {
+      prefs.set(LEDGER_VIEW_KEY, v)
+      set({ ledgerView: v })
+    },
+
     setMode: (m) => {
+      // this chat keeps the pick; the next new chat starts with it too
       prefs.set("agent-ui-mode", m)
+      updateMaps({ sessionModes: { ...get().sessionModes, [get().sessionId ?? NEW_KEY]: m } })
       set({ mode: m })
     },
 
@@ -865,34 +987,30 @@ export const useAgent = create<AgentState>()((set, get) => {
       prefs.set("agent-ui-sidebar", pinned ? "open" : "closed")
       set({ sidebarPinned: pinned })
     },
-    setPane: (patch) => {
-      const pane = { ...get().pane, ...patch }
-      pane.width = Math.min(PANE_MAX, Math.max(PANE_MIN, Math.round(pane.width)))
-      prefs.set("agent-ui-pane", JSON.stringify(pane))
-      set({ pane })
-    },
-    setPhoneTab: (tab) => set({ phoneTab: tab }),
     openMemory: (req) => set({ memoryRequest: req }),
     setBanner: (b) => set({ banner: b }),
   }
 })
 
-function updateMaps(patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning">>): void {
+function updateMaps(patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning" | "sessionModes">>): void {
   if (patch.sessionModels) writeMap("agent-ui-session-models", patch.sessionModels)
   if (patch.sessionReasoning) writeMap("agent-ui-session-reasoning", patch.sessionReasoning)
+  if (patch.sessionModes) writeMap(MODES_KEY, patch.sessionModes)
   useAgent.setState(patch)
 }
 
 /** The engine names a new chat only when it answers: the picks made before
  *  that move from the "new" key to the real id. */
 function adoptSessionKey(id: string): void {
-  const { sessionModels, sessionReasoning } = useAgent.getState()
-  const patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning">> = {}
+  const { sessionModels, sessionReasoning, sessionModes } = useAgent.getState()
+  const patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning" | "sessionModes">> = {}
+  const mo = sessionModes[NEW_KEY]
+  if (mo) patch.sessionModes = { ...without(sessionModes, NEW_KEY), [id]: sessionModes[id] ?? mo }
   const m = sessionModels[NEW_KEY]
   if (m) patch.sessionModels = { ...without(sessionModels, NEW_KEY), [id]: sessionModels[id] ?? m }
   const r = sessionReasoning[NEW_KEY]
   if (r !== undefined) patch.sessionReasoning = { ...without(sessionReasoning, NEW_KEY), [id]: sessionReasoning[id] ?? r }
-  if (patch.sessionModels || patch.sessionReasoning) updateMaps(patch)
+  if (patch.sessionModels || patch.sessionReasoning || patch.sessionModes) updateMaps(patch)
 }
 
 // ---- WS feed: text deltas + lifecycle events for the live run ----
@@ -997,6 +1115,10 @@ export function connectWs(): void {
       streamDeltaBatcher.enqueue({ type: "text", delta: payload.delta })
     } else if (msg.type === "agent_event" && payload.ev) {
       const e = payload.ev
+      if (e.type === "spend") {
+        useAgent.setState({ liveSpend: { cost: e.cost ?? null, tokens: e.tokens ?? 0, calls: e.calls ?? 0, estimate: e.estimate ?? null } })
+        return
+      }
       if (e.type === "thinking") {
         streamDeltaBatcher.enqueue({ type: "thinking", delta: e.delta })
       } else {
@@ -1046,6 +1168,8 @@ function showAsk(ev: StreamEvent): void {
       questions: ev.questions,
       detail: ev.detail,
       detailKind: ev.detailKind,
+      kind: ev.kind,
+      toolCallId: ev.toolCallId,
     },
   })
 }
@@ -1099,4 +1223,34 @@ useAgent.subscribe((st) => {
   if (id === announcedAsk) return
   announcedAsk = id
   announceAsk(st.ask ? { id: st.ask.id, question: st.ask.question, chatId: st.ask.sessionId } : null)
+})
+
+// Many places set the one `banner`; each message becomes its own toast, so a second one no longer
+// hides the first. A note cleared by the code (the retry note once the model answers) leaves with
+// it; an error stays until the person closes it.
+const bannerToast = new WeakMap<Banner, string>()
+useAgent.subscribe((st, prev) => {
+  if (st.banner === prev.banner) return
+  const old = prev.banner
+  const oldId = old ? bannerToast.get(old) : undefined
+  const b = st.banner
+  if (!b) {
+    if (old && oldId && old.kind === "info") dismissToast(oldId, "expired")
+    return
+  }
+  // a retry note counting up is the same toast
+  if (old && oldId && isRetryNote(old) && isRetryNote(b) && updateToast(oldId, { text: b.text })) {
+    bannerToast.set(b, oldId)
+    return
+  }
+  const id = pushToast({
+    kind: b.kind,
+    text: b.text,
+    ttl: b.kind === "error" || isRetryNote(b) ? null : b.action ? ACTION_MS : NOTE_MS,
+    ...(b.action ? { action: b.action } : {}),
+    onEnd: () => {
+      if (useAgent.getState().banner === b) useAgent.setState({ banner: null })
+    },
+  })
+  bannerToast.set(b, id)
 })

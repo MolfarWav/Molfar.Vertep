@@ -7,6 +7,8 @@ import { neighbourNote, noteWrite } from "./neighbours.js";
 import fs from "node:fs";
 import path from "node:path";
 import { Type } from "typebox";
+import { batchParameters, createBatchReader } from "./batch.js";
+import { batchWriteParameters, createBatchWriter } from "./batch-write.js";
 import { createTwoFilesPatch } from "diff";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { UserPaths } from "../paths.js";
@@ -49,6 +51,7 @@ export interface AgentToolOptions {
 /** Tools that mutate state — stripped in plan mode (read-only investigation). */
 export const WRITE_TOOLS = new Set([
   "json_set",
+  "json_batch_set",
   "write_file",
   "edit_file",
   "app_create",
@@ -156,6 +159,11 @@ export interface AskRequest {
   detail?: string;
   /** "diff": detail is a unified diff (the card colors its lines). */
   detailKind?: "diff";
+  /** "approval": Allow / Skip of a step the agent is about to take; "question": ask_user.
+   *  Filled by ask-step.ts when the tool leaves it out. */
+  kind?: "approval" | "question";
+  /** The tool call that waits on the answer (ask-step.ts): the page draws an approval in that step. */
+  toolCallId?: string;
 }
 
 const ASK_OPTION = Type.Object({
@@ -657,6 +665,58 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
     }
   }
 
+  const batchRead = createBatchReader((rel) => {
+    const abs = readablePath(rel);
+    const stat = fs.statSync(abs);
+    if (!stat.isFile() || stat.size > MAX_READ_BYTES) throw new Error("Invalid JSON source");
+    return {
+      size: stat.size,
+      revision: `${stat.mtimeMs}:${stat.size}`,
+      async read(stop) {
+        const raw = await fs.promises.readFile(readablePath(rel), { encoding: "utf8", signal: stop });
+        return JSON.parse(raw.replace(/^\uFEFF/, ""));
+      },
+    };
+  });
+  const jsonBatch: AgentTool = {
+    name: "json_batch",
+    label: "Query JSON files",
+    description:
+      'Count, filter or compare records across many JSON files in ONE call; only the answer comes back, never the files. steps run in order: {id, op:"select", sources:[paths], fields:[pointers], each?:pointer of a list inside each file, e.g. "/entries"}, then {id, op, from:id} with op filter (field + equals, or field + test ne|contains|gt|lt|exists|missing + value), sort (field, desc), group (field: counts per value), compare (with:id, field: the key to match records by) or check (rules:[{field, required, type, maxLength}]: lists what fails). return: {from:id, fields?, limit? (0 = count only, default 8)}. "/_file" and "/_key" say where a record is. partial:true means a file was not read, so the count is incomplete; missing counts records without a field. More rows: page:{handle, offset} alone.',
+    parameters: batchParameters,
+    async execute(_id, params, signal) {
+      return textResult(await batchRead.run(params, signal));
+    },
+  };
+
+  const batchWrite = createBatchWriter({
+    writable(rel) {
+      if (agentWriteDenied(rel)) throw new Error("not agent-writable");
+      const abs = safeResolve(p.root, rel);
+      guard.assertReadable(abs, rel);
+      guard.assertWritable(abs, rel);
+      return abs;
+    },
+    async approve(files) {
+      for (const f of files) {
+        const area = protectedFor(f.rel);
+        if (area) await askToChange(area, f.detail, false);
+      }
+    },
+    commit: (message) => git.commitAll(p.root, username, message, true),
+    wrote: (rel) => neighbours(rel, false),
+  });
+  const jsonBatchSet: AgentTool = {
+    name: "json_batch_set",
+    label: "Change many JSON files",
+    description:
+      'Change fields in several JSON files in one call: writes:[{path, edits:[{pointer, value, op?}], expect?:[{pointer, equals}]}], edits as in json_set. Everything is checked first: one bad file and nothing is written. expect refuses a file that differs from what you read. The reply lists applied, failed and skipped files; do not resend applied ones. Files are not changed atomically together.',
+    parameters: batchWriteParameters,
+    async execute(_id, params, signal) {
+      return textResult(await batchWrite(params, signal), { paths: (params as { writes: { path: string }[] }).writes.map((w) => w.path) });
+    },
+  };
+
   const jsonGet: AgentTool = {
     name: "json_get",
     label: "Read JSON field",
@@ -1034,10 +1094,12 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
             ...(command ? { detail: command.slice(0, 2000) } : {}),
           });
           if (answer === "Run it") return bash.execute(toolCallId, params, ...(rest as [] | [AbortSignal] | [AbortSignal, never]));
-          return textResult("The user declined to run this command. Do not retry it — ask what to do differently or continue without it.", { declined: true });
+          // "Skip and explain" on the page: the words reach the model with the no
+          const said = answer && answer !== "Skip" && !/^\(.*\)$/.test(answer) ? ` They said: ${answer.slice(0, 2000)}` : "";
+          return textResult(`The user declined to run this command.${said} Do not retry it — ask what to do differently or continue without it.`, { declined: true });
         },
       }
     : bash;
 
-  return [readFile, writeFile, editFile, jsonGet, jsonSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser];
+  return [readFile, writeFile, editFile, jsonGet, jsonBatch, jsonSet, jsonBatchSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser];
 }

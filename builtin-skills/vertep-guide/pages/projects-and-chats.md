@@ -4,7 +4,7 @@ There are two kinds of chats in Molfar Vertep, and they are easy to confuse. Thi
 
 ## Chats with Molfar
 
-These are conversations with the agent about your apps, files and settings. They live on the agent page, in the sidebar. "New chat" starts one, and the search box finds old ones. A chat's menu has Rename, Move to project, Archive and Delete; archived chats are under Archived. You can also drag a chat onto a project. The sidebar folds to a thin strip, and on a phone it is a drawer.
+These are conversations with the agent about your apps, files and settings. They live on the agent page, in the sidebar. "New chat" starts one in the project you are in (the button says which); "New chat without a project" under it starts one outside any project. The search box finds old ones. A chat's menu has Rename, Move to project, Archive and Delete, and a click on the open chat's title at the top renames it too; archived chats are under Archived. Delete asks first, and for 10 seconds after it an Undo note brings the chat back. You can also drag a chat onto a project. The sidebar folds to a thin strip, and on a phone it is a drawer.
 
 Hover a message for its buttons: Copy, Refresh (asks again) on a reply, Edit on your own message. Edit and Refresh remove that message and everything after it, then run again from there. They do not undo changes already made to apps; use Undo for that (see [[molfar]]).
 
@@ -25,12 +25,12 @@ A chat inside a project says "Project context attached".
 
 There are two sorts:
 
-- **App projects.** Every installed app is a project, marked APP. Its page also has Checkpoints.
+- **App projects.** Every installed app is a project, marked APP. Its settings also have Checkpoints.
 - **Free projects.** Make one with the + beside Projects: enter a title and press Create, or use Import zip to bring in a project someone gave you. Use them for ideas, research or plugins that are not an app.
 
 ## Where to find a project
 
-Select it in the sidebar. In a project chat, the header button "Show the project pane" opens a side pane next to the chat; its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone a Chat | Project switch does the same.
+In the sidebar, a click on a project shows its recent chats ("Show all" lists the rest), and the gear beside it opens its settings. The settings are cards: Instructions, Memory, Skills, Checkpoints (apps only), Files, Default model and Chats, each with what is in it now; a card opens its own window, and Back returns to the cards. The project name above the chat title, "Project settings" in the ⋯ menu and the project chip above the message box open the same settings. On a phone they open from the bottom of the screen.
 
 ## How they relate
 

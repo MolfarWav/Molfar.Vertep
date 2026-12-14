@@ -1,11 +1,11 @@
 # Engine shell client: screens, settings, languages, themes, app framing
-Verified at: molfar.vertep 32fc4f6 (the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback
+Verified at: molfar.vertep 32fc4f6 (the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a
 
 ## What it does
 The shell is the signed-in browser page in `client/src`. It shows a tab strip (the Molfar agent page, app tabs, new-tab launch screens) and hosts each app in a sandboxed iframe. `Shell` mounts the Settings dialog, the update dialogs, the bug report and the install dialog; the launch screen mounts the Store. UI preferences (theme, language, tab strip, split size) live in the browser's localStorage through `prefs`, not on the server. The agent page is a separate app in `client-agent/` with no i18n folder.
 
 ## Owners
-- `client/src/App.tsx` `Shell`: tab strip, active and pinned (split) tabs, the agent frame at `/agent`, the window message handler for `__molfarAgent` messages, and the mounted dialogs.
+- `client/src/App.tsx` `Shell`: tab strip, active and pinned (split) tabs, the agent frame at `/agent`, the window message handler for `__molfarAgent` messages (accepted only from the agent frame: `ready`, `ask`, `notice`, `gesture`, `open-app`, and `open-settings`, which opens Settings on the `api`, `agent` or `memory` tab, unfolded at a `provider/modelId` when given; the agent page sends them through `client-agent/src/shell.ts`), and the mounted dialogs.
 - `client/src/App.tsx` `AppCanvas`: one app tab; its sandboxed iframe, build and load state, and the handler for `__molfarRuntime` messages from the frame.
 - `client/src/App.tsx` `useThemeControl`: theme id, the list from `GET /v1/themes`, and cross-tab sync through the `storage` event.
 - `client/src/App.tsx` `LaunchPicker`: the home screen, shown when no app tab is active or the active tab is a new tab.

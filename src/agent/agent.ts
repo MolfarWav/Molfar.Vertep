@@ -7,11 +7,13 @@
 import { buildChatsTool, removeTranscript } from "./chats.js";
 import { beginWork, endWork, isWorking } from "./neighbours.js";
 import fs from "node:fs";
+import { batchPaths } from "./batch-write.js";
 import path from "node:path";
 import crypto from "node:crypto";
 import { Agent, type AgentTool, type AgentMessage } from "@earendil-works/pi-agent-core";
 import { ModelNotConfiguredError, type UserModelService } from "../models.js";
 import { buildUserTools, type AgentToolOptions, WRITE_TOOLS } from "./tools.js";
+import { inStep, scopeTools, stepAsk } from "./ask-step.js";
 import type { UserPaths } from "../paths.js";
 import { listApps } from "../apps/manager.js";
 import type { InstanceConfig } from "../config.js";
@@ -74,7 +76,7 @@ const AGENT_RETRIES = 5;
  *  after these waits. The provider layer retries a call that fails before its answer starts; this
  *  covers the stream that breaks in the middle (a free provider closing the socket on a long prompt). */
 const TRANSIENT_DELAYS_MS = [2_000, 6_000, 15_000];
-const AUTO_CHECKPOINT_TOOLS = new Set(["write_file", "edit_file", "json_set", "bash", "app_deps"]);
+const AUTO_CHECKPOINT_TOOLS = new Set(["write_file", "edit_file", "json_set", "json_batch_set", "bash", "app_deps"]);
 
 interface RunState {
   username: string;
@@ -150,7 +152,10 @@ export type AgentStreamEvent =
   /** a correction sent during the run (steer) has reached the model */
   | { type: "steer_landed"; text: string }
   /** the model's connection dropped; the call is asked again, so what it had said so far is void */
-  | { type: "retry"; attempt: number; of: number; error: string };
+  | { type: "retry"; attempt: number; of: number; error: string }
+  /** what the run has used so far, after each model call, and run_budget's estimate once the user said go
+   *  (the page's budget bar, redesign A5); cost null when the model has no known price */
+  | { type: "spend"; cost: number | null; tokens: number; calls: number; estimate?: number };
 
 /** `summary` is what a resumed session replays to the model, so it stays short;
  *  `output` carries the result for the reader, up to this many characters, and
@@ -165,7 +170,7 @@ function toolResultText(content: { type: string; text?: string }[]): { summary: 
     : { summary: text };
 }
 
-interface SessionRunRecord {
+export interface SessionRunRecord {
   type: "run";
   at: number;
   user: string;
@@ -189,6 +194,12 @@ interface SessionRunRecord {
   memory?: RunMemory[];
   /** Messages the user sent while the run worked, each after `turn` turns. */
   steers?: RunSteer[];
+  /** Set by a quick answer (issue #621, quick.ts); absent: a full agent run. */
+  runMode?: "quick";
+  /** A quick answer that said the request needs Agent mode: the page offers to ask again there. */
+  needsAgent?: true;
+  /** The person pressed Stop: the reply is cut short, not finished. */
+  stopped?: true;
 }
 
 /** A message the user sent during a run (steer), and how many turns came before it. */
@@ -483,6 +494,8 @@ export class UserAgent {
       appRequest?: RunToolOptions["appRequest"]
     } = {},
   ): Promise<UserAgent> {
+    // every ask names the step that waits on it (ask-step.ts)
+    if (opts.ask) opts = { ...opts, ask: stepAsk(opts.ask) };
     const isAdmin = users.get(username)?.role === "admin";
     const sessionId = opts.sessionId ?? new Date().toISOString().slice(0, 10) + "-" + Math.random().toString(36).slice(2, 8);
     const sFile = sessionFile(paths, sessionId);
@@ -556,35 +569,11 @@ export class UserAgent {
     // when the session auto-compacts
     // the dynamic catalogs (connections, OpenRouter's live list) refresh once per service lifetime;
     // without it a model the picker shows may not be in the snapshot yet
-    const listed = await svc.available();
+    const model = await pickAgentModel(svc, username, paths, cfg, opts.model, projectSettings?.model ?? undefined);
+    // model_try may name another model: the same catalog the pick used
     const available = (await svc.models.getAvailable()).map((m) => svc.withOverride(m));
-    if (available.length === 0) throw new Error(`no models configured for ${username}`);
-    // Deterministic pick: request model → project default → user settings
-    // default → instance default → the first shown (what the pickers show; faux wins in tests
-    // while nothing is ticked) → sorted first. The first one
-    // NAMED decides: a named model that is missing is an error, never a quiet
-    // swap to another (a user who picked a cheap model was billed for the
-    // alphabetically first one), the same rule as models.ts resolveModel.
-    const userDefault = readUserDefaultModel(paths);
     const pick = (pattern: string | undefined) =>
       pattern ? available.find((m) => `${m.provider}/${m.id}` === pattern || m.id === pattern) : undefined;
-    const named = [opts.model, projectSettings?.model ?? undefined, userDefault, cfg.defaultModel ?? undefined]
-      .find((x): x is string => typeof x === "string" && x.trim() !== "");
-    if (named && !pick(named)) {
-      throw new ModelNotConfiguredError(`The model "${named}" is not available: its connection is missing, offline, or has no usable key. Pick another model.`);
-    }
-    // nothing named: the model the pickers show as current, the first shown one in their
-    // order. Sorting the whole catalog instead ran OpenRouter's "~anthropic/…" alias
-    // while the picker showed the one model the user had ticked.
-    const shown = new Set(svc.shownModels());
-    const filtered = listed.some((m) => shown.has(`${m.provider}/${m.modelId}`));
-    const firstShown = listed.find((m) => !filtered || shown.has(`${m.provider}/${m.modelId}`));
-    const model =
-      (named ? pick(named) : undefined) ??
-      (filtered && firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
-      available.find((m) => m.provider === "faux") ??
-      (firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
-      [...available].sort((x, y) => (x.provider + "/" + x.id).localeCompare(y.provider + "/" + y.id))[0]!;
 
     // tools that reach past the files (run-tools.ts): built after the model
     // pick, since model_try and run_budget price on it
@@ -697,7 +686,7 @@ export class UserAgent {
       initialState: {
         model,
         systemPrompt,
-        tools,
+        tools: scopeTools(tools),
         messages,
         // pi-agent-core reads the level from state; undefined = "off"
         ...(level !== "off" ? { thinkingLevel: level } : {}),
@@ -706,7 +695,7 @@ export class UserAgent {
       // build that goes wrong has a known point to go back to
       beforeToolCall: async (ctx) => {
         // a run going in circles ends here, before anything else is asked about the call
-        const looping = await checkCall(runState.loop, ctx.toolCall.name, ctx.args, costChecks ? opts.ask : undefined);
+        const looping = await inStep(ctx.toolCall.id, ctx.toolCall.name, () => checkCall(runState.loop, ctx.toolCall.name, ctx.args, costChecks ? opts.ask : undefined));
         if (looping) {
           runState.loop.handled.add(ctx.toolCall.id);
           return looping;
@@ -729,10 +718,16 @@ export class UserAgent {
         }
         try {
           if (!AUTO_CHECKPOINT_TOOLS.has(ctx.toolCall.name)) return undefined;
-          const appId = appTouched(ctx.toolCall.name, ctx.args);
-          if (!appId || runState.checkpoints.has(appId)) return undefined;
-          if (!fs.existsSync(path.join(paths.root, "apps", appId, "manifest.json"))) return undefined;
-          runState.checkpoints.set(appId, await createCheckpoint(paths.root, username, appId, `before: ${runState.label}`, true));
+          // a batch write may reach several apps: each gets its own checkpoint
+          const touched =
+            ctx.toolCall.name === "json_batch_set"
+              ? batchPaths(ctx.args).map((file) => appTouched("json_set", { path: file }))
+              : [appTouched(ctx.toolCall.name, ctx.args)];
+          for (const appId of new Set(touched)) {
+            if (!appId || runState.checkpoints.has(appId)) continue;
+            if (!fs.existsSync(path.join(paths.root, "apps", appId, "manifest.json"))) continue;
+            runState.checkpoints.set(appId, await createCheckpoint(paths.root, username, appId, `before: ${runState.label}`, true));
+          }
         } catch (e) {
           log.warn(`[agent:${sessionId}] auto checkpoint failed: ${(e as Error).message}`);
         }
@@ -937,7 +932,27 @@ export class UserAgent {
     const markThinkingDone = () => {
       if (thinkingStart && !thinkingEnd) thinkingEnd = Date.now();
     };
+    // the run's spend so far, for the live budget bar; the record's spend (spendOf) stays the source of truth
+    const live = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+    let liveCalls = 0;
+    let estimate: number | undefined;
+    const emitSpend = () => {
+      if (!liveCalls) return;
+      const cost = this.svc.costOf(this.agent.state.model, live);
+      opts.onEvent?.({ type: "spend", cost, tokens: live.input + live.output + live.cacheRead + live.cacheWrite, calls: liveCalls, ...(estimate !== undefined ? { estimate } : {}) });
+    };
     const unsub = this.agent.subscribe((ev) => {
+      if (ev.type === "message_end") {
+        const m = ev.message as { role?: string; usage?: Partial<typeof live> };
+        if (m.role === "assistant" && m.usage) {
+          liveCalls++;
+          live.input += m.usage.input ?? 0;
+          live.output += m.usage.output ?? 0;
+          live.cacheRead += m.usage.cacheRead ?? 0;
+          live.cacheWrite += m.usage.cacheWrite ?? 0;
+          emitSpend();
+        }
+      }
       if (ev.type === "message_start" && (ev.message as { role?: string }).role === "user") {
         const c = (ev.message as { content?: unknown }).content;
         const said = typeof c === "string" ? c : Array.isArray(c) ? c.filter((b) => (b as { type?: string }).type === "text").map((b) => (b as { text: string }).text).join("") : "";
@@ -998,6 +1013,14 @@ export class UserAgent {
         const diff = typeof details?.diff === "string" ? details.diff : undefined
         if (diff) diffByCall.set(ev.toolCallId, diff)
         opts.onEvent?.({ type: "tool_end", id: ev.toolCallId, name: ev.toolName, ok: !ev.isError, summary, ...(output ? { output } : {}), ...(diff ? { diff } : {}) })
+        // the estimate the user agreed to becomes the bar's yardstick; a "Stop" leaves none
+        if (ev.toolName === "run_budget" && !ev.isError) {
+          const d = (ev.result as { details?: { cost?: unknown; answer?: unknown } } | undefined)?.details;
+          if (typeof d?.cost === "number" && d.cost > 0 && d.answer !== "Stop") {
+            estimate = d.cost;
+            emitSpend();
+          }
+        }
       }
     });
     try {
@@ -1138,7 +1161,7 @@ ${closing}` : closing;
     // (stop/length/aborted) diagnosable from the engine log
     if (!text) log.warn(`[agent:${this.sessionId}] run settled with no reply: stop=${stop ?? "none"} out=${(finalAssistant as { usage?: { output?: number } } | undefined)?.usage?.output ?? "?"}`);
     const checkpoints = await this.runCheckpoints();
-    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers);
+    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers, stop === "aborted");
     const resolvedModel = (this.agent.state as { model?: { contextWindow?: number } }).model;
     return {
       finalText: text || emptyNote || "",
@@ -1282,6 +1305,7 @@ ${closing}` : closing;
     skills: RunSkill[] = [],
     memory: RunMemory[] = [],
     steers: RunSteer[] = [],
+    stopped = false,
   ): void {
     try {
       fs.mkdirSync(path.dirname(this.sFile), { recursive: true });
@@ -1323,6 +1347,7 @@ ${closing}` : closing;
         ...(skills.length ? { skills } : {}),
         ...(memory.length ? { memory } : {}),
         ...(steers.length ? { steers } : {}),
+        ...(stopped ? { stopped: true as const } : {}),
       };
       fs.appendFileSync(this.sFile, JSON.stringify(rec) + "\n", "utf8");
     } catch (e) {
@@ -1551,6 +1576,49 @@ function humanizeProviderError(raw: string | undefined): string {
     break;
   }
   return String(value).slice(0, 300);
+}
+
+/** The model a run of the agent uses (also a quick answer, quick.ts, so both answer on the
+ *  model the picker shows). Deterministic pick: request model, project default, user
+ *  settings default, instance default, the first shown, sorted first. */
+export async function pickAgentModel(
+  svc: UserModelService,
+  username: string,
+  paths: UserPaths,
+  cfg: InstanceConfig,
+  requested?: string,
+  projectModel?: string,
+) {
+  const listed = await svc.available();
+  const available = (await svc.models.getAvailable()).map((m) => svc.withOverride(m));
+  if (available.length === 0) throw new Error(`no models configured for ${username}`);
+  // Deterministic pick: request model → project default → user settings
+  // default → instance default → the first shown (what the pickers show; faux wins in tests
+  // while nothing is ticked) → sorted first. The first one
+  // NAMED decides: a named model that is missing is an error, never a quiet
+  // swap to another (a user who picked a cheap model was billed for the
+  // alphabetically first one), the same rule as models.ts resolveModel.
+  const userDefault = readUserDefaultModel(paths);
+  const pick = (pattern: string | undefined) =>
+    pattern ? available.find((m) => `${m.provider}/${m.id}` === pattern || m.id === pattern) : undefined;
+  const named = [requested, projectModel, userDefault, cfg.defaultModel ?? undefined]
+    .find((x): x is string => typeof x === "string" && x.trim() !== "");
+  if (named && !pick(named)) {
+    throw new ModelNotConfiguredError(`The model "${named}" is not available: its connection is missing, offline, or has no usable key. Pick another model.`);
+  }
+  // nothing named: the model the pickers show as current, the first shown one in their
+  // order. Sorting the whole catalog instead ran OpenRouter's "~anthropic/…" alias
+  // while the picker showed the one model the user had ticked.
+  const shown = new Set(svc.shownModels());
+  const filtered = listed.some((m) => shown.has(`${m.provider}/${m.modelId}`));
+  const firstShown = listed.find((m) => !filtered || shown.has(`${m.provider}/${m.modelId}`));
+  const model =
+    (named ? pick(named) : undefined) ??
+    (filtered && firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
+    available.find((m) => m.provider === "faux") ??
+    (firstShown ? pick(`${firstShown.provider}/${firstShown.modelId}`) : undefined) ??
+    [...available].sort((x, y) => (x.provider + "/" + x.id).localeCompare(y.provider + "/" + y.id))[0]!;
+  return model;
 }
 
 /** User-level default model from settings.json ("provider/id" or "id"). */

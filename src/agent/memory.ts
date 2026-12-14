@@ -24,6 +24,7 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { batchPaths } from "./batch-write.js";
 import path from "node:path";
 import { Type } from "typebox";
 import { createTwoFilesPatch } from "diff";
@@ -592,7 +593,7 @@ export function appTouched(toolName: string, args: unknown): string | undefined 
   const a = args as Record<string, unknown>;
   if (toolName.startsWith("app_") && typeof a.id === "string" && APP_ID.test(a.id)) return a.id;
   // read_file takes several paths in one array
-  for (const v of Object.values(a).flatMap((x) => (Array.isArray(x) ? x : [x]))) {
+  for (const v of [...Object.values(a).flatMap((x) => (Array.isArray(x) ? x : [x])), ...batchPaths(args)]) {
     if (typeof v !== "string") continue;
     const m = APP_IN_ARGS.exec(v.replace(/\\/g, "/")) ?? (/^apps\/([A-Za-z0-9][A-Za-z0-9_-]{0,63})/.exec(v.replace(/\\/g, "/")) as RegExpExecArray | null);
     if (m && m[1] !== ".staging") return m[1];
@@ -607,8 +608,7 @@ const APP_CODE = /(?:^|[\s"'`=(/])apps\/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\/(?:src\/
 export function appCodeTouched(toolName: string, args: unknown): boolean {
   if (toolName.startsWith("app_") || toolName === "checkpoint") return true;
   if (!args || typeof args !== "object") return false;
-  return Object.values(args as Record<string, unknown>)
-    .flatMap((x) => (Array.isArray(x) ? x : [x]))
+  return [...Object.values(args as Record<string, unknown>).flatMap((x) => (Array.isArray(x) ? x : [x])), ...batchPaths(args)]
     .some((v) => typeof v === "string" && APP_CODE.test(v.replace(/\\/g, "/")));
 }
 
@@ -708,7 +708,7 @@ export async function proposeEntry(
   if (!ask) return leaveInMailbox(root, { ...draft, from: "unanswered" });
   const answer = (
     await ask({
-      question: `${p.origin ? `${p.origin} ` : ""}Save to ${scope.label}${topic ? `, topic "${topic}"` : ""}?${replaces ? ` It replaces the entry containing "${replaces.trim()}".` : ""} Type a corrected version to save that instead. "Later" leaves it in your mailbox.`,
+      question: `${p.origin ? `${p.origin} ` : ""}Save to ${scope.label}${topic ? `, topic "${topic}"` : ""}?${replaces ? ` It replaces the entry containing "${replaces.trim()}".` : ""} Type a corrected version to save that instead. "Later" leaves it in your Inbox.`,
       options: ["Save", "Later", "Skip"],
       detail: replacedNote(root, scope, replaces, proposed),
     })
@@ -744,8 +744,8 @@ function entryDraft(scope: string | undefined, entry: string, topic: string | nu
 function leaveInMailbox(root: string, d: MailDraft): { text: string; saved: boolean } {
   const r = queueMail(root, d);
   if (!r.ok && r.reason === "declined") return { text: "Not proposed: the user skipped this before. Do not propose it again.", saved: false };
-  if (!r.ok && r.reason === "full") return { text: "Not queued: the user's mailbox is full. Do not propose more now.", saved: false };
-  return { text: "Left in the user's mailbox; they will decide later. Do not propose it again and do not wait for an answer.", saved: false };
+  if (!r.ok && r.reason === "full") return { text: "Not queued: the user's Inbox (the mailbox) is full. Do not propose more now.", saved: false };
+  return { text: "Left in the user's Inbox (the mailbox); they will decide later. Do not propose it again and do not wait for an answer.", saved: false };
 }
 
 /** Write one entry, no card: the part of a proposal that follows a yes. `proposed` is the text the agent suggested. */
@@ -790,7 +790,7 @@ export async function proposeRetire(
   if (!ask) return leaveInMailbox(root, { ...draft, from: "unanswered" });
   const answer = (
     await ask({
-      question: `${p.origin ? `${p.origin} ` : ""}Remove this entry from ${scope.label}? It no longer holds. "Later" leaves it in your mailbox.`,
+      question: `${p.origin ? `${p.origin} ` : ""}Remove this entry from ${scope.label}? It no longer holds. "Later" leaves it in your Inbox.`,
       options: ["Remove", "Later", "Keep"],
       detail: found.line.replace(/^- /, ""),
     })
@@ -849,7 +849,7 @@ async function offerSkill(
   if (!ask) return leaveInMailbox(root, { ...mail, from: "unanswered" });
   const answer = (
     await ask({
-      question: `${change.what} skill "${p.name}" (${scopeLabel(p.scope)})? "Later" leaves it in your mailbox. Any other reply is sent back to me as feedback.`,
+      question: `${change.what} skill "${p.name}" (${scopeLabel(p.scope)})? "Later" leaves it in your Inbox. Any other reply is sent back to me as feedback.`,
       options: ["Save", "Later", "Skip"],
       detail: change.detail,
       ...(change.before ? { detailKind: "diff" as const } : {}),

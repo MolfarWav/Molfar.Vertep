@@ -6,17 +6,18 @@
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { GUIDE_PANEL_EVENT } from "./guide/events"
+import { GUIDE_PANEL_EVENT, panel } from "./guide/events"
+import { CardGrid, GridCard, NestedDialog, plural, SHEET } from "./components/card-grid"
+import { availableTemplates } from "./templates"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
-import { ArrowCounterClockwise, ArrowLeft, ArrowsLeftRight, Brain, CaretRight, FileText, MagnifyingGlass, PencilSimple, Plus, Sparkle, Trash } from "@phosphor-icons/react"
+import { ArrowCounterClockwise, ArrowLeft, ArrowsLeftRight, Brain, CaretRight, Eye, FileText, Lightning, MagnifyingGlass, PencilSimple, Plus, Sparkle, SquaresFour, Terminal, Trash, User } from "@phosphor-icons/react"
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
-import { getSettings, memoryApi, setMemorySuggest, type AgentMemory, type AgentSkill, type AgentSkillDetail, type MemoryHit, type ScopeMemory } from "./api"
+import { agentCommands, getSettings, memoryApi, setMemorySuggest, type AgentMemory, type AgentSkill, type AgentSkillDetail, type MemoryHit, type ScopeMemory, type UserCommand } from "./api"
 import { useAgent } from "./store"
-import { MailboxTab, useFinishedCount } from "./MailboxTab"
-import { startMailboxPolling, useMailbox } from "./mailbox"
+import { confirmAction } from "./confirm"
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/
 const DESCRIPTION_MAX = 300
@@ -37,6 +38,8 @@ function parseSkill(text: string): { description: string; body: string } {
 }
 
 const entriesOf = (text: string): string[] => text.split("\n").filter((l) => l.startsWith("- "))
+/** Every entry in a scope: Core and all its topics. */
+const noteCount = (m: ScopeMemory): number => entriesOf(m.text).length + m.topics.reduce((n, t) => n + entriesOf(t.text).length, 0)
 
 const CORE = "__core__"
 const NEW_TOPIC = "__new__"
@@ -482,8 +485,8 @@ function SkillView({ skill, initialFile, scopes, onBack, onChanged, onImprove, o
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={() => {
-                  if (!window.confirm("Reset to the built-in version? Your version will be removed and the built-in one comes back. It stays in the workspace history.")) return
+                onClick={async () => {
+                  if (!(await confirmAction({ title: "Reset to the built-in version?", body: "Your version is removed and the built-in one comes back. Yours stays in the workspace history.", confirm: "Reset", destructive: true }))) return
                   memoryApi.deleteSkill(skill.scope, skill.name).then(() => {
                     onChanged(false)
                     return reload()
@@ -496,8 +499,8 @@ function SkillView({ skill, initialFile, scopes, onBack, onChanged, onImprove, o
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={() => {
-                  if (!window.confirm(`Delete the skill "${skill.name}"? It stays in the workspace history.`)) return
+                onClick={async () => {
+                  if (!(await confirmAction({ title: `Delete the skill "${skill.name}"?`, body: "It stays in the workspace history.", confirm: "Delete skill", destructive: true }))) return
                   memoryApi.deleteSkill(skill.scope, skill.name).then(() => onChanged(true), onError)
                 }}
               >
@@ -559,19 +562,27 @@ function SuggestSwitch({ onError }: { onError: (e: unknown) => void }): ReactNod
   )
 }
 
-export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
+/** `bare`: no button of its own; the header's ⋯ menu opens it through `panel("memory", true)`. */
+export function MemoryPanel({ caption, bare = false }: { caption?: string; bare?: boolean } = {}): ReactNode {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<"memory" | "skills" | "mailbox">("memory")
-  // proposals Molfar left, plus chats that finished while another one was open
-  const waiting = useMailbox((s) => s.items.length) + useFinishedCount()
-  useEffect(() => startMailboxPolling(), [])
+  // what waits for the person (proposals, finished chats) is in the Inbox now (Inbox.tsx)
+  // The dialog is a grid of cards (redesign A7); `section` is the card open as a nested popup:
+  // a memory scope ("global", "app:<id>", ...), the skills, the person's commands or the templates.
+  const [section, setSection] = useState<string | null>(null)
+  // opened straight on one card (a "from memory" mark, a skill chip, the project settings): Back closes the
+  // whole dialog, so the person lands where they came from rather than on the cards
+  const [direct, setDirect] = useState(false)
+  const closeSection = () => (direct ? setOpen(false) : setSection(null))
   // the guide's "Show me" opens and closes this dialog
   useEffect(() => {
     const on = (e: Event) => {
       const d = (e as CustomEvent<{ name: string; open: boolean }>).detail
       if (d.name !== "memory" && d.name !== "skills") return
       setOpen(d.open)
-      if (d.open) setTab(d.name)
+      if (d.open) {
+        setSection(d.name === "skills" ? "skills" : null)
+        setDirect(false)
+      }
     }
     window.addEventListener(GUIDE_PANEL_EVENT, on)
     return () => window.removeEventListener(GUIDE_PANEL_EVENT, on)
@@ -615,32 +626,37 @@ export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
   useEffect(() => {
     if (open) {
       load()
-      void useMailbox.getState().refresh()
     } else {
       setSkill(null)
       setCreating(false)
       setMark(null)
+      setSection(null)
+      setDirect(false)
+      setQuery("")
     }
   }, [open, load])
   // a skill chip under a chat message asks for this skill to be opened
   const request = useAgent((s) => s.skillRequest)
   const openSkill = useAgent((s) => s.openSkill)
-  // a "from memory" mark (or the project pane's edit button) asks for a memory entry
+  // a "from memory" mark (or the project settings' edit link) asks for a memory entry
   const memoryRequest = useAgent((s) => s.memoryRequest)
   const openMemory = useAgent((s) => s.openMemory)
   const [mark, setMark] = useState<Mark | null>(null)
   useEffect(() => {
     if (!memoryRequest) return
+    const scope = memoryRequest.scope ?? scopeOfFile(memoryRequest.file)
     setOpen(true)
-    setTab("memory")
+    setSection(scope)
+    setDirect(true)
     setQuery("")
-    setMark({ scope: memoryRequest.scope ?? scopeOfFile(memoryRequest.file), text: memoryRequest.text })
+    setMark({ scope, text: memoryRequest.text })
     openMemory(null)
   }, [memoryRequest, openMemory])
   useEffect(() => {
     if (!request) return
     setOpen(true)
-    setTab("skills")
+    setSection("skills")
+    setDirect(true)
     setCreating(false)
     setSkillFile(request.file)
     setSkill({ name: request.name, scope: request.scope, description: "", file: "" })
@@ -648,6 +664,27 @@ export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
   }, [request, openSkill])
   const projects = useAgent((s) => s.projects)
   const newChatWith = useAgent((s) => s.newChatWith)
+  // the person's own /commands, read when the dialog opens
+  const [commands, setCommands] = useState<UserCommand[] | null>(null)
+  useEffect(() => {
+    if (open) agentCommands().then(setCommands, () => setCommands([]))
+  }, [open])
+  const templates = useMemo(() => availableTemplates(data?.skills ?? []), [data])
+  const customized = data ? data.skills.filter((k) => k.overrides).length : 0
+  // a project's memory is titled by the project, not its folder id
+  const titleOf = useCallback(
+    (id: string) => {
+      const p = projects.find((x) => x.id === id || x.name === id)
+      return p ? p.title || p.name : id
+    },
+    [projects],
+  )
+  const scopeMemory = useMemo(() => {
+    if (!data || !section) return null
+    if (section === "global") return { title: "About you and everything", scope: "global", memory: data.global }
+    const a = data.apps.find((x) => (x.scope ?? `app:${x.id}`) === section)
+    return a ? { title: `${titleOf(a.id)} memory`, scope: section, memory: a } : null
+  }, [data, section, titleOf])
   const scopes = useMemo(
     () => [{ value: "global", label: "Global" }, ...projects.map((p) => ({ value: p.id, label: `${p.kind === "app" ? "App" : "Project"}: ${p.title || p.name}` }))],
     [projects],
@@ -655,130 +692,163 @@ export function MemoryPanel({ caption }: { caption?: string } = {}): ReactNode {
 
   return (
     <>
-      <Button
-        variant="ghost"
-        size={caption ? "default" : "icon"}
-        aria-label={waiting ? `Memory and skills, ${waiting} in the mailbox` : "Memory and skills"}
-        data-guide="agent.memory"
-        title={waiting ? `Memory and skills: ${waiting} in the mailbox` : "Memory and skills"}
-        // something waiting in the mailbox: open on it, the number on the button says why
-        onClick={() => { if (waiting) setTab("mailbox"); else if (tab === "mailbox") setTab("memory"); setOpen(true) }}
-        className={cn(caption ? "relative h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "relative size-9 shrink-0")}
-      >
-        <Brain size={18} />
-        {caption}
-        {waiting ? (
-          <span className="bg-primary text-primary-foreground absolute top-0.5 right-0.5 flex min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-4 font-semibold" data-testid="mail-badge">
-            {waiting}
-          </span>
-        ) : null}
-      </Button>
+      {bare ? null : (
+        <Button
+          variant="ghost"
+          size={caption ? "default" : "icon"}
+          aria-label="Memory and skills"
+          data-guide="agent.memory"
+          title="Memory and skills"
+          onClick={() => setOpen(true)}
+          className={cn(caption ? "relative h-12 w-14 shrink-0 flex-col gap-0.5 px-0 text-[10px] leading-3 font-normal" : "relative size-9 shrink-0")}
+        >
+          <Brain size={18} />
+          {caption}
+        </Button>
+      )}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className={cn("content-start sm:max-w-2xl", SHEET)}>
           <DialogHeader>
             <DialogTitle>Memory and skills</DialogTitle>
             <DialogDescription>
-              What the agent keeps between sessions. It proposes entries and skills in the chat and saves them only when you agree. You can also write and edit skills here. Every change here is a commit.
+              What the agent keeps between sessions. It proposes entries and skills in the chat and saves them only when you agree. Every change here is a commit.
             </DialogDescription>
           </DialogHeader>
-          <div className="flex gap-1">
-            <Button variant={tab === "memory" ? "secondary" : "ghost"} size="sm" className="max-md:h-10" onClick={() => setTab("memory")}>
-              Memory
-            </Button>
-            <Button variant={tab === "skills" ? "secondary" : "ghost"} size="sm" className="max-md:h-10" onClick={() => { setTab("skills"); setSkill(null); setSkillFile(undefined); setCreating(false) }}>
-              Skills{data ? ` (${data.skills.length})` : ""}
-            </Button>
-            <Button variant={tab === "mailbox" ? "secondary" : "ghost"} size="sm" className="max-md:h-10" data-testid="mail-tab" onClick={() => setTab("mailbox")}>
-              Mailbox{waiting ? ` (${waiting})` : ""}
-            </Button>
-          </div>
           {error ? <p className="text-destructive text-sm" role="alert">{error}</p> : null}
-          {!data ? (
+          <div className="relative">
+            <MagnifyingGlass size={16} className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
+            <Input className="pl-9" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search memory…" aria-label="Search memory" />
+          </div>
+          {searching ? (
+            <SearchResults hits={hits} error={searchError} />
+          ) : !data ? (
             <p className="text-muted-foreground text-sm">Loading…</p>
-          ) : tab === "mailbox" ? (
-            <MailboxTab onChanged={load} />
-          ) : tab === "memory" ? (
-            <div className="grid gap-5">
-              <div className="relative">
-                <MagnifyingGlass size={16} className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" />
-                <Input className="pl-9" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search memory…" aria-label="Search memory" />
-              </div>
-              {searching ? (
-                <SearchResults hits={hits} error={searchError} />
-              ) : (
-                <>
-                  <MemorySection title="About you and everything" scope="global" memory={data.global} onChange={load} onError={onError} mark={mark} />
-                  {data.apps.map((a) => (
-                    <MemorySection key={a.id} title={`Project: ${a.id}`} scope={a.scope ?? `app:${a.id}`} memory={a} onChange={load} onError={onError} mark={mark} />
-                  ))}
-                  <p className="text-muted-foreground text-xs">
-                    A project appears here once it has memory. Ask the agent to remember something about an app, or it will offer to at the end of a task.
-                  </p>
-                  <SuggestSwitch onError={onError} />
-                </>
-              )}
-            </div>
-          ) : creating ? (
-            <SkillForm
-              scopes={scopes}
-              onCancel={() => setCreating(false)}
-              onSaved={(saved) => {
-                setCreating(false)
-                load()
-                setSkill(saved)
-              }}
-            />
-          ) : skill ? (
-            <SkillView
-              skill={skill}
-              initialFile={skillFile}
-              scopes={scopes}
-              onBack={() => { setSkill(null); setSkillFile(undefined) }}
-              onChanged={(gone) => {
-                if (gone) setSkill(null)
-                load()
-              }}
-              onImprove={(sk) => {
-                setOpen(false)
-                newChatWith(`Improve the skill "${sk.name}" (${sk.scope}): `)
-              }}
-              onError={onError}
-            />
           ) : (
-            <div className="grid gap-2">
-              <div>
-                <Button variant="outline" size="sm" onClick={() => setCreating(true)}>
-                  <Plus /> New skill
-                </Button>
-              </div>
-              {data.skills.length ? (
-                <ul className="grid gap-1">
-                  {data.skills.map((s) => (
-                    <li key={s.file}>
-                      <button
-                        type="button"
-                        className="hover:bg-muted/60 grid w-full gap-0.5 rounded-lg px-3 py-2 text-left"
-                        onClick={() => { setSkillFile(undefined); setSkill(s) }}
-                      >
-                        <span className="text-sm font-medium">
-                          {s.name}
-                          <SkillBadge skill={s} />
-                          {s.scope !== "global" ? <span className="text-muted-foreground ml-2 text-xs font-normal">{scopeLabel(s.scope)}</span> : null}
-                        </span>
-                        <span className="text-muted-foreground text-xs">{s.description}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-muted-foreground text-sm">
-                  No skills yet. When the agent works out a procedure worth repeating, it will offer to save it as a skill. You can also write one yourself with New skill.
-                </p>
-              )}
-            </div>
+            <>
+              <CardGrid data-guide="agent.memory-cards">
+                <GridCard icon={<User />} title="About you and everything" value={plural(noteCount(data.global), "note")} onClick={() => { setDirect(false); setSection("global") }} />
+                {data.apps.map((a) => (
+                  <GridCard
+                    key={a.id}
+                    icon={<Brain />}
+                    title={`${titleOf(a.id)} memory`}
+                    value={plural(noteCount(a), "note")}
+                    onClick={() => { setDirect(false); setSection(a.scope ?? `app:${a.id}`) }}
+                  />
+                ))}
+                <GridCard
+                  icon={<Lightning />}
+                  title="Skills"
+                  value={`${plural(data.skills.length, "skill")}${customized ? ` · ${customized} changed` : ""}`}
+                  data-guide="agent.memory-skills"
+                  onClick={() => { setSkill(null); setSkillFile(undefined); setCreating(false); setDirect(false); setSection("skills") }}
+                />
+                <GridCard icon={<Terminal />} title="My commands" value={commands === null ? "…" : commands.length ? plural(commands.length, "command") : "None yet"} onClick={() => setSection("commands")} />
+                <GridCard icon={<SquaresFour />} title="Templates" value={plural(templates.length, "template")} onClick={() => setSection("templates")} />
+                <GridCard icon={<Eye />} title="Prompt inspector" value="What the model was really sent" onClick={() => { setOpen(false); panel("inspector", true) }} />
+              </CardGrid>
+              <p className="text-muted-foreground text-xs">
+                A project appears here once it has memory. Ask the agent to remember something about an app, or it will offer to at the end of a task.
+              </p>
+              <SuggestSwitch onError={onError} />
+            </>
           )}
+          {/* the card's editor, nested: Back and Esc return to the cards */}
+          {data && scopeMemory ? (
+            <NestedDialog open onClose={() => { closeSection(); setMark(null) }} title={scopeMemory.title}>
+              <MemorySection title={scopeMemory.title} scope={scopeMemory.scope} memory={scopeMemory.memory} onChange={load} onError={onError} mark={mark} />
+            </NestedDialog>
+          ) : null}
+          {data && section === "skills" ? (
+            <NestedDialog open wide onClose={() => { closeSection(); setSkill(null); setSkillFile(undefined); setCreating(false) }} title="Skills" description="What the agent can load for a job. Each skill is also a /command in the composer.">
+              {creating ? (
+                <SkillForm
+                  scopes={scopes}
+                  onCancel={() => setCreating(false)}
+                  onSaved={(saved) => {
+                    setCreating(false)
+                    load()
+                    setSkill(saved)
+                  }}
+                />
+              ) : skill ? (
+                <SkillView
+                  skill={skill}
+                  initialFile={skillFile}
+                  scopes={scopes}
+                  onBack={() => { setSkill(null); setSkillFile(undefined) }}
+                  onChanged={(gone) => {
+                    if (gone) setSkill(null)
+                    load()
+                  }}
+                  onImprove={(sk) => {
+                    setOpen(false)
+                    newChatWith(`Improve the skill "${sk.name}" (${sk.scope}): `)
+                  }}
+                  onError={onError}
+                />
+              ) : (
+                <div className="grid gap-2">
+                  <div>
+                    <Button variant="outline" size="sm" onClick={() => setCreating(true)}>
+                      <Plus /> New skill
+                    </Button>
+                  </div>
+                  {data.skills.length ? (
+                    <ul className="grid gap-1">
+                      {data.skills.map((s) => (
+                        <li key={s.file}>
+                          <button
+                            type="button"
+                            className="hover:bg-muted/60 grid w-full gap-0.5 rounded-lg px-3 py-2 text-left"
+                            onClick={() => { setSkillFile(undefined); setSkill(s) }}
+                          >
+                            <span className="text-sm font-medium">
+                              {s.name}
+                              <SkillBadge skill={s} />
+                              {s.scope !== "global" ? <span className="text-muted-foreground ml-2 text-xs font-normal">{scopeLabel(s.scope)}</span> : null}
+                            </span>
+                            <span className="text-muted-foreground text-xs">{s.description}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-muted-foreground text-sm">
+                      No skills yet. When the agent works out a procedure worth repeating, it will offer to save it as a skill. You can also write one yourself with New skill.
+                    </p>
+                  )}
+                </div>
+              )}
+            </NestedDialog>
+          ) : null}
+          {section === "commands" ? (
+            <NestedDialog open onClose={() => setSection(null)} title="My commands" description="Your own prompts, from the commands folder of your workspace. Type / in the composer to use one.">
+              <PromptList items={(commands ?? []).map((c) => ({ key: c.name, name: `/${c.name}`, description: c.description || c.body.split("\n")[0] || "" }))} empty="No commands yet. A Markdown file in the commands folder becomes /its-name; ask the agent to make one from a prompt you type often." />
+            </NestedDialog>
+          ) : null}
+          {section === "templates" ? (
+            <NestedDialog open onClose={() => setSection(null)} title="Templates" description="Jobs the agent knows how to start. Pick one from / in the composer or from the cards on an empty chat.">
+              <PromptList items={templates.map((t) => ({ key: t.id, name: `/${t.id}`, description: `${t.label}: ${t.description}` }))} empty="No templates here: each needs its skill installed." />
+            </NestedDialog>
+          ) : null}
         </DialogContent>
       </Dialog>
     </>
+  )
+}
+
+/** A read-only list of prompts: the person's commands or the templates. */
+function PromptList({ items, empty }: { items: Array<{ key: string; name: string; description: string }>; empty: string }): ReactNode {
+  if (!items.length) return <p className="text-muted-foreground text-sm">{empty}</p>
+  return (
+    <ul className="grid gap-1">
+      {items.map((it) => (
+        <li key={it.key} className="grid gap-0.5 rounded-lg px-3 py-2">
+          <span className="font-mono text-sm">{it.name}</span>
+          <span className="text-muted-foreground text-xs">{it.description}</span>
+        </li>
+      ))}
+    </ul>
   )
 }

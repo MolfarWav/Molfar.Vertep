@@ -4,6 +4,20 @@ Built by a script from the pages of this handbook; do not edit by hand. When a p
 rebuild this file. The page named in each heading has the detail.
 
 
+## From `roleplay-card-ops.md`
+
+Change X, touch Y:
+- `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
+- A new card field worth editing: `card-ops.ts`, the `edit-large-card` skill, DATA-FORMATS if the format changes.
+
+Traps:
+- A plugin cannot write a file over 4 MB. A card with large inline images is refused with a 413.
+- The revision is size and write time. Hashing a 5 MB card in the sandbox took about 2 s (measured).
+- A cast member has no stored id: `cast:2` holds only within one revision.
+- The description and personality of a card with a Profile are written from it; `core.*` refuses them.
+- The shared-book scan sees cards only, not a book attached to a chat, a persona or all chats.
+
+
 ## From `roleplay-dashboard.md`
 
 Change X, touch Y:

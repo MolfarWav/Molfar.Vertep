@@ -37,7 +37,9 @@ import type { AuthPrompt, Credential, ProviderAuthInteraction } from "@earendil-
 import { curatedProviders, loadCustomProviders, reservedProviderIds } from "../providers/custom.js";
 import { isSmallModelMode } from "../agent/small-window.js";
 import { isCostChecksMode } from "../agent/cost-checks.js";
-import { UserAgent, instructionDocsStamp, listSessions, renameSession, archiveSession, moveSession, sessionDir, sessionProject, isReasoningLevel, type ReasoningLevel } from "../agent/agent.js";
+import { UserAgent, instructionDocsStamp, listSessions, renameSession, archiveSession, moveSession, sessionDir, sessionFile, sessionProject, isReasoningLevel, type ReasoningLevel } from "../agent/agent.js";
+import { parseRunMode } from "../agent/run-mode.js";
+import { type QuickRun, quickModel, runQuick } from "../agent/quick.js";
 import { normalizeAskOption } from "../agent/tools.js";
 import { findMentionables, mentionedFiles } from "../agent/mentions.js";
 import { saveUpload, UPLOAD_MAX, UploadError } from "../agent/uploads.js";
@@ -684,7 +686,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
 
   const agentInstances = new Map<string, UserAgent>();
   /** username:sessionId -> currently running agent (steering target). */
-  const activeRuns = new Map<string, UserAgent>();
+  const activeRuns = new Map<string, UserAgent | QuickRun>();
   const evictAgents = (username: string) => {
     for (const key of agentInstances.keys()) if (key.startsWith(`${username}:`)) agentInstances.delete(key);
   };
@@ -752,6 +754,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
                 ...(q.questions?.length ? { questions: q.questions } : {}),
                 ...(q.detail ? { detail: q.detail } : {}),
                 ...(q.detail && q.detailKind ? { detailKind: q.detailKind } : {}),
+                // A4: the page draws an approval inside the step that waits on it
+                ...(q.kind ? { kind: q.kind } : {}),
+                ...(q.toolCallId ? { toolCallId: q.toolCallId } : {}),
               };
               pendingQuestions.set(id, { resolve, sessionId: askSessionId, username: u.username, ev });
               bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev });
@@ -2731,6 +2736,10 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       model?: string;
       reasoning?: string;
       mode?: string;
+      /** quick | assistant | agent (issue #621); left out: agent. */
+      runMode?: unknown;
+      /** The page's language, for the guide sections of a quick answer. */
+      lang?: string;
       images?: Array<{ data: string; mimeType: string }>;
       /** Project for a new session ("app:<id>" / "project:<name>"). */
       project?: string;
@@ -2742,6 +2751,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (body.sessionId !== undefined && !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(body.sessionId)) {
       return c.json({ error: "invalid sessionId (allowed: letters, digits, - _; max 64)" }, 400);
     }
+    const runMode = parseRunMode(body.runMode);
+    if (!runMode.ok) return c.json({ error: runMode.error }, runMode.status);
     if (body.project !== undefined) {
       try {
         if (typeof body.project !== "string") throw new Error("project must be a project id");
@@ -2763,6 +2774,57 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         imageUrls.push(`/v1/assets/${assets.putAsset(paths, Buffer.from(img.data, "base64"), img.mimeType, null, null).id}`);
       } catch (e) {
         log.warn(`[agent] attached image not stored: ${(e as Error).message}`);
+      }
+    }
+    if (runMode.mode === "quick") {
+      // one answer, one model call, no tools and no history (issue #621, quick.ts):
+      // it never touches a UserAgent, so nothing an Agent run cached can ride along
+      const sessionId = body.sessionId ?? `${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 8)}`;
+      const runKey = `${u.username}:${sessionId}`;
+      if (activeRuns.has(runKey)) {
+        return c.json({ error: "this chat is already working: send your message as a correction, or wait for it to finish" }, 409);
+      }
+      const project = fs.existsSync(sessionFile(paths, sessionId)) ? sessionProject(paths, sessionId) : (body.project ?? null);
+      const abort = new AbortController();
+      const quick: QuickRun = { inflight: body.message, stop: () => abort.abort() };
+      activeRuns.set(runKey, quick);
+      bus.emit(u.username, "agent_session", { sessionId });
+      bus.emit(u.username, "agent_run", { sessionId, state: "start" });
+      let failed = false;
+      try {
+        const svc = getModels(u);
+        let model: string;
+        try {
+          model = await quickModel(svc, u.username, paths, config, project, typeof body.model === "string" ? body.model.slice(0, 200) : undefined);
+        } catch (e) {
+          failed = true;
+          if (e instanceof ModelNotConfiguredError || /no models configured/i.test((e as Error).message)) return c.json({ error: (e as Error).message }, 503);
+          throw e;
+        }
+        const result = await runQuick({
+          generate: (req, onDelta) => svc.generate(req, onDelta),
+          paths,
+          sessionId,
+          project,
+          message: body.message,
+          model,
+          ...(isReasoningLevel(body.reasoning) ? { reasoning: body.reasoning } : {}),
+          ...(typeof body.lang === "string" && /^[a-z]{2}$/.test(body.lang) ? { lang: body.lang } : {}),
+          images,
+          ...(imageUrls.length ? { imageUrls } : {}),
+          signal: abort.signal,
+          onDelta: (d) => bus.emit(u.username, "agent_delta", { sessionId, delta: d }),
+        });
+        failed = !!result.error;
+        return c.json({ sessionId, ...result });
+      } catch (e) {
+        failed = true;
+        return c.json({ error: (e as Error).message }, 500);
+      } finally {
+        activeRuns.delete(runKey);
+        // the session file has a new run: a cached agent of this chat reloads its history
+        for (const key of agentInstances.keys()) if (key.startsWith(`${runKey}:`)) agentInstances.delete(key);
+        bus.emit(u.username, "agent_run", { sessionId, state: "end", ...(failed ? { failed: true } : {}) });
       }
     }
     let agent: UserAgent;
@@ -2850,6 +2912,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (!body.message?.trim()) return c.json({ error: "message required" }, 400);
     const agent = activeRuns.get(`${u.username}:${body.sessionId}`);
     if (!agent) return c.json({ error: "no active run for this session" }, 409);
+    if (!(agent instanceof UserAgent)) return c.json({ error: "a quick answer takes no corrections: wait for it or press Stop" }, 409);
     agent.steer(body.message.slice(0, 8000));
     bus.emit(u.username, "agent_event", { sessionId: body.sessionId, ev: { type: "steer", text: body.message } });
     return c.json({ ok: true });

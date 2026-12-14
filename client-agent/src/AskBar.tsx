@@ -1,6 +1,7 @@
-import { ArrowElbowDownLeft, Check, Question } from "@phosphor-icons/react"
+import { ArrowElbowDownLeft, Check, HandPalm, Question } from "@phosphor-icons/react"
 import { useState, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { showStepApproval } from "./StepApproval"
 import { useAgent } from "./store"
 import type { AskOption, AskQuestion } from "./streaming"
 
@@ -67,7 +68,24 @@ function OptionButton({ option, picked, rich, onClick }: { option: AskOption; pi
  *  picks and send them as one line per question. */
 export function AskBar(): ReactNode {
   const ask = useAgent((s) => s.ask)
-  return ask ? <AskCard key={ask.id} /> : null
+  const inStep = useAgent((s) => s.askInStep)
+  if (!ask) return null
+  // an approval drawn in its step (StepApproval): here only a line that points to it
+  if (ask.id === inStep) return <StepPointer id={ask.id} />
+  return <AskCard key={ask.id} />
+}
+
+/** The reply's step waits for an approval; the step itself may be scrolled out of view. */
+function StepPointer({ id }: { id: string }): ReactNode {
+  return (
+    <div data-testid="ask-step-pointer" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm">
+      <HandPalm aria-hidden size={16} weight="fill" className="shrink-0 text-amber-600 dark:text-amber-400" />
+      <span className="min-w-0 flex-1">Molfar is waiting for your approval in the step above.</span>
+      <button type="button" onClick={() => showStepApproval(id)} className="border-border hover:bg-accent shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium">
+        Show
+      </button>
+    </div>
+  )
 }
 
 function AskCard(): ReactNode {

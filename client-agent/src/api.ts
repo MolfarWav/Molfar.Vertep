@@ -65,6 +65,12 @@ export interface EngineRun {
   title?: string
   summary?: string
   checkpoints?: RunCheckpoint[]
+  /** the person pressed Stop during this run */
+  stopped?: boolean
+  /** "quick": a quick answer with no tools (#621) */
+  runMode?: "quick"
+  /** a quick answer that said the request needs Agent mode */
+  needsAgent?: boolean
 }
 
 /** What one run used across its model calls; cost in USD, null when the
@@ -115,6 +121,10 @@ export interface AgentResponse {
   stopped?: boolean
   error?: string
   checkpoints?: RunCheckpoint[]
+  /** "quick": one answer with no tools (#621); left out for an Agent run */
+  runMode?: "quick"
+  /** a quick answer that says the request needs Agent mode; finalText says why */
+  needsAgent?: boolean
 }
 
 /** An app a run changed, with the automatic checkpoint taken before the change. */
@@ -192,6 +202,10 @@ export const sessionsApi = {
   list: () => api<{ sessions: EngineSession[] }>("GET", "/v1/agent/sessions").then((r) => r.sessions ?? []),
   get: (id: string) => api<{ runs: EngineRun[]; inflight?: string }>("GET", `/v1/agent/sessions/${encodeURIComponent(id)}`),
   remove: (id: string) => api("DELETE", `/v1/agent/sessions/${encodeURIComponent(id)}`),
+  /** the page is closing: a delete that outlives it (keepalive), nothing to wait for */
+  removeOnLeave: (id: string): void => {
+    void fetch(`/v1/agent/sessions/${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true }).catch(() => undefined)
+  },
   rename: (id: string, title: string) =>
     api<{ ok: boolean }>("POST", `/v1/agent/sessions/${encodeURIComponent(id)}/rename`, { title }),
   archive: (id: string, archived: boolean) =>
@@ -211,6 +225,10 @@ export interface SendInput {
   message: string
   sessionId?: string
   mode?: "normal" | "plan" | "accept"
+  /** quick: one answer from the guide with no tools; left out: an Agent run */
+  runMode?: "quick" | "agent"
+  /** the page's language, for the guide sections of a quick answer */
+  lang?: string
   model?: string
   reasoning?: string
   images?: Array<{ data: string; mimeType: string }>

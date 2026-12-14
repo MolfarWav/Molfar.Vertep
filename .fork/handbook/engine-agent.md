@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark, step asks (A4) and the Inbox (A6) at branch claude/molfar-redesign-a; json_batch and json_batch_set at branch claude/molfar-batch (#622)
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -8,15 +8,20 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - A small-window model gets one compact prompt and a short list of core tools.
 
 ## Owners
-- `src/agent/agent.ts` `create`: builds tools, picks the model, builds the system prompt and wires the hooks.
+- `src/agent/agent.ts` `create`: builds tools, picks the model (`pickAgentModel`), builds the system prompt and wires the hooks.
+- `src/agent/run-mode.ts` `parseRunMode`, `resolveRunPolicy`: the request's `runMode` (quick, assistant, agent) and what each may use (#621).
+- `src/agent/quick.ts` `runQuick`, `guideExcerpts`: a quick answer, one model call with guide sections picked in code, no `UserAgent` A reply that starts with `NEEDS_AGENT:` is saved with `needsAgent: true`; the agent page's run bar (`client-agent/src/RunBar.tsx`) sends `runMode: "quick"` and the reply offers "Ask again as Agent" (`RunInfo.tsx`).
 - `src/agent/agent.ts` `runNow`: one run, from prompt to persisted record, including retries.
 - `src/agent/agent.ts` `systemPromptFor`: the rules and workspace sections of the full prompt.
 - `src/agent/agent.ts` `instructionDocsStamp`: decides whether a cached agent is still valid.
-- `src/agent/agent.ts` `persistRun`: appends the run record, which `loadSessionDialogue` reads back.
+- `src/agent/agent.ts` `persistRun`: appends the run record, which `loadSessionDialogue` reads back. A run the person stopped is saved with `stopped: true` (quick runs too); the agent page shows "Stopped" under that reply (`RunInfo.tsx`).
+- Live spend (redesign A5): the run's `subscribe` loop in `agent.ts` adds up each assistant `message_end` usage and sends a `spend` stream event (`cost`, `tokens`, `calls`, and `estimate` once `run_budget` returned a priced estimate the user did not stop). The page keeps it in the store's `liveSpend` and draws `BudgetBar.tsx` over the composer; the saved run record's `spend` (`spendOf`) stays the number of record.
 - `src/agent/agent.ts` `suggestMemoryAfter`: the post-run memory pass.
 - `src/server/app.ts` `getAgent`: the agent cache; `evictAgents` drops one user's agents.
 - `src/agent/tools.ts` `buildUserTools`: file, git, app, bash and ask_user tools.
 - `src/agent/run-tools.ts` `planGate`: the plan-first gate on writes.
+- `src/agent/batch.ts` `createBatchReader`: the `json_batch` query over many JSON files, its limits (`BATCH_LIMITS`) and result pages.
+- `src/agent/batch-write.ts` `createBatchWriter`: the `json_batch_set` change of several files: all checked first, one approval, one commit.
 - `src/paths.ts` `agentWriteDenied`: paths the agent never writes.
 - `src/agent/protect.ts` `protectedRefusal`: paths the agent writes only after a yes.
 - `src/agent/memory.ts` `proposeEntry`: asks the user, then saves or queues the entry.
@@ -33,7 +38,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/plugins/runtime.ts` `collectSiblingTools`: plugin `appTools`, which does not feed this loop.
 
 ## A turn, step by step
-1. `POST /v1/agent` in `src/server/app.ts` calls `getAgent`, which reuses or creates the agent. A send to a chat that is already running gets a 409.
+1. `POST /v1/agent` in `src/server/app.ts` reads `runMode` first: an unknown value is a 400, `assistant` a 501 (no task registry yet, #624), `quick` goes to `runQuick` and never reaches a `UserAgent`; absent or `agent` continues here. It calls `getAgent`, which reuses or creates the agent. A send to a chat that is already running gets a 409.
 2. `create` builds the tools and removes `WRITE_TOOLS` in plan mode. It removes `bash` when no sandbox is on.
 3. `create` picks the model: the request, the project, the user default, the instance default, then the first shown. A named model that is missing is an error.
 4. `create` builds the system prompt once, with `systemPromptFor` or `compactPromptFor`, then the memory and project sections.
@@ -47,9 +52,10 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 12. `POST /v1/agent` auto-compacts when the run's final usage reaches 80 percent of the window (a literal 0.8).
 
 ## Tools
-- `buildUserTools` (`src/agent/tools.ts`): `ask_user`, `read_file`, `edit_file`, `grep`, `write_file`, `json_get`, `json_set`, `git`, `app_*`, `bash`.
+- `buildUserTools` (`src/agent/tools.ts`): `ask_user`, `read_file`, `edit_file`, `grep`, `write_file`, `json_get`, `json_set`, `json_batch`, `json_batch_set` (the last two in the `batch` group of small windows, hidden until enabled), `git`, `app_*`, `bash`.
 - `buildRunTools` (`src/agent/run-tools.ts`): `plugin_log`, `app_request`, `agent_dry_run`, `model_try`, `image_generate`, `web_fetch`, `run_budget`.
 - Also: memory tools, `checkpoint`, `bug_solution`, `chats`, `tools_enable`, and MCP tools named `mcp_<server>_<tool>` from `buildMcpTools` in `agent.ts`.
+- Asks name their step (`src/agent/ask-step.ts`, redesign A4): `UserAgent.create` wraps `opts.ask` with `stepAsk` and the tools with `scopeTools` (an `AsyncLocalStorage` scope per tool call; `beforeToolCall`'s loop-guard check runs in `inStep` too). Each `AskRequest` then carries `kind` (`question` from `ask_user` or outside a tool call, otherwise `approval`) and `toolCallId`; the `ask_user` event in `app.ts` passes both on. The agent page draws an approval inside that step (`client-agent/src/StepApproval.tsx`); questions and approvals with no step on screen stay in `AskBar`. The page sends typed words as the answer: most approvals read anything but their yes label as a no with the words passed on (accept-mode `bash` now too), but `memory_propose` saves the typed text as the entry and `run_budget` goes on (`OWN_WORDS` in `StepApproval.tsx` words the field to match).
 - An app does not add tools to this agent. `appTools` feeds only the generations of app plugins that ask for tools. The agent reaches an app through `app_request`.
 - Refused: writes in plan mode; `AGENT_WRITE_DENYLIST` paths (`auth.json`, `mcp.json`, `settings.json`, `.git`, `memory/`, `skills/`, `agent/`, `uploads/`, project files); protected paths (`persona.md`, `model-params.json`, and by default `apps/*/src/**` and `apps/*/index.html`) without a yes per request; a write into a folder that is not an app; app-code writes or a fourth file before `run_budget` has an accepted plan.
 
@@ -76,13 +82,18 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - A new tool: `buildUserTools` or `buildRunTools`; `WRITE_TOOLS` if it writes; `GROUP_OF`, `CORE_TOOLS` and the description maps in `small-window.ts`; `AUTO_CHECKPOINT_TOOLS` if it changes an app.
 - A new write path that skips the tools: call `agentWriteDenied` and `protectedRefusal`.
 - The auto-compact threshold: the literal 0.8 in `app.ts`, and the setting's range check in the same file.
-- The session record: `persistRun`, `loadSessionDialogue` and `sessionListCache`.
-- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`.
+- The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`).
+- The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would.
+- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 ## Traps
 - `appTools` does not reach this loop.
+- The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
 - A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
 - A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
+- `json_batch_set` names its files in `writes[].path`, not in `path`: a new gate that reads `args.path` must read `batchPaths(args)` too (memory scope, `planGate`, checkpoints do).
+- A batch write is not a transaction: each file is re-read just before its write, and a failure halfway reports applied, failed and skipped files. It never replays a written file, and the same call twice writes nothing.
+- A result handle of `json_batch` lives 10 minutes in the run's tools and is refused when a source file changed.
 - The step question (`STEP_CHECKPOINT`, 150) is a cost question: not asked with cost checks off or with nobody to ask. It is asked in Accept mode too. Any answer but "Go on", no answer included, ends the run with a report.
 - `planGate` is off when cost checks are off. In `auto` mode that happens for a model on a local endpoint, so such a model can write many files without a plan.
 - `transformContext` must not throw. When it does, the window can overflow with no retry.
@@ -98,6 +109,8 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `test/small-window.test.ts`, `test/run-tools.test.ts` (`planGate`), `test/cost-checks.test.ts` (`newAppRefusal`).
 - `test/memory-suggest.test.ts`, `test/mailbox.test.ts`, `test/agent-memory.test.ts`, `test/protect.test.ts`, `test/checkpoints.test.ts`.
 - `test/agent-loop-guard.test.ts` (repeats, the step question, a looping run end to end).
+- `test/agent-ask-step.test.ts` (A4: an approval names its tool call, ask_user is a question, a shell no passes the typed words).
+- `test/run-mode.test.ts` (#621: refused modes, the policy, guide sections, a quick request after an Agent run carries none of its tool results, Agent gets its tools back).; json_batch and json_batch_set at branch claude/molfar-batch (#622)
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 
 ## Not verified

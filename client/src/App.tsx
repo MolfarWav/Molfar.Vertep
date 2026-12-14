@@ -372,6 +372,13 @@ function Shell(props: { theme: ThemeControl }) {
         if (typeof id === "string" && shellNow.current.launch?.apps.some((a) => a.id === id)) shellNow.current.openApp(id)
         return
       }
+      // "set it in Settings" on the agent page: one of the tabs it may open, unfolded at one model
+      if (d?.__molfarAgent === "open-settings") {
+        const tab = (d as { tab?: unknown }).tab
+        const model = (d as { model?: unknown }).model
+        if (tab === "api" || tab === "agent" || tab === "memory") shellNow.current.openSettings(tab, typeof model === "string" && model.length < 300 ? model : undefined)
+        return
+      }
       if (d?.__molfarAgent !== "ready") return
       // a (re)loaded agent page: whatever it asked before is gone, it announces a waiting one again
       setAgentAsk(null)

@@ -22,6 +22,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Engine self-update, app install and update, the launcher, CI, the release procedure | `engine-update-release.md` |
 | Letters from characters, Roleplay's inbox, the engine mailbox (two different things) | `roleplay-letters-mailbox.md` |
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
+| Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
 | Lorebook scan and budget, regex scripts, macros | `roleplay-lorebooks-regex-macros.md` |

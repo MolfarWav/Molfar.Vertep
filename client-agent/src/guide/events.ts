@@ -1,6 +1,6 @@
 // Window events between the guide and the parts of the page it points into.
 
-/** detail: { name: "memory" | "skills" | "inspector"; open: boolean }. A dialog opens or closes. */
+/** detail: { name: "memory" | "skills" | "inspector" | "inbox"; open: boolean }. A dialog opens or closes. */
 export const GUIDE_PANEL_EVENT = "agent-guide-panel"
 /** The help list opens (the Help buttons). */
 export const GUIDE_HELP_EVENT = "agent-guide-help"
@@ -9,7 +9,7 @@ export const openHelp = (): void => {
   window.dispatchEvent(new CustomEvent(GUIDE_HELP_EVENT))
 }
 
-export const panel = (name: "memory" | "skills" | "inspector", open: boolean): void => {
+export const panel = (name: "memory" | "skills" | "inspector" | "inbox", open: boolean): void => {
   window.dispatchEvent(new CustomEvent(GUIDE_PANEL_EVENT, { detail: { name, open } }))
 }
 

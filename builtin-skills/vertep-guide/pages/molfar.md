@@ -6,9 +6,15 @@ Molfar is the AI agent built into Molfar Vertep. Everything here is plain files,
 
 Open the "Molfar" row on the start page. He gets his own tab, the agent page. Write in the box and press Enter to send (on a phone, Enter makes a new line and the arrow button sends). Type `/` for commands and templates, or `@` to name a file, character, lorebook or preset so he looks at exactly that one.
 
+Stop ends a run at once; that reply then says "Stopped", so a cut-short answer never looks finished. Notes and errors appear at the top right: a note goes away by itself, an error stays until you close it, and "Show all" opens a long one in full.
+
 With an app open, "Split" puts Molfar on the left and the app live on the right, so you watch it change while you ask. On a phone he is just another tab.
 
 ## What he can do
+
+Molfar can work through many files at once, such as every character card or all entries of a lorebook. Ask things like “How many cards have no tags?”, “Which entries are turned off?” or “What differs between these two books?”. He works the answer out on your computer and sends the model only the count and a short sample, which keeps such questions cheap. If a file could not be read, he says so, because the count then leaves it out.
+
+He can also change the same field in several files in one step. Every file is checked first: if one check fails, nothing is written. If a file changes while he works, he reports which files were changed and which were left alone.
 
 - Change an app: its screens, behavior, colors, layout.
 - Create a new app from a starter, then build it out with you.
@@ -18,45 +24,57 @@ With an app open, "Split" puts Molfar on the left and the app live on the right,
 - Keep notes, and propose memory entries and skills.
 - If you are the administrator, help with accounts and server settings. Each such change waits for your approval.
 
-He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it.
+He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it. While he works, the line above his reply names the step he is on in plain words ("Reading a file", "Changing settings"), counts the steps when he is done and names a step that failed. Under it, the list of steps stays open: reads and searches fold into one "Looked around" line, his reasoning folds into one "Reasoning" line, and each change is its own step with its diff. "Steps / Master view" at the top of the list switches to the raw log (each tool's own name, its arguments and how long it took) with a link to the prompt in the Inspector. Your last pick holds for every chat.
 
 ## What he asks first
 
 - **Big or unclear requests.** For a new app or a large feature he asks a few questions with options first.
 - **Protected files.** By default an app's source files and its main page are protected, and so are his own standing instructions and the model parameters file. A card asks "Allow" or "Don't allow", and the answer covers that one request only. You edit the list in Settings, Molfar.
-- **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Change this in Settings, Molfar, Cost checks.
+- **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Once you say go on to a big task, a thin bar over the message box sets what the run has spent against that estimate ("80% of the estimate · $0.40 of $0.50"), with Review (every step in full) and Stop. It only measures: nothing stops by itself when the estimate runs out. Change this in Settings, Molfar, Cost checks.
 - **Shell commands.** Depending on the mode, below.
+
+A yes or no about a step he is about to take (a protected file, a shell command, a memory entry, a cost) shows inside that step in his reply, marked "Waiting for you", with the command or the diff, the choices, and "Skip and explain" to say no with a reason he reads. The step list opens by itself, and a line above the message box says he waits, with "Show" to scroll back to the step. A question he asks you (with options or in your own words) stays above the message box.
 - **A very long task.** After every 150 tool calls he asks whether to go on; "Stop" makes him report what is done and what is left. With cost checks off he does not ask.
 
 He also stops by himself when he goes in circles: the same call with the same answer is refused from the fifth time, and after many refusals the run ends with a line saying so. What he changed stays.
 
+## How a message runs
+
+The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
+
+- **Quick answer** (1 model call) answers from the guide and what the model knows. No tools, no files, no earlier messages, so it is cheap and fast. If the question needs your workspace, the reply says so and offers "Ask again as Agent". A quick reply is marked "Quick answer".
+- **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
+- **Assistant** (answers plus small safe steps) is coming; it shows "soon".
+
+The last pick stays for every chat until you change it.
+
 ## Mode
 
-The mode picker in the header decides what he may do without asking:
+The permissions picker in that row (the shield) decides what he may do without asking. Each chat keeps its own choice; a new chat starts with your last one.
 
-- **Full** plans big changes first, then edits and runs commands.
-- **Accept** skips the plan step and asks before each shell command.
-- **Plan** only reads and plans, and changes nothing. After a plan, "Apply proposal" leaves the mode and carries it out.
+- **Works on its own** plans big changes first, then edits and runs commands.
+- **Asks before commands** skips the plan step and shows each shell command for your yes.
+- **Only plans** only reads and plans, and changes nothing. After a plan, "Apply proposal" switches to Works on its own and carries it out.
 
 ## How to undo
 
-Under a reply that changed an app you see "Changed <app> · N files · Undo". Undo asks first, then puts the app's code back as it was before that run. Your chats and uploads stay. An app's project page also has Checkpoints: saved points of the app's code, which Molfar takes before he changes the app. You can add your own with "Save checkpoint", and Restore asks first. Every restore is itself saved, so it can be undone.
+Under a reply that changed something you see one line, such as "Changed 3 files · memory +1 · 2 questions", with "What changed" (the list of files, memory entries and skills) and Undo. Undo asks first, then puts each app's code back as it was before that run and forgets the memory entries the run saved. Your chats and uploads stay. A skill the run saved, or an entry that replaced an older one, is not undone there; change those in Memory and skills. An app's project settings also have Checkpoints: saved points of the app's code, which Molfar takes before he changes the app. You can add your own with "Save checkpoint", and Restore asks first. Every restore is itself saved, so it can be undone.
 
 ## Memory and skills
 
-The brain button opens "Memory and skills". Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
+"Memory and skills" is in the ⋯ menu at the top of the chat. It opens as cards: About you and everything, one card per project that has memory, Skills, My commands (your own prompts from the commands folder), Templates and the prompt inspector; a card opens its editor, and Back returns to the cards. The search box above the cards searches all memory. Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
 
-### The mailbox
+### The Inbox
 
-A card that proposes a memory entry or a skill has three answers: "Save", "Later" and "Skip". "Later" leaves the proposal in the "Mailbox" tab of "Memory and skills", and so does a card nobody answered, and a suggestion Molfar makes after a long task. A number on the brain button tells you how many wait; when something waits, the button opens on the Mailbox.
+The bell at the top of the page holds what waits for you, with a number when something does. A card that proposes a memory entry or a skill has three answers: "Save", "Later" and "Skip". "Later" leaves the proposal in the Inbox, and so does a card nobody answered, and a suggestion Molfar makes after a long task.
 
 - A memory entry can be edited before you save it. A skill is shown whole, or as a diff when it changes a skill you already have, and is saved as it is shown. To change it, skip it and tell Molfar what to fix.
 - "Skip" is remembered, so Molfar does not bring the same proposal back. "Skip all" clears the list.
-- A chat that finished while you were in another chat waits in the Mailbox too, with "Open" and "Dismiss". The chat list marks it the same way.
+- A chat that finished while you were in another chat waits in the Inbox too, with "Open" and "Dismiss". The chat list marks it the same way.
 
 ## Good to know
 
 - Small or free models: "Small-model mode" in Settings, Molfar sends a shorter prompt.
-- The eye button, the prompt inspector, shows what the model was really sent. Its total with "≈" is the engine's own estimate, counted on the high side; "in / out" is what the provider counted. The Roleplay prompt peek counts with another method, so it shows a lower number for the same prompt.
+- The prompt inspector (⋯ menu at the top) shows what the model was really sent. Its total with "≈" is the engine's own estimate, counted on the high side; "in / out" is what the provider counted. The Roleplay prompt peek counts with another method, so it shows a lower number for the same prompt.
 - Long chats can be folded into a summary with "Compact conversation" or `/compact`.
 - Words used here are explained in [[glossary]].

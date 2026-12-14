@@ -78,8 +78,38 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Model and reasoning", uk: "Модель і міркування" },
     body: {
-      en: "The model picker (on a phone, the chip above the box) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models.",
-      uk: "Вибір моделі (на телефоні — чип над полем) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі».",
+      en: "The model picker in the row above the message box (on a phone, the second chip there) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models; the last row of the picker opens it.",
+      uk: "Вибір моделі в рядку над полем повідомлення (на телефоні — другий чип там) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі»; останній рядок вибору відкриває їх.",
+    },
+  },
+  {
+    id: "help.chat.ledger-view",
+    target: "agent.ledger-view",
+    open: { view: "agent", panel: "chat" },
+    help: "chat",
+    keywords: {
+      en: "steps master view log tools arguments raw what did he do reads looked around",
+      uk: "кроки майстер вигляд журнал інструменти аргументи що зробив читання",
+    },
+    title: { en: "Steps or Master view", uk: "Кроки чи Master view" },
+    body: {
+      en: "Each reply lists the steps Molfar took. Steps shows them in plain words: reads fold into one Looked around line, and every change is its own step. Master view shows the raw log: each tool's name, its arguments and how long it took, with a link to the prompt in the Inspector. The switch sits at the top of the list, and your last pick holds for every chat.",
+      uk: "Кожна відповідь показує кроки, які зробив Мольфар. «Steps» показує їх простими словами: читання згортаються в один рядок «Looked around», а кожна зміна — окремий крок. «Master view» показує сирий журнал: назву кожного інструмента, його аргументи і скільки він тривав, з посиланням на промпт в Inspector. Перемикач стоїть угорі списку, і останній вибір діє для всіх чатів.",
+    },
+  },
+  {
+    id: "help.chat.run-mode",
+    target: "agent.run-mode",
+    open: { view: "agent", panel: "chat" },
+    help: "chat",
+    keywords: {
+      en: "quick answer agent assistant run mode cheap fast calls tools how much",
+      uk: "швидка відповідь агент асистент режим запуску дешево швидко виклики інструменти скільки",
+    },
+    title: { en: "Quick answer or Agent", uk: "Швидка відповідь чи Агент" },
+    body: {
+      en: "The first chip above the message box sets how much Molfar does with your next message. Quick answer is one model call from the guide, with no tools or earlier messages; if the question needs your workspace, the reply offers Ask again as Agent. Agent works in your workspace with its tools. Assistant is coming soon. Your last pick stays.",
+      uk: "Перший чип над полем повідомлення задає, скільки Мольфар робить із вашим наступним повідомленням. «Quick answer» — один виклик моделі за гайдом, без інструментів і попередніх повідомлень; якщо питання потребує вашого робочого простору, відповідь пропонує «Ask again as Agent». «Agent» працює у вашому робочому просторі з інструментами. «Assistant» з’явиться згодом. Останній вибір зберігається.",
     },
   },
   {
@@ -103,13 +133,13 @@ export const AGENT_TIPS: Tip[] = [
     open: { view: "agent", panel: "chat" },
     help: "safety",
     keywords: {
-      en: "mode full accept plan permission ask before shell commands read only safe",
+      en: "mode permissions works on its own asks before commands only plans full accept plan shell read only safe",
       uk: "режим full accept plan дозвіл питати перед командами оболонки лише читання безпечно",
     },
-    title: { en: "Mode: Full, Accept, Plan", uk: "Режим: Full, Accept, Plan" },
+    title: { en: "Permissions: on its own, asks first, only plans", uk: "Дозволи: сам, питає, лише план" },
     body: {
-      en: "Mode is what Molfar may do without asking. Full plans big changes first, then edits and runs commands. Accept skips the plan step and asks before each shell command. Plan only reads and plans, and changes nothing. The choice is kept in this browser.",
-      uk: "«Mode» — що Мольфар може робити, не питаючи. «Full» спершу планує великі зміни, потім редагує й виконує команди. «Accept» пропускає крок плану й питає перед кожною командою оболонки. «Plan» лише читає й планує та нічого не змінює. Вибір зберігається в цьому браузері.",
+      en: "The shield in the row above the message box is what Molfar may do without asking in this chat. Works on its own plans big changes first, then edits and runs commands. Asks before commands skips the plan step and shows each shell command for your yes. Only plans reads and plans, and changes nothing. Each chat keeps its own choice; a new chat starts with your last one.",
+      uk: "Щит у рядку над полем повідомлення — що Мольфар може робити в цьому чаті, не питаючи. «Works on its own» спершу планує великі зміни, потім редагує й виконує команди. «Asks before commands» пропускає крок плану й показує кожну команду оболонки, чекаючи вашого «так». «Only plans» лише читає й планує та нічого не змінює. Кожен чат має свій вибір; новий чат починає з останнього.",
     },
   },
   {
@@ -121,8 +151,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "When Molfar asks", uk: "Коли Мольфар питає" },
     body: {
-      en: "Molfar asks before it changes a protected file: a card with Allow or Don’t allow, valid for that request only (the next one asks again). That includes shell commands that write to such a file, in any mode. By default the protected files are an app’s src folder and index.html; persona.md and model-params.json are always protected. The list is in the shell’s Settings, Molfar, Protected files. In Accept mode every shell command also waits for a card with Run it or Skip. In Full mode a big change first shows a plan card (Go on, Smaller, Stop). Nothing runs until you answer.",
-      uk: "Мольфар питає перед зміною захищеного файлу: картка з «Allow» або «Don’t allow» діє лише для цього запиту (наступний питатиме знову). Це стосується й команд оболонки, що пишуть у такий файл, у будь-якому режимі. За замовчуванням захищені тека src застосунку та index.html; persona.md і model-params.json захищені завжди. Список — у «Налаштуваннях» оболонки, «Мольфар», «Захищені файли». У режимі «Accept» кожна команда оболонки теж чекає картку з «Run it» або «Skip». У режимі «Full» велика зміна спершу показує картку плану («Go on», «Smaller», «Stop»). Нічого не виконується, доки ви не відповісте.",
+      en: "Molfar asks before it changes a protected file: a card with Allow or Don’t allow, valid for that request only (the next one asks again). That includes shell commands that write to such a file, in any mode. By default the protected files are an app’s src folder and index.html; persona.md and model-params.json are always protected. The list is in the shell’s Settings, Molfar, Protected files. With Asks before commands every shell command also waits for a card with Run it or Skip. With Works on its own a big change first shows a plan card (Go on, Smaller, Stop). These cards show inside the waiting step of the reply, marked Waiting for you; Skip and explain says no with a reason. Nothing runs until you answer.",
+      uk: "Мольфар питає перед зміною захищеного файлу: картка з «Allow» або «Don’t allow» діє лише для цього запиту (наступний питатиме знову). Це стосується й команд оболонки, що пишуть у такий файл, у будь-якому режимі. За замовчуванням захищені тека src застосунку та index.html; persona.md і model-params.json захищені завжди. Список — у «Налаштуваннях» оболонки, «Мольфар», «Захищені файли». У режимі «Asks before commands» кожна команда оболонки теж чекає картку з «Run it» або «Skip». У режимі «Works on its own» велика зміна спершу показує картку плану («Go on», «Smaller», «Stop»). Ці картки з’являються прямо в кроці відповіді, що чекає, з позначкою «Waiting for you»; «Skip and explain» каже «ні» з поясненням. Нічого не виконується, доки ви не відповісте.",
     },
   },
   {
@@ -131,13 +161,13 @@ export const AGENT_TIPS: Tip[] = [
     open: { view: "agent", panel: "chat" },
     help: "safety",
     keywords: {
-      en: "undo changed files revert restore app code mistake bring back checkpoint run",
+      en: "undo changed files revert restore app code mistake bring back checkpoint run report what changed memory",
       uk: "скасувати змінено файли повернути відновити код застосунку помилка контрольна точка запуск",
     },
     title: { en: "Undo what Molfar changed", uk: "Скасувати зміни Мольфара" },
     body: {
-      en: "When a run changes an app, the line “Changed <app> · N files · Undo” sits under the reply. Undo asks first (it says if later runs changed the same app, which are undone too), then puts the app’s code back to how it was before that run. Data, chats and uploads stay, except the data files the run itself changed (a card, a lorebook): the line counts them, Undo names them and puts them back too, unless you edited them since. The state you leave is saved too, so the undo can be undone.",
-      uk: "Коли запуск змінює застосунок, під відповіддю є рядок «Changed <app> · N files · Undo». «Undo» спершу питає (і каже, якщо пізніші запуски змінювали той самий застосунок, їх теж буде скасовано), а тоді повертає код застосунку до стану перед цим запуском. Дані, чати й завантаження лишаються, окрім файлів даних, які змінив сам запуск (картка, лорбук): рядок їх рахує, «Undo» називає їх і повертає разом із кодом, якщо ви не правили їх потім. Стан, який ви залишаєте, теж зберігається, тож скасування можна скасувати.",
+      en: "When a run changes something, a line like “Changed 3 files · memory +1” sits under the reply, with What changed (the list) and Undo. Undo asks first (it says if later runs changed the same app, which are undone too), then puts the app’s code back to how it was before that run and forgets the memory entries the run saved. Data, chats and uploads stay, except the data files the run itself changed (a card, a lorebook): the line counts them, Undo names them and puts them back too, unless you edited them since. The state you leave is saved too, so the undo can be undone.",
+      uk: "Коли запуск щось змінює, під відповіддю є рядок на кшталт «Changed 3 files · memory +1» з «What changed» (список) і «Undo». «Undo» спершу питає (і каже, якщо пізніші запуски змінювали той самий застосунок, їх теж буде скасовано), а тоді повертає код застосунку до стану перед цим запуском і забуває записи пам’яті, які зберіг запуск. Дані, чати й завантаження лишаються, окрім файлів даних, які змінив сам запуск (картка, лорбук): рядок їх рахує, «Undo» називає їх і повертає разом із кодом, якщо ви не правили їх потім. Стан, який ви залишаєте, теж зберігається, тож скасування можна скасувати.",
     },
   },
   {
@@ -151,8 +181,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Checkpoints of an app", uk: "Контрольні точки застосунку" },
     body: {
-      en: "An app’s project page has Checkpoints: saved points of the app’s code, not its data. Molfar takes one before he changes the app, and you can add your own with Save checkpoint (a label is optional). Restore asks first.",
-      uk: "На сторінці проєкту застосунку є «Checkpoints»: збережені точки коду застосунку, а не його даних. Мольфар робить одну перед зміною застосунку, а ви можете додати свою через «Save checkpoint» (мітка не обов’язкова). «Restore» спершу питає.",
+      en: "An app’s project settings have Checkpoints: saved points of the app’s code, not its data. Molfar takes one before he changes the app, and you can add your own with Save checkpoint (a label is optional). Restore asks first.",
+      uk: "У налаштуваннях проєкту застосунку є «Checkpoints»: збережені точки коду застосунку, а не його даних. Мольфар робить одну перед зміною застосунку, а ви можете додати свою через «Save checkpoint» (мітка не обов’язкова). «Restore» спершу питає.",
     },
   },
 
@@ -168,8 +198,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "The context meter and cost", uk: "Лічильник контексту й вартість" },
     body: {
-      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply.",
-      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді.",
+      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply; a tap on either (or on a run’s figures under a reply) explains them, and when a price is missing it has a button to set it in Settings. On a phone both are at the top of the ⋯ menu.",
+      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді; дотик до будь-якого з них (або до цифр запуску під відповіддю) пояснює їх, а коли ціни немає — там є кнопка, щоб задати її в Settings. На телефоні обидва — угорі меню ⋯.",
     },
   },
   {
@@ -198,8 +228,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Prompt inspector", uk: "Інспектор промптів" },
     body: {
-      en: "The eye button shows what the model was really sent: the system prompt, the tools, the messages, and the output, each with its tokens. Use it when a small model struggles or a chat costs more than you expect. You can limit it to this chat.",
-      uk: "Кнопка з оком показує, що насправді надіслано моделі: системний промпт, інструменти, повідомлення й вивід, кожне з токенами. Користуйтеся нею, коли мала модель не справляється або чат коштує більше, ніж очікуєте. Можна обмежити її цим чатом.",
+      en: "Prompt inspector, in the ⋯ menu at the top, shows what the model was really sent: the system prompt, the tools, the messages, and the output, each with its tokens. Use it when a small model struggles or a chat costs more than you expect. You can limit it to this chat.",
+      uk: "«Prompt inspector» у меню ⋯ угорі показує, що насправді надіслано моделі: системний промпт, інструменти, повідомлення й вивід, кожне з токенами. Користуйтеся нею, коли мала модель не справляється або чат коштує більше, ніж очікуєте. Можна обмежити її цим чатом.",
     },
   },
 
@@ -215,8 +245,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Memory", uk: "Пам’ять" },
     body: {
-      en: "The brain button opens Memory and skills. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
-      uk: "Кнопка з мозком відкриває «Memory and skills». «Memory» містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
+      en: "Memory and skills is in the ⋯ menu at the top: a card for your memory, one per project with memory, Skills, My commands, Templates and the prompt inspector. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
+      uk: "«Memory and skills» — у меню ⋯ угорі: картка вашої пам’яті, по одній на проєкт із пам’яттю, «Skills», «My commands», «Templates» та інспектор промптів. Пам’ять містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
     },
   },
   {
@@ -230,23 +260,23 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Skills", uk: "Навички" },
     body: {
-      en: "The Skills tab lists what Molfar can load for a job. New skill writes one, and a skill’s page has Improve with Molfar. A chip under a reply names a skill that run loaded and its tokens; click it to open the skill. Each skill is also a /command.",
-      uk: "Вкладка «Skills» перелічує, що Мольфар може завантажити для завдання. «New skill» створює навичку, а на її сторінці є «Improve with Molfar». Чип під відповіддю називає навичку, яку цей запуск завантажив, і її токени; клацніть, щоб відкрити. Кожна навичка також є /командою.",
+      en: "The Skills card lists what Molfar can load for a job. New skill writes one, and a skill’s page has Improve with Molfar. A chip under a reply names a skill that run loaded and its tokens; click it to open the skill. Each skill is also a /command.",
+      uk: "Картка «Skills» перелічує, що Мольфар може завантажити для завдання. «New skill» створює навичку, а на її сторінці є «Improve with Molfar». Чип під відповіддю називає навичку, яку цей запуск завантажив, і її токени; клацніть, щоб відкрити. Кожна навичка також є /командою.",
     },
   },
   {
     id: "help.memory.mailbox",
-    target: "agent.memory",
-    open: { view: "agent", panel: "memory" },
+    target: "agent.inbox",
+    open: { view: "agent", panel: "inbox" },
     help: "memory",
     keywords: {
-      en: "mailbox later skip waiting proposal suggestion badge number memory skill accept finished chat dismiss",
-      uk: "скринька пізніше пропустити очікує пропозиція число лічильник пам’ять навичка прийняти завершений чат",
+      en: "inbox bell mailbox later skip waiting proposal suggestion badge number memory skill accept finished chat dismiss",
+      uk: "вхідні дзвіночок скринька пізніше пропустити очікує пропозиція число лічильник пам’ять навичка прийняти завершений чат",
     },
-    title: { en: "The mailbox", uk: "Скринька" },
+    title: { en: "The Inbox", uk: "Вхідні (Inbox)" },
     body: {
-      en: "A card that proposes a memory entry or a skill has Save, Later and Skip. Later (and a card nobody answered) leaves it in the Mailbox tab of Memory and skills, and the number on the brain button says how many wait. A skill shows its whole text, or a diff when it changes an existing one; nothing is saved until you press its button. Skip is remembered, so Molfar does not bring it back. A chat that finished while you were in another one waits there too: Open or Dismiss.",
-      uk: "Картка, що пропонує запис пам’яті чи навичку, має «Save», «Later» і «Skip». «Later» (і картка, на яку ніхто не відповів) лишає пропозицію на вкладці «Mailbox» у «Memory and skills», а число на кнопці з мозком показує, скільки їх чекає. Навичка показана повністю, а якщо змінює наявну, то як різниця; нічого не зберігається, доки ви не натиснете її кнопку. «Skip» запам’ятовується, тож Мольфар не повертає пропозицію. Чат, що завершився, поки ви були в іншому, теж чекає там: «Open» або «Dismiss».",
+      en: "The bell at the top opens the Inbox: what waits for you. A card that proposes a memory entry or a skill has Save, Later and Skip; Later (and a card nobody answered) leaves it in the Inbox, and the number on the bell says how many wait. A skill shows its whole text, or a diff when it changes an existing one; nothing is saved until you press its button. Skip is remembered, so Molfar does not bring it back. A chat that finished while you were in another one waits there too: Open or Dismiss.",
+      uk: "Дзвіночок угорі відкриває «Inbox»: те, що чекає на вас. Картка, що пропонує запис пам’яті чи навичку, має «Save», «Later» і «Skip»; «Later» (і картка, на яку ніхто не відповів) лишає пропозицію в «Inbox», а число на дзвіночку показує, скільки їх чекає. Навичка показана повністю, а якщо змінює наявну, то як різниця; нічого не зберігається, доки ви не натиснете її кнопку. «Skip» запам’ятовується, тож Мольфар не повертає пропозицію. Чат, що завершився, поки ви були в іншому, теж чекає там: «Open» або «Dismiss».",
     },
   },
 
@@ -283,17 +313,17 @@ export const AGENT_TIPS: Tip[] = [
   },
   {
     id: "help.projects.page",
-    target: "agent.project-pane-toggle",
-    open: { view: "agent", panel: "project-chat" },
+    target: "agent.project-settings",
+    open: { view: "agent", panel: "sidebar" },
     help: "projects",
     keywords: {
-      en: "project pane page tabs overview instructions files memory skills checkpoints phone chat project switch resize",
-      uk: "панель проєкту сторінка вкладки огляд інструкції файли пам’ять навички контрольні точки телефон чат проєкт перемикач розмір",
+      en: "project settings gear popup cards instructions files memory skills checkpoints default model chats recent click",
+      uk: "налаштування проєкту шестерня попап картки інструкції файли пам’ять навички контрольні точки модель чати останні клік",
     },
-    title: { en: "Project pane and page", uk: "Панель і сторінка проєкту" },
+    title: { en: "Project settings and recent chats", uk: "Налаштування проєкту й останні чати" },
     body: {
-      en: "In a project chat, the header button Show the project pane opens it beside the chat (drag its edge to resize); its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone a Chat | Project switch does the same.",
-      uk: "У чаті проєкту кнопка в шапці «Show the project pane» відкриває панель поруч із чатом (перетягніть край, щоб змінити розмір); кнопка зі стрілками відкриває повну сторінку з вкладками «Overview», «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків) і «Files». На телефоні те саме робить перемикач «Chat | Project».",
+      en: "In the sidebar, a click on a project shows its recent chats, and the gear beside it opens its settings: cards for Instructions, Memory, Skills, Checkpoints (apps only), Files, Default model and Chats, each opening its own window. The project name above the chat title opens the same settings.",
+      uk: "У бічній панелі клік на проєкт показує його останні чати, а шестерня поруч відкриває налаштування: картки «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків), «Files», «Default model» і «Chats», кожна відкриває своє вікно. Назва проєкту над назвою чату відкриває ті самі налаштування.",
     },
   },
   {
@@ -307,8 +337,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Your chats", uk: "Ваші чати" },
     body: {
-      en: "The sidebar lists your chats; New chat starts one and the box searches them. A chat’s menu has Rename, Move to project, Archive and Delete, and you can drag a chat onto a project. Archived chats are under Archived. The sidebar folds to a rail; on a phone it is a drawer.",
-      uk: "Бічна панель перелічує ваші чати; «New chat» починає новий, а поле шукає серед них. У меню чату є «Rename», «Move to project», «Archive» і «Delete», а чат можна перетягнути на проєкт. Архівовані чати — у «Archived». Панель згортається в смужку; на телефоні це висувна панель.",
+      en: "The sidebar lists your chats; New chat starts one in the project you are in (New chat without a project is under it) and the box searches them. A chat’s menu has Rename, Move to project, Archive and Delete (it asks first, and Undo brings the chat back for 10 seconds), and you can drag a chat onto a project. A click on the chat’s title at the top renames it. Archived chats are under Archived. The sidebar folds to a rail; on a phone it is a drawer.",
+      uk: "Бічна панель перелічує ваші чати; «New chat» починає новий у проєкті, де ви зараз («New chat without a project» — під ним), а поле шукає серед них. У меню чату є «Rename», «Move to project», «Archive» і «Delete» (воно питає, а «Undo» повертає чат протягом 10 секунд), а чат можна перетягнути на проєкт. Клік на назву чату вгорі перейменовує його. Архівовані чати — у «Archived». Панель згортається в смужку; на телефоні це висувна панель.",
     },
   },
 
@@ -337,8 +367,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Help and tours", uk: "Довідка й тури" },
     body: {
-      en: "This list is the Help button: in the header on a computer, in the sidebar on a phone. A short tour starts the first time you open this page and the project page. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
-      uk: "Цей список — кнопка «Help»: у шапці на комп’ютері, у бічній панелі на телефоні. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й сторінку проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
+      en: "This list is Help: in the ⋯ menu at the top, and in the sidebar. A short tour starts the first time you open this page and a project’s settings. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
+      uk: "Цей список — «Help»: у меню ⋯ угорі й у бічній панелі. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й налаштування проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
     },
   },
 
@@ -357,26 +387,17 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.mode",
     title: { en: "What Molfar may do", uk: "Що дозволено Мольфару" },
     body: {
-      en: "Full plans, edits and runs commands. Accept asks before each shell command. Plan only reads and plans. Change it any time.",
-      uk: "«Full» планує, редагує й виконує команди. «Accept» питає перед кожною командою оболонки. «Plan» лише читає й планує. Змінюйте будь-коли.",
+      en: "Works on its own plans, edits and runs commands. Asks before commands waits for your yes on each shell command. Only plans reads and plans. Each chat keeps its own choice.",
+      uk: "«Works on its own» планує, редагує й виконує команди. «Asks before commands» чекає вашого «так» на кожну команду оболонки. «Only plans» лише читає й планує. Кожен чат має свій вибір.",
     },
   },
   {
     id: "tour.chat.memory",
     target: "agent.memory",
-    title: { en: "Memory and skills", uk: "Пам’ять і навички" },
+    title: { en: "Memory, skills and help", uk: "Пам’ять, навички й довідка" },
     body: {
-      en: "What Molfar remembers between chats, and the skills he can load. He proposes entries in the chat and saves them only when you agree.",
-      uk: "Те, що Мольфар пам’ятає між чатами, і навички, які він може завантажити. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь.",
-    },
-  },
-  {
-    id: "tour.chat.help",
-    target: "agent.help",
-    title: { en: "Help", uk: "Довідка" },
-    body: {
-      en: "Short answers about this page, searchable. Show me takes you to the place.",
-      uk: "Короткі відповіді про цю сторінку, з пошуком. «Show me» веде до потрібного місця.",
+      en: "The ⋯ menu: Memory and skills (what Molfar remembers between chats; he saves an entry only when you agree), the prompt inspector, and Help with short searchable answers.",
+      uk: "Меню ⋯: «Memory and skills» (що Мольфар пам’ятає між чатами; запис він зберігає, лише коли ви погодитесь), інспектор промптів і «Help» з короткими відповідями й пошуком.",
     },
   },
   {
@@ -384,8 +405,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.project-tabs",
     title: { en: "A project’s sections", uk: "Розділи проєкту" },
     body: {
-      en: "Everything here reaches every chat started in this project. Switch sections with these tabs.",
-      uk: "Усе тут потрапляє в кожен чат, розпочатий у цьому проєкті. Розділи перемикаються цими вкладками.",
+      en: "Everything here reaches every chat started in this project. Each card shows what is there now and opens its section.",
+      uk: "Усе тут потрапляє в кожен чат, розпочатий у цьому проєкті. Кожна картка показує, що там зараз, і відкриває свій розділ.",
     },
   },
   {
@@ -393,8 +414,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.section.instructions",
     title: { en: "Instructions", uk: "Інструкції" },
     body: {
-      en: "A file Molfar reads at the start of every chat in this project. Press edit to change it.",
-      uk: "Файл, який Мольфар читає на початку кожного чату цього проєкту. Натисніть «edit», щоб змінити.",
+      en: "A file Molfar reads at the start of every chat in this project. Open the card and press edit to change it.",
+      uk: "Файл, який Мольфар читає на початку кожного чату цього проєкту. Відкрийте картку й натисніть «edit», щоб змінити.",
     },
   },
   {
@@ -411,13 +432,13 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.section.files",
     title: { en: "Files", uk: "Файли" },
     body: {
-      en: "Drop images or text files here, or click to upload. Chats in this project can use them.",
-      uk: "Киньте сюди зображення чи текстові файли або клацніть, щоб завантажити. Чати цього проєкту можуть їх використовувати.",
+      en: "Open the card to drop images or text files, or click to upload. Chats in this project can use them.",
+      uk: "Відкрийте картку, щоб кинути зображення чи текстові файли або клацнути й завантажити. Чати цього проєкту можуть їх використовувати.",
     },
   },
 ]
 
 export const AGENT_TOURS: Tour[] = [
-  { id: "agent.chat", place: "agent.chat", steps: ["tour.chat.composer", "tour.chat.mode", "tour.chat.memory", "tour.chat.help"] },
+  { id: "agent.chat", place: "agent.chat", steps: ["tour.chat.composer", "tour.chat.mode", "tour.chat.memory"] },
   { id: "agent.project", place: "agent.project", steps: ["tour.project.tabs", "tour.project.instructions", "tour.project.checkpoints", "tour.project.files"] },
 ]

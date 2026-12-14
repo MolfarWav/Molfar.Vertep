@@ -37,22 +37,12 @@ function openPlace(open: GuideOpen, desktop: boolean): void {
   }
   if (name === "memory" || name === "skills") {
     s.showChat()
-    if (!desktop) s.setPhoneTab("chat")
     setTimeout(() => panel(name, true), OPEN_MS)
     return
   }
-  if (name === "inspector") {
+  if (name === "inspector" || name === "inbox") {
     s.showChat()
-    if (!desktop) s.setPhoneTab("chat")
-    setTimeout(() => panel("inspector", true), OPEN_MS)
-    return
-  }
-  if (name === "project-chat") {
-    // a new chat in the project: its header carries the project-pane button
-    const own = currentProjectId(s)
-    const pick = s.projects.find((p) => p.id === own) ?? s.projects[0]
-    if (pick) s.newChat(pick.id)
-    s.showChat()
+    setTimeout(() => panel(name, true), OPEN_MS)
     return
   }
   if (name === "project" || name === "project-app") {
@@ -66,7 +56,6 @@ function openPlace(open: GuideOpen, desktop: boolean): void {
     return
   }
   s.showChat()
-  if (!desktop) s.setPhoneTab("chat")
 }
 
 export function GuideHost() {
@@ -120,7 +109,7 @@ export function GuideHost() {
   const tidy = (tip: Tip) => {
     const p = tip.open?.panel
     if (p === "memory" || p === "skills") panel(p, false)
-    if (p === "inspector") panel("inspector", false)
+    if (p === "inspector" || p === "inbox") panel(p, false)
     if (p === "sidebar" && !desktop) useAgent.getState().setSidebar(false)
   }
 

@@ -4,7 +4,7 @@ import { ComposerPrimitive, unstable_useComposerInput, unstable_useSlashCommandA
 import type { Unstable_TriggerAdapter } from "@assistant-ui/core"
 import type { ReactNode } from "react"
 import { agentCommands, memoryApi, type AgentSkill, type UserCommand } from "./api"
-import { useAgent } from "./store"
+import { newChatHere, useAgent } from "./store"
 import { useScrollHighlightIntoView } from "./trigger-popover"
 import { availableTemplates } from "./templates"
 import { templateIcon, usePickTemplate } from "./QuickActions"
@@ -78,8 +78,8 @@ export function SlashCommands(): ReactNode {
       {
         id: "new",
         label: "/new",
-        description: "Start a new chat",
-        execute: () => useAgent.getState().newChat(),
+        description: "Start a new chat (in this project, when you are in one)",
+        execute: () => newChatHere(),
       },
       {
         id: "compact",

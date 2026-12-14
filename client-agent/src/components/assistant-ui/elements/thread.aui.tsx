@@ -1,18 +1,21 @@
 "use client";
 
-import { ComposerSettings } from "@/Header";
+import { ChatSpend } from "@/Header";
+import { RunBar } from "@/RunBar";
+import { BudgetBar } from "@/BudgetBar";
 import { ContextActions } from "@/ContextActions";
 
 import {
   ComposerAddAttachment,
   UserMessageAttachments,
 } from "@/components/assistant-ui/elements/attachment.aui";
-import { ContextDisplay } from "@/components/assistant-ui/elements/context-display";
 import { File } from "@/components/assistant-ui/elements/file";
 import { ThreadFollowupSuggestions } from "@/components/assistant-ui/elements/follow-up-suggestions.aui";
 import { Image } from "@/components/assistant-ui/elements/image";
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
-import { ChainOfThought, ReasoningStep } from "@/components/assistant-ui/elements/chain-of-thought";
+import { ChainOfThought, LookedAround, ReasoningStep } from "@/components/assistant-ui/elements/chain-of-thought";
+import { isLookTool } from "@/tool-labels";
+import { StepApproval } from "@/StepApproval";
 import { ToolFallback } from "@/components/assistant-ui/elements/tool-fallback.aui";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { Button } from "@/components/ui/button";
@@ -42,12 +45,11 @@ import {
 } from "@assistant-ui/react";
 import { ArrowDown, ArrowUp, Check, CaretLeft, CaretRight, Copy, DownloadSimple, ClockCounterClockwise, Microphone, DotsThree, PencilSimple, ArrowsClockwise, Square } from "@phosphor-icons/react";
 import { useEnterSends } from "@/hooks/use-touch-ui";
-import { currentProjectId, effectiveModel, useAgent as useAgentStore } from "@/store";
+import { currentProjectId, useAgent as useAgentStore } from "@/store";
 import type { EngineSession } from "@/api";
-import { RunCheckpoints } from "@/Checkpoints";
+import { RunReport } from "@/RunReport";
 import { RunInfo } from "@/RunInfo";
-import { modelShowsCost } from "@/lib/cost-display";
-import { compactTokens, usd, whenLabel } from "@/lib/format";
+import { whenLabel } from "@/lib/format";
 import { MolfarAvatar, MolfarHalo } from "@/MolfarAvatar";
 import { ComposerProjectRow, ProjectAttachButton, ProjectContextLine, SaveToProjectAction } from "@/ProjectChat";
 import {
@@ -378,52 +380,9 @@ const ThreadSuggestionItem: FC = () => {
   );
 };
 
-/** Context fill of the last run (input + cached input) against the selected
- *  model's window — engine-reported numbers only; hidden while unknown. */
-const ComposerContextRing: FC = () => {
-  const usage = useAgentStore((s) => s.usage)
-  const model = useAgentStore(effectiveModel)
-  const models = useAgentStore((s) => s.models)
-  if (!usage) return null
-  // no model picked: the engine ran the first shown one
-  const window = (model ? models.find((m) => `${m.provider}/${m.modelId}` === model) : models.find((m) => m.shown))?.contextWindow
-  if (!window) return null
-  return (
-    <ContextDisplay.Ring
-      modelContextWindow={window}
-      usage={{
-        totalTokens: usage.input + usage.cacheRead,
-        inputTokens: usage.input,
-        cachedInputTokens: usage.cacheRead,
-        outputTokens: usage.output,
-      }}
-      side="top"
-    />
-  )
-};
 
-/** What this chat has cost so far: tokens over every model call of every run,
- *  and their price where the model has one. Tool-heavy runs make many calls,
- *  so this is usually far more than the context ring's last-call figure. */
-const ComposerSpend: FC = () => {
-  const spend = useAgentStore((s) => s.spend)
-  const showCost = useAgentStore((s) => modelShowsCost(s.models, effectiveModel(s)))
-  if (!spend) return null
-  const priced = showCost && spend.cost > 0
-  const label = `chat ${compactTokens(spend.tokens)} tok${priced ? ` · ${spend.unpriced ? "≥" : ""}${usd(spend.cost)}` : ""}`
-  const title = !showCost
-    ? `This chat used ${spend.tokens.toLocaleString()} tokens.`
-    : !priced
-    ? `This chat used ${spend.tokens.toLocaleString()} tokens. Its model has no known price: set one in Settings to see the cost.`
-    : spend.unpriced
-      ? `This chat used ${spend.tokens.toLocaleString()} tokens. Some runs have no known price, so the cost is at least ${usd(spend.cost)}.`
-      : `This chat used ${spend.tokens.toLocaleString()} tokens, costing ${usd(spend.cost)}.`
-  return (
-    <span className="text-muted-foreground hidden text-xs tabular-nums whitespace-nowrap sm:inline" title={title}>
-      {label}
-    </span>
-  )
-};
+/** What this chat has cost so far (desktop composer row; the phone shows it in the header). */
+const ComposerSpend: FC = () => <ChatSpend className="text-muted-foreground hidden text-xs sm:inline" />;
 
 /** Unsent composer text lives under a per-thread key so a reload — the app's
  *  own reload after a rebuild included — never eats a half-written message. */
@@ -492,6 +451,8 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
   return (
     <ComposerPrimitive.Unstable_TriggerPopoverRoot>
       <ComposerPrimitive.Root className="aui-composer-root relative flex w-full flex-col" onSubmit={steerOnSubmit}>
+        <BudgetBar />
+        <RunBar />
         <ComposerPrimitive.AttachmentDropzone asChild>
           <div
             data-slot="aui_composer-shell"
@@ -553,11 +514,9 @@ const ComposerAction: FC = () => {
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <ComposerAddAttachment />
         <ProjectAttachButton />
-        <ComposerSettings />
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <ComposerSpend />
-        <ComposerContextRing />
         <ContextActions />
         <AuiIf condition={(s) => s.thread.capabilities.dictation}>
           <AuiIf condition={(s) => s.composer.dictation == null}>
@@ -637,6 +596,23 @@ const MessageError: FC = () => {
   );
 };
 
+// Reasoning and tool calls between two pieces of the answer form one ledger. Inside it, consecutive tools
+// that only look (read, search) fold into one "Looked around" step; every other tool is a step of its own.
+const STEP_GROUPS = groupPartByType({
+  reasoning: ["group-chainOfThought"],
+  "tool-call": ["group-chainOfThought"],
+  "standalone-tool-call": [],
+});
+type LedgerGroup = "group-chainOfThought" | "group-look";
+const LEDGER_GROUP_BY = (
+  part: Parameters<typeof STEP_GROUPS>[0],
+  ctx?: Parameters<typeof STEP_GROUPS>[1],
+): readonly LedgerGroup[] => {
+  const path = STEP_GROUPS(part, ctx);
+  if (part.type === "tool-call" && path.length && isLookTool(part.toolName)) return [...path, "group-look"];
+  return path;
+};
+
 const AssistantMessage: FC = () => {
   const { ToolFallback: ToolFallbackComponent = ToolFallback } =
     useContext(ThreadComponentsContext);
@@ -661,11 +637,7 @@ const AssistantMessage: FC = () => {
         {/* reasoning and tool calls between two pieces of the answer are one
             step list, interleaved in the order the model produced them */}
         <MessagePrimitive.GroupedParts
-          groupBy={groupPartByType({
-            reasoning: ["group-chainOfThought"],
-            "tool-call": ["group-chainOfThought"],
-            "standalone-tool-call": [],
-          })}
+          groupBy={LEDGER_GROUP_BY}
         >
           {({ part, children }) => {
             switch (part.type) {
@@ -678,12 +650,24 @@ const AssistantMessage: FC = () => {
                     {children}
                   </ChainOfThought>
                 );
+              case "group-look":
+                return (
+                  <LookedAround indices={part.indices} running={part.status.type === "running"}>
+                    {children}
+                  </LookedAround>
+                );
               case "text":
                 return <MarkdownText />;
               case "reasoning":
                 return <ReasoningStep running={part.status.type === "running"} />;
               case "tool-call":
-                return part.toolUI ?? <ToolFallbackComponent {...part} />;
+                return (
+                  <>
+                    {part.toolUI ?? <ToolFallbackComponent {...part} />}
+                    {/* A4: an approval this step waits on is drawn here, not above the composer */}
+                    <StepApproval toolCallId={part.toolCallId} toolName={part.toolName} />
+                  </>
+                );
               case "data":
                 return part.dataRendererUI;
               case "file":
@@ -716,7 +700,7 @@ const AssistantMessage: FC = () => {
         <MessageError />
       </div>
       <div className="-ms-2">
-        <RunCheckpoints />
+        <RunReport />
         <RunInfo />
       </div>
 
