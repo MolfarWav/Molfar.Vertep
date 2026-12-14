@@ -6,6 +6,8 @@ Molfar is the AI agent built into Molfar Vertep. Everything here is plain files,
 
 Open the "Molfar" row on the start page. He gets his own tab, the agent page. Write in the box and press Enter to send (on a phone, Enter makes a new line and the arrow button sends). Type `/` for commands and templates, or `@` to name a file, character, lorebook or preset so he looks at exactly that one.
 
+Stop ends a run at once; that reply then says "Stopped", so a cut-short answer never looks finished. Notes and errors appear at the top right: a note goes away by itself, an error stays until you close it, and "Show all" opens a long one in full.
+
 With an app open, "Split" puts Molfar on the left and the app live on the right, so you watch it change while you ask. On a phone he is just another tab.
 
 ## What he can do

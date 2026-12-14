@@ -26,7 +26,9 @@ import {
 } from "./api"
 import { foldParked, newSessionId, type ParkedRun } from "./parallel"
 import { applyStreamEvent, keepShownIds, msgsFromRuns, partsFromResponse, runInfo, uid, type Msg, type PartData } from "./runs"
+import { confirmAction } from "./confirm"
 import { announceAsk, announceNotice } from "./shell"
+import { ACTION_MS, dismissToast, NOTE_MS, pushToast, updateToast } from "./toasts"
 import { createStreamDeltaBatcher, type AskOption, type AskQuestion, type StreamEvent } from "./streaming"
 
 export interface PendingAsk {
@@ -199,6 +201,10 @@ export interface AgentState {
   /** move a chat into a project, or out of one (null) */
   move: (id: string, project: string | null) => Promise<void>
   remove: (id: string) => Promise<void>
+  /** chats deleted from the list whose file waits for the Undo toast to end */
+  hidden: Record<string, true>
+  /** ask, take the chat out of the list, and remove it for good once the Undo toast ends */
+  askDelete: (id: string) => Promise<void>
   compact: () => Promise<void>
   setModel: (m: string) => void
   setReasoning: (r: string) => void
@@ -308,6 +314,18 @@ export function effectiveReasoning(s: ModelView): string {
 
 let liveId: string | null = null
 
+/** How long a deleted chat can be brought back before its file is removed. */
+const DELETE_UNDO_MS = 10_000
+/** Chats deleted in the list whose Undo time is still running. Leaving the page deletes them now:
+ *  the person meant it, and a chat that came back after a reload would look like a failed delete. */
+const pendingDeletes = new Set<string>()
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    for (const id of pendingDeletes) sessionsApi.removeOnLeave(id)
+    pendingDeletes.clear()
+  })
+}
+
 /** Runs of chats the user left while they went on (#69), kept so opening the chat again
  *  shows the live progress. Not reactive: only the chat list's marks come from the engine. */
 const parked = new Map<string, ParkedRun>()
@@ -415,7 +433,9 @@ export const useAgent = create<AgentState>()((set, get) => {
 
     refreshSessions: async () => {
       try {
-        const sessions = await sessionsApi.list()
+        // a chat deleted in the list waits for its Undo time: it stays out of every list until then
+        const hidden = get().hidden
+        const sessions = (await sessionsApi.list()).filter((x) => !hidden[x.sessionId])
         // a chat that is not open began to wait for an answer: the shell may tell the user
         if (seenList) {
           const open = get().sessionId
@@ -792,6 +812,47 @@ export const useAgent = create<AgentState>()((set, get) => {
       }
     },
 
+    hidden: {},
+
+    askDelete: async (id) => {
+      const s = get()
+      const row = s.sessions.find((x) => x.sessionId === id)
+      if (row?.running || (s.sessionId === id && s.running)) {
+        set({ banner: { kind: "error", text: "This chat is still working. Press Stop first, then delete it." } })
+        return
+      }
+      const title = row?.title?.trim() || "Untitled"
+      const ok = await confirmAction({
+        title: `Delete "${title}"?`,
+        body: "The chat and all its messages are removed. You can undo it for 10 seconds.",
+        confirm: "Delete chat",
+        destructive: true,
+      })
+      if (!ok) return
+      const wasOpen = get().sessionId === id
+      set((st) => ({ hidden: { ...st.hidden, [id]: true }, sessions: st.sessions.filter((x) => x.sessionId !== id) }))
+      if (wasOpen) get().newChat(row?.project ?? undefined)
+      pendingDeletes.add(id)
+      pushToast({
+        kind: "info",
+        text: `Deleted "${title}"`,
+        ttl: DELETE_UNDO_MS,
+        action: { label: "Undo", run: () => undefined },
+        onEnd: (how) => {
+          pendingDeletes.delete(id)
+          const show = () => set((st) => ({ hidden: without(st.hidden, id) }))
+          if (how === "action") {
+            show()
+            void get().refreshSessions()
+            if (wasOpen && !get().sessionId) void get().open(id)
+            return
+          }
+          // remove() takes the row out of the list; on failure the chat comes back with the error
+          void get().remove(id).finally(show)
+        },
+      })
+    },
+
     compact: async () => {
       const sid = get().sessionId
       if (!sid || get().running) return
@@ -1099,4 +1160,34 @@ useAgent.subscribe((st) => {
   if (id === announcedAsk) return
   announcedAsk = id
   announceAsk(st.ask ? { id: st.ask.id, question: st.ask.question, chatId: st.ask.sessionId } : null)
+})
+
+// Many places set the one `banner`; each message becomes its own toast, so a second one no longer
+// hides the first. A note cleared by the code (the retry note once the model answers) leaves with
+// it; an error stays until the person closes it.
+const bannerToast = new WeakMap<Banner, string>()
+useAgent.subscribe((st, prev) => {
+  if (st.banner === prev.banner) return
+  const old = prev.banner
+  const oldId = old ? bannerToast.get(old) : undefined
+  const b = st.banner
+  if (!b) {
+    if (old && oldId && old.kind === "info") dismissToast(oldId, "expired")
+    return
+  }
+  // a retry note counting up is the same toast
+  if (old && oldId && isRetryNote(old) && isRetryNote(b) && updateToast(oldId, { text: b.text })) {
+    bannerToast.set(b, oldId)
+    return
+  }
+  const id = pushToast({
+    kind: b.kind,
+    text: b.text,
+    ttl: b.kind === "error" || isRetryNote(b) ? null : b.action ? ACTION_MS : NOTE_MS,
+    ...(b.action ? { action: b.action } : {}),
+    onEnd: () => {
+      if (useAgent.getState().banner === b) useAgent.setState({ banner: null })
+    },
+  })
+  bannerToast.set(b, id)
 })

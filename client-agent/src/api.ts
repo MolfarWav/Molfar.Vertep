@@ -194,6 +194,10 @@ export const sessionsApi = {
   list: () => api<{ sessions: EngineSession[] }>("GET", "/v1/agent/sessions").then((r) => r.sessions ?? []),
   get: (id: string) => api<{ runs: EngineRun[]; inflight?: string }>("GET", `/v1/agent/sessions/${encodeURIComponent(id)}`),
   remove: (id: string) => api("DELETE", `/v1/agent/sessions/${encodeURIComponent(id)}`),
+  /** the page is closing: a delete that outlives it (keepalive), nothing to wait for */
+  removeOnLeave: (id: string): void => {
+    void fetch(`/v1/agent/sessions/${encodeURIComponent(id)}`, { method: "DELETE", keepalive: true }).catch(() => undefined)
+  },
   rename: (id: string, title: string) =>
     api<{ ok: boolean }>("POST", `/v1/agent/sessions/${encodeURIComponent(id)}/rename`, { title }),
   archive: (id: string, archived: boolean) =>

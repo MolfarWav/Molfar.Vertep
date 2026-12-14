@@ -14,7 +14,7 @@ import { Thread } from "@/components/assistant-ui/elements/thread.aui"
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react"
 import type { ReadonlyJSONObject } from "assistant-stream/utils"
 import { Dialog } from "@base-ui/react/dialog"
-import { Info, WarningCircle, X } from "@phosphor-icons/react"
+import { X } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { Header, SidebarToggle, useIsDesktop } from "./Header"
 import { GuideHost } from "./guide/guide-host"
@@ -25,6 +25,7 @@ import { Sidebar, SidebarRail } from "./Sidebar"
 import { MolfarAvatar } from "./MolfarAvatar"
 import { OtherChatsStrip } from "./OtherChats"
 import { ConfirmHost } from "./confirm"
+import { ToastStack } from "./toasts"
 import { rowMark } from "./parallel"
 import { currentProjectId, PANE_DEFAULT, PANE_MAX, PANE_MIN, useAgent } from "./store"
 import { AgentToolFallback, toolConfig } from "./tools"
@@ -175,6 +176,7 @@ export default function App(): ReactNode {
   const setSidebar = useAgent((s) => s.setSidebar)
   const sidebarPinned = useAgent((s) => s.sidebarPinned)
   const view = useAgent((s) => s.view)
+  const wsDown = useAgent((s) => s.wsDown)
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 768px)")
@@ -207,7 +209,7 @@ export default function App(): ReactNode {
         onRename: (id: string, title: string) => useAgent.getState().rename(id, title),
         onArchive: (id: string) => useAgent.getState().archive(id, true),
         onUnarchive: (id: string) => useAgent.getState().archive(id, false),
-        onDelete: (id: string) => useAgent.getState().remove(id),
+        onDelete: (id: string) => useAgent.getState().askDelete(id),
       },
     },
     onNew: async (message) => {
@@ -314,7 +316,6 @@ export default function App(): ReactNode {
           ) : (
             <PhoneProjectBar />
           )}
-          <BannerStrip />
           <OtherChatsStrip />
           {fullPage ? (
             <ProjectPane key={view.id} id={view.id} layout={desktop ? "page" : "phone"} />
@@ -326,6 +327,7 @@ export default function App(): ReactNode {
         </main>
       </div>
       <ConfirmHost />
+      <ToastStack retry={wsDown ? () => void useAgent.getState().reloadCurrent() : undefined} />
     </AssistantRuntimeProvider>
   )
 }
@@ -341,40 +343,6 @@ function PhoneProjectBar(): ReactNode {
       </Button>
       <div hidden><MemoryPanel /></div>
     </header>
-  )
-}
-
-/** The slim strip under the header: a lost connection, an error or a note, with its actions. */
-function BannerStrip(): ReactNode {
-  const banner = useAgent((s) => s.banner)
-  const setBanner = useAgent((s) => s.setBanner)
-  const wsDown = useAgent((s) => s.wsDown)
-  if (!banner) return null
-  const error = banner.kind === "error"
-  const Icon = error ? WarningCircle : Info
-  return (
-    <div
-      role={error ? "alert" : "status"}
-      className={`flex min-h-8 shrink-0 items-center gap-2 border-b px-3 py-1 text-xs ${error ? "bg-destructive/10 text-destructive" : "bg-secondary text-secondary-foreground"}`}
-    >
-      <Icon size={14} className="shrink-0" aria-hidden />
-      <span className="min-w-0 flex-1 truncate" title={banner.text}>{banner.text}</span>
-      <span className="flex shrink-0 items-center gap-3">
-        {banner.action ? (
-          <button className="font-medium underline" onClick={banner.action.run}>
-            {banner.action.label}
-          </button>
-        ) : null}
-        {wsDown ? (
-          <button className="font-medium underline" onClick={() => void useAgent.getState().reloadCurrent()}>
-            Retry
-          </button>
-        ) : null}
-        <button className="underline" onClick={() => setBanner(null)}>
-          Dismiss
-        </button>
-      </span>
-    </div>
   )
 }
 
