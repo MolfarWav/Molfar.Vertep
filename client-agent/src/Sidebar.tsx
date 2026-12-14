@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { projectsApi, type ProjectSummary } from "./api"
 import { MolfarAvatar } from "./MolfarAvatar"
-import { currentProjectId, useAgent } from "./store"
+import { currentProjectId, hereProjectId, newChatHere, useAgent } from "./store"
 import { openHelp } from "./guide/events"
 
 const OPEN_KEY = "agent-ui-projects-open"
@@ -85,7 +85,7 @@ export function SidebarRail(): ReactNode {
   const projects = useAgent((s) => s.projects)
   const activeProject = useAgent((s) => currentProjectId(s))
   const view = useAgent((s) => s.view)
-  const newChat = useAgent((s) => s.newChat)
+  const hereTitle = useAgent((s) => s.projects.find((p) => p.id === hereProjectId(s))?.title ?? null)
   const openProject = useAgent((s) => s.openProject)
   return (
     <TooltipProvider>
@@ -93,7 +93,7 @@ export function SidebarRail(): ReactNode {
         <MolfarAvatar size={28} />
       </div>
       <nav aria-label="Projects" className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto py-2">
-        <RailButton label="New chat" primary onClick={() => newChat()}>
+        <RailButton label={hereTitle ? `New chat in ${hereTitle}` : "New chat"} primary onClick={newChatHere}>
           <Plus size={18} />
         </RailButton>
         <RailButton label="Search chats" guide="agent.search" onClick={focusSidebarSearch}>
@@ -280,6 +280,7 @@ export function Sidebar(): ReactNode {
   const sessions = useAgent((s) => s.sessions)
   const newChat = useAgent((s) => s.newChat)
   const activeProject = useAgent((s) => currentProjectId(s))
+  const here = useAgent((s) => s.projects.find((p) => p.id === hereProjectId(s)) ?? null)
   const threadIds = useAuiState((s) => s.threads.threadIds)
   const threadItems = useAuiState((s) => s.threads.threadItems)
   const [expanded, setExpanded] = useState<string[]>(readOpen)
@@ -341,10 +342,18 @@ export function Sidebar(): ReactNode {
         if ((e.target as HTMLElement).closest('[data-slot="aui_thread-list-item-trigger"]')) useAgent.getState().showChat()
       }}
     >
-      <Button className="bg-brand text-brand-foreground hover:bg-brand/90 mb-1 h-9 w-full justify-start gap-2 rounded-lg px-3 text-sm font-medium" onClick={() => newChat()}>
+      {/* a new chat stays in the project the person is in; outside any project is the second choice */}
+      <Button className="bg-brand text-brand-foreground hover:bg-brand/90 h-9 w-full justify-start gap-2 rounded-lg px-3 text-sm font-medium" onClick={newChatHere} data-guide="agent.new-chat">
         <Plus className="size-4 shrink-0" weight="bold" />
-        <span className="flex-1 text-start">New chat</span>
+        <span className="min-w-0 flex-1 truncate text-start">{here ? `New chat in ${here.title}` : "New chat"}</span>
       </Button>
+      {here ? (
+        <button type="button" className="text-muted-foreground hover:text-foreground mb-1 self-start rounded px-3 py-1 text-xs underline-offset-2 hover:underline" onClick={() => newChat()}>
+          New chat without a project
+        </button>
+      ) : (
+        <div className="mb-1" />
+      )}
       <ThreadListSearch value={search} onValueChange={setSearch} placeholder="Search chats" aria-label="Search chats" data-sidebar-search="" data-guide="agent.search" />
 
       <div data-guide="agent.projects" className="text-muted-foreground flex items-center justify-between ps-2.5 pe-1 pt-3 pb-1 text-[11px] font-medium tracking-wider uppercase">

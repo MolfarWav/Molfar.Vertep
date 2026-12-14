@@ -27,7 +27,7 @@ import { OtherChatsStrip } from "./OtherChats"
 import { ConfirmHost } from "./confirm"
 import { ToastStack } from "./toasts"
 import { rowMark } from "./parallel"
-import { currentProjectId, PANE_DEFAULT, PANE_MAX, PANE_MIN, useAgent } from "./store"
+import { currentProjectId, newChatHere, PANE_DEFAULT, PANE_MAX, PANE_MIN, useAgent } from "./store"
 import { AgentToolFallback, toolConfig } from "./tools"
 import { visibleParts, type Msg } from "./runs"
 import { CHAT_FILE_ACCEPT, chatFileProblem, uploadChatFile } from "./api"
@@ -204,7 +204,7 @@ export default function App(): ReactNode {
         threadId: sessionId ?? undefined,
         threads,
         archivedThreads,
-        onSwitchToNewThread: () => useAgent.getState().newChat(),
+        onSwitchToNewThread: () => newChatHere(),
         onSwitchToThread: (id: string) => useAgent.getState().open(id),
         onRename: (id: string, title: string) => useAgent.getState().rename(id, title),
         onArchive: (id: string) => useAgent.getState().archive(id, true),

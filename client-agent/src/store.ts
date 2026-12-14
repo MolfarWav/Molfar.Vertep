@@ -295,6 +295,17 @@ export function currentProjectId(s: Pick<AgentState, "sessions" | "sessionId" | 
   return row ? (row.project ?? null) : s.draftProject
 }
 
+/** The project a "New chat" press starts in: the one on screen (its page or one of its chats). */
+export function hereProjectId(s: Pick<AgentState, "sessions" | "sessionId" | "draftProject" | "view">): string | null {
+  return s.view.kind === "project" ? s.view.id : currentProjectId(s)
+}
+
+/** New chat in the project the person is in; `newChat()` alone starts one outside any project. */
+export function newChatHere(): void {
+  const s = useAgent.getState()
+  s.newChat(hereProjectId(s) ?? undefined)
+}
+
 /** The model the pickers show as current when none is picked: the first shown one. */
 export function firstShownRef(models: EngineModel[]): string | null {
   const m = models.find((x) => x.shown)
