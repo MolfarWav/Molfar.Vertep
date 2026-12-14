@@ -33,6 +33,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { PROJECT_FILE_ACCEPT, projectFileProblem, projectsApi, type Checkpoint, type ProjectDetail, type ProjectFile } from "./api"
 import { restoreConfirm } from "./Checkpoints"
 import { useAgent } from "./store"
+import { confirmAction } from "./confirm"
 
 export type Layout = "pane" | "page" | "phone"
 /** how much of a section shows: a pane or phone card, the overview card, a whole tab */
@@ -486,8 +487,8 @@ export function CheckpointsSection({ detail, mode }: { detail: ProjectDetail; mo
                 variant="ghost"
                 size="xs"
                 className={layout === "phone" ? "h-8 px-3" : undefined}
-                onClick={() => {
-                  if (window.confirm(restoreConfirm(app, c.label))) void restore(app, c.id)
+                onClick={async () => {
+                  if (await confirmAction({ title: `Restore ${app}?`, body: restoreConfirm(app, c.label), confirm: "Restore" })) void restore(app, c.id)
                 }}
               >
                 Restore
@@ -582,7 +583,7 @@ export function FilesSection({ detail, mode }: { detail: ProjectDetail; mode: Mo
   }
 
   const remove = async (f: ProjectFile) => {
-    if (!window.confirm(`Delete "${f.name}" from this project?`)) return
+    if (!(await confirmAction({ title: `Delete "${f.name}"?`, body: "The file is removed from this project.", confirm: "Delete file", destructive: true }))) return
     try {
       await projectsApi.deleteFile(pid, f.name)
       await reload()
@@ -835,7 +836,7 @@ export function ProjectActions({ detail }: { detail: ProjectDetail }): ReactNode
       <Button
         variant="destructive"
         onClick={async () => {
-          if (!window.confirm(`Delete the project "${detail.title}" and its files? Its chats stay.`)) return
+          if (!(await confirmAction({ title: `Delete the project "${detail.title}"?`, body: "Its files are deleted. Its chats stay.", confirm: "Delete project", destructive: true }))) return
           try {
             await projectsApi.remove(detail.id)
             await refreshProjects()

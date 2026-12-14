@@ -17,6 +17,7 @@ import { getSettings, memoryApi, setMemorySuggest, type AgentMemory, type AgentS
 import { useAgent } from "./store"
 import { MailboxTab, useFinishedCount } from "./MailboxTab"
 import { startMailboxPolling, useMailbox } from "./mailbox"
+import { confirmAction } from "./confirm"
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/
 const DESCRIPTION_MAX = 300
@@ -482,8 +483,8 @@ function SkillView({ skill, initialFile, scopes, onBack, onChanged, onImprove, o
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={() => {
-                  if (!window.confirm("Reset to the built-in version? Your version will be removed and the built-in one comes back. It stays in the workspace history.")) return
+                onClick={async () => {
+                  if (!(await confirmAction({ title: "Reset to the built-in version?", body: "Your version is removed and the built-in one comes back. Yours stays in the workspace history.", confirm: "Reset", destructive: true }))) return
                   memoryApi.deleteSkill(skill.scope, skill.name).then(() => {
                     onChanged(false)
                     return reload()
@@ -496,8 +497,8 @@ function SkillView({ skill, initialFile, scopes, onBack, onChanged, onImprove, o
               <Button
                 variant="destructive"
                 size="sm"
-                onClick={() => {
-                  if (!window.confirm(`Delete the skill "${skill.name}"? It stays in the workspace history.`)) return
+                onClick={async () => {
+                  if (!(await confirmAction({ title: `Delete the skill "${skill.name}"?`, body: "It stays in the workspace history.", confirm: "Delete skill", destructive: true }))) return
                   memoryApi.deleteSkill(skill.scope, skill.name).then(() => onChanged(true), onError)
                 }}
               >

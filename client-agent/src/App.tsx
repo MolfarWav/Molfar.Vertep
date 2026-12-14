@@ -24,6 +24,7 @@ import { ProjectPane } from "./ProjectPage"
 import { Sidebar, SidebarRail } from "./Sidebar"
 import { MolfarAvatar } from "./MolfarAvatar"
 import { OtherChatsStrip } from "./OtherChats"
+import { ConfirmHost } from "./confirm"
 import { rowMark } from "./parallel"
 import { currentProjectId, PANE_DEFAULT, PANE_MAX, PANE_MIN, useAgent } from "./store"
 import { AgentToolFallback, toolConfig } from "./tools"
@@ -324,6 +325,7 @@ export default function App(): ReactNode {
           )}
         </main>
       </div>
+      <ConfirmHost />
     </AssistantRuntimeProvider>
   )
 }

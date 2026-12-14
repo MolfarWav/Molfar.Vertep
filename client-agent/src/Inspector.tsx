@@ -13,6 +13,7 @@ import { inspectorApi, type InspectorEntry, type InspectorSummary } from "./api"
 import { MarkedText, SourcesPanel } from "./inspector-sources"
 import { modelShowsCost } from "@/lib/cost-display"
 import { useAgent } from "./store"
+import { confirmAction } from "./confirm"
 
 /** A text longer than this starts collapsed. */
 const COLLAPSE_AT = 600
@@ -448,8 +449,8 @@ export function Inspector({ caption }: { caption?: string } = {}): ReactNode {
                   variant="outline"
                   size="sm"
                   disabled={!entries?.length}
-                  onClick={() => {
-                    if (!window.confirm("Clear the inspector? The recorded requests are forgotten.")) return
+                  onClick={async () => {
+                    if (!(await confirmAction({ title: "Clear the inspector?", body: "The recorded requests are forgotten.", confirm: "Clear", destructive: true }))) return
                     inspectorApi.clear().then(load, (e: Error) => setError(e.message))
                   }}
                 >

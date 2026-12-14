@@ -4,6 +4,7 @@ import { useAuiState } from "@assistant-ui/react"
 import type { ReactNode } from "react"
 import type { RunCheckpoint } from "./api"
 import { useAgent } from "./store"
+import { confirmAction } from "./confirm"
 
 /** What a restore says before it runs; `later`: newer runs changed the app too.
  *  `data`: the data files a run's Undo puts back with the code. */
@@ -49,8 +50,8 @@ export function RunCheckpoints(): ReactNode {
               <button
                 type="button"
                 className="text-link hover:text-foreground font-medium underline underline-offset-2"
-                onClick={() => {
-                  if (window.confirm(restoreConfirm(cp.app, cp.label, later, cp.data, cp.dataCount))) void restore(cp.app, cp.id, cp.id, cp.data?.length ? { files: cp.data, hashes: cp.dataHash } : undefined)
+                onClick={async () => {
+                  if (await confirmAction({ title: `Undo the changes to ${cp.app}?`, body: restoreConfirm(cp.app, cp.label, later, cp.data, cp.dataCount), confirm: "Undo changes" })) void restore(cp.app, cp.id, cp.id, cp.data?.length ? { files: cp.data, hashes: cp.dataHash } : undefined)
                 }}
               >
                 Undo
