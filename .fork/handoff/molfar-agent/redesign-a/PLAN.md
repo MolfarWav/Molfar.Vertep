@@ -105,6 +105,9 @@ F1 and F2 are bugs; file them as `bug` issues for the Tuesday batch if they are 
 - **Project settings**: the project page's sections (Instructions, Memory, Files, Skills, Checkpoints...) become
   cards in one popup with their current value; the full-page view and the pane go (inventory 25-27, 37).
   Editing project memory no longer throws the person out of the project.
+  Owner (2026-12-14): the full project page goes. In the sidebar a project row gets a gear button that opens this
+  settings popup; a plain click on the project expands its recent chats under it (like a folder), and a chat
+  click opens that chat. The gear is always visible (not hover-only), so it works on touch.
 - **Run settings**: the run bar chips (A1) are small popups of the same family.
 - Shared component: `CardGridDialog` (cards with icon, title, value line) + `NestedDialog` (title, back, body),
   built on `components/ui/dialog.tsx`; bottom sheet under 768 px. Back closes the top popup only; Esc likewise.
@@ -140,5 +143,6 @@ in the same change (CLAUDE.md), then `bun scripts/skill-digests.ts`.
   "not checked in a browser".
 
 ## Open questions for the owner
-Answered 2026-12-14: budget is the estimate only; Master view follows the last choice.
-1. Does the project full page go entirely, or stay reachable as "Open as page" for long instructions?
+Answered 2026-12-14: budget is the estimate only; Master view follows the last choice; the project full page goes
+(gear opens settings, a click lists the project's recent chats). Long instructions edit in a full-screen nested popup.
+None open.
