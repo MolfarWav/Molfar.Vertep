@@ -10,6 +10,10 @@ With an app open, "Split" puts Molfar on the left and the app live on the right,
 
 ## What he can do
 
+Molfar can work through many files at once, such as every character card or all entries of a lorebook. Ask things like “How many cards have no tags?”, “Which entries are turned off?” or “What differs between these two books?”. He works the answer out on your computer and sends the model only the count and a short sample, which keeps such questions cheap. If a file could not be read, he says so, because the count then leaves it out.
+
+He can also change the same field in several files in one step. Every file is checked first: if one check fails, nothing is written. If a file changes while he works, he reports which files were changed and which were left alone.
+
 - Change an app: its screens, behavior, colors, layout.
 - Create a new app from a starter, then build it out with you.
 - Edit data inside apps, for example character cards and lorebooks, even very large ones.

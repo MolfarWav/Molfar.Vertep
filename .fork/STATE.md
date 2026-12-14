@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-05.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-14.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Batch queries and card operations (2026-12-14, #622 and #623, branches `claude/molfar-batch` here and in Roleplay; no PR, not merged, not released)
+- #622: `json_batch` (select, filter, sort, group, compare, check over many JSON files; capped replies and result pages) and `json_batch_set` (checked first, one approval, one commit). Started by another agent, finished here. Stub-model measure: 9 model rounds to 3, estimated input 81k to 28k tokens; no real model tried.
+- #623 (Roleplay 4.194.0 prepared): the `studio-cards` plugin, `/card-ops` routes, core in `src/lib/card-ops.ts` shared with the editor draft. Page: `handbook/roleplay-card-ops.md`.
+- Limits found: a plugin cannot write a file over 4 MB (cards with inline images; the existing card PATCH has the same limit). Guide translations of the new `characters` paragraph are not refreshed.
 
 ## A changed picture in a hot update (2026-12-11, branch `claude/dev-asset-rebuild`)
 - `DevSession.update()` forgets the dist names of changed files, so they are hashed and copied again. A stylesheet's `url()` files are inputs of its module; a file `index.html` shows rebuilds in full (the plan holds its name).

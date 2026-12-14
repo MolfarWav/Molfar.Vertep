@@ -14,7 +14,7 @@
  */
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 
-const LOOKUPS = new Set(["read_file", "grep", "json_get", "memory_search"]);
+const LOOKUPS = new Set(["read_file", "grep", "json_get", "json_batch", "memory_search"]);
 /** First words of a bash command that only looks. */
 const LOOKING_COMMANDS = new Set(["grep", "rg", "ls", "cat", "sed", "head", "tail", "find", "wc", "jq", "tree", "file", "stat"]);
 

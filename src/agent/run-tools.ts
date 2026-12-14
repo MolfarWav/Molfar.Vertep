@@ -6,6 +6,7 @@
  * missing is not built.
  */
 import fs from "node:fs";
+import { batchPaths } from "./batch-write.js";
 import path from "node:path";
 import { Type } from "typebox";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
@@ -57,7 +58,7 @@ export interface RunToolOptions {
 
 /** More distinct files than this in one run, or any app code, needs a plan the user agreed to. */
 export const PLAN_FILES = 3;
-const PLAN_TOOLS = new Set(["write_file", "edit_file", "json_set"]);
+const PLAN_TOOLS = new Set(["write_file", "edit_file", "json_set", "json_batch_set"]);
 
 /** One run's plan gate: files written so far, and the user's answer to the plan card. */
 export interface PlanState {
@@ -75,16 +76,18 @@ export const newPlanState = (): PlanState => ({ answer: "none", written: new Set
  */
 export function planGate(st: PlanState, tool: string, args: unknown, appCode: boolean): string | undefined {
   if (!PLAN_TOOLS.has(tool) || st.answer === "go") return undefined;
-  const file = (args as { path?: unknown } | null)?.path;
-  if (typeof file !== "string" || !file.trim()) return undefined;
-  const key = file.replace(/\\/g, "/").replace(/^\.\//, "");
+  const one = (args as { path?: unknown } | null)?.path;
+  const files = tool === "json_batch_set" ? batchPaths(args) : typeof one === "string" ? [one] : [];
+  const keys = [...new Set(files.filter((f) => f.trim()).map((f) => f.replace(/\\/g, "/").replace(/^\.\//, "")))];
+  if (!keys.length) return undefined;
   if (st.answer === "stop") return "Not written: the user said stop to the plan. Do not change files in this run; say what you would need.";
-  if (st.written.has(key)) return undefined;
-  if (appCode || st.written.size >= PLAN_FILES) {
-    const why = appCode ? "it changes an app's code" : `it would be file ${st.written.size + 1} in this run`;
+  const fresh = keys.filter((key) => !st.written.has(key));
+  if (!fresh.length) return undefined;
+  if (appCode || st.written.size + fresh.length > PLAN_FILES) {
+    const why = appCode ? "it changes an app's code" : `it would be file ${st.written.size + fresh.length} in this run`;
     return `Not written yet: ${why}. Plan first: call run_budget with your step count, a one-line plan and files (every file you will change), and write after the user says go on.`;
   }
-  st.written.add(key);
+  for (const key of fresh) st.written.add(key);
   return undefined;
 }
 

@@ -24,6 +24,7 @@
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { batchPaths } from "./batch-write.js";
 import path from "node:path";
 import { Type } from "typebox";
 import { createTwoFilesPatch } from "diff";
@@ -592,7 +593,7 @@ export function appTouched(toolName: string, args: unknown): string | undefined 
   const a = args as Record<string, unknown>;
   if (toolName.startsWith("app_") && typeof a.id === "string" && APP_ID.test(a.id)) return a.id;
   // read_file takes several paths in one array
-  for (const v of Object.values(a).flatMap((x) => (Array.isArray(x) ? x : [x]))) {
+  for (const v of [...Object.values(a).flatMap((x) => (Array.isArray(x) ? x : [x])), ...batchPaths(args)]) {
     if (typeof v !== "string") continue;
     const m = APP_IN_ARGS.exec(v.replace(/\\/g, "/")) ?? (/^apps\/([A-Za-z0-9][A-Za-z0-9_-]{0,63})/.exec(v.replace(/\\/g, "/")) as RegExpExecArray | null);
     if (m && m[1] !== ".staging") return m[1];
@@ -607,8 +608,7 @@ const APP_CODE = /(?:^|[\s"'`=(/])apps\/[A-Za-z0-9][A-Za-z0-9_-]{0,63}\/(?:src\/
 export function appCodeTouched(toolName: string, args: unknown): boolean {
   if (toolName.startsWith("app_") || toolName === "checkpoint") return true;
   if (!args || typeof args !== "object") return false;
-  return Object.values(args as Record<string, unknown>)
-    .flatMap((x) => (Array.isArray(x) ? x : [x]))
+  return [...Object.values(args as Record<string, unknown>).flatMap((x) => (Array.isArray(x) ? x : [x])), ...batchPaths(args)]
     .some((v) => typeof v === "string" && APP_CODE.test(v.replace(/\\/g, "/")));
 }
 

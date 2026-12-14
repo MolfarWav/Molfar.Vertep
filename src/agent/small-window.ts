@@ -41,7 +41,7 @@ export function isSmallWindow(mode: SmallModelMode, contextWindow: number | null
 
 // ---------- tool groups ----------
 
-export type ToolGroup = "app" | "skills" | "shell" | "web" | "image" | "admin" | "mcp" | "chats";
+export type ToolGroup = "app" | "skills" | "shell" | "web" | "image" | "admin" | "mcp" | "chats" | "batch";
 
 /** Always sent in small mode. */
 export const CORE_TOOLS: ReadonlySet<string> = new Set(["read_file", "write_file", "edit_file", "json_get", "json_set", "grep", "git", "ask_user", "skill_load", "memory_propose", "memory_search", "tools_enable"]);
@@ -61,6 +61,8 @@ const GROUP_OF: Record<string, ToolGroup> = {
   web_fetch: "web",
   image_generate: "image",
   chats: "chats",
+  json_batch: "batch",
+  json_batch_set: "batch",
   // small mode: big runs are app work, and the core set has no room for it
   run_budget: "app",
   skill_propose: "skills",
@@ -85,6 +87,7 @@ const GROUP_LINES: Record<ToolGroup, string> = {
   image: "image: draw a picture (avatar, background) with the user's image models",
   admin: "admin: accounts and server settings",
   mcp: "mcp: the tools of the user's MCP servers",
+  batch: "batch: count, filter, compare or change fields across many JSON files at once",
   chats: "chats: list, archive, rename, move or delete chats",
 };
 
@@ -154,8 +157,8 @@ const FULL_DESCRIPTIONS: Record<string, string> = {
 const FULL_ALWAYS: ReadonlySet<string> = new Set(["run_budget"]);
 
 /** Groups full mode hides until they are asked for: the app tools (~1k tokens a call) until an app's
- *  code is in play, and the chats tool, which is rare. Every other group is always sent in full mode. */
-export const FULL_HIDDEN: ReadonlySet<ToolGroup> = new Set<ToolGroup>(["app", "chats"]);
+ *  code is in play, and the occasional chat management and JSON batch tools. Every other group is always sent in full mode. */
+export const FULL_HIDDEN: ReadonlySet<ToolGroup> = new Set<ToolGroup>(["app", "chats", "batch"]);
 
 /** The tools the model is sent this step. */
 export function visibleTools(all: AgentTool[], small: boolean, unlocked: ReadonlySet<ToolGroup>): AgentTool[] {

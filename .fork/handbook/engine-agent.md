@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); json_batch and json_batch_set at branch claude/molfar-batch (#622)
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -17,6 +17,8 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/server/app.ts` `getAgent`: the agent cache; `evictAgents` drops one user's agents.
 - `src/agent/tools.ts` `buildUserTools`: file, git, app, bash and ask_user tools.
 - `src/agent/run-tools.ts` `planGate`: the plan-first gate on writes.
+- `src/agent/batch.ts` `createBatchReader`: the `json_batch` query over many JSON files, its limits (`BATCH_LIMITS`) and result pages.
+- `src/agent/batch-write.ts` `createBatchWriter`: the `json_batch_set` change of several files: all checked first, one approval, one commit.
 - `src/paths.ts` `agentWriteDenied`: paths the agent never writes.
 - `src/agent/protect.ts` `protectedRefusal`: paths the agent writes only after a yes.
 - `src/agent/memory.ts` `proposeEntry`: asks the user, then saves or queues the entry.
@@ -47,7 +49,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 12. `POST /v1/agent` auto-compacts when the run's final usage reaches 80 percent of the window (a literal 0.8).
 
 ## Tools
-- `buildUserTools` (`src/agent/tools.ts`): `ask_user`, `read_file`, `edit_file`, `grep`, `write_file`, `json_get`, `json_set`, `git`, `app_*`, `bash`.
+- `buildUserTools` (`src/agent/tools.ts`): `ask_user`, `read_file`, `edit_file`, `grep`, `write_file`, `json_get`, `json_set`, `json_batch`, `json_batch_set` (the last two in the `batch` group of small windows, hidden until enabled), `git`, `app_*`, `bash`.
 - `buildRunTools` (`src/agent/run-tools.ts`): `plugin_log`, `app_request`, `agent_dry_run`, `model_try`, `image_generate`, `web_fetch`, `run_budget`.
 - Also: memory tools, `checkpoint`, `bug_solution`, `chats`, `tools_enable`, and MCP tools named `mcp_<server>_<tool>` from `buildMcpTools` in `agent.ts`.
 - An app does not add tools to this agent. `appTools` feeds only the generations of app plugins that ask for tools. The agent reaches an app through `app_request`.
@@ -83,6 +85,9 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `appTools` does not reach this loop.
 - A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
 - A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
+- `json_batch_set` names its files in `writes[].path`, not in `path`: a new gate that reads `args.path` must read `batchPaths(args)` too (memory scope, `planGate`, checkpoints do).
+- A batch write is not a transaction: each file is re-read just before its write, and a failure halfway reports applied, failed and skipped files. It never replays a written file, and the same call twice writes nothing.
+- A result handle of `json_batch` lives 10 minutes in the run's tools and is refused when a source file changed.
 - The step question (`STEP_CHECKPOINT`, 150) is a cost question: not asked with cost checks off or with nobody to ask. It is asked in Accept mode too. Any answer but "Go on", no answer included, ends the run with a report.
 - `planGate` is off when cost checks are off. In `auto` mode that happens for a model on a local endpoint, so such a model can write many files without a plan.
 - `transformContext` must not throw. When it does, the window can overflow with no retry.
@@ -98,6 +103,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `test/small-window.test.ts`, `test/run-tools.test.ts` (`planGate`), `test/cost-checks.test.ts` (`newAppRefusal`).
 - `test/memory-suggest.test.ts`, `test/mailbox.test.ts`, `test/agent-memory.test.ts`, `test/protect.test.ts`, `test/checkpoints.test.ts`.
 - `test/agent-loop-guard.test.ts` (repeats, the step question, a looping run end to end).
+- `test/json-batch.test.ts` (limits, handles, conflicts, cancel halfway), `test/json-batch-agent.test.ts` (rounds against serial `json_get`, with a stub model).
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 
 ## Not verified
