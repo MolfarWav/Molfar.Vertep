@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Molfar agent page redesign: plan for Foundation + variant A (2026-12-14, branch `claude/molfar-redesign-a`, plan only)
+- Owner chose Foundation + variant A first, variant B (project as context, Ctrl+K) as the direction after it, and from variant C a run report with Undo and picking the mode by what you want done. Extra wishes: a step ledger in the chat with a "Master view" console, and card-grid nested popups like Roleplay's World DM instead of long panels.
+- The plan: `.fork/handoff/molfar-agent/redesign-a/PLAN.md` (10 Foundation fixes, A1-A8, build order, checks, 3 open questions). No code yet; builds on `claude/molfar-run-modes-621`.
+- Not done: no `ux-review` walk on real screens and no browser check (the cloud has no browser); delete without confirm and "stopped looks finished" are not filed as `bug` issues yet.
+
 ## Molfar run modes, engine side (#621 step 1; 2026-12-14, branch `claude/molfar-run-modes-621`, not merged)
 - Owner: take the parts of #628 that are not UI and do not overlap #622/#623 (those are finished locally on the owner's machine; the UI redesign lives in a separate local copy). Taken: #621 step 1 on the server. Left: the selector and the switch offer in `client-agent` (#627 owns the controls), the assistant mode (needs the task registry of #624 and the contract of #623), #625, #626 (needs #623), the Roleplay issues.
 - `POST /v1/agent` takes `runMode`: `quick`, `agent` (the default when left out) or `assistant` (refused with 501 until a trusted task exists). The name is `runMode` because `mode` is already the permission choice (normal, accept, plan). `run-mode.ts`: `parseRunMode`, `resolveRunPolicy`.
