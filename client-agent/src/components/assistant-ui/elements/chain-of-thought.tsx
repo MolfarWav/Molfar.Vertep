@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type PropsWithChildren } from "react";
-import { Brain, CaretDown, CircleNotch, Wrench } from "@phosphor-icons/react";
+import { Brain, CaretDown, CircleNotch, WarningCircle, Wrench } from "@phosphor-icons/react";
 import { useAuiState } from "@assistant-ui/react";
 import {
   Collapsible,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/collapsible";
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
 import { visibleParts } from "@/runs";
+import { toolLabel } from "@/tool-labels";
 import { useAgent } from "@/store";
 import { cn } from "@/lib/utils";
 
@@ -58,22 +59,36 @@ export const ChainOfThought: FC<
   const toolCount = useAuiState((s) =>
     indices.reduce((n, i) => n + (s.message.parts[i]?.type === "tool-call" ? 1 : 0), 0),
   );
-  // the step the model is on: the newest tool by name, or its thinking
+  // the step the model is on, in plain words: the newest tool, or its thinking
   const current = useAuiState((s) => {
     if (!running) return "";
     const last = s.message.parts[indices[indices.length - 1] ?? -1];
-    return last?.type === "tool-call" ? last.toolName : last?.type === "reasoning" ? "thinking" : "";
+    return last?.type === "tool-call" ? toolLabel(last.toolName) : last?.type === "reasoning" ? "Thinking" : "";
+  });
+  // a failed step stays named on the folded line, so it is seen without opening the list
+  const failed = useAuiState((s) => {
+    let last = "";
+    let count = 0;
+    for (const i of indices) {
+      const p = s.message.parts[i];
+      if (p?.type === "tool-call" && p.isError) {
+        last = toolLabel(p.toolName);
+        count += 1;
+      }
+    }
+    return count ? `${last} failed${count > 1 ? ` (+${count - 1} more)` : ""}` : "";
   });
   const thinkingMs = useThinkingMs(indices);
 
   const summary = [
-    running ? "Working" : thinkingMs !== null ? `Thought for ${formatSeconds(thinkingMs)}` : toolCount ? "" : "Thought",
-    toolCount ? `${toolCount} tool ${toolCount === 1 ? "call" : "calls"}` : "",
-    open ? "" : current,
+    running ? "" : thinkingMs !== null ? `Thought for ${formatSeconds(thinkingMs)}` : toolCount ? "" : "Thought",
+    !running && toolCount ? `${toolCount} ${toolCount === 1 ? "step" : "steps"}` : "",
+    running ? current || "Working" : "",
+    open ? "" : failed,
   ]
     .filter(Boolean)
     .join(" · ");
-  const Icon = running ? CircleNotch : toolCount ? Wrench : Brain;
+  const Icon = running ? CircleNotch : failed ? WarningCircle : toolCount ? Wrench : Brain;
 
   return (
     <Collapsible
@@ -88,7 +103,7 @@ export const ChainOfThought: FC<
       >
         <Icon
           aria-hidden
-          className={cn("size-4 shrink-0", running && "animate-spin [animation-duration:0.8s]")}
+          className={cn("size-4 shrink-0", running && "animate-spin [animation-duration:0.8s]", !running && failed && "text-destructive")}
         />
         <span className={cn("truncate leading-none", running && "shimmer motion-reduce:animate-none")}>
           {summary}

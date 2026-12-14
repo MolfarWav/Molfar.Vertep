@@ -20,7 +20,7 @@ With an app open, "Split" puts Molfar on the left and the app live on the right,
 - Keep notes, and propose memory entries and skills.
 - If you are the administrator, help with accounts and server settings. Each such change waits for your approval.
 
-He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it.
+He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it. While he works, the line above his reply names the step he is on in plain words ("Reading a file", "Changing settings"); folded, it counts the steps and names a step that failed. A click opens the list of steps.
 
 ## What he asks first
 

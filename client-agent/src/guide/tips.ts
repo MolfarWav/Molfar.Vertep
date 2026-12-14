@@ -78,8 +78,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Model and reasoning", uk: "Модель і міркування" },
     body: {
-      en: "The model picker (on a phone, the chip above the box) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models.",
-      uk: "Вибір моделі (на телефоні — чип над полем) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі».",
+      en: "The model picker (on a phone, the chip above the box) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models; the last row of the picker opens it.",
+      uk: "Вибір моделі (на телефоні — чип над полем) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі»; останній рядок вибору відкриває їх.",
     },
   },
   {

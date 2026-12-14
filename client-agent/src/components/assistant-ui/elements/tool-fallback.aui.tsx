@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { toolLabel } from "@/tool-labels";
 
 const ANIMATION_DURATION = 200;
 
@@ -166,12 +167,12 @@ function ToolFallbackTrigger({
       <span
         data-slot="tool-fallback-trigger-label"
         className={cn(
-          "aui-tool-fallback-trigger-label-wrapper text-foreground/85 shrink-0 font-mono text-xs leading-none font-medium",
+          "aui-tool-fallback-trigger-label-wrapper text-foreground/85 shrink-0 text-xs leading-none font-medium",
           isCancelled && "line-through opacity-60",
           isRunning && "shimmer motion-reduce:animate-none",
         )}
       >
-        {toolName}
+        <span title={toolName}>{toolLabel(toolName)}</span>
       </span>
       {preview ? (
         <span className="min-w-0 truncate font-mono text-xs leading-none" title={preview}>
