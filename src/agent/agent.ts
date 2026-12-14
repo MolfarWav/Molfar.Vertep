@@ -151,7 +151,10 @@ export type AgentStreamEvent =
   /** a correction sent during the run (steer) has reached the model */
   | { type: "steer_landed"; text: string }
   /** the model's connection dropped; the call is asked again, so what it had said so far is void */
-  | { type: "retry"; attempt: number; of: number; error: string };
+  | { type: "retry"; attempt: number; of: number; error: string }
+  /** what the run has used so far, after each model call, and run_budget's estimate once the user said go
+   *  (the page's budget bar, redesign A5); cost null when the model has no known price */
+  | { type: "spend"; cost: number | null; tokens: number; calls: number; estimate?: number };
 
 /** `summary` is what a resumed session replays to the model, so it stays short;
  *  `output` carries the result for the reader, up to this many characters, and
@@ -922,7 +925,27 @@ export class UserAgent {
     const markThinkingDone = () => {
       if (thinkingStart && !thinkingEnd) thinkingEnd = Date.now();
     };
+    // the run's spend so far, for the live budget bar; the record's spend (spendOf) stays the source of truth
+    const live = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+    let liveCalls = 0;
+    let estimate: number | undefined;
+    const emitSpend = () => {
+      if (!liveCalls) return;
+      const cost = this.svc.costOf(this.agent.state.model, live);
+      opts.onEvent?.({ type: "spend", cost, tokens: live.input + live.output + live.cacheRead + live.cacheWrite, calls: liveCalls, ...(estimate !== undefined ? { estimate } : {}) });
+    };
     const unsub = this.agent.subscribe((ev) => {
+      if (ev.type === "message_end") {
+        const m = ev.message as { role?: string; usage?: Partial<typeof live> };
+        if (m.role === "assistant" && m.usage) {
+          liveCalls++;
+          live.input += m.usage.input ?? 0;
+          live.output += m.usage.output ?? 0;
+          live.cacheRead += m.usage.cacheRead ?? 0;
+          live.cacheWrite += m.usage.cacheWrite ?? 0;
+          emitSpend();
+        }
+      }
       if (ev.type === "message_start" && (ev.message as { role?: string }).role === "user") {
         const c = (ev.message as { content?: unknown }).content;
         const said = typeof c === "string" ? c : Array.isArray(c) ? c.filter((b) => (b as { type?: string }).type === "text").map((b) => (b as { text: string }).text).join("") : "";
@@ -983,6 +1006,14 @@ export class UserAgent {
         const diff = typeof details?.diff === "string" ? details.diff : undefined
         if (diff) diffByCall.set(ev.toolCallId, diff)
         opts.onEvent?.({ type: "tool_end", id: ev.toolCallId, name: ev.toolName, ok: !ev.isError, summary, ...(output ? { output } : {}), ...(diff ? { diff } : {}) })
+        // the estimate the user agreed to becomes the bar's yardstick; a "Stop" leaves none
+        if (ev.toolName === "run_budget" && !ev.isError) {
+          const d = (ev.result as { details?: { cost?: unknown; answer?: unknown } } | undefined)?.details;
+          if (typeof d?.cost === "number" && d.cost > 0 && d.answer !== "Stop") {
+            estimate = d.cost;
+            emitSpend();
+          }
+        }
       }
     });
     try {

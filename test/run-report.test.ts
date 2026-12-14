@@ -42,3 +42,14 @@ describe("run report", () => {
     expect(reportLine(runReport([tool("ask_user", {}), tool("read_file", { path: "x" })]))).toBe("");
   });
 });
+
+describe("budget bar wording", () => {
+  test("spend against the estimate, capped bar, over marked", async () => {
+    const { budgetLine } = await import("../client-agent/src/lib/budget.js");
+    expect(budgetLine(0.4, 0.5)).toEqual({ text: "80% of the estimate · $0.400 of $0.500", share: 0.8, over: false });
+    const over = budgetLine(0.6, 0.5);
+    expect(over.share).toBe(1);
+    expect(over.over).toBe(true);
+    expect(over.text.startsWith("120% of the estimate")).toBe(true);
+  });
+});

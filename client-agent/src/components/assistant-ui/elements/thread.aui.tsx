@@ -2,6 +2,7 @@
 
 import { ChatSpend } from "@/Header";
 import { RunBar } from "@/RunBar";
+import { BudgetBar } from "@/BudgetBar";
 import { ContextActions } from "@/ContextActions";
 
 import {
@@ -450,6 +451,7 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
   return (
     <ComposerPrimitive.Unstable_TriggerPopoverRoot>
       <ComposerPrimitive.Root className="aui-composer-root relative flex w-full flex-col" onSubmit={steerOnSubmit}>
+        <BudgetBar />
         <RunBar />
         <ComposerPrimitive.AttachmentDropzone asChild>
           <div

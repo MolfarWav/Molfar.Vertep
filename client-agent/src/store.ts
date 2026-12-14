@@ -199,6 +199,8 @@ export interface AgentState {
   setRunMode: (m: RunMode) => void
   /** how a reply's steps show: plain-words cards, or the raw log (Master view); the last pick sticks */
   ledgerView: LedgerView
+  /** the running run's spend so far and its agreed estimate, for the budget bar (A5); null between runs */
+  liveSpend: { cost: number | null; tokens: number; calls: number; estimate: number | null } | null
   setLedgerView: (v: LedgerView) => void
   setSidebar: (open: boolean) => void
   setBanner: (b: Banner | null) => void
@@ -437,6 +439,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
     runMode: storedRunMode(),
     ledgerView: storedLedgerView(),
+    liveSpend: null,
     sessionModes: storedModes(),
     wsDown: false,
     usage: null,
@@ -547,6 +550,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           projectDialog: null,
           msgs: back.msgs.slice(),
           running: true,
+          liveSpend: null,
           steerPending: back.steerPending,
           spend: back.spend as SessionSpend | null,
           usage: back.usage as EngineUsage | null,
@@ -713,6 +717,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         sessionId: sid,
         msgs: [...s.msgs, userMsg, { id, role: "assistant", parts: [], streaming: true }],
         running: true,
+        liveSpend: null,
         banner: null,
         usage: null,
       })
@@ -1110,6 +1115,10 @@ export function connectWs(): void {
       streamDeltaBatcher.enqueue({ type: "text", delta: payload.delta })
     } else if (msg.type === "agent_event" && payload.ev) {
       const e = payload.ev
+      if (e.type === "spend") {
+        useAgent.setState({ liveSpend: { cost: e.cost ?? null, tokens: e.tokens ?? 0, calls: e.calls ?? 0, estimate: e.estimate ?? null } })
+        return
+      }
       if (e.type === "thinking") {
         streamDeltaBatcher.enqueue({ type: "thinking", delta: e.delta })
       } else {

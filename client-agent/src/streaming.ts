@@ -12,7 +12,7 @@ export interface AskQuestion {
 }
 
 export interface StreamEvent {
-  type: "text" | "thinking" | "thinking_end" | "tool_start" | "tool_end" | "ask_user" | "ask_user_done" | "autocompact" | "steer_landed" | "retry"
+  type: "text" | "thinking" | "thinking_end" | "tool_start" | "tool_end" | "ask_user" | "ask_user_done" | "autocompact" | "steer_landed" | "retry" | "spend"
   id?: string
   /** steer_landed: the correction the model has now read */
   text?: string
@@ -39,6 +39,11 @@ export interface StreamEvent {
   kind?: "approval" | "question"
   /** ask_user: the tool call that waits on the answer (the approval is drawn in that step) */
   toolCallId?: string
+  /** spend: what the run used so far (cost null: no known price) and run_budget's estimate once agreed */
+  cost?: number | null
+  tokens?: number
+  calls?: number
+  estimate?: number
 }
 
 export type StreamDeltaEvent = StreamEvent & { type: "text" | "thinking" }

@@ -15,6 +15,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/agent/agent.ts` `systemPromptFor`: the rules and workspace sections of the full prompt.
 - `src/agent/agent.ts` `instructionDocsStamp`: decides whether a cached agent is still valid.
 - `src/agent/agent.ts` `persistRun`: appends the run record, which `loadSessionDialogue` reads back. A run the person stopped is saved with `stopped: true` (quick runs too); the agent page shows "Stopped" under that reply (`RunInfo.tsx`).
+- Live spend (redesign A5): the run's `subscribe` loop in `agent.ts` adds up each assistant `message_end` usage and sends a `spend` stream event (`cost`, `tokens`, `calls`, and `estimate` once `run_budget` returned a priced estimate the user did not stop). The page keeps it in the store's `liveSpend` and draws `BudgetBar.tsx` over the composer; the saved run record's `spend` (`spendOf`) stays the number of record.
 - `src/agent/agent.ts` `suggestMemoryAfter`: the post-run memory pass.
 - `src/server/app.ts` `getAgent`: the agent cache; `evictAgents` drops one user's agents.
 - `src/agent/tools.ts` `buildUserTools`: file, git, app, bash and ask_user tools.
