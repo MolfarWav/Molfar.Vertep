@@ -6,6 +6,7 @@ import type { ReactNode } from "react"
 import type { RunSkill, RunSpend } from "./api"
 import { modelShowsCost } from "./lib/cost-display"
 import { compactTokens, usd } from "./lib/format"
+import { InfoRows, InfoTip } from "./InfoTip"
 import { effectiveModel, useAgent } from "./store"
 
 interface SkillChip extends RunSkill {
@@ -36,15 +37,40 @@ function spendLabel(s: RunSpend, showCost: boolean): string {
   return parts.join(" · ")
 }
 
-function spendTitle(s: RunSpend, showCost: boolean): string {
+/** What one run took, for its tap-able explanation. */
+function SpendDetails({ s, showCost }: { s: RunSpend; showCost: boolean }): ReactNode {
   const n = (v: number): string => v.toLocaleString()
-  const price = s.cost === null ? "no known price" : usd(s.cost)
   const sp = s.split
-  const share = (v: number): string => `${Math.round((v / sp!.sent) * 100)}%`
-  const where = sp?.sent
-    ? `\nWhere the input went (estimate): prompt ${share(sp.prompt)}, tools ${share(sp.tools)}, earlier tasks ${share(sp.earlier)}, this task's steps ${share(sp.steps)}, tool results ${share(sp.results)}`
-    : ""
-  return `This run: input ${n(s.input)}, output ${n(s.output)}, cache read ${n(s.cacheRead)}, cache write ${n(s.cacheWrite)} tokens${s.calls ? `, ${s.calls} model calls` : ""}${showCost ? `; ${price}` : ""}${where}`
+  const share = (v: number): string => (sp?.sent ? `${Math.round((v / sp.sent) * 100)}%` : "")
+  const rows: [string, string][] = [
+    ["Input", `${n(s.input)} tok`],
+    ["Output", `${n(s.output)} tok`],
+    ["Cache read", `${n(s.cacheRead)} tok`],
+    ["Cache write", `${n(s.cacheWrite)} tok`],
+  ]
+  if (s.calls) rows.push(["Model calls", String(s.calls)])
+  if (showCost) rows.push(["Cost", s.cost === null ? "no known price" : usd(s.cost)])
+  return (
+    <>
+      <p className="font-medium">What this run took</p>
+      <p className="text-muted-foreground">Every step is one model call, and each call sends the conversation again, so a run with many steps costs more than its reply looks.</p>
+      <InfoRows rows={rows} />
+      {sp?.sent ? (
+        <>
+          <p className="font-medium">Where the input went (estimate)</p>
+          <InfoRows
+            rows={[
+              ["Prompt", share(sp.prompt)],
+              ["Tools", share(sp.tools)],
+              ["Earlier tasks", share(sp.earlier)],
+              ["This task's steps", share(sp.steps)],
+              ["Tool results", share(sp.results)],
+            ]}
+          />
+        </>
+      ) : null}
+    </>
+  )
 }
 
 export function RunInfo(): ReactNode {
@@ -104,9 +130,9 @@ export function RunInfo(): ReactNode {
         </div>
       ) : null}
       {spend ? (
-        <span className="ms-auto" title={spendTitle(spend, showCost)} data-testid="run-spend">
-          {spendLabel(spend, showCost)}
-        </span>
+        <InfoTip className="ms-auto" label={`What this run took: ${spendLabel(spend, showCost)}`} testId="run-spend" trigger={spendLabel(spend, showCost)}>
+          <SpendDetails s={spend} showCost={showCost} />
+        </InfoTip>
       ) : null}
     </div>
   )

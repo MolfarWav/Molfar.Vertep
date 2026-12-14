@@ -168,8 +168,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "The context meter and cost", uk: "Лічильник контексту й вартість" },
     body: {
-      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply.",
-      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді.",
+      en: "“context 38k of 128k · 30%” is how much of the model’s window the last run used. It turns amber from 75% and red from 90%. “chat N tok” and a price count everything the chat has used so far, where the model has a known price. Both appear after the first reply; a tap on either (or on a run’s figures under a reply) explains them, and when a price is missing it has a button to set it in Settings.",
+      uk: "«context 38k of 128k · 30%» — скільки вікна моделі використав останній запуск. Від 75% він бурштиновий, від 90% червоний. «chat N tok» і ціна рахують усе, що чат використав досі, якщо в моделі є відома ціна. Обидва з’являються після першої відповіді; дотик до будь-якого з них (або до цифр запуску під відповіддю) пояснює їх, а коли ціни немає — там є кнопка, щоб задати її в Settings.",
     },
   },
   {

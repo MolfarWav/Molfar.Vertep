@@ -37,3 +37,12 @@ export function relayFirstGesture(): void {
 export function openShellApp(appId: string): void {
   if (inShell()) window.parent.postMessage({ __molfarAgent: "open-app", appId }, location.origin)
 }
+
+/** The shell's Settings tabs this page may open: connections and models, Molfar, memory. */
+export type ShellSettingsTab = "api" | "agent" | "memory"
+
+/** Open the shell's Settings on a tab, unfolded at one model (`provider/modelId`) when given.
+ *  Does nothing on the page opened on its own: check `inShell()` before offering it. */
+export function openShellSettings(tab: ShellSettingsTab, model?: string): void {
+  if (inShell()) window.parent.postMessage({ __molfarAgent: "open-settings", tab, ...(model ? { model } : {}) }, location.origin)
+}

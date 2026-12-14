@@ -2,7 +2,7 @@ import { ModelSelector, type ModelOption } from "@/components/assistant-ui/eleme
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
-import { CaretDown, Folder, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
+import { CaretDown, Folder, GearSix, MagnifyingGlass, Question, ShieldCheck, SidebarSimple } from "@phosphor-icons/react"
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
 import { focusSidebarSearch } from "./Sidebar"
 import { modelShowsCost } from "@/lib/cost-display"
@@ -12,6 +12,8 @@ import { currentProjectId, effectiveModel, effectiveReasoning, useAgent } from "
 import { Inspector } from "./Inspector"
 import { openHelp } from "./guide/events"
 import { MemoryPanel } from "./MemoryPanel"
+import { InfoRows, InfoTip, SettingsLink } from "./InfoTip"
+import { inShell, openShellSettings } from "./shell"
 import { cn, shortModelName } from "@/lib/utils"
 
 type PickerOption = ModelOption & { group: string; shown: boolean }
@@ -116,6 +118,23 @@ export function ModelPicker({ wide = false }: { wide?: boolean }): ReactNode {
             <ModelSelector.Group forceMount>
               <CommandItem forceMount value="__show-hidden" onSelect={() => setShowHidden(true)} className="text-muted-foreground rounded-lg ps-3 text-xs">
                 Show {hiddenHits.length} more hidden {hiddenHits.length === 1 ? "model" : "models"}
+              </CommandItem>
+            </ModelSelector.Group>
+          ) : null}
+          {inShell() ? (
+            <ModelSelector.Group forceMount>
+              <CommandItem
+                forceMount
+                value="__settings"
+                data-testid="models-in-settings"
+                onSelect={() => {
+                  setOpen(false)
+                  openShellSettings("api", model ?? undefined)
+                }}
+                className="text-muted-foreground rounded-lg ps-3 text-xs"
+              >
+                <GearSix size={14} aria-hidden />
+                Choose which models show, in Settings
               </CommandItem>
             </ModelSelector.Group>
           ) : null}
@@ -293,25 +312,75 @@ export function ContextMeter({ compact = false }: { compact?: boolean }): ReactN
   if (!usage || !contextWindow) return null
   const used = usage.input + usage.cacheRead
   const ratio = used / contextWindow
+  const pct = Math.round(ratio * 100)
   const tone = ratio >= 0.9 ? "destructive" : ratio >= 0.75 ? "amber" : "normal"
   return (
-    <span
+    <InfoTip
       data-guide="agent.context"
+      testId="context-meter"
+      side="bottom"
+      label={`Context ${pct} percent full`}
       className={cn("flex shrink-0 items-center gap-2 text-xs tabular-nums", tone === "destructive" ? "text-destructive" : tone === "amber" ? "text-amber-500" : "text-muted-foreground")}
-      title={`Context: ${used.toLocaleString()} of ${contextWindow.toLocaleString()} tokens (${Math.round(ratio * 100)} %)`}
-      role="img"
-      aria-label={`Context ${Math.round(ratio * 100)} percent full`}
+      trigger={
+        <>
+          <span className={cn("bg-muted h-1 w-14 overflow-hidden rounded-full", compact && "hidden")} aria-hidden>
+            <span
+              className={cn("block h-full rounded-full", tone === "destructive" ? "bg-destructive" : tone === "amber" ? "bg-amber-500" : "bg-linear-to-r from-link to-amber-400")}
+              style={{ width: `${Math.min(100, pct)}%` }}
+            />
+          </span>
+          <span className={compact ? "" : "text-foreground"}>
+            context {ctxTokens(used)} of {ctxTokens(contextWindow)} · {pct}%
+          </span>
+        </>
+      }
     >
-      <span className={cn("bg-muted h-1 w-14 overflow-hidden rounded-full", compact && "hidden")} aria-hidden>
-        <span
-          className={cn("block h-full rounded-full", tone === "destructive" ? "bg-destructive" : tone === "amber" ? "bg-amber-500" : "bg-linear-to-r from-link to-amber-400")}
-          style={{ width: `${Math.min(100, Math.round(ratio * 100))}%` }}
-        />
-      </span>
-      <span className={compact ? "" : "text-foreground"}>
-        context {ctxTokens(used)} of {ctxTokens(contextWindow)} · {Math.round(ratio * 100)}%
-      </span>
-    </span>
+      <p className="font-medium">How full the model's memory of this chat is</p>
+      <p className="text-muted-foreground">
+        The last model call sent {used.toLocaleString()} of the {contextWindow.toLocaleString()} tokens this model can take at once ({pct}%). The whole chat,
+        its tools and the prompt all count.
+      </p>
+      {ratio >= 0.75 ? (
+        <p>Near the top the model starts to forget the start of the chat. Compact the conversation (the button beside the composer) or start a new chat.</p>
+      ) : null}
+    </InfoTip>
+  )
+}
+
+/** What the whole chat has cost: tokens over every model call of every run, and the price where
+ *  the model has one. A tap explains why it is far more than the context meter, and where to set
+ *  a missing price. */
+export function ChatSpend({ className }: { className?: string }): ReactNode {
+  const spend = useAgent((s) => s.spend)
+  const model = useAgent(effectiveModel)
+  const showCost = useAgent((s) => modelShowsCost(s.models, effectiveModel(s)))
+  if (!spend) return null
+  const priced = showCost && spend.cost > 0
+  const label = `chat ${compactTokens(spend.tokens)} tok${priced ? ` · ${spend.unpriced ? "≥" : ""}${usd(spend.cost)}` : ""}`
+  return (
+    <InfoTip className={cn("tabular-nums whitespace-nowrap", className)} label={`This chat so far: ${label}`} testId="chat-spend" trigger={label}>
+      <p className="font-medium">What this chat has used so far</p>
+      <InfoRows
+        rows={[
+          ["Tokens", spend.tokens.toLocaleString()],
+          ...(priced ? ([["Cost", `${spend.unpriced ? "at least " : ""}${usd(spend.cost)}`]] as const) : []),
+        ]}
+      />
+      <p className="text-muted-foreground">
+        Every model call of every run counts. A run with tool steps sends the chat again at each step, so this grows much faster than the context meter.
+      </p>
+      {showCost && !priced ? (
+        <>
+          <p>This model has no known price, so the cost is not shown.</p>
+          <SettingsLink tab="api" model={model ?? undefined}>Set its price</SettingsLink>
+        </>
+      ) : showCost && spend.unpriced ? (
+        <>
+          <p>Some runs used a model with no known price, so the real cost is higher.</p>
+          <SettingsLink tab="api">Set model prices</SettingsLink>
+        </>
+      ) : null}
+    </InfoTip>
   )
 }
 
@@ -480,15 +549,12 @@ function PhoneHeader(): ReactNode {
   const { project } = useHeaderProject()
   const phoneTab = useAgent((s) => s.phoneTab)
   const setPhoneTab = useAgent((s) => s.setPhoneTab)
-  const spend = useAgent((s) => s.spend)
   const reasoning = useAgent(effectiveReasoning)
   const models = useAgent((s) => s.models)
   const model = useAgent(effectiveModel)
   const { name } = useCurrentModel()
   const current = model ? models.find((m) => `${m.provider}/${m.modelId}` === model) : models.find((m) => m.shown)
   const hasLevels = !!current?.reasoning && current.reasoningLevels.includes(reasoning)
-  const showCost = useAgent((s) => modelShowsCost(s.models, effectiveModel(s)))
-  const priced = showCost && !!spend && spend.cost > 0
   return (
     <header className="shrink-0 border-b">
       <div className="flex h-14 items-center gap-1 px-2">
@@ -527,7 +593,7 @@ function PhoneHeader(): ReactNode {
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-2">
           <ContextMeter compact />
-          {spend ? <span className="shrink-0 tabular-nums" title="Tokens used by the whole chat so far">chat {compactTokens(spend.tokens)} tok{priced ? ` · ${spend.unpriced ? "≥" : ""}${usd(spend.cost)}` : ""}</span> : null}
+          <ChatSpend className="shrink-0" />
         </span>
       </div>
     </header>
