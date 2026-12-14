@@ -12,6 +12,7 @@ import crypto from "node:crypto";
 import { Agent, type AgentTool, type AgentMessage } from "@earendil-works/pi-agent-core";
 import { ModelNotConfiguredError, type UserModelService } from "../models.js";
 import { buildUserTools, type AgentToolOptions, WRITE_TOOLS } from "./tools.js";
+import { inStep, scopeTools, stepAsk } from "./ask-step.js";
 import type { UserPaths } from "../paths.js";
 import { listApps } from "../apps/manager.js";
 import type { InstanceConfig } from "../config.js";
@@ -489,6 +490,8 @@ export class UserAgent {
       appRequest?: RunToolOptions["appRequest"]
     } = {},
   ): Promise<UserAgent> {
+    // every ask names the step that waits on it (ask-step.ts)
+    if (opts.ask) opts = { ...opts, ask: stepAsk(opts.ask) };
     const isAdmin = users.get(username)?.role === "admin";
     const sessionId = opts.sessionId ?? new Date().toISOString().slice(0, 10) + "-" + Math.random().toString(36).slice(2, 8);
     const sFile = sessionFile(paths, sessionId);
@@ -679,7 +682,7 @@ export class UserAgent {
       initialState: {
         model,
         systemPrompt,
-        tools,
+        tools: scopeTools(tools),
         messages,
         // pi-agent-core reads the level from state; undefined = "off"
         ...(level !== "off" ? { thinkingLevel: level } : {}),
@@ -688,7 +691,7 @@ export class UserAgent {
       // build that goes wrong has a known point to go back to
       beforeToolCall: async (ctx) => {
         // a run going in circles ends here, before anything else is asked about the call
-        const looping = await checkCall(runState.loop, ctx.toolCall.name, ctx.args, costChecks ? opts.ask : undefined);
+        const looping = await inStep(ctx.toolCall.id, ctx.toolCall.name, () => checkCall(runState.loop, ctx.toolCall.name, ctx.args, costChecks ? opts.ask : undefined));
         if (looping) {
           runState.loop.handled.add(ctx.toolCall.id);
           return looping;

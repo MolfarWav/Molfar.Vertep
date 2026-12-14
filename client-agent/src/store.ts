@@ -41,6 +41,9 @@ export interface PendingAsk {
   questions?: AskQuestion[]
   detail?: string
   detailKind?: "diff"
+  /** "approval": Allow / Skip of a step; drawn inside that step when it is on screen (A4) */
+  kind?: "approval" | "question"
+  toolCallId?: string
 }
 
 export interface Banner {
@@ -123,6 +126,9 @@ export interface AgentState {
   unseen: Record<string, true>
   banner: Banner | null
   ask: PendingAsk | null
+  /** the id of the ask a step card in the reply is drawing (StepApproval): the bar above the
+   *  composer then only points to it */
+  askInStep: string | null
   /** corrections sent during a run that the model has not read yet (message id + text) */
   steerPending: { id: string; text: string }[]
   models: EngineModel[]
@@ -437,7 +443,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     msgs: [],
     running: false,
     banner: null,
-    ask: null, steerPending: [],
+    ask: null, askInStep: null, steerPending: [],
     unseen: storedUnseen(),
     models: [],
     modelsFiltered: false,
@@ -1187,6 +1193,8 @@ function showAsk(ev: StreamEvent): void {
       questions: ev.questions,
       detail: ev.detail,
       detailKind: ev.detailKind,
+      kind: ev.kind,
+      toolCallId: ev.toolCallId,
     },
   })
 }

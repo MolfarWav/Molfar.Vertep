@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark at branch claude/molfar-redesign-a
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark and step asks (A4) at branch claude/molfar-redesign-a
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -52,6 +52,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `buildUserTools` (`src/agent/tools.ts`): `ask_user`, `read_file`, `edit_file`, `grep`, `write_file`, `json_get`, `json_set`, `git`, `app_*`, `bash`.
 - `buildRunTools` (`src/agent/run-tools.ts`): `plugin_log`, `app_request`, `agent_dry_run`, `model_try`, `image_generate`, `web_fetch`, `run_budget`.
 - Also: memory tools, `checkpoint`, `bug_solution`, `chats`, `tools_enable`, and MCP tools named `mcp_<server>_<tool>` from `buildMcpTools` in `agent.ts`.
+- Asks name their step (`src/agent/ask-step.ts`, redesign A4): `UserAgent.create` wraps `opts.ask` with `stepAsk` and the tools with `scopeTools` (an `AsyncLocalStorage` scope per tool call; `beforeToolCall`'s loop-guard check runs in `inStep` too). Each `AskRequest` then carries `kind` (`question` from `ask_user` or outside a tool call, otherwise `approval`) and `toolCallId`; the `ask_user` event in `app.ts` passes both on. The agent page draws an approval inside that step (`client-agent/src/StepApproval.tsx`); questions and approvals with no step on screen stay in `AskBar`. The page sends typed words as the answer: most approvals read anything but their yes label as a no with the words passed on (accept-mode `bash` now too), but `memory_propose` saves the typed text as the entry and `run_budget` goes on (`OWN_WORDS` in `StepApproval.tsx` words the field to match).
 - An app does not add tools to this agent. `appTools` feeds only the generations of app plugins that ask for tools. The agent reaches an app through `app_request`.
 - Refused: writes in plan mode; `AGENT_WRITE_DENYLIST` paths (`auth.json`, `mcp.json`, `settings.json`, `.git`, `memory/`, `skills/`, `agent/`, `uploads/`, project files); protected paths (`persona.md`, `model-params.json`, and by default `apps/*/src/**` and `apps/*/index.html`) without a yes per request; a write into a folder that is not an app; app-code writes or a fourth file before `run_budget` has an accepted plan.
 
@@ -102,6 +103,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `test/small-window.test.ts`, `test/run-tools.test.ts` (`planGate`), `test/cost-checks.test.ts` (`newAppRefusal`).
 - `test/memory-suggest.test.ts`, `test/mailbox.test.ts`, `test/agent-memory.test.ts`, `test/protect.test.ts`, `test/checkpoints.test.ts`.
 - `test/agent-loop-guard.test.ts` (repeats, the step question, a looping run end to end).
+- `test/agent-ask-step.test.ts` (A4: an approval names its tool call, ask_user is a question, a shell no passes the typed words).
 - `test/run-mode.test.ts` (#621: refused modes, the policy, guide sections, a quick request after an Agent run carries none of its tool results, Agent gets its tools back).
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 

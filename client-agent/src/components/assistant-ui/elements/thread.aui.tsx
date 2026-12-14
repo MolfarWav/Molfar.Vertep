@@ -14,6 +14,7 @@ import { Image } from "@/components/assistant-ui/elements/image";
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
 import { ChainOfThought, LookedAround, ReasoningStep } from "@/components/assistant-ui/elements/chain-of-thought";
 import { isLookTool } from "@/tool-labels";
+import { StepApproval } from "@/StepApproval";
 import { ToolFallback } from "@/components/assistant-ui/elements/tool-fallback.aui";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { Button } from "@/components/ui/button";
@@ -658,7 +659,13 @@ const AssistantMessage: FC = () => {
               case "reasoning":
                 return <ReasoningStep running={part.status.type === "running"} />;
               case "tool-call":
-                return part.toolUI ?? <ToolFallbackComponent {...part} />;
+                return (
+                  <>
+                    {part.toolUI ?? <ToolFallbackComponent {...part} />}
+                    {/* A4: an approval this step waits on is drawn here, not above the composer */}
+                    <StepApproval toolCallId={part.toolCallId} toolName={part.toolName} />
+                  </>
+                );
               case "data":
                 return part.dataRendererUI;
               case "file":

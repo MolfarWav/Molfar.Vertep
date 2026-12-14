@@ -28,6 +28,8 @@ He looks before he changes, works in small steps, checks his work, and finishes 
 - **Protected files.** By default an app's source files and its main page are protected, and so are his own standing instructions and the model parameters file. A card asks "Allow" or "Don't allow", and the answer covers that one request only. You edit the list in Settings, Molfar.
 - **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Change this in Settings, Molfar, Cost checks.
 - **Shell commands.** Depending on the mode, below.
+
+A yes or no about a step he is about to take (a protected file, a shell command, a memory entry, a cost) shows inside that step in his reply, marked "Waiting for you", with the command or the diff, the choices, and "Skip and explain" to say no with a reason he reads. The step list opens by itself, and a line above the message box says he waits, with "Show" to scroll back to the step. A question he asks you (with options or in your own words) stays above the message box.
 - **A very long task.** After every 150 tool calls he asks whether to go on; "Stop" makes him report what is done and what is left. With cost checks off he does not ask.
 
 He also stops by himself when he goes in circles: the same call with the same answer is refused from the fifth time, and after many refusals the run ends with a line saying so. What he changed stays.

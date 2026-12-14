@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type PropsWithChildren } from "react";
-import { Brain, CaretDown, CircleNotch, MagnifyingGlass, WarningCircle, Wrench } from "@phosphor-icons/react";
+import { Brain, CaretDown, CircleNotch, HandPalm, MagnifyingGlass, WarningCircle, Wrench } from "@phosphor-icons/react";
 import { useAuiState } from "@assistant-ui/react";
 import {
   Collapsible,
@@ -13,6 +13,7 @@ import { visibleParts } from "@/runs";
 import { toolLabel } from "@/tool-labels";
 import { useAgent, type LedgerView } from "@/store";
 import { panel } from "@/guide/events";
+import { useApprovalIn } from "@/StepApproval";
 import { cn } from "@/lib/utils";
 
 const ANIMATION_DURATION = 200;
@@ -82,16 +83,21 @@ export const ChainOfThought: FC<
     return count ? `${last} failed${count > 1 ? ` (+${count - 1} more)` : ""}` : "";
   });
   const thinkingMs = useThinkingMs(indices);
+  // a step in this list waits for an approval: the list opens and says so (A4)
+  const waiting = useApprovalIn(indices);
+  useEffect(() => {
+    if (waiting) setOpen(true);
+  }, [waiting]);
 
   const summary = [
     running ? "" : thinkingMs !== null ? `Thought for ${formatSeconds(thinkingMs)}` : toolCount ? "" : "Thought",
     !running && toolCount ? `${toolCount} ${toolCount === 1 ? "step" : "steps"}` : "",
-    running ? current || "Working" : "",
+    waiting ? "Waiting for you" : running ? current || "Working" : "",
     failed,
   ]
     .filter(Boolean)
     .join(" · ");
-  const Icon = running ? CircleNotch : failed ? WarningCircle : toolCount ? Wrench : Brain;
+  const Icon = waiting ? HandPalm : running ? CircleNotch : failed ? WarningCircle : toolCount ? Wrench : Brain;
 
   return (
     <Collapsible
@@ -108,9 +114,13 @@ export const ChainOfThought: FC<
         >
           <Icon
             aria-hidden
-            className={cn("size-4 shrink-0", running && "animate-spin [animation-duration:0.8s]", !running && failed && "text-destructive")}
+            className={cn(
+              "size-4 shrink-0",
+              waiting ? "text-amber-600 dark:text-amber-400" : running && "animate-spin [animation-duration:0.8s]",
+              !running && failed && "text-destructive",
+            )}
           />
-          <span className={cn("truncate leading-none", running && "shimmer motion-reduce:animate-none")}>
+          <span className={cn("truncate leading-none", waiting ? "text-amber-700 dark:text-amber-300" : running && "shimmer motion-reduce:animate-none")}>
             {summary}
           </span>
           <CaretDown
@@ -191,6 +201,11 @@ export const LookedAround: FC<PropsWithChildren<{ indices: readonly number[]; ru
 }) => {
   const master = useAgent((s) => s.ledgerView === "master");
   const [open, setOpen] = useState(false);
+  // a repeated read can wait for "Go on" (the loop guard): open the fold to the card
+  const waiting = useApprovalIn(indices);
+  useEffect(() => {
+    if (waiting) setOpen(true);
+  }, [waiting]);
   const failed = useAuiState((s) =>
     indices.reduce((n, i) => {
       const p = s.message.parts[i];

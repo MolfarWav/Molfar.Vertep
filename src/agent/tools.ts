@@ -156,6 +156,11 @@ export interface AskRequest {
   detail?: string;
   /** "diff": detail is a unified diff (the card colors its lines). */
   detailKind?: "diff";
+  /** "approval": Allow / Skip of a step the agent is about to take; "question": ask_user.
+   *  Filled by ask-step.ts when the tool leaves it out. */
+  kind?: "approval" | "question";
+  /** The tool call that waits on the answer (ask-step.ts): the page draws an approval in that step. */
+  toolCallId?: string;
 }
 
 const ASK_OPTION = Type.Object({
@@ -1034,7 +1039,9 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
             ...(command ? { detail: command.slice(0, 2000) } : {}),
           });
           if (answer === "Run it") return bash.execute(toolCallId, params, ...(rest as [] | [AbortSignal] | [AbortSignal, never]));
-          return textResult("The user declined to run this command. Do not retry it — ask what to do differently or continue without it.", { declined: true });
+          // "Skip and explain" on the page: the words reach the model with the no
+          const said = answer && answer !== "Skip" && !/^\(.*\)$/.test(answer) ? ` They said: ${answer.slice(0, 2000)}` : "";
+          return textResult(`The user declined to run this command.${said} Do not retry it — ask what to do differently or continue without it.`, { declined: true });
         },
       }
     : bash;

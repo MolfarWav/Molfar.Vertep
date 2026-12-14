@@ -35,6 +35,10 @@ export interface StreamEvent {
   detail?: string
   /** "diff": detail is a unified diff */
   detailKind?: "diff"
+  /** ask_user: "approval" of a step the agent is about to take, or a "question" */
+  kind?: "approval" | "question"
+  /** ask_user: the tool call that waits on the answer (the approval is drawn in that step) */
+  toolCallId?: string
 }
 
 export type StreamDeltaEvent = StreamEvent & { type: "text" | "thinking" }

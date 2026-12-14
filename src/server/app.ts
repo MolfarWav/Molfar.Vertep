@@ -754,6 +754,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
                 ...(q.questions?.length ? { questions: q.questions } : {}),
                 ...(q.detail ? { detail: q.detail } : {}),
                 ...(q.detail && q.detailKind ? { detailKind: q.detailKind } : {}),
+                // A4: the page draws an approval inside the step that waits on it
+                ...(q.kind ? { kind: q.kind } : {}),
+                ...(q.toolCallId ? { toolCallId: q.toolCallId } : {}),
               };
               pendingQuestions.set(id, { resolve, sessionId: askSessionId, username: u.username, ev });
               bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev });
