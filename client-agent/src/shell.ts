@@ -33,7 +33,7 @@ export function relayFirstGesture(): void {
   window.addEventListener("keydown", tell, true)
 }
 
-/** Switch the shell to an app's tab (the project pane's "Open app"). */
+/** Switch the shell to an app's tab (the project settings' "Open app"). */
 export function openShellApp(appId: string): void {
   if (inShell()) window.parent.postMessage({ __molfarAgent: "open-app", appId }, location.origin)
 }

@@ -25,12 +25,12 @@ A chat inside a project says "Project context attached".
 
 There are two sorts:
 
-- **App projects.** Every installed app is a project, marked APP. Its page also has Checkpoints.
+- **App projects.** Every installed app is a project, marked APP. Its settings also have Checkpoints.
 - **Free projects.** Make one with the + beside Projects: enter a title and press Create, or use Import zip to bring in a project someone gave you. Use them for ideas, research or plugins that are not an app.
 
 ## Where to find a project
 
-Select it in the sidebar. In a project chat, "Show the project pane" in the ⋯ menu at the top opens a side pane next to the chat; its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone, tap the project name above the chat title.
+In the sidebar, a click on a project shows its recent chats ("Show all" lists the rest), and the gear beside it opens its settings. The settings are cards: Instructions, Memory, Skills, Checkpoints (apps only), Files, Default model and Chats, each with what is in it now; a card opens its own window, and Back returns to the cards. The project name above the chat title, "Project settings" in the ⋯ menu and the project chip above the message box open the same settings. On a phone they open from the bottom of the screen.
 
 ## How they relate
 

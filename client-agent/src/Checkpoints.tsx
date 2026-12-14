@@ -1,4 +1,4 @@
-// Checkpoints on the chat side: the confirm text shared with the project page,
+// Checkpoints on the chat side: the confirm text shared with the project settings,
 // and the "Changed <app> · N files · Undo" line under an assistant message.
 import { useAuiState } from "@assistant-ui/react"
 import type { ReactNode } from "react"

@@ -181,8 +181,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Checkpoints of an app", uk: "Контрольні точки застосунку" },
     body: {
-      en: "An app’s project page has Checkpoints: saved points of the app’s code, not its data. Molfar takes one before he changes the app, and you can add your own with Save checkpoint (a label is optional). Restore asks first.",
-      uk: "На сторінці проєкту застосунку є «Checkpoints»: збережені точки коду застосунку, а не його даних. Мольфар робить одну перед зміною застосунку, а ви можете додати свою через «Save checkpoint» (мітка не обов’язкова). «Restore» спершу питає.",
+      en: "An app’s project settings have Checkpoints: saved points of the app’s code, not its data. Molfar takes one before he changes the app, and you can add your own with Save checkpoint (a label is optional). Restore asks first.",
+      uk: "У налаштуваннях проєкту застосунку є «Checkpoints»: збережені точки коду застосунку, а не його даних. Мольфар робить одну перед зміною застосунку, а ви можете додати свою через «Save checkpoint» (мітка не обов’язкова). «Restore» спершу питає.",
     },
   },
 
@@ -313,17 +313,17 @@ export const AGENT_TIPS: Tip[] = [
   },
   {
     id: "help.projects.page",
-    target: "agent.project-pane-toggle",
-    open: { view: "agent", panel: "project-chat" },
+    target: "agent.project-settings",
+    open: { view: "agent", panel: "sidebar" },
     help: "projects",
     keywords: {
-      en: "project pane page tabs overview instructions files memory skills checkpoints phone chat project switch resize",
-      uk: "панель проєкту сторінка вкладки огляд інструкції файли пам’ять навички контрольні точки телефон чат проєкт перемикач розмір",
+      en: "project settings gear popup cards instructions files memory skills checkpoints default model chats recent click",
+      uk: "налаштування проєкту шестерня попап картки інструкції файли пам’ять навички контрольні точки модель чати останні клік",
     },
-    title: { en: "Project pane and page", uk: "Панель і сторінка проєкту" },
+    title: { en: "Project settings and recent chats", uk: "Налаштування проєкту й останні чати" },
     body: {
-      en: "In a project chat, Show the project pane in the ⋯ menu opens it beside the chat (drag its edge to resize); its arrows button opens the full page with the tabs Overview, Instructions, Memory, Skills, Checkpoints (apps only) and Files. On a phone, tap the project name above the chat title.",
-      uk: "У чаті проєкту «Show the project pane» в меню ⋯ відкриває панель поруч із чатом (перетягніть край, щоб змінити розмір); кнопка зі стрілками відкриває повну сторінку з вкладками «Overview», «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків) і «Files». На телефоні торкніться назви проєкту над назвою чату.",
+      en: "In the sidebar, a click on a project shows its recent chats, and the gear beside it opens its settings: cards for Instructions, Memory, Skills, Checkpoints (apps only), Files, Default model and Chats, each opening its own window. The project name above the chat title opens the same settings.",
+      uk: "У бічній панелі клік на проєкт показує його останні чати, а шестерня поруч відкриває налаштування: картки «Instructions», «Memory», «Skills», «Checkpoints» (лише для застосунків), «Files», «Default model» і «Chats», кожна відкриває своє вікно. Назва проєкту над назвою чату відкриває ті самі налаштування.",
     },
   },
   {
@@ -367,8 +367,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Help and tours", uk: "Довідка й тури" },
     body: {
-      en: "This list is Help: in the ⋯ menu at the top, and in the sidebar. A short tour starts the first time you open this page and the project page. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
-      uk: "Цей список — «Help»: у меню ⋯ угорі й у бічній панелі. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й сторінку проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
+      en: "This list is Help: in the ⋯ menu at the top, and in the sidebar. A short tour starts the first time you open this page and a project’s settings. You can switch tours off or play them again in the shell’s Settings, General, Guide.",
+      uk: "Цей список — «Help»: у меню ⋯ угорі й у бічній панелі. Короткий тур починається, коли ви вперше відкриваєте цю сторінку й налаштування проєкту. Тури можна вимкнути чи пройти знову в «Налаштуваннях» оболонки, «Загальні», «Гайд».",
     },
   },
 
@@ -405,8 +405,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.project-tabs",
     title: { en: "A project’s sections", uk: "Розділи проєкту" },
     body: {
-      en: "Everything here reaches every chat started in this project. Switch sections with these tabs.",
-      uk: "Усе тут потрапляє в кожен чат, розпочатий у цьому проєкті. Розділи перемикаються цими вкладками.",
+      en: "Everything here reaches every chat started in this project. Each card shows what is there now and opens its section.",
+      uk: "Усе тут потрапляє в кожен чат, розпочатий у цьому проєкті. Кожна картка показує, що там зараз, і відкриває свій розділ.",
     },
   },
   {
@@ -414,8 +414,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.section.instructions",
     title: { en: "Instructions", uk: "Інструкції" },
     body: {
-      en: "A file Molfar reads at the start of every chat in this project. Press edit to change it.",
-      uk: "Файл, який Мольфар читає на початку кожного чату цього проєкту. Натисніть «edit», щоб змінити.",
+      en: "A file Molfar reads at the start of every chat in this project. Open the card and press edit to change it.",
+      uk: "Файл, який Мольфар читає на початку кожного чату цього проєкту. Відкрийте картку й натисніть «edit», щоб змінити.",
     },
   },
   {
@@ -432,8 +432,8 @@ export const AGENT_TIPS: Tip[] = [
     target: "agent.section.files",
     title: { en: "Files", uk: "Файли" },
     body: {
-      en: "Drop images or text files here, or click to upload. Chats in this project can use them.",
-      uk: "Киньте сюди зображення чи текстові файли або клацніть, щоб завантажити. Чати цього проєкту можуть їх використовувати.",
+      en: "Open the card to drop images or text files, or click to upload. Chats in this project can use them.",
+      uk: "Відкрийте картку, щоб кинути зображення чи текстові файли або клацнути й завантажити. Чати цього проєкту можуть їх використовувати.",
     },
   },
 ]

@@ -91,28 +91,6 @@ export function lastUsage(runs: readonly EngineRun[]): EngineUsage | null {
   return null
 }
 
-export type View = { kind: "chat" } | { kind: "project"; id: string }
-
-/** The project pane beside the chat (desktop): shown or folded, its width in px. */
-export interface PaneState {
-  open: boolean
-  width: number
-}
-
-export const PANE_MIN = 280
-export const PANE_MAX = 560
-export const PANE_DEFAULT = 340
-
-function storedPane(): PaneState {
-  try {
-    const v = JSON.parse(prefs.get("agent-ui-pane") ?? "{}") as Partial<PaneState>
-    const width = typeof v.width === "number" ? Math.min(PANE_MAX, Math.max(PANE_MIN, Math.round(v.width))) : PANE_DEFAULT
-    return { open: v.open !== false, width }
-  } catch {
-    return { open: true, width: PANE_DEFAULT }
-  }
-}
-
 /** Session key of a chat that has no id yet. */
 const NEW_KEY = "new"
 
@@ -148,14 +126,17 @@ export interface AgentState {
   sessionReasoning: Record<string, string>
   projects: ProjectSummary[]
   refreshProjects: () => Promise<void>
-  /** full detail per project id, for the context line and the project page */
+  /** full detail per project id, for the context line and the project settings */
   projectDetails: Record<string, ProjectDetail>
   loadProject: (id: string, force?: boolean) => Promise<ProjectDetail | null>
   setProjectDetail: (d: ProjectDetail) => void
-  view: View
+  /** the project whose settings popup is open (ProjectSettings.tsx), or none */
+  projectDialog: string | null
   /** project a not-yet-created chat will start in */
   draftProject: string | null
+  /** opens the project's settings popup */
   openProject: (id: string) => void
+  /** closes the project popup: back to the chat */
   showChat: () => void
   /** the open chat's permission mode (each chat keeps its own; a new chat starts with the last pick) */
   mode: "normal" | "plan" | "accept"
@@ -171,12 +152,6 @@ export interface AgentState {
    *  the transient drawer (sidebarOpen) */
   sidebarPinned: boolean
   setSidebarPinned: (pinned: boolean) => void
-  /** the project pane beside the chat, persisted in this browser */
-  pane: PaneState
-  setPane: (patch: Partial<PaneState>) => void
-  /** phones: which half the segmented control shows */
-  phoneTab: "chat" | "project"
-  setPhoneTab: (tab: "chat" | "project") => void
   /** a "from memory" mark under a message asks the memory panel to open this entry */
   memoryRequest: { file: string; text: string; scope?: string } | null
   openMemory: (req: { file: string; text: string; scope?: string } | null) => void
@@ -328,8 +303,8 @@ export function currentProjectId(s: Pick<AgentState, "sessions" | "sessionId" | 
 }
 
 /** The project a "New chat" press starts in: the one on screen (its page or one of its chats). */
-export function hereProjectId(s: Pick<AgentState, "sessions" | "sessionId" | "draftProject" | "view">): string | null {
-  return s.view.kind === "project" ? s.view.id : currentProjectId(s)
+export function hereProjectId(s: Pick<AgentState, "sessions" | "sessionId" | "draftProject" | "projectDialog">): string | null {
+  return s.projectDialog ?? currentProjectId(s)
 }
 
 /** New chat in the project the person is in; `newChat()` alone starts one outside any project. */
@@ -454,7 +429,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     sessionReasoning: readMap("agent-ui-session-reasoning"),
     projects: [],
     projectDetails: {},
-    view: { kind: "chat" },
+    projectDialog: null,
     draftProject: null,
     draftSeed: 0,
     checkpointsRev: 0,
@@ -469,8 +444,6 @@ export const useAgent = create<AgentState>()((set, get) => {
     mcp: [],
     sidebarOpen: false,
     sidebarPinned: prefs.get("agent-ui-sidebar") !== "closed",
-    pane: storedPane(),
-    phoneTab: "chat",
     memoryRequest: null,
 
     init: async () => {
@@ -538,8 +511,8 @@ export const useAgent = create<AgentState>()((set, get) => {
 
     setProjectDetail: (d) => set((st) => ({ projectDetails: { ...st.projectDetails, [d.id]: d } })),
 
-    openProject: (id) => set({ view: { kind: "project", id }, sidebarOpen: false }),
-    showChat: () => set({ view: { kind: "chat" } }),
+    openProject: (id) => set({ projectDialog: id, sidebarOpen: false }),
+    showChat: () => set({ projectDialog: null }),
 
     refreshMcp: async () => {
       try {
@@ -571,7 +544,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           sessionId: id,
           mode: modeOf(get().sessionModes, id),
           draftProject: null,
-          view: { kind: "chat" },
+          projectDialog: null,
           msgs: back.msgs.slice(),
           running: true,
           steerPending: back.steerPending,
@@ -585,7 +558,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         void syncPendingAsk(true)
         return
       }
-      set({ sessionId: id, mode: modeOf(get().sessionModes, id), draftProject: null, view: { kind: "chat" }, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
+      set({ sessionId: id, mode: modeOf(get().sessionModes, id), draftProject: null, projectDialog: null, msgs: [], running: false, usage: null, unseen, banner: null, ask: null, steerPending: [], sidebarOpen: false })
       try {
         const [r] = await Promise.all([sessionsApi.get(id), get().refreshSessions()])
         if (get().sessionId === id) {
@@ -680,7 +653,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         sessionModes,
         mode: storedMode(),
         draftProject: project ?? null,
-        view: { kind: "chat" },
+        projectDialog: null,
         sessionModels,
         sessionReasoning,
         msgs: [],
@@ -1009,13 +982,6 @@ export const useAgent = create<AgentState>()((set, get) => {
       prefs.set("agent-ui-sidebar", pinned ? "open" : "closed")
       set({ sidebarPinned: pinned })
     },
-    setPane: (patch) => {
-      const pane = { ...get().pane, ...patch }
-      pane.width = Math.min(PANE_MAX, Math.max(PANE_MIN, Math.round(pane.width)))
-      prefs.set("agent-ui-pane", JSON.stringify(pane))
-      set({ pane })
-    },
-    setPhoneTab: (tab) => set({ phoneTab: tab }),
     openMemory: (req) => set({ memoryRequest: req }),
     setBanner: (b) => set({ banner: b }),
   }

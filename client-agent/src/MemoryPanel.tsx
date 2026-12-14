@@ -622,7 +622,7 @@ export function MemoryPanel({ caption, bare = false }: { caption?: string; bare?
   // a skill chip under a chat message asks for this skill to be opened
   const request = useAgent((s) => s.skillRequest)
   const openSkill = useAgent((s) => s.openSkill)
-  // a "from memory" mark (or the project pane's edit button) asks for a memory entry
+  // a "from memory" mark (or the project settings' edit link) asks for a memory entry
   const memoryRequest = useAgent((s) => s.memoryRequest)
   const openMemory = useAgent((s) => s.openMemory)
   const [mark, setMark] = useState<Mark | null>(null)

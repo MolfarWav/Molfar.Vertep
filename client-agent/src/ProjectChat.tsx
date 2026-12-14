@@ -183,7 +183,7 @@ export function ProjectAttachButton(): ReactNode {
             })}
           </ul>
         ) : (
-          <p className="text-muted-foreground px-2 py-2 text-xs">No files yet. Add them on the project page.</p>
+          <p className="text-muted-foreground px-2 py-2 text-xs">No files yet. Add them in the project settings.</p>
         )}
       </PopoverContent>
     </Popover>
@@ -239,7 +239,7 @@ export function SaveToProjectAction({ open, onOpenChange }: { open: boolean; onO
     try {
       const saved = await projectsApi.putFile(pid, f)
       const store = useAgent.getState()
-      // the project page and the context line read this cache
+      // the project settings and the context line read this cache
       if (store.projectDetails[pid]) void store.loadProject(pid, true)
       store.setBanner({ kind: "info", text: `Saved to ${summary?.title ?? pid} files as ${saved.file?.name ?? file}` })
       onOpenChange(false)

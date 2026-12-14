@@ -37,22 +37,12 @@ function openPlace(open: GuideOpen, desktop: boolean): void {
   }
   if (name === "memory" || name === "skills") {
     s.showChat()
-    if (!desktop) s.setPhoneTab("chat")
     setTimeout(() => panel(name, true), OPEN_MS)
     return
   }
   if (name === "inspector" || name === "inbox") {
     s.showChat()
-    if (!desktop) s.setPhoneTab("chat")
     setTimeout(() => panel(name, true), OPEN_MS)
-    return
-  }
-  if (name === "project-chat") {
-    // a new chat in the project: its header carries the project-pane button
-    const own = currentProjectId(s)
-    const pick = s.projects.find((p) => p.id === own) ?? s.projects[0]
-    if (pick) s.newChat(pick.id)
-    s.showChat()
     return
   }
   if (name === "project" || name === "project-app") {
@@ -66,7 +56,6 @@ function openPlace(open: GuideOpen, desktop: boolean): void {
     return
   }
   s.showChat()
-  if (!desktop) s.setPhoneTab("chat")
 }
 
 export function GuideHost() {

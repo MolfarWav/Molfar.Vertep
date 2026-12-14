@@ -502,7 +502,8 @@ function MenuRow({ icon, label, hint, onClick, pressed }: { icon: ReactNode; lab
 function MoreMenu({ phone = false }: { phone?: boolean }): ReactNode {
   const [open, setOpen] = useState(false)
   const { project } = useHeaderProject()
-  const paneOpen = useAgent((s) => s.pane.open)
+  // the project popup mounts its own memory panel, so its editors open as its children
+  const projectOpen = useAgent((s) => s.projectDialog !== null)
   const run = (fn: () => void) => () => {
     setOpen(false)
     fn()
@@ -510,9 +511,9 @@ function MoreMenu({ phone = false }: { phone?: boolean }): ReactNode {
   return (
     <>
       <Inspector bare />
-      <MemoryPanel bare />
+      {projectOpen ? null : <MemoryPanel bare />}
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger render={<Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="More" title="More" data-guide="agent.more agent.memory agent.inspector agent.help agent.project-pane-toggle" data-testid="header-more" />}>
+        <PopoverTrigger render={<Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="More" title="More" data-guide="agent.more agent.memory agent.inspector agent.help" data-testid="header-more" />}>
           <DotsThree size={20} weight="bold" />
         </PopoverTrigger>
         <PopoverContent align="end" className="w-64 gap-0.5 p-1.5" role="menu" aria-label="More">
@@ -525,15 +526,7 @@ function MoreMenu({ phone = false }: { phone?: boolean }): ReactNode {
           <MenuRow icon={<Brain />} label="Memory and skills" onClick={run(() => panel("memory", true))} />
           <MenuRow icon={<Eye />} label="Prompt inspector" onClick={run(() => panel("inspector", true))} />
           {phone ? null : <MenuRow icon={<MagnifyingGlass />} label="Search chats" onClick={run(focusSidebarSearch)} />}
-          {project && !phone ? (
-            <MenuRow
-              icon={<SidebarSimple className="-scale-x-100" />}
-              label={paneOpen ? "Hide the project pane" : "Show the project pane"}
-              pressed={paneOpen}
-              onClick={run(() => useAgent.getState().setPane({ open: !paneOpen }))}
-            />
-          ) : null}
-          {project && phone ? <MenuRow icon={<Folder />} label={`Project: ${project.title}`} onClick={run(() => useAgent.getState().openProject(project.id))} /> : null}
+          {project ? <MenuRow icon={<GearSix />} label={`Project settings: ${project.title}`} onClick={run(() => useAgent.getState().openProject(project.id))} /> : null}
           <MenuRow icon={<Question />} label="Help" onClick={run(openHelp)} />
         </PopoverContent>
       </Popover>
@@ -553,7 +546,8 @@ function DesktopHeader(): ReactNode {
           type="button"
           className="text-muted-foreground hover:text-foreground flex min-w-0 max-w-[30%] shrink items-center gap-1.5 truncate text-sm"
           onClick={() => openProject(project.id)}
-          title={`Open the ${project.title} project`}
+          title={`${project.title}: project settings`}
+          data-guide="agent.project-settings"
         >
           {project.icon ? <span aria-hidden>{project.icon}</span> : <Folder size={14} aria-hidden />}
           <span className="truncate">{project.title}</span>
@@ -588,7 +582,8 @@ function PhoneHeader(): ReactNode {
             type="button"
             className="text-muted-foreground flex max-w-full items-center gap-1 truncate text-xs leading-4"
             onClick={() => openProject(project.id)}
-            aria-label={`Open the ${project.title} project`}
+            aria-label={`${project.title}: project settings`}
+            data-guide="agent.project-settings"
           >
             {project.icon ? <span aria-hidden>{project.icon}</span> : null}
             <span className="truncate">{project.title}</span>

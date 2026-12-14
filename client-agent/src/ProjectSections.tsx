@@ -1,6 +1,5 @@
 // The sections of a project (instructions, memory, skills, checkpoints, files,
-// default model, chats), shared by the three layouts of ProjectPage: the pane
-// beside the chat, the full page and the phone accordion.
+// default model, chats). The project settings popup (ProjectSettings.tsx) shows each in a nested popup.
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -35,7 +34,8 @@ import { restoreConfirm } from "./Checkpoints"
 import { useAgent } from "./store"
 import { confirmAction } from "./confirm"
 
-export type Layout = "pane" | "page" | "phone"
+/** "popup": a section alone in a nested popup that already carries its title (ProjectSettings.tsx) */
+export type Layout = "pane" | "page" | "phone" | "popup"
 /** how much of a section shows: a pane or phone card, the overview card, a whole tab */
 export type Mode = "compact" | "overview" | "tab"
 export type TabId = "overview" | "instructions" | "memory" | "skills" | "checkpoints" | "files"
@@ -112,6 +112,13 @@ function Shell({ id, icon, title, aside, summary, fold, children, className, ...
   className?: string
 } & Omit<ComponentProps<"section">, "title">): ReactNode {
   const { layout, openId, toggle } = useContext(LayoutCtx)
+  if (layout === "popup")
+    return (
+      <section className={cn("grid min-w-0 gap-2.5", className)} data-section={id} {...rest}>
+        {aside ? <div className="text-muted-foreground min-w-0 truncate text-xs">{aside}</div> : null}
+        {children}
+      </section>
+    )
   if (layout === "phone") {
     const open = openId === id
     return (
