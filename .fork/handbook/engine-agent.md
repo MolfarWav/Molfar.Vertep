@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark and step asks (A4) at branch claude/molfar-redesign-a
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark, step asks (A4) and the Inbox (A6) at branch claude/molfar-redesign-a
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -81,7 +81,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - The auto-compact threshold: the literal 0.8 in `app.ts`, and the setting's range check in the same file.
 - The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`).
 - The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would.
-- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`.
+- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 ## Traps
 - `appTools` does not reach this loop.

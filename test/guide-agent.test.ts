@@ -80,7 +80,7 @@ describe("registry", () => {
     for (const g of AGENT_HELP_GROUPS) expect(help.some((x) => x.help === g)).toBe(true);
   });
   it("Show me only asks for panels the host knows", () => {
-    const known = ["chat", "sidebar", "memory", "skills", "inspector", "project", "project-app", "project-chat"];
+    const known = ["chat", "sidebar", "memory", "skills", "inspector", "inbox", "project", "project-app", "project-chat"];
     for (const x of AGENT_TIPS) if (x.open) expect([x.id, x.open.panel === undefined || known.includes(x.open.panel)]).toEqual([x.id, true]);
   });
   it("a tip with a target can be shown (it has `open`)", () => {

@@ -41,10 +41,10 @@ function openPlace(open: GuideOpen, desktop: boolean): void {
     setTimeout(() => panel(name, true), OPEN_MS)
     return
   }
-  if (name === "inspector") {
+  if (name === "inspector" || name === "inbox") {
     s.showChat()
     if (!desktop) s.setPhoneTab("chat")
-    setTimeout(() => panel("inspector", true), OPEN_MS)
+    setTimeout(() => panel(name, true), OPEN_MS)
     return
   }
   if (name === "project-chat") {
@@ -120,7 +120,7 @@ export function GuideHost() {
   const tidy = (tip: Tip) => {
     const p = tip.open?.panel
     if (p === "memory" || p === "skills") panel(p, false)
-    if (p === "inspector") panel("inspector", false)
+    if (p === "inspector" || p === "inbox") panel(p, false)
     if (p === "sidebar" && !desktop) useAgent.getState().setSidebar(false)
   }
 

@@ -266,17 +266,17 @@ export const AGENT_TIPS: Tip[] = [
   },
   {
     id: "help.memory.mailbox",
-    target: "agent.memory",
-    open: { view: "agent", panel: "memory" },
+    target: "agent.inbox",
+    open: { view: "agent", panel: "inbox" },
     help: "memory",
     keywords: {
-      en: "mailbox later skip waiting proposal suggestion badge number memory skill accept finished chat dismiss",
-      uk: "скринька пізніше пропустити очікує пропозиція число лічильник пам’ять навичка прийняти завершений чат",
+      en: "inbox bell mailbox later skip waiting proposal suggestion badge number memory skill accept finished chat dismiss",
+      uk: "вхідні дзвіночок скринька пізніше пропустити очікує пропозиція число лічильник пам’ять навичка прийняти завершений чат",
     },
-    title: { en: "The mailbox", uk: "Скринька" },
+    title: { en: "The Inbox", uk: "Вхідні (Inbox)" },
     body: {
-      en: "A card that proposes a memory entry or a skill has Save, Later and Skip. Later (and a card nobody answered) leaves it in the Mailbox tab of Memory and skills, and the number on the brain button says how many wait. A skill shows its whole text, or a diff when it changes an existing one; nothing is saved until you press its button. Skip is remembered, so Molfar does not bring it back. A chat that finished while you were in another one waits there too: Open or Dismiss.",
-      uk: "Картка, що пропонує запис пам’яті чи навичку, має «Save», «Later» і «Skip». «Later» (і картка, на яку ніхто не відповів) лишає пропозицію на вкладці «Mailbox» у «Memory and skills», а число на кнопці з мозком показує, скільки їх чекає. Навичка показана повністю, а якщо змінює наявну, то як різниця; нічого не зберігається, доки ви не натиснете її кнопку. «Skip» запам’ятовується, тож Мольфар не повертає пропозицію. Чат, що завершився, поки ви були в іншому, теж чекає там: «Open» або «Dismiss».",
+      en: "The bell at the top opens the Inbox: what waits for you. A card that proposes a memory entry or a skill has Save, Later and Skip; Later (and a card nobody answered) leaves it in the Inbox, and the number on the bell says how many wait. A skill shows its whole text, or a diff when it changes an existing one; nothing is saved until you press its button. Skip is remembered, so Molfar does not bring it back. A chat that finished while you were in another one waits there too: Open or Dismiss.",
+      uk: "Дзвіночок угорі відкриває «Inbox»: те, що чекає на вас. Картка, що пропонує запис пам’яті чи навичку, має «Save», «Later» і «Skip»; «Later» (і картка, на яку ніхто не відповів) лишає пропозицію в «Inbox», а число на дзвіночку показує, скільки їх чекає. Навичка показана повністю, а якщо змінює наявну, то як різниця; нічого не зберігається, доки ви не натиснете її кнопку. «Skip» запам’ятовується, тож Мольфар не повертає пропозицію. Чат, що завершився, поки ви були в іншому, теж чекає там: «Open» або «Dismiss».",
     },
   },
 

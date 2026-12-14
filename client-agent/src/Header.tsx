@@ -11,6 +11,7 @@ import { CommandItem } from "@/components/ui/command"
 import { currentProjectId, effectiveModel, effectiveReasoning, useAgent } from "./store"
 import { Inspector } from "./Inspector"
 import { openHelp } from "./guide/events"
+import { Inbox } from "./Inbox"
 import { MemoryPanel } from "./MemoryPanel"
 import { InfoRows, InfoTip, SettingsLink } from "./InfoTip"
 import { inShell, openShellSettings } from "./shell"
@@ -508,6 +509,7 @@ function DesktopHeader(): ReactNode {
           <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Search chats" title="Search chats" onClick={focusSidebarSearch}>
             <MagnifyingGlass size={18} />
           </Button>
+          <Inbox />
           <MemoryPanel />
           <Button variant="ghost" size="icon" className="size-9 shrink-0" aria-label="Help" title="Help" data-guide="agent.help" onClick={openHelp}>
             <Question size={18} />
@@ -552,6 +554,7 @@ function PhoneHeader(): ReactNode {
           <div className="flex min-w-0"><ChatTitle className="min-w-0 max-w-full text-sm leading-5 font-medium" /></div>
         </div>
         <Inspector caption="Prompts" />
+        <Inbox caption="Inbox" />
         <MemoryPanel caption="Memory" />
         <ConnectionDot showWord />
       </div>
