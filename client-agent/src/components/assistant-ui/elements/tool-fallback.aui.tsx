@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { toolLabel } from "@/tool-labels";
+import { useAgent } from "@/store";
 
 const ANIMATION_DURATION = 200;
 
@@ -126,6 +127,13 @@ function argPreview(args: Record<string, unknown> | undefined): string {
   return typeof first === "string" ? first.replace(/\s+/g, " ").trim() : "";
 }
 
+/** The arguments on one line for Master view, cut so a long file body does not fill the row. */
+function argJson(args: Record<string, unknown> | undefined): string {
+  if (!args || !Object.keys(args).length) return "";
+  const text = JSON.stringify(args);
+  return text.length > 300 ? `${text.slice(0, 300)}…` : text;
+}
+
 function ToolFallbackTrigger({
   toolName,
   args,
@@ -145,7 +153,9 @@ function ToolFallbackTrigger({
     status?.type === "incomplete" && status.reason === "cancelled";
 
   const Icon = isError && !isRunning ? XCircle : statusIconMap[statusType];
-  const preview = argPreview(args);
+  // Master view is the raw log: the tool's own name and its arguments as sent
+  const master = useAgent((st) => st.ledgerView === "master");
+  const preview = master ? argJson(args) : argPreview(args);
 
   return (
     <CollapsibleTrigger
@@ -172,7 +182,11 @@ function ToolFallbackTrigger({
           isRunning && "shimmer motion-reduce:animate-none",
         )}
       >
-        <span title={toolName}>{toolLabel(toolName)}</span>
+        {master ? (
+          <span className="font-mono">{toolName}</span>
+        ) : (
+          <span title={toolName}>{toolLabel(toolName)}</span>
+        )}
       </span>
       {preview ? (
         <span className="min-w-0 truncate font-mono text-xs leading-none" title={preview}>

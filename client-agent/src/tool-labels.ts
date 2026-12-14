@@ -44,3 +44,21 @@ export function toolLabel(name: string): string {
   if (known) return known
   return `Using ${name.replace(/^mcp_/, "").replace(/_/g, " ")}`
 }
+
+/** Tools that only look and change nothing. Consecutive looks fold into one "Looked around" step; every
+ *  other tool (a write, a command, an MCP tool we cannot vouch for) stays a step of its own. */
+const LOOK_TOOLS = new Set([
+  "read_file",
+  "grep",
+  "json_get",
+  "memory_search",
+  "skill_load",
+  "web_fetch",
+  "app_console",
+  "app_check",
+  "plugin_log",
+  "admin_list_users",
+  "run_budget",
+])
+
+export const isLookTool = (name: string): boolean => LOOK_TOOLS.has(name)

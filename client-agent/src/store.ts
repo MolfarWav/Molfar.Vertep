@@ -216,6 +216,9 @@ export interface AgentState {
   /** how the next message runs: one quick answer, or the agent with its tools (#621); the last pick sticks */
   runMode: RunMode
   setRunMode: (m: RunMode) => void
+  /** how a reply's steps show: plain-words cards, or the raw log (Master view); the last pick sticks */
+  ledgerView: LedgerView
+  setLedgerView: (v: LedgerView) => void
   setSidebar: (open: boolean) => void
   setBanner: (b: Banner | null) => void
 }
@@ -264,6 +267,10 @@ function storedModes(): Record<string, AgentState["mode"]> {
 export type RunMode = "quick" | "agent"
 const RUN_MODE_KEY = "agent-ui-run-mode"
 const storedRunMode = (): RunMode => (prefs.get(RUN_MODE_KEY) === "quick" ? "quick" : "agent")
+/** Steps shows a reply's work in plain words; Master view shows the raw tool log. One value for every chat. */
+export type LedgerView = "steps" | "master"
+const LEDGER_VIEW_KEY = "agent-ui-ledger-view"
+const storedLedgerView = (): LedgerView => (prefs.get(LEDGER_VIEW_KEY) === "master" ? "master" : "steps")
 /** The shell's language (two letters), for the guide sections a quick answer reads. */
 const pageLang = (): string | undefined => {
   try {
@@ -448,6 +455,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     undone: {},
     mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
     runMode: storedRunMode(),
+    ledgerView: storedLedgerView(),
     sessionModes: storedModes(),
     wsDown: false,
     usage: null,
@@ -976,6 +984,11 @@ export const useAgent = create<AgentState>()((set, get) => {
     setRunMode: (m) => {
       prefs.set(RUN_MODE_KEY, m)
       set({ runMode: m })
+    },
+
+    setLedgerView: (v) => {
+      prefs.set(LEDGER_VIEW_KEY, v)
+      set({ ledgerView: v })
     },
 
     setMode: (m) => {

@@ -20,7 +20,7 @@ With an app open, "Split" puts Molfar on the left and the app live on the right,
 - Keep notes, and propose memory entries and skills.
 - If you are the administrator, help with accounts and server settings. Each such change waits for your approval.
 
-He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it. While he works, the line above his reply names the step he is on in plain words ("Reading a file", "Changing settings"); folded, it counts the steps and names a step that failed. A click opens the list of steps.
+He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it. While he works, the line above his reply names the step he is on in plain words ("Reading a file", "Changing settings"), counts the steps when he is done and names a step that failed. Under it, the list of steps stays open: reads and searches fold into one "Looked around" line, his reasoning folds into one "Reasoning" line, and each change is its own step with its diff. "Steps / Master view" at the top of the list switches to the raw log (each tool's own name, its arguments and how long it took) with a link to the prompt in the Inspector. Your last pick holds for every chat.
 
 ## What he asks first
 

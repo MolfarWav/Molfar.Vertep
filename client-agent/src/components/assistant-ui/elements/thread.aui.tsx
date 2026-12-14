@@ -12,7 +12,8 @@ import { File } from "@/components/assistant-ui/elements/file";
 import { ThreadFollowupSuggestions } from "@/components/assistant-ui/elements/follow-up-suggestions.aui";
 import { Image } from "@/components/assistant-ui/elements/image";
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
-import { ChainOfThought, ReasoningStep } from "@/components/assistant-ui/elements/chain-of-thought";
+import { ChainOfThought, LookedAround, ReasoningStep } from "@/components/assistant-ui/elements/chain-of-thought";
+import { isLookTool } from "@/tool-labels";
 import { ToolFallback } from "@/components/assistant-ui/elements/tool-fallback.aui";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { Button } from "@/components/ui/button";
@@ -592,6 +593,23 @@ const MessageError: FC = () => {
   );
 };
 
+// Reasoning and tool calls between two pieces of the answer form one ledger. Inside it, consecutive tools
+// that only look (read, search) fold into one "Looked around" step; every other tool is a step of its own.
+const STEP_GROUPS = groupPartByType({
+  reasoning: ["group-chainOfThought"],
+  "tool-call": ["group-chainOfThought"],
+  "standalone-tool-call": [],
+});
+type LedgerGroup = "group-chainOfThought" | "group-look";
+const LEDGER_GROUP_BY = (
+  part: Parameters<typeof STEP_GROUPS>[0],
+  ctx?: Parameters<typeof STEP_GROUPS>[1],
+): readonly LedgerGroup[] => {
+  const path = STEP_GROUPS(part, ctx);
+  if (part.type === "tool-call" && path.length && isLookTool(part.toolName)) return [...path, "group-look"];
+  return path;
+};
+
 const AssistantMessage: FC = () => {
   const { ToolFallback: ToolFallbackComponent = ToolFallback } =
     useContext(ThreadComponentsContext);
@@ -616,11 +634,7 @@ const AssistantMessage: FC = () => {
         {/* reasoning and tool calls between two pieces of the answer are one
             step list, interleaved in the order the model produced them */}
         <MessagePrimitive.GroupedParts
-          groupBy={groupPartByType({
-            reasoning: ["group-chainOfThought"],
-            "tool-call": ["group-chainOfThought"],
-            "standalone-tool-call": [],
-          })}
+          groupBy={LEDGER_GROUP_BY}
         >
           {({ part, children }) => {
             switch (part.type) {
@@ -632,6 +646,12 @@ const AssistantMessage: FC = () => {
                   >
                     {children}
                   </ChainOfThought>
+                );
+              case "group-look":
+                return (
+                  <LookedAround indices={part.indices} running={part.status.type === "running"}>
+                    {children}
+                  </LookedAround>
                 );
               case "text":
                 return <MarkdownText />;

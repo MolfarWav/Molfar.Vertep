@@ -83,6 +83,21 @@ export const AGENT_TIPS: Tip[] = [
     },
   },
   {
+    id: "help.chat.ledger-view",
+    target: "agent.ledger-view",
+    open: { view: "agent", panel: "chat" },
+    help: "chat",
+    keywords: {
+      en: "steps master view log tools arguments raw what did he do reads looked around",
+      uk: "кроки майстер вигляд журнал інструменти аргументи що зробив читання",
+    },
+    title: { en: "Steps or Master view", uk: "Кроки чи Master view" },
+    body: {
+      en: "Each reply lists the steps Molfar took. Steps shows them in plain words: reads fold into one Looked around line, and every change is its own step. Master view shows the raw log: each tool's name, its arguments and how long it took, with a link to the prompt in the Inspector. The switch sits at the top of the list, and your last pick holds for every chat.",
+      uk: "Кожна відповідь показує кроки, які зробив Мольфар. «Steps» показує їх простими словами: читання згортаються в один рядок «Looked around», а кожна зміна — окремий крок. «Master view» показує сирий журнал: назву кожного інструмента, його аргументи і скільки він тривав, з посиланням на промпт в Inspector. Перемикач стоїть угорі списку, і останній вибір діє для всіх чатів.",
+    },
+  },
+  {
     id: "help.chat.run-mode",
     target: "agent.run-mode",
     open: { view: "agent", panel: "chat" },

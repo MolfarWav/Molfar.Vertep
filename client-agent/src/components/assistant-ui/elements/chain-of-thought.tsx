@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FC, type PropsWithChildren } from "react";
-import { Brain, CaretDown, CircleNotch, WarningCircle, Wrench } from "@phosphor-icons/react";
+import { Brain, CaretDown, CircleNotch, MagnifyingGlass, WarningCircle, Wrench } from "@phosphor-icons/react";
 import { useAuiState } from "@assistant-ui/react";
 import {
   Collapsible,
@@ -11,7 +11,8 @@ import {
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
 import { visibleParts } from "@/runs";
 import { toolLabel } from "@/tool-labels";
-import { useAgent } from "@/store";
+import { useAgent, type LedgerView } from "@/store";
+import { panel } from "@/guide/events";
 import { cn } from "@/lib/utils";
 
 const ANIMATION_DURATION = 200;
@@ -45,17 +46,19 @@ function useThinkingMs(indices: readonly number[]): number | null {
 }
 
 /**
- * A run of reasoning and tool calls between two pieces of the answer, as one
- * step list in the order it happened. It starts folded to its summary line,
- * live or loaded from history: a long run of steps open by default pushed the
- * answer off a phone screen, and most readers want the answer. While the model
- * works, the line names the step it is on, so progress shows without opening
- * the list; a list the reader opened stays open.
+ * A run of reasoning and tool calls between two pieces of the answer: the
+ * reply's step ledger, in the order it happened. It shows open, with reads and
+ * searches folded into one "Looked around" line and reasoning folded to one
+ * line, so the steps that changed something stay in view without pushing the
+ * answer off a phone screen. The summary line names the step the model is on
+ * and any failed step. "Steps / Master view" at its top switches every chat
+ * between plain words and the raw tool log; the last pick sticks.
  */
 export const ChainOfThought: FC<
   PropsWithChildren<{ indices: readonly number[]; running: boolean }>
 > = ({ indices, running, children }) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
+  const master = useAgent((s) => s.ledgerView === "master");
   const toolCount = useAuiState((s) =>
     indices.reduce((n, i) => n + (s.message.parts[i]?.type === "tool-call" ? 1 : 0), 0),
   );
@@ -65,7 +68,7 @@ export const ChainOfThought: FC<
     const last = s.message.parts[indices[indices.length - 1] ?? -1];
     return last?.type === "tool-call" ? toolLabel(last.toolName) : last?.type === "reasoning" ? "Thinking" : "";
   });
-  // a failed step stays named on the folded line, so it is seen without opening the list
+  // a failed step stays named on the summary line, so it is seen without reading the list
   const failed = useAuiState((s) => {
     let last = "";
     let count = 0;
@@ -84,7 +87,7 @@ export const ChainOfThought: FC<
     running ? "" : thinkingMs !== null ? `Thought for ${formatSeconds(thinkingMs)}` : toolCount ? "" : "Thought",
     !running && toolCount ? `${toolCount} ${toolCount === 1 ? "step" : "steps"}` : "",
     running ? current || "Working" : "",
-    open ? "" : failed,
+    failed,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -93,29 +96,33 @@ export const ChainOfThought: FC<
   return (
     <Collapsible
       data-slot="chain-of-thought"
+      data-ledger-view={master ? "master" : "steps"}
       open={open}
       onOpenChange={setOpen}
       className="group/cot my-1 w-full"
       style={{ "--animation-duration": `${ANIMATION_DURATION}ms` } as React.CSSProperties}
     >
-      <CollapsibleTrigger
-        className="group/trigger text-muted-foreground hover:text-foreground flex max-w-full items-center gap-2 py-1.5 text-sm transition-colors"
-      >
-        <Icon
-          aria-hidden
-          className={cn("size-4 shrink-0", running && "animate-spin [animation-duration:0.8s]", !running && failed && "text-destructive")}
-        />
-        <span className={cn("truncate leading-none", running && "shimmer motion-reduce:animate-none")}>
-          {summary}
-        </span>
-        <CaretDown
-          aria-hidden
-          className={cn(
-            "size-4 shrink-0 -rotate-90 transition-transform duration-(--animation-duration) motion-reduce:transition-none",
-            "group-data-panel-open/trigger:rotate-0",
-          )}
-        />
-      </CollapsibleTrigger>
+      <div className="flex min-w-0 items-center gap-2">
+        <CollapsibleTrigger
+          className="group/trigger text-muted-foreground hover:text-foreground flex min-w-0 items-center gap-2 py-1.5 text-sm transition-colors"
+        >
+          <Icon
+            aria-hidden
+            className={cn("size-4 shrink-0", running && "animate-spin [animation-duration:0.8s]", !running && failed && "text-destructive")}
+          />
+          <span className={cn("truncate leading-none", running && "shimmer motion-reduce:animate-none")}>
+            {summary}
+          </span>
+          <CaretDown
+            aria-hidden
+            className={cn(
+              "size-4 shrink-0 -rotate-90 transition-transform duration-(--animation-duration) motion-reduce:transition-none",
+              "group-data-panel-open/trigger:rotate-0",
+            )}
+          />
+        </CollapsibleTrigger>
+        {open && toolCount ? <LedgerViewToggle /> : null}
+      </div>
       <CollapsibleContent
         className={cn(
           "overflow-hidden",
@@ -125,7 +132,100 @@ export const ChainOfThought: FC<
       >
         <div className="border-border/70 ms-2 flex flex-col gap-1 border-s ps-4 pt-0.5 pb-2">
           {children}
+          {master ? (
+            <button
+              type="button"
+              data-testid="ledger-inspector"
+              onClick={() => panel("inspector", true)}
+              className="text-muted-foreground hover:text-foreground self-start py-1 text-xs underline-offset-2 hover:underline"
+            >
+              Prompt in Inspector →
+            </button>
+          ) : null}
         </div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+};
+
+/** "Steps / Master view": how every reply's ledger shows. One pick for all chats, kept for the next visit. */
+const LedgerViewToggle: FC = () => {
+  const view = useAgent((s) => s.ledgerView);
+  const setView = useAgent((s) => s.setLedgerView);
+  const item = (v: LedgerView, label: string) => (
+    <button
+      type="button"
+      aria-pressed={view === v}
+      onClick={() => setView(v)}
+      className={cn(
+        "rounded px-1.5 py-0.5 transition-colors",
+        view === v ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div
+      role="group"
+      aria-label="How the steps show"
+      data-guide="agent.ledger-view"
+      data-testid="ledger-view"
+      className="ms-auto flex shrink-0 items-center gap-0.5 text-xs"
+    >
+      {item("steps", "Steps")}
+      {item("master", "Master view")}
+    </div>
+  );
+};
+
+/**
+ * Consecutive reads and searches as one step. In Steps view they fold into
+ * "Looked around · N reads", which opens to the list; in Master view every
+ * call shows as its own log line.
+ */
+export const LookedAround: FC<PropsWithChildren<{ indices: readonly number[]; running: boolean }>> = ({
+  indices,
+  running,
+  children,
+}) => {
+  const master = useAgent((s) => s.ledgerView === "master");
+  const [open, setOpen] = useState(false);
+  const failed = useAuiState((s) =>
+    indices.reduce((n, i) => {
+      const p = s.message.parts[i];
+      return n + (p?.type === "tool-call" && p.isError ? 1 : 0);
+    }, 0),
+  );
+  const current = useAuiState((s) => {
+    if (!running) return "";
+    const last = s.message.parts[indices[indices.length - 1] ?? -1];
+    return last?.type === "tool-call" ? toolLabel(last.toolName) : "";
+  });
+  if (master) return <>{children}</>;
+  const count = indices.length;
+  const line = [
+    running ? current || "Looking around" : "Looked around",
+    `${count} ${count === 1 ? "read" : "reads"}`,
+    failed ? `${failed} failed` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <Collapsible data-slot="looked-around" open={open} onOpenChange={setOpen} className="w-full">
+      <CollapsibleTrigger className="group/look text-muted-foreground hover:text-foreground flex max-w-full items-center gap-2 py-1 text-sm transition-colors">
+        {running ? (
+          <CircleNotch aria-hidden className="size-3.5 shrink-0 animate-spin [animation-duration:0.6s]" />
+        ) : (
+          <MagnifyingGlass aria-hidden className={cn("size-3.5 shrink-0", failed && "text-destructive")} />
+        )}
+        <span className={cn("truncate text-xs leading-none font-medium", running && "shimmer motion-reduce:animate-none")}>
+          {line}
+        </span>
+        <CaretDown aria-hidden className="size-3.5 shrink-0 -rotate-90 transition-transform group-data-panel-open/look:rotate-0" />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="overflow-hidden">
+        <div className="flex flex-col ps-5">{children}</div>
       </CollapsibleContent>
     </Collapsible>
   );
@@ -136,7 +236,7 @@ export const ChainOfThought: FC<
  * bounded height and scrolls past it; while the phase streams, that box keeps
  * its newest line in view unless the reader scrolls up inside it.
  */
-export const ReasoningStep: FC<{ running: boolean }> = ({ running }) => {
+const ReasoningBody: FC<{ running: boolean }> = ({ running }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
@@ -187,5 +287,28 @@ export const ReasoningStep: FC<{ running: boolean }> = ({ running }) => {
         </div>
       </div>
     </div>
+  );
+};
+
+/**
+ * A reasoning phase in the ledger. While it streams, and in Master view, the
+ * text shows; a finished phase in Steps view folds to one "Reasoning" line
+ * that opens to the text, so a long think does not bury the steps around it.
+ */
+export const ReasoningStep: FC<{ running: boolean }> = ({ running }) => {
+  const master = useAgent((s) => s.ledgerView === "master");
+  const [open, setOpen] = useState(false);
+  if (running || master) return <ReasoningBody running={running} />;
+  return (
+    <Collapsible data-slot="reasoning-step" open={open} onOpenChange={setOpen} className="w-full">
+      <CollapsibleTrigger className="group/think text-muted-foreground hover:text-foreground flex items-center gap-2 py-1 text-sm transition-colors">
+        <Brain aria-hidden className="size-3.5 shrink-0" />
+        <span className="text-xs leading-none font-medium">Reasoning</span>
+        <CaretDown aria-hidden className="size-3.5 shrink-0 -rotate-90 transition-transform group-data-panel-open/think:rotate-0" />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="overflow-hidden">
+        <ReasoningBody running={false} />
+      </CollapsibleContent>
+    </Collapsible>
   );
 };
