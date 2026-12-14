@@ -1,13 +1,13 @@
 "use client";
 
-import { ChatSpend, ComposerSettings } from "@/Header";
+import { ChatSpend } from "@/Header";
+import { RunBar } from "@/RunBar";
 import { ContextActions } from "@/ContextActions";
 
 import {
   ComposerAddAttachment,
   UserMessageAttachments,
 } from "@/components/assistant-ui/elements/attachment.aui";
-import { ContextDisplay } from "@/components/assistant-ui/elements/context-display";
 import { File } from "@/components/assistant-ui/elements/file";
 import { ThreadFollowupSuggestions } from "@/components/assistant-ui/elements/follow-up-suggestions.aui";
 import { Image } from "@/components/assistant-ui/elements/image";
@@ -42,7 +42,7 @@ import {
 } from "@assistant-ui/react";
 import { ArrowDown, ArrowUp, Check, CaretLeft, CaretRight, Copy, DownloadSimple, ClockCounterClockwise, Microphone, DotsThree, PencilSimple, ArrowsClockwise, Square } from "@phosphor-icons/react";
 import { useEnterSends } from "@/hooks/use-touch-ui";
-import { currentProjectId, effectiveModel, useAgent as useAgentStore } from "@/store";
+import { currentProjectId, useAgent as useAgentStore } from "@/store";
 import type { EngineSession } from "@/api";
 import { RunCheckpoints } from "@/Checkpoints";
 import { RunInfo } from "@/RunInfo";
@@ -377,29 +377,6 @@ const ThreadSuggestionItem: FC = () => {
   );
 };
 
-/** Context fill of the last run (input + cached input) against the selected
- *  model's window — engine-reported numbers only; hidden while unknown. */
-const ComposerContextRing: FC = () => {
-  const usage = useAgentStore((s) => s.usage)
-  const model = useAgentStore(effectiveModel)
-  const models = useAgentStore((s) => s.models)
-  if (!usage) return null
-  // no model picked: the engine ran the first shown one
-  const window = (model ? models.find((m) => `${m.provider}/${m.modelId}` === model) : models.find((m) => m.shown))?.contextWindow
-  if (!window) return null
-  return (
-    <ContextDisplay.Ring
-      modelContextWindow={window}
-      usage={{
-        totalTokens: usage.input + usage.cacheRead,
-        inputTokens: usage.input,
-        cachedInputTokens: usage.cacheRead,
-        outputTokens: usage.output,
-      }}
-      side="top"
-    />
-  )
-};
 
 /** What this chat has cost so far (desktop composer row; the phone shows it in the header). */
 const ComposerSpend: FC = () => <ChatSpend className="text-muted-foreground hidden text-xs sm:inline" />;
@@ -471,6 +448,7 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
   return (
     <ComposerPrimitive.Unstable_TriggerPopoverRoot>
       <ComposerPrimitive.Root className="aui-composer-root relative flex w-full flex-col" onSubmit={steerOnSubmit}>
+        <RunBar />
         <ComposerPrimitive.AttachmentDropzone asChild>
           <div
             data-slot="aui_composer-shell"
@@ -532,11 +510,9 @@ const ComposerAction: FC = () => {
       <div className="flex min-w-0 flex-1 items-center gap-1">
         <ComposerAddAttachment />
         <ProjectAttachButton />
-        <ComposerSettings />
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
         <ComposerSpend />
-        <ComposerContextRing />
         <ContextActions />
         <AuiIf condition={(s) => s.thread.capabilities.dictation}>
           <AuiIf condition={(s) => s.composer.dictation == null}>

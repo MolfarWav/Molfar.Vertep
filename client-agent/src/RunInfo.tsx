@@ -1,7 +1,7 @@
 // Under an assistant message: the skills the run loaded (each opens in the
 // memory panel) and what the run really took (steps, tokens, price).
 import { useAuiState } from "@assistant-ui/react"
-import { BookOpen, Brain, StopCircle } from "@phosphor-icons/react"
+import { ArrowClockwise, BookOpen, Brain, Lightning, StopCircle } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 import type { RunSkill, RunSpend } from "./api"
 import { modelShowsCost } from "./lib/cost-display"
@@ -83,7 +83,7 @@ export function RunInfo(): ReactNode {
   const chips = msg.skills?.length ? mergeSkills(msg.skills) : []
   const spend = msg.spend && spendTokens(msg.spend) > 0 ? msg.spend : null
   const memory = msg.memory ?? []
-  if (!chips.length && !memory.length && !spend && !msg.stopped) return null
+  if (!chips.length && !memory.length && !spend && !msg.stopped && !msg.quick) return null
   return (
     <div className="text-muted-foreground ms-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs" data-testid="run-info">
       {msg.stopped ? (
@@ -93,6 +93,13 @@ export function RunInfo(): ReactNode {
           Stopped · the reply is cut short
         </span>
       ) : null}
+      {msg.quick ? (
+        <span className="flex items-center gap-1" data-testid="run-quick">
+          <Lightning size={14} aria-hidden />
+          Quick answer
+        </span>
+      ) : null}
+      {msg.needsAgent ? <AskAsAgent msgId={msg.id} /> : null}
       {chips.length ? (
         <div className="flex min-w-0 flex-wrap items-center gap-1" data-testid="run-skills">
           <BookOpen size={14} className="shrink-0" aria-hidden />
@@ -135,5 +142,37 @@ export function RunInfo(): ReactNode {
         </InfoTip>
       ) : null}
     </div>
+  )
+}
+
+/** A quick answer that says the request needs the agent: one press sends the same question
+ *  again as an Agent run, and the run bar stays on Agent for the messages after it. */
+function AskAsAgent({ msgId }: { msgId: string }): ReactNode {
+  const question = useAgent((s) => {
+    const i = s.msgs.findIndex((m) => m.id === msgId)
+    for (let j = i - 1; j >= 0; j--) {
+      const m = s.msgs[j]
+      if (m?.role === "user") return m.parts.map((p) => (p.kind === "text" ? p.text : "")).join("")
+    }
+    return ""
+  })
+  const running = useAgent((s) => s.running)
+  const send = useAgent((s) => s.send)
+  const setRunMode = useAgent((s) => s.setRunMode)
+  if (!question.trim()) return null
+  return (
+    <button
+      type="button"
+      disabled={running}
+      className="bg-brand-soft text-brand hover:bg-brand/20 flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium disabled:opacity-50"
+      data-testid="ask-as-agent"
+      onClick={() => {
+        setRunMode("agent")
+        void send(question, undefined, undefined, "agent")
+      }}
+    >
+      <ArrowClockwise size={14} aria-hidden />
+      Ask again as Agent
+    </button>
   )
 }

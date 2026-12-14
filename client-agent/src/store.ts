@@ -196,7 +196,8 @@ export interface AgentState {
   /** a skill chip under a message asks the memory panel to open this skill */
   skillRequest: { scope: string; name: string; file?: string } | null
   openSkill: (req: { scope: string; name: string; file?: string } | null) => void
-  send: (text: string, images?: Array<{ data: string; mimeType: string }>, urls?: string[]) => Promise<void>
+  /** `runMode` overrides the run bar's pick for this one message ("Ask again in Agent mode"). */
+  send: (text: string, images?: Array<{ data: string; mimeType: string }>, urls?: string[], runMode?: RunMode) => Promise<void>
   stop: () => Promise<void>
   answer: (text: string) => Promise<void>
   rename: (id: string, title: string) => Promise<void>
@@ -212,6 +213,9 @@ export interface AgentState {
   setModel: (m: string) => void
   setReasoning: (r: string) => void
   setMode: (m: AgentState["mode"]) => void
+  /** how the next message runs: one quick answer, or the agent with its tools (#621); the last pick sticks */
+  runMode: RunMode
+  setRunMode: (m: RunMode) => void
   setSidebar: (open: boolean) => void
   setBanner: (b: Banner | null) => void
 }
@@ -255,6 +259,21 @@ function storedModes(): Record<string, AgentState["mode"]> {
   }
   return out
 }
+/** How a message runs (#621): quick is one model call that answers from the guide with no tools;
+ *  agent is the full run. Assistant (small safe steps) waits for the engine's trusted task. */
+export type RunMode = "quick" | "agent"
+const RUN_MODE_KEY = "agent-ui-run-mode"
+const storedRunMode = (): RunMode => (prefs.get(RUN_MODE_KEY) === "quick" ? "quick" : "agent")
+/** The shell's language (two letters), for the guide sections a quick answer reads. */
+const pageLang = (): string | undefined => {
+  try {
+    const v = (localStorage.getItem("molfar-lang") || "").slice(0, 2).toLowerCase()
+    return /^[a-z]{2}$/.test(v) ? v : undefined
+  } catch {
+    return undefined
+  }
+}
+
 /** The mode a chat opens with: its own pick, else the last pick anywhere (the default for new chats). */
 const modeOf = (modes: Record<string, AgentState["mode"]>, key: string): AgentState["mode"] => modes[key] ?? storedMode()
 
@@ -428,6 +447,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     checkpointsRev: 0,
     undone: {},
     mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
+    runMode: storedRunMode(),
     sessionModes: storedModes(),
     wsDown: false,
     usage: null,
@@ -659,8 +679,9 @@ export const useAgent = create<AgentState>()((set, get) => {
       })
     },
 
-    send: async (text, images, urls) => {
+    send: async (text, images, urls, runModeOnce) => {
       const s = get()
+      const runMode = runModeOnce ?? s.runMode
       if (s.running && s.sessionId) {
         const live = uid("live")
         const steerId = uid("m")
@@ -716,6 +737,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           model,
           reasoning,
           mode: s.mode,
+          ...(runMode === "quick" ? { runMode, lang: pageLang() } : {}),
           images: images?.length ? images : undefined,
         })
         inflight.delete(sid)
@@ -949,6 +971,11 @@ export const useAgent = create<AgentState>()((set, get) => {
       }
       prefs.set("agent-ui-reasoning", r)
       set({ reasoning: r })
+    },
+
+    setRunMode: (m) => {
+      prefs.set(RUN_MODE_KEY, m)
+      set({ runMode: m })
     },
 
     setMode: (m) => {

@@ -78,8 +78,23 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Model and reasoning", uk: "Модель і міркування" },
     body: {
-      en: "The model picker (on a phone, the chip above the box) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models; the last row of the picker opens it.",
-      uk: "Вибір моделі (на телефоні — чип над полем) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі»; останній рядок вибору відкриває їх.",
+      en: "The model picker in the row above the message box (on a phone, the second chip there) lists your starred models first, then the ones you chose to show; a search also finds hidden ones. A Reasoning choice appears only for models that have levels. Which models show or are starred is set in the shell’s Settings, Connections and models; the last row of the picker opens it.",
+      uk: "Вибір моделі в рядку над полем повідомлення (на телефоні — другий чип там) спершу показує ваші відмічені зірочкою моделі, потім ті, що ви обрали показувати; пошук знаходить і приховані. «Reasoning» з’являється лише для моделей з рівнями. Які моделі показувати чи відмічати, налаштовується в «Налаштуваннях» оболонки, «Підключення та моделі»; останній рядок вибору відкриває їх.",
+    },
+  },
+  {
+    id: "help.chat.run-mode",
+    target: "agent.run-mode",
+    open: { view: "agent", panel: "chat" },
+    help: "chat",
+    keywords: {
+      en: "quick answer agent assistant run mode cheap fast calls tools how much",
+      uk: "швидка відповідь агент асистент режим запуску дешево швидко виклики інструменти скільки",
+    },
+    title: { en: "Quick answer or Agent", uk: "Швидка відповідь чи Агент" },
+    body: {
+      en: "The first chip above the message box sets how much Molfar does with your next message. Quick answer is one model call from the guide, with no tools or earlier messages; if the question needs your workspace, the reply offers Ask again as Agent. Agent works in your workspace with its tools. Assistant is coming soon. Your last pick stays.",
+      uk: "Перший чип над полем повідомлення задає, скільки Мольфар робить із вашим наступним повідомленням. «Quick answer» — один виклик моделі за гайдом, без інструментів і попередніх повідомлень; якщо питання потребує вашого робочого простору, відповідь пропонує «Ask again as Agent». «Agent» працює у вашому робочому просторі з інструментами. «Assistant» з’явиться згодом. Останній вибір зберігається.",
     },
   },
   {
@@ -108,8 +123,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Permissions: on its own, asks first, only plans", uk: "Дозволи: сам, питає, лише план" },
     body: {
-      en: "The shield beside the message box is what Molfar may do without asking in this chat. Works on its own plans big changes first, then edits and runs commands. Asks before commands skips the plan step and shows each shell command for your yes. Only plans reads and plans, and changes nothing. Each chat keeps its own choice; a new chat starts with your last one.",
-      uk: "Щит біля поля повідомлення — що Мольфар може робити в цьому чаті, не питаючи. «Works on its own» спершу планує великі зміни, потім редагує й виконує команди. «Asks before commands» пропускає крок плану й показує кожну команду оболонки, чекаючи вашого «так». «Only plans» лише читає й планує та нічого не змінює. Кожен чат має свій вибір; новий чат починає з останнього.",
+      en: "The shield in the row above the message box is what Molfar may do without asking in this chat. Works on its own plans big changes first, then edits and runs commands. Asks before commands skips the plan step and shows each shell command for your yes. Only plans reads and plans, and changes nothing. Each chat keeps its own choice; a new chat starts with your last one.",
+      uk: "Щит у рядку над полем повідомлення — що Мольфар може робити в цьому чаті, не питаючи. «Works on its own» спершу планує великі зміни, потім редагує й виконує команди. «Asks before commands» пропускає крок плану й показує кожну команду оболонки, чекаючи вашого «так». «Only plans» лише читає й планує та нічого не змінює. Кожен чат має свій вибір; новий чат починає з останнього.",
     },
   },
   {

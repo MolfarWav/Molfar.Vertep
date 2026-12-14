@@ -51,15 +51,28 @@ export interface Msg {
   memory?: RunMemory[]
   /** the person pressed Stop: the reply is cut short, not finished */
   stopped?: boolean
+  /** a quick answer (one model call, no tools) */
+  quick?: boolean
+  /** a quick answer that said the request needs Agent mode: the reply offers to ask again there */
+  needsAgent?: boolean
 }
 
 /** The run facts a message carries, from a run record or a run result. */
-export function runInfo(r: { spend?: RunSpend; skills?: RunSkill[]; memory?: RunMemory[]; stopped?: boolean }): Pick<Msg, "spend" | "skills" | "memory" | "stopped"> {
+export function runInfo(r: {
+  spend?: RunSpend
+  skills?: RunSkill[]
+  memory?: RunMemory[]
+  stopped?: boolean
+  runMode?: "quick"
+  needsAgent?: boolean
+}): Pick<Msg, "spend" | "skills" | "memory" | "stopped" | "quick" | "needsAgent"> {
   return {
     ...(r.spend ? { spend: r.spend } : {}),
     ...(r.skills?.length ? { skills: r.skills } : {}),
     ...(r.memory?.length ? { memory: r.memory } : {}),
     ...(r.stopped ? { stopped: true } : {}),
+    ...(r.runMode === "quick" ? { quick: true } : {}),
+    ...(r.needsAgent ? { needsAgent: true } : {}),
   }
 }
 

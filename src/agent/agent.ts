@@ -191,6 +191,8 @@ export interface SessionRunRecord {
   steers?: RunSteer[];
   /** Set by a quick answer (issue #621, quick.ts); absent: a full agent run. */
   runMode?: "quick";
+  /** A quick answer that said the request needs Agent mode: the page offers to ask again there. */
+  needsAgent?: true;
   /** The person pressed Stop: the reply is cut short, not finished. */
   stopped?: true;
 }

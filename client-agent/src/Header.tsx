@@ -148,7 +148,7 @@ const capitalize = (l: string): string => (l[0]?.toUpperCase() ?? "") + l.slice(
 
 /** Reasoning level of the current chat's model, next to the model picker.
  *  Hidden while the model has no levels to choose from. */
-function ReasoningSelect(): ReactNode {
+export function ReasoningSelect(): ReactNode {
   const models = useAgent((s) => s.models)
   const model = useAgent(effectiveModel)
   const reasoning = useAgent(effectiveReasoning)
@@ -194,7 +194,7 @@ export const MODE_HELP = {
 
 const MODE_ORDER = ["normal", "accept", "plan"] as const
 
-function ModeSelect({ className }: { className?: string }): ReactNode {
+export function ModeSelect({ className }: { className?: string }): ReactNode {
   const mode = useAgent((s) => s.mode)
   const setMode = useAgent((s) => s.setMode)
   return (
@@ -254,8 +254,8 @@ function useCurrentModel(): { name: string | null; contextWindow: number | null 
   return { name: favorites.find((f) => f.ref === ref)?.name || shortModelName(m.label), contextWindow: m.contextWindow }
 }
 
-/** The combined chip of a phone composer: model · reasoning · mode, one sheet for all three. */
-function PhoneComposerChip(): ReactNode {
+/** The phone run bar's second chip: model · reasoning · permissions, one sheet for all three. */
+export function PhoneComposerChip(): ReactNode {
   const { name } = useCurrentModel()
   const models = useAgent((s) => s.models)
   const model = useAgent(effectiveModel)
@@ -289,17 +289,6 @@ function PhoneComposerChip(): ReactNode {
   )
 }
 
-/** Desktop: reasoning and mode (the model lives in the header). Phone: the one combined chip. */
-export function ComposerSettings(): ReactNode {
-  const desktop = useIsDesktop()
-  if (!desktop) return <PhoneComposerChip />
-  return (
-    <div className="flex min-w-0 items-center gap-1">
-      <ReasoningSelect />
-      <ModeSelect />
-    </div>
-  )
-}
 
 /** 3.6k, 32k (no trailing ".0"), for the one context counter. */
 const ctxTokens = (n: number): string => compactTokens(n).replace(/\.0(?=[kM]$)/, "")
@@ -512,7 +501,6 @@ function DesktopHeader(): ReactNode {
       ) : null}
       <div className="flex min-w-0 flex-1"><ChatTitle className="min-w-0 max-w-full text-sm font-medium" /></div>
       <div className="flex min-w-0 shrink-[2] items-center gap-2" role="group" aria-label="Chat status">
-        <div className="flex min-w-0 shrink items-center"><ModelPicker /></div>
         <ContextMeter />
         <ConnectionDot />
         <div className="flex shrink-0 items-center">

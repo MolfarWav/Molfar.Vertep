@@ -10,7 +10,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 ## Owners
 - `src/agent/agent.ts` `create`: builds tools, picks the model (`pickAgentModel`), builds the system prompt and wires the hooks.
 - `src/agent/run-mode.ts` `parseRunMode`, `resolveRunPolicy`: the request's `runMode` (quick, assistant, agent) and what each may use (#621).
-- `src/agent/quick.ts` `runQuick`, `guideExcerpts`: a quick answer, one model call with guide sections picked in code, no `UserAgent`.
+- `src/agent/quick.ts` `runQuick`, `guideExcerpts`: a quick answer, one model call with guide sections picked in code, no `UserAgent` A reply that starts with `NEEDS_AGENT:` is saved with `needsAgent: true`; the agent page's run bar (`client-agent/src/RunBar.tsx`) sends `runMode: "quick"` and the reply offers "Ask again as Agent" (`RunInfo.tsx`).
 - `src/agent/agent.ts` `runNow`: one run, from prompt to persisted record, including retries.
 - `src/agent/agent.ts` `systemPromptFor`: the rules and workspace sections of the full prompt.
 - `src/agent/agent.ts` `instructionDocsStamp`: decides whether a cached agent is still valid.

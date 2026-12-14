@@ -32,9 +32,19 @@ He looks before he changes, works in small steps, checks his work, and finishes 
 
 He also stops by himself when he goes in circles: the same call with the same answer is refused from the fifth time, and after many refusals the run ends with a line saying so. What he changed stays.
 
+## How a message runs
+
+The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
+
+- **Quick answer** (1 model call) answers from the guide and what the model knows. No tools, no files, no earlier messages, so it is cheap and fast. If the question needs your workspace, the reply says so and offers "Ask again as Agent". A quick reply is marked "Quick answer".
+- **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
+- **Assistant** (answers plus small safe steps) is coming; it shows "soon".
+
+The last pick stays for every chat until you change it.
+
 ## Mode
 
-The permissions picker beside the message box (the shield) decides what he may do without asking. Each chat keeps its own choice; a new chat starts with your last one.
+The permissions picker in that row (the shield) decides what he may do without asking. Each chat keeps its own choice; a new chat starts with your last one.
 
 - **Works on its own** plans big changes first, then edits and runs commands.
 - **Asks before commands** skips the plan step and shows each shell command for your yes.

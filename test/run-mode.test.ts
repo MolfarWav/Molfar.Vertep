@@ -120,6 +120,8 @@ describe("a quick answer", () => {
     const r = await runQuick({ generate: fakeGenerate(`${NEEDS_AGENT} it has to edit the card file.`), paths: p, sessionId: "q2", message: "fix my card" });
     expect(r.needsAgent).toBe(true);
     expect(r.finalText).toBe("it has to edit the card file.");
+    // saved too, so the reply keeps its "Ask again as Agent" after a reload
+    expect(records(p, "q2")[1]).toMatchObject({ runMode: "quick", needsAgent: true });
   });
 
   it("Stop during the call: reported as stopped, nothing saved but the chat's start", async () => {
