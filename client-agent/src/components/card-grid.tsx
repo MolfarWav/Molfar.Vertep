@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils"
 import { ArrowLeft, CaretRight } from "@phosphor-icons/react"
 import type { ComponentProps, ReactNode } from "react"
 
+/** "1 note", "3 notes". */
+export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
+
 /** A dialog that opens as a bottom sheet on a phone. */
 export const SHEET =
   "max-md:top-auto max-md:bottom-0 max-md:left-0 max-md:max-h-[92dvh] max-md:max-w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:p-4"

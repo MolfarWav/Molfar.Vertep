@@ -245,8 +245,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Memory", uk: "Пам’ять" },
     body: {
-      en: "Memory and skills is in the ⋯ menu at the top. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
-      uk: "«Memory and skills» — у меню ⋯ угорі. «Memory» містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
+      en: "Memory and skills is in the ⋯ menu at the top: a card for your memory, one per project with memory, Skills, My commands, Templates and the prompt inspector. Memory holds what Molfar keeps between chats: Core is always in his prompt, the rest sits in topics, and you can search, add, move or forget entries. He proposes entries in the chat and saves them only when you agree. Every change is a commit.",
+      uk: "«Memory and skills» — у меню ⋯ угорі: картка вашої пам’яті, по одній на проєкт із пам’яттю, «Skills», «My commands», «Templates» та інспектор промптів. Пам’ять містить те, що Мольфар зберігає між чатами: «Core» завжди в його промпті, решта — у темах, а записи можна шукати, додавати, переносити чи забувати. Він пропонує записи в чаті й зберігає їх, лише коли ви погодитесь. Кожна зміна — це коміт.",
     },
   },
   {
@@ -260,8 +260,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Skills", uk: "Навички" },
     body: {
-      en: "The Skills tab lists what Molfar can load for a job. New skill writes one, and a skill’s page has Improve with Molfar. A chip under a reply names a skill that run loaded and its tokens; click it to open the skill. Each skill is also a /command.",
-      uk: "Вкладка «Skills» перелічує, що Мольфар може завантажити для завдання. «New skill» створює навичку, а на її сторінці є «Improve with Molfar». Чип під відповіддю називає навичку, яку цей запуск завантажив, і її токени; клацніть, щоб відкрити. Кожна навичка також є /командою.",
+      en: "The Skills card lists what Molfar can load for a job. New skill writes one, and a skill’s page has Improve with Molfar. A chip under a reply names a skill that run loaded and its tokens; click it to open the skill. Each skill is also a /command.",
+      uk: "Картка «Skills» перелічує, що Мольфар може завантажити для завдання. «New skill» створює навичку, а на її сторінці є «Improve with Molfar». Чип під відповіддю називає навичку, яку цей запуск завантажив, і її токени; клацніть, щоб відкрити. Кожна навичка також є /командою.",
     },
   },
   {

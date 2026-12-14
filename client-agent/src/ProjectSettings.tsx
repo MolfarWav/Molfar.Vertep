@@ -9,7 +9,7 @@ import { cn, shortModelName } from "@/lib/utils"
 import { ArrowSquareOut, ChatCircle, Cpu, FileText, Flag, Lightning, Notebook, Plus } from "@phosphor-icons/react"
 import { useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import type { ProjectDetail } from "./api"
-import { CardGrid, GridCard, NestedDialog, SHEET } from "./components/card-grid"
+import { CardGrid, GridCard, NestedDialog, plural, SHEET } from "./components/card-grid"
 import { MemoryPanel } from "./MemoryPanel"
 import {
   CheckpointsCtx,
@@ -48,7 +48,6 @@ const TITLES: Record<Section, string> = {
   chats: "Chats in this project",
 }
 
-const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
 
 function useProject(id: string) {
   const detail = useAgent((s) => s.projectDetails[id])

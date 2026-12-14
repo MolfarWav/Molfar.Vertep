@@ -58,7 +58,7 @@ Under a reply that changed an app you see "Changed <app> · N files · Undo". Un
 
 ## Memory and skills
 
-"Memory and skills" is in the ⋯ menu at the top of the chat. Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
+"Memory and skills" is in the ⋯ menu at the top of the chat. It opens as cards: About you and everything, one card per project that has memory, Skills, My commands (your own prompts from the commands folder), Templates and the prompt inspector; a card opens its editor, and Back returns to the cards. The search box above the cards searches all memory. Memory holds what he keeps between chats; he proposes entries and saves one only when you agree. Skills are short instructions for a kind of job; "New skill" writes one and "Improve with Molfar" refines it. See [[projects-and-chats]] for the project-specific ones.
 
 ### The Inbox
 
