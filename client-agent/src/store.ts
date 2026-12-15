@@ -246,10 +246,16 @@ function storedModes(): Record<string, AgentState["mode"]> {
   return out
 }
 /** How a message runs (#621): quick is one model call that answers from the guide with no tools;
- *  agent is the full run. Assistant (small safe steps) waits for the engine's trusted task. */
-export type RunMode = "quick" | "agent"
+ *  assistant runs one task from the engine's registry (today: change one file picked with @, shown
+ *  as a diff to approve); agent is the full run. */
+export type RunMode = "quick" | "assistant" | "agent"
 const RUN_MODE_KEY = "agent-ui-run-mode"
-const storedRunMode = (): RunMode => (prefs.get(RUN_MODE_KEY) === "quick" ? "quick" : "agent")
+/** The Assistant task the run bar sends. One task today; the registry is the engine's. */
+export const ASSISTANT_TASK = "file.edit@1"
+const storedRunMode = (): RunMode => {
+  const v = prefs.get(RUN_MODE_KEY)
+  return v === "quick" || v === "assistant" ? v : "agent"
+}
 /** Steps shows a reply's work in plain words; Master view shows the raw tool log. One value for every chat. */
 export type LedgerView = "steps" | "master"
 const LEDGER_VIEW_KEY = "agent-ui-ledger-view"
@@ -730,6 +736,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           reasoning,
           mode: s.mode,
           ...(runMode === "quick" ? { runMode, lang: pageLang() } : {}),
+          ...(runMode === "assistant" ? { runMode, task: ASSISTANT_TASK } : {}),
           images: images?.length ? images : undefined,
         })
         inflight.delete(sid)

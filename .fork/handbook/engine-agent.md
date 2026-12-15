@@ -1,6 +1,6 @@
 # The built-in agent: the loop, tools, memory, context folding, small windows
 
-Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark, step asks (A4) and the Inbox (A6) at branch claude/molfar-redesign-a; json_batch and json_batch_set at branch claude/molfar-batch (#622)
+Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 (#558); steps 7 and 9 at branch claude/nervous-jang-3cfc6e (#174); the loop guard at branch claude/loop-guard-596 (#596); run modes at branch claude/molfar-run-modes-621 (#621); the stopped mark, step asks (A4) and the Inbox (A6) at branch claude/molfar-redesign-a; json_batch and json_batch_set at branch claude/molfar-batch (#622); Assistant mode, the task contract and #627 (location, spend line, inspector modes) at branch claude/molfar-modes-627
 
 ## What it does
 - A run sends the user's message to a model, which calls tools on the user's workspace until it stops.
@@ -11,6 +11,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/agent/agent.ts` `create`: builds tools, picks the model (`pickAgentModel`), builds the system prompt and wires the hooks.
 - `src/agent/run-mode.ts` `parseRunMode`, `resolveRunPolicy`: the request's `runMode` (quick, assistant, agent) and what each may use (#621).
 - `src/agent/quick.ts` `runQuick`, `guideExcerpts`: a quick answer, one model call with guide sections picked in code, no `UserAgent` A reply that starts with `NEEDS_AGENT:` is saved with `needsAgent: true`; the agent page's run bar (`client-agent/src/RunBar.tsx`) sends `runMode: "quick"` and the reply offers "Ask again as Agent" (`RunInfo.tsx`).
+- `src/agent/assistant.ts` `runAssistant`, `resolveFileTarget`, `assistantRequest`: an Assistant run (#621 step 2), one task from `src/agent/assistant-tasks.ts` (today `file.edit@1`). The request holds the task's instruction and the one @file only, under its own cache key `<chat>-assistant`; no `UserAgent`, tools, history or memory. The proposal (`src/agent/assistant-contract.ts`, contract 1, shared with #624 per #628) is parsed and applied in code, one repair at most; the person approves the diff in the usual ask card, and the file is re-read before writing (changed meanwhile: `stale`). Every end is saved with `runMode: "assistant"`, `task`, `outcome` and, on failure, a typed `failure`. Fixtures for other repos: `test/fixtures/assistant-contract/`.
 - `src/agent/agent.ts` `runNow`: one run, from prompt to persisted record, including retries.
 - `src/agent/agent.ts` `systemPromptFor`: the rules and workspace sections of the full prompt.
 - `src/agent/agent.ts` `instructionDocsStamp`: decides whether a cached agent is still valid.
@@ -38,7 +39,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `src/plugins/runtime.ts` `collectSiblingTools`: plugin `appTools`, which does not feed this loop.
 
 ## A turn, step by step
-1. `POST /v1/agent` in `src/server/app.ts` reads `runMode` first: an unknown value is a 400, `assistant` a 501 (no task registry yet, #624), `quick` goes to `runQuick` and never reaches a `UserAgent`; absent or `agent` continues here. It calls `getAgent`, which reuses or creates the agent. A send to a chat that is already running gets a 409.
+1. `POST /v1/agent` in `src/server/app.ts` reads `runMode` first: an unknown value is a 400, `assistant` without a known `task` a 400 (`failure: "unsupported"`) and with one goes to `runAssistant`, `quick` goes to `runQuick` and never reaches a `UserAgent`; absent or `agent` continues here. It calls `getAgent`, which reuses or creates the agent. A send to a chat that is already running gets a 409.
 2. `create` builds the tools and removes `WRITE_TOOLS` in plan mode. It removes `bash` when no sandbox is on.
 3. `create` picks the model: the request, the project, the user default, the instance default, then the first shown. A named model that is missing is an error.
 4. `create` builds the system prompt once, with `systemPromptFor` or `compactPromptFor`, then the memory and project sections.
@@ -82,13 +83,13 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - A new tool: `buildUserTools` or `buildRunTools`; `WRITE_TOOLS` if it writes; `GROUP_OF`, `CORE_TOOLS` and the description maps in `small-window.ts`; `AUTO_CHECKPOINT_TOOLS` if it changes an app.
 - A new write path that skips the tools: call `agentWriteDenied` and `protectedRefusal`.
 - The auto-compact threshold: the literal 0.8 in `app.ts`, and the setting's range check in the same file.
-- The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`).
+- The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`), and the Assistant record in `runAssistant` (`runMode: "assistant"`).
 - The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would.
 - The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 ## Traps
 - `appTools` does not reach this loop.
-- The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
+- The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
 - A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
 - A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
 - `json_batch_set` names its files in `writes[].path`, not in `path`: a new gate that reads `args.path` must read `batchPaths(args)` too (memory scope, `planGate`, checkpoints do).
@@ -110,6 +111,7 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - `test/memory-suggest.test.ts`, `test/mailbox.test.ts`, `test/agent-memory.test.ts`, `test/protect.test.ts`, `test/checkpoints.test.ts`.
 - `test/agent-loop-guard.test.ts` (repeats, the step question, a looping run end to end).
 - `test/agent-ask-step.test.ts` (A4: an approval names its tool call, ask_user is a question, a shell no passes the typed words).
+- `test/assistant.test.ts` (#621/#628: the contract and its fixtures, the @file target, an Assistant request carries nothing an Agent run left, applied, rejected, previewed, stale, repair, needsAgent, cancelled, unavailable) and `test/run-modes-client.test.ts` (#627: location, spend line, inspector entries of a chat, old runs load as before).
 - `test/run-mode.test.ts` (#621: refused modes, the policy, guide sections, a quick request after an Agent run carries none of its tool results, Agent gets its tools back).; json_batch and json_batch_set at branch claude/molfar-batch (#622)
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 

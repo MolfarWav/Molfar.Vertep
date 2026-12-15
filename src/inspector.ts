@@ -38,6 +38,10 @@ export interface InspectorEntry {
   /** "agent" (with the chat id), "app:roleplay/engine", "api:/v1/chat/completions", … */
   source: string;
   sessionId?: string;
+  /** The agent run mode that sent it (#621): "agent", "quick" or "assistant"; absent for apps and helpers. */
+  runMode?: "agent" | "quick" | "assistant";
+  /** The agent chat it belongs to, for every run mode (a quick answer's sessionId carries a suffix). */
+  chatId?: string;
   model: string;
   contextWindow?: number;
   params: Record<string, unknown>;
@@ -105,6 +109,15 @@ function messageView(m: unknown): InspectorMessage & { raw: string } {
 
 let seq = 0;
 
+/** Which agent run mode a request came from, read from its source (#621). Apps and the agent's
+ *  helper calls (memory suggestions, titles) have none. */
+export function runModeOf(source: string, sessionId?: string): Pick<InspectorEntry, "runMode" | "chatId"> {
+  const mode = source === "agent" ? "agent" : source === "agent-quick" ? "quick" : source === "agent-assistant" ? "assistant" : null;
+  if (!mode) return {};
+  const chatId = sessionId?.replace(/-(quick|assistant)$/, "");
+  return { runMode: mode, ...(chatId ? { chatId } : {}) };
+}
+
 /** Record a request as it leaves; returns the entry to finish later. */
 export function inspectRequest(
   username: string,
@@ -132,6 +145,7 @@ export function inspectRequest(
     at: Date.now(),
     source: r.source,
     ...(r.sessionId ? { sessionId: r.sessionId } : {}),
+    ...runModeOf(r.source, r.sessionId),
     model: r.model,
     ...(r.contextWindow ? { contextWindow: r.contextWindow } : {}),
     params: r.params ?? {},

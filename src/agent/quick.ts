@@ -220,7 +220,7 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
   const u = res?.usage;
   const usage = u ? { input: u.input, output: u.output, cacheRead: u.cacheRead } : undefined;
   const spend = u
-    ? { input: u.input, output: u.output, cacheRead: u.cacheRead, cacheWrite: u.cacheWrite, cost: u.priced ? u.costTotal : null, calls: 1 }
+    ? { input: u.input, output: u.output, cacheRead: u.cacheRead, cacheWrite: u.cacheWrite, cost: u.priced ? u.costTotal : null, calls: 1, toolCalls: 0 }
     : undefined;
   const guidePages = [...new Set(excerpts.map((e) => `${e.book}/${e.page}`))];
   // a failed call with no text leaves no run behind: the chat shows the error, history stays clean

@@ -1,6 +1,6 @@
 # Prompt assembly for a Roleplay reply, and the prompt inspector
 
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340)
+Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340); inspector run modes at molfar.vertep branch claude/molfar-modes-627 (#627)
 
 ## What it does
 - The engine plugin's `assemble` builds a reply's messages from the preset, card, persona, lorebooks, regex, macros and history. It also returns `sources`, which records where each part came from.
@@ -26,6 +26,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - roleplay: `src/lib/engine.ts` `promptPreview`: client call for the peek.
 - roleplay: `src/components/chat/prompt-peek-dialog.tsx` `PromptPeekDialog` (opened from the Request size popup with a `cache` prop, it marks where the provider's cache ends: `src/lib/cache-boundary.ts` `cacheBoundary`, `blockStates`, `partStates`; `src/components/chat/request-cache.tsx` is the popup's cache section); `src/components/chat/prompt-sources.tsx` `PromptSourcesPanel`, `MarkedPre` (part labels shown through `partLabel` of `src/lib/prompt-part-label.ts`: plugins send English labels, the table translates the known ones, #340); `src/lib/tokens.ts` `estimateTokens` (BPE count, peek only).
 - engine: `src/inspector.ts` `inspectRequest`: records a request with its sources and estimate; `listInspected`, `getInspected`, `clearInspected`.
+- engine: `src/inspector.ts` `runModeOf`: an agent request's `runMode` (agent, quick, assistant) from its `source`, and `chatId` from its cache key; `client-agent/src/inspector-filter.ts` `inChat` lists a chat's requests of every mode, and `Inspector.tsx` marks quick and Assistant ones.
 - engine: `src/prompt-sources.ts` `locateSources`: finds each part's text; `hookInsertions` labels what a hook added.
 - engine: `src/plugins/runtime.ts` `applyLlmRequestHooks`: runs sibling hooks and keeps allowlisted fields; `collectSiblingLlmHooks` picks them.
 - engine: `src/models.ts` `inspectGenerate`: records the entry; `generateModel`: only the leading system run is the system prompt.

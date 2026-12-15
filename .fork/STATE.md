@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-14.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-15.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Assistant mode and #627 (2026-12-15, #621 step 2 and #627, branch `claude/molfar-modes-627`, PR not merged)
+- Owner picked the first Assistant task: an engine task, "change one file picked with @" (`file.edit@1`), with a contract meant to be shared with #624. `src/agent/assistant-contract.ts` (contract 1: task ID, request ID, target, base revision, selected values, action; typed failures unsupported, invalid, stale, denied, cancelled, unavailable), `assistant-tasks.ts` (the registry), `assistant.ts` (`runAssistant`). Fixtures for the other repos: `test/fixtures/assistant-contract/`.
+- A run: one call plus at most one repair; the request carries the task instruction and the one file only (own cache key `<chat>-assistant`). Code parses and applies the proposal, the person approves the diff in the usual ask card, the file is re-read before writing (changed: `stale`), an app gets a checkpoint first. Plan permission shows the change and writes nothing. Every end is saved with `runMode: "assistant"`, `task`, `outcome`, `failure`.
+- #627: the model's location (`modelLocation`, chip next to the model, line in the phone sheet), the spend line counts model and tool calls and says "usage not reported" instead of 0, the inspector marks quick and Assistant requests and lists them with their chat. Guide page `molfar.md` updated (translations now stale, English served).
+- Checked in the cloud: typecheck, full suite 1469 pass (0 fail), `build:client`, biome on touched files (no new warnings), `test/assistant.test.ts` (22), `test/run-modes-client.test.ts` (7).
+- Not checked: a browser (no browser in the session: dark, light, 390 px and ux-review still to do), a real model keeping to the JSON proposal, measured tokens against an Agent run (#628 release check), Roleplay's copy of the contract (#624).
 
 ## Batch queries and card operations (2026-12-14, #622 and #623, branches `claude/molfar-batch` here and in Roleplay; engine half released in 1.23.0)
 - #622: `json_batch` (select, filter, sort, group, compare, check over many JSON files; capped replies and result pages) and `json_batch_set` (checked first, one approval, one commit). Started by another agent, finished here. Stub-model measure: 9 model rounds to 3, estimated input 81k to 28k tokens; no real model tried.
@@ -155,6 +162,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## Traps
 - Bun: session containers ship 1.3.14, the project needs 1.4.0 (`npm i -g bun@1.4.0`).
 - `/v1/models` without `?all=1` returns only the shown models.
+- `bun scripts/skill-digests.ts` reads every shipped version from git history: in a shallow clone it silently drops the old digests. `git fetch --unshallow origin` first.
 - The app bridge allowlist exists twice (`appBridgeAllows` in `app.ts`, `client/public/app-bridge-host.js`); new shell-only routes need no change there, but go into the lists in `test/security.test.ts` and `test/malicious-plugin.test.ts`.
 - A session's system prompt is cached per agent instance: anything that changes it must `evictAgents` or change the docs/project stamp.
 - The workspace AGENTS.md is overwritten on boot when the engine's marker version is newer (a user's edited copy keeps its text only through the digest).

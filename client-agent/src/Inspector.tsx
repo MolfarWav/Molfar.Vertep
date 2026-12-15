@@ -10,6 +10,7 @@ import { cn, copyText, shortModelName } from "@/lib/utils"
 import { ArrowLeft, ArrowsClockwise, Check, Copy, Eye, Trash } from "@phosphor-icons/react"
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { inspectorApi, type InspectorEntry, type InspectorSummary } from "./api"
+import { inChat } from "./inspector-filter"
 import { MarkedText, SourcesPanel } from "./inspector-sources"
 import { modelShowsCost } from "@/lib/cost-display"
 import { useAgent } from "./store"
@@ -69,11 +70,16 @@ function Chip({ children, className, title }: { children: ReactNode; className?:
 }
 
 /** Where the request came from: "agent" (tagged when it is the open chat), or the app's own source. */
-function Source({ entry, chatId }: { entry: Pick<InspectorSummary, "source" | "sessionId">; chatId: string | null }): ReactNode {
-  const here = entry.source === "agent" && !!entry.sessionId && entry.sessionId === chatId
+function Source({ entry, chatId }: { entry: Pick<InspectorSummary, "source" | "sessionId" | "runMode" | "chatId">; chatId: string | null }): ReactNode {
+  const here = inChat(entry, chatId)
   return (
     <span className="flex min-w-0 items-center gap-1.5">
       <span className="truncate font-medium">{entry.source}</span>
+      {entry.runMode && entry.runMode !== "agent" ? (
+        <Badge variant="outline" className="px-1.5 py-0 text-[10px] font-normal" data-testid="inspector-run-mode">
+          {entry.runMode === "quick" ? "Quick answer" : "Assistant"}
+        </Badge>
+      ) : null}
       {here ? <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-normal">this chat</Badge> : null}
     </span>
   )
@@ -412,7 +418,7 @@ export function Inspector({ caption, bare = false }: { caption?: string; bare?: 
     }
   }, [open, load])
   const shown = useMemo(
-    () => (entries ?? []).filter((e) => !onlyChat || (e.source === "agent" && !!chatId && e.sessionId === chatId)),
+    () => (entries ?? []).filter((e) => !onlyChat || inChat(e, chatId)),
     [entries, onlyChat, chatId],
   )
 

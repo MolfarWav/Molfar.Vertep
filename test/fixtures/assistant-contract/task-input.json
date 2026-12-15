@@ -1,0 +1,9 @@
+{
+  "contract": 1,
+  "taskId": "file.edit@1",
+  "requestId": "00000000-0000-4000-8000-000000000001",
+  "target": { "kind": "file", "id": "notes/todo.md" },
+  "baseRevision": "70c352ae47f1df1b",
+  "selected": { "text": "# Todo\n\n- buy milk\n- call the bank\n" },
+  "action": "@notes/todo.md mark the milk as done"
+}

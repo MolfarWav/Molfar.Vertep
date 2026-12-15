@@ -1,12 +1,13 @@
 // Under an assistant message: the skills the run loaded (each opens in the
 // memory panel) and what the run really took (steps, tokens, price).
 import { useAuiState } from "@assistant-ui/react"
-import { ArrowClockwise, BookOpen, Brain, Lightning, StopCircle } from "@phosphor-icons/react"
+import { ArrowClockwise, BookOpen, Brain, Lightning, Sparkle, StopCircle } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
-import type { RunSkill, RunSpend } from "./api"
+import type { AssistantOutcome, RunSkill, RunSpend } from "./api"
 import { modelShowsCost } from "./lib/cost-display"
 import { compactTokens, usd } from "./lib/format"
 import { InfoRows, InfoTip } from "./InfoTip"
+import { hasSpend, spendLabel, spendTokens } from "./spend-label"
 import { effectiveModel, useAgent } from "./store"
 
 interface SkillChip extends RunSkill {
@@ -27,34 +28,34 @@ export function mergeSkills(list: readonly RunSkill[]): SkillChip[] {
   return [...out.values()]
 }
 
-const spendTokens = (s: RunSpend): number => s.input + s.output + s.cacheRead + s.cacheWrite
-
-function spendLabel(s: RunSpend, showCost: boolean): string {
-  const parts: string[] = []
-  if (s.calls) parts.push(s.calls === 1 ? "1 step" : `${s.calls} steps`)
-  parts.push(`${compactTokens(spendTokens(s))} tok`)
-  if (showCost && s.cost !== null && s.cost > 0) parts.push(usd(s.cost))
-  return parts.join(" · ")
-}
-
 /** What one run took, for its tap-able explanation. */
 function SpendDetails({ s, showCost }: { s: RunSpend; showCost: boolean }): ReactNode {
   const n = (v: number): string => v.toLocaleString()
   const sp = s.split
   const share = (v: number): string => (sp?.sent ? `${Math.round((v / sp.sent) * 100)}%` : "")
-  const rows: [string, string][] = [
-    ["Input", `${n(s.input)} tok`],
-    ["Output", `${n(s.output)} tok`],
-    ["Cache read", `${n(s.cacheRead)} tok`],
-    ["Cache write", `${n(s.cacheWrite)} tok`],
-  ]
+  const reported = spendTokens(s) > 0
+  const rows: [string, string][] = []
   if (s.calls) rows.push(["Model calls", String(s.calls)])
+  if (s.toolCalls !== undefined) rows.push(["Tool calls", String(s.toolCalls)])
+  if (reported) {
+    rows.push(
+      ["Input", `${n(s.input)} tok`],
+      ["Cached input read", `${n(s.cacheRead)} tok`],
+      ["Cache write", `${n(s.cacheWrite)} tok`],
+      ["Output", `${n(s.output)} tok`],
+    )
+  }
   if (showCost) rows.push(["Cost", s.cost === null ? "no known price" : usd(s.cost)])
   return (
     <>
       <p className="font-medium">What this run took</p>
       <p className="text-muted-foreground">Every step is one model call, and each call sends the conversation again, so a run with many steps costs more than its reply looks.</p>
       <InfoRows rows={rows} />
+      <p className="text-muted-foreground" data-testid="run-spend-source">
+        {reported
+          ? "Token counts are the provider's own. The split below is Molfar's estimate."
+          : "The provider reported no token counts for this run, so there is nothing to price."}
+      </p>
       {sp?.sent ? (
         <>
           <p className="font-medium">Where the input went (estimate)</p>
@@ -81,9 +82,9 @@ export function RunInfo(): ReactNode {
   const showCost = useAgent((s) => modelShowsCost(s.models, effectiveModel(s)))
   if (!msg || msg.streaming) return null
   const chips = msg.skills?.length ? mergeSkills(msg.skills) : []
-  const spend = msg.spend && spendTokens(msg.spend) > 0 ? msg.spend : null
+  const spend = hasSpend(msg.spend) ? msg.spend : null
   const memory = msg.memory ?? []
-  if (!chips.length && !memory.length && !spend && !msg.stopped && !msg.quick) return null
+  if (!chips.length && !memory.length && !spend && !msg.stopped && !msg.quick && !msg.assistant) return null
   return (
     <div className="text-muted-foreground ms-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs" data-testid="run-info">
       {msg.stopped ? (
@@ -97,6 +98,12 @@ export function RunInfo(): ReactNode {
         <span className="flex items-center gap-1" data-testid="run-quick">
           <Lightning size={14} aria-hidden />
           Quick answer
+        </span>
+      ) : null}
+      {msg.assistant ? (
+        <span className="flex items-center gap-1" data-testid="run-assistant" data-outcome={msg.assistant}>
+          <Sparkle size={14} aria-hidden />
+          Assistant · {ASSISTANT_OUTCOME[msg.assistant]}
         </span>
       ) : null}
       {msg.needsAgent ? <AskAsAgent msgId={msg.id} /> : null}
@@ -143,6 +150,15 @@ export function RunInfo(): ReactNode {
       ) : null}
     </div>
   )
+}
+
+/** How an Assistant task ended, in the words under the reply. */
+export const ASSISTANT_OUTCOME: Record<AssistantOutcome, string> = {
+  applied: "change applied",
+  rejected: "not applied",
+  previewed: "preview only, nothing written",
+  needsAgent: "needs Agent",
+  failed: "nothing changed",
 }
 
 /** A quick answer that says the request needs the agent: one press sends the same question
