@@ -7,6 +7,10 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.24.0 (2026-12-15)
+
+- **Assistant mode works: Edit one file (#621, #627).** In the run bar, Assistant changes one file you pick with @. The model proposes exact replacements, code checks them, and you see a diff with Apply / Don't apply; nothing is written before Apply, a plan-only chat gets a preview, and a file changed while the card was open is not overwritten. A request too big for one file ends with "Ask again as Agent". The request carries only the task's instruction and that file, under its own cache key, with at most one repair. Task contract in `src/agent/assistant-contract.ts`; failures are typed and saved on the run.
+- **Where the model runs, and what a reply took (#627).** A chip next to the model says "On this machine", "Cloud" or "Location not known". The line under a reply counts model and tool calls ("2 model calls · 6 tool calls · 12.0k tok") and says "usage not reported" instead of 0. The prompt inspector marks Quick answer and Assistant requests and lists them with their chat.
 - **A plugin may write a file of up to 16 MB (#631).** `host.fs.write` refused anything over 4 MB, so a Roleplay card with inline sprites (10 to 15 MB) could not be saved by the app's card operations. Measured in the sandbox: a 15.8 MB card applies within the 64 MB heap.
 - **An app route can ask the user before the agent writes (#632).** `app_request` marks its request `from: "agent"`. A route that answers 428 with `{ confirm: { question, detail, yes, no } }` gets the user's card, in every mode, and only on yes the engine sends the same request again with `confirmed: true`. A page's request can set neither field. Roleplay's card operations use it for apply and undo.
 

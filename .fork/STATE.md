@@ -9,13 +9,17 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Card operations, part 2 (2026-12-15, #631, #632, #633, branches `claude/card-ops-631-633` here and in Roleplay, PRs not merged)
+## Release 1.24.0 (2026-12-15, Sergey's word "мердж та реліз")
+- Branch `claude/release-1.24.0` from main after PRs 635 and 636: version, CHANGELOG, `.fork/release-notes/1.24.0.md`; merged into main by PR; the tag `v1.24.0` is his to push.
+- Known and left for later: the guide translations of `molfar` and `projects-and-chats` are stale in all 13 locales (already at 1.23.0; the reader shows English); pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried). Not checked: a browser run and a real model for #632 (#637).
+
+## Card operations, part 2 (2026-12-15, #631, #632, #633; MERGED: engine PR 636 merge `9b7cbe0`, Roleplay PR 274 merge `ad619a2` = Roleplay 4.195.0; engine part released in 1.24.0)
 - #631: `host.fs.write` takes 16 MB (`FS_WRITE_MAX` in `sandbox-worker.mjs`). Measured in the real sandbox: a 15.8 MB card with inline sprites applies within the 64 MB heap; 17.1 MB is a 413.
-- #632 engine: `app_request` marks its requests `from: "agent"`; a route answering 428 `{confirm}` gets the user's card and, on yes, the same request with `confirmed: true`. A page cannot set either. Docs and skills say "engine 1.24.0": change that if the release gets another number.
+- #632 engine: `app_request` marks its requests `from: "agent"`; a route answering 428 `{confirm}` gets the user's card and, on yes, the same request with `confirmed: true`. A page cannot set either. Docs and skills say "engine 1.24.0", which is the release that ships it.
 - #632 Roleplay 4.195.0 (`studio-cards` 1.1.0): entries add/delete, new book, link, cast, soul, gallery, sprite, habits (proposals), other users of a shared book, the confirmation card on agent apply/undo. #633: `characters` translated in 13 locales.
 - Checked: engine typecheck, full suite, `build:client`; Roleplay typecheck and `test/rp-card-ops.test.ts`. Not checked: a browser, a real model.
 
-## Assistant mode and #627 (2026-12-15, #621 step 2 and #627, branch `claude/molfar-modes-627`, PR not merged)
+## Assistant mode and #627 (2026-12-15, #621 step 2 and #627, MERGED as engine PR 635, released in 1.24.0)
 - Owner picked the first Assistant task: an engine task, "change one file picked with @" (`file.edit@1`), with a contract meant to be shared with #624. `src/agent/assistant-contract.ts` (contract 1: task ID, request ID, target, base revision, selected values, action; typed failures unsupported, invalid, stale, denied, cancelled, unavailable), `assistant-tasks.ts` (the registry), `assistant.ts` (`runAssistant`). Fixtures for the other repos: `test/fixtures/assistant-contract/`.
 - A run: one call plus at most one repair; the request carries the task instruction and the one file only (own cache key `<chat>-assistant`). Code parses and applies the proposal, the person approves the diff in the usual ask card, the file is re-read before writing (changed: `stale`), an app gets a checkpoint first. Plan permission shows the change and writes nothing. Every end is saved with `runMode: "assistant"`, `task`, `outcome`, `failure`.
 - #627: the model's location (`modelLocation`, chip next to the model, line in the phone sheet), the spend line counts model and tool calls and says "usage not reported" instead of 0, the inspector marks quick and Assistant requests and lists them with their chat. Guide page `molfar.md` updated (translations now stale, English served).
