@@ -1,9 +1,14 @@
-// Quick mode (issue #621): one answer, one model call. The request carries this
-// message, a short instruction and a few guide sections picked here in code; never
+// Quick mode (issue #621): the guide's reference desk. Two model calls at most: the
+// first gets the guide's table of contents and picks the pages that answer the
+// question; the second answers from those pages, read whole. Neither call carries
 // the chat's history, tool results, tool schemas, memory, skills or the workspace.
 // It does not use a UserAgent at all, so nothing an Agent run left in its cached
 // context can leak in. The run is saved like any other, marked runMode "quick",
 // so a later Agent run in the same chat sees the question and the answer.
+//
+// When the pick fails (an error, no page id in the reply) the pages come from a
+// word match done in code, with Ukrainian and Russian word endings folded
+// (the pipeline of the built-in skill cyrillic-text-matching).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -22,32 +27,91 @@ export interface GuideExcerpt {
   text: string;
 }
 
+/** A guide page as a quick answer reads it: in the page's language when a current translation exists. */
+export interface GuidePageText {
+  book: string;
+  bookTitle: string;
+  page: string;
+  title: string;
+  headings: string[];
+  markdown: string;
+}
+
 /** Starting limits (#628: tunable). */
 export const QUICK_LIMITS = {
-  /** Characters of guide text in one request, all sections together. */
+  /** Word match: characters of guide text in one request, all sections together. */
   excerptChars: 6000,
-  /** Sections at most. */
+  /** Word match: sections at most. */
   excerpts: 4,
-  /** One section is cut here. */
+  /** Word match: one section is cut here. */
   sectionChars: 2500,
   /** Pages read per book at most. */
   pagesPerBook: 60,
+  /** The table of contents the pick call gets; past this, pages lose their headings. */
+  contentsChars: 9000,
+  /** Pages the answer reads at most. */
+  pages: 3,
+  /** One page is cut here. */
+  pageChars: 8000,
+  /** All pages of one answer together. */
+  pagesChars: 16000,
 };
 
 /** The line the model starts with when the request needs the full agent. */
 export const NEEDS_AGENT = "NEEDS_AGENT:";
 
-const STOP_WORDS = new Set([
-  "the", "and", "for", "you", "your", "how", "what", "can", "does", "with", "that", "this", "are", "was", "where", "which", "when", "why",
-  "who", "from", "into", "about", "there", "have", "has", "not", "but", "all", "any", "use", "get", "set", "its", "one", "molfar", "vertep",
-  "як", "що", "де", "чи", "це", "для", "або", "при", "мені", "мене", "його", "мій", "моя", "моє", "мої", "так", "там", "тут", "коли", "чому",
-]);
+// ---------- word matching (builtin-skills/cyrillic-text-matching) ----------
 
-/** Words worth matching: letters or digits, 3 characters or more, lower case, no stop words. */
-export function queryWords(text: string): string[] {
-  const words = text.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [];
-  return [...new Set(words.filter((w) => !STOP_WORDS.has(w)))];
+const APOS = /['’ʼ‘`´ʹ′]/g;
+const STOP_WORDS = new Set(
+  (
+    "the and for you your how what can does with that this are was where which when why who from into about there have has not but all any use get set its one " +
+    "please tell explain show molfar vertep " +
+    "і й та а але або що це як так не ні ж же би б бо в у на до з із зі за від для по про при під над між через щоб коли де там тут вже ще теж також " +
+    "лише тільки дуже його її їх їй йому він вона воно вони ми ви я ти мене тебе себе мені мій моя моє мої твій твоя свій своя цей ця ці той те був була було " +
+    "були є буде бути може треба чи чому привіт можеш можешь будь ласка поясни розкажи скажи підкажи " +
+    "и во что он она оно они с со как то все так его ее но да к вы бы только мне вот от меня еще нет о из ему когда даже ну ли если уже или ни быть был " +
+    "него вас ведь потом себя ничего ей тут где есть надо ней мы тебя чем сам без чего раз тоже под кто этот того потому этого какой здесь этом тем чтобы сейчас"
+  ).split(" "),
+);
+const SUFFIX = /(ами|ями|ові|еві|ого|ому|ими|ему|ій|ої|ою|ею|ях|ах|ів|ям|ам|ом|ем|им|их|ий|ый|ая|яя|ое|ее|ую|юю|ов|ев|ей|ы|и|і|а|я|у|ю|о|е|ь|й)$/;
+
+/** Lower case, NFC, no stress marks, one apostrophe, ё as е. */
+function norm(s: string): string {
+  return s.normalize("NFD").replace(/́/g, "").normalize("NFC").toLowerCase().replace(APOS, "'").replace(/ё/g, "е");
 }
+
+function tokens(s: string): string[] {
+  return norm(s)
+    .split(/[^\p{L}\p{N}']+/u)
+    .map((t) => t.replace(/^'+|'+$/g, ""))
+    .filter(Boolean);
+}
+
+function stem(t: string): string {
+  if (t.length <= 3) return t;
+  const s = t.replace(SUFFIX, "");
+  return s.length >= 3 ? s : t;
+}
+
+/** Two tokens are the same word: short ones exactly, longer ones by stem ("агента" is "агенти"). */
+function sameWord(a: string, b: string): boolean {
+  if (a.length <= 3 || b.length <= 3) return a === b;
+  const x = stem(a);
+  const y = stem(b);
+  if (x === y) return true;
+  const [s, l] = x.length <= y.length ? [x, y] : [y, x];
+  return s.length >= 4 && l.startsWith(s) && l.length - s.length <= 2;
+}
+
+/** Words worth matching: 3 characters or more, no stop words. */
+export function queryWords(text: string): string[] {
+  return [...new Set(tokens(text).filter((w) => w.length >= 3 && !STOP_WORDS.has(w)))];
+}
+
+const has = (toks: string[], word: string): boolean => toks.some((t) => sameWord(t, word));
+
+// ---------- the guide ----------
 
 /** A page split at its `##` headings; the part before the first one goes under the page title. */
 function sections(markdown: string, title: string): { heading: string; text: string }[] {
@@ -72,15 +136,41 @@ function sections(markdown: string, title: string): { heading: string; text: str
   return out;
 }
 
-/** A whole-word-start match: "model" finds "models", not "remodel". */
-function hits(haystack: string, word: string): boolean {
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(haystack);
+/** Every installed book's pages (the engine's and each app's), in `lang` where a current
+ *  translation exists, else English. */
+export function guidePages(root: string, lang = "en"): GuidePageText[] {
+  const out: GuidePageText[] = [];
+  for (const book of listGuideBooks(root, lang)) {
+    for (const info of book.pages.slice(0, QUICK_LIMITS.pagesPerBook)) {
+      const page = readGuidePage(root, book.id, info.id, lang);
+      if (!page) continue;
+      const headings = [...page.markdown.replace(/\r\n/g, "\n").matchAll(/^##\s+(.+)$/gm)].map((m) => (m[1] ?? "").trim()).filter(Boolean);
+      out.push({ book: book.id, bookTitle: book.title, page: info.id, title: page.title, headings, markdown: page.markdown });
+    }
+  }
+  return out;
+}
+
+/** The table of contents: one line per page, "book/page: Title — heading · heading". */
+export function guideContents(pages: GuidePageText[], withHeadings = true): string {
+  const lines: string[] = [];
+  let book = "";
+  for (const p of pages) {
+    if (p.book !== book) {
+      book = p.book;
+      lines.push(`## ${p.bookTitle}`);
+    }
+    const heads = withHeadings && p.headings.length ? ` — ${p.headings.join(" · ")}` : "";
+    lines.push(`- ${p.book}/${p.page}: ${p.title}${heads.length > 240 ? `${heads.slice(0, 239)}…` : heads}`);
+  }
+  const text = lines.join("\n");
+  return withHeadings && text.length > QUICK_LIMITS.contentsChars ? guideContents(pages, false) : text.slice(0, QUICK_LIMITS.contentsChars);
 }
 
 /**
  * The guide sections that share the most words with the question, read in code.
- * Every installed book (the engine's and each app's), in English and in `lang`
- * when a current translation exists. Bounded by QUICK_LIMITS.
+ * Every installed book, in English and in `lang` when a current translation exists.
+ * Bounded by QUICK_LIMITS. The fallback when the pick call gives no page.
  */
 export function guideExcerpts(root: string, question: string, lang = "en"): GuideExcerpt[] {
   const words = queryWords(question);
@@ -96,10 +186,10 @@ export function guideExcerpts(root: string, question: string, lang = "en"): Guid
         if (!page || seen.has(`${book.id}/${info.id}/${page.lang}`)) continue;
         seen.add(`${book.id}/${info.id}/${page.lang}`);
         for (const s of sections(page.markdown, page.title)) {
-          const head = `${page.title} ${s.heading}`.toLowerCase();
-          const body = s.text.toLowerCase();
+          const head = tokens(`${page.title} ${s.heading}`);
+          const body = tokens(s.text);
           let score = 0;
-          for (const w of words) score += (hits(head, w) ? 2 : 0) + (hits(body, w) ? 1 : 0);
+          for (const w of words) score += (has(head, w) ? 2 : 0) + (has(body, w) ? 1 : 0);
           if (score > 0) scored.push({ book: book.id, page: info.id, heading: s.heading, text: s.text, score });
         }
       }
@@ -134,28 +224,81 @@ export async function quickModel(svc: UserModelService, username: string, paths:
   return `${m.provider}/${m.id}`;
 }
 
-/** The instruction of a quick answer. Short on purpose: it is the whole prompt. */
-export const QUICK_SYSTEM = [
-  "You are Molfar, the built-in assistant of Molfar Vertep, an app for AI chats, roleplay and small apps.",
-  "This is a quick answer: one reply, no tools. You cannot read, search or change the user's files, apps, chats or settings, and you see no earlier messages.",
-  "Answer from the guide sections below when they cover the question, otherwise from general knowledge, and say when you are not sure.",
-  `If the request needs the workspace (reading or changing files, apps, cards, settings) or several steps, reply with one line that starts with "${NEEDS_AGENT}" followed by one sentence saying what Agent mode would do.`,
-  "Reply in the language of the user's message. Keep it short.",
+// ---------- the two calls ----------
+
+/** The instruction of the pick call. */
+export const PICK_SYSTEM = [
+  "You pick pages of the Molfar Vertep guide for a question. Molfar Vertep is an app for AI chats, roleplay and small apps; each book is the engine's or one installed app's guide.",
+  `Reply with the ids of the pages that answer the question, most useful first, one per line, at most ${QUICK_LIMITS.pages}, exactly as written in the contents (book/page). Nothing else.`,
+  "Match by meaning: the question may use other words or another language than the contents.",
+  "Reply NONE when no page is about the question.",
 ].join("\n");
 
-/** The request a quick answer sends: built from the message and the excerpts only. */
-export function quickRequest(message: string, excerpts: GuideExcerpt[], opts: { model?: string; reasoning?: GenerateRequest["reasoning"]; sessionId: string }): GenerateRequest {
-  const guide = excerpts.length
-    ? `\n\n# Guide sections\n${excerpts.map((e) => `<section book="${e.book}" page="${e.page}" heading="${e.heading.replace(/"/g, "'")}">\n${e.text}\n</section>`).join("\n")}`
-    : "\n\n(No guide section matched this question.)";
+/** The instruction of the answer call. Short on purpose: it is the whole prompt besides the pages. */
+export const QUICK_SYSTEM = [
+  "You are Molfar, the built-in assistant of Molfar Vertep, an app for AI chats, roleplay and small apps. This is Quick answer: you are the app's reference desk.",
+  "You answer questions about how Molfar Vertep and its installed apps work, from the guide pages below. One reply, no tools: you cannot read or change the user's files, apps, chats or settings, and you see no earlier messages.",
+  "Explaining how to do something is your job: give the steps from the guide, naming screens and buttons as the guide does.",
+  `Only when the user asks you to do or check something in their own workspace (change a card, read a chat, fix an app, look at their settings) reply with one line that starts with "${NEEDS_AGENT}" followed by one sentence saying what Agent mode would do. Never for a question the guide answers.`,
+  "When the pages do not cover the question, say so in one sentence and name the closest pages from the contents (book and page title), which the user can open in Help > Guide. Never invent screens, buttons, settings or features.",
+  "Asked what you can do here: you answer questions about the app from its guide; Agent mode does the work in the workspace.",
+  "A question that is not about the app: answer briefly.",
+  "Reply in the language of the user's message. Keep it short; steps as a short list.",
+].join("\n");
+
+interface CallOpts {
+  model?: string;
+  reasoning?: GenerateRequest["reasoning"];
+  sessionId: string;
+}
+
+const callBase = (opts: CallOpts) => ({
+  ...(opts.model ? { model: opts.model } : {}),
+  // its own cache key: a quick answer must not reuse the agent's cached prefix
+  sessionId: `${opts.sessionId}-quick`,
+  source: "agent-quick",
+});
+
+/** The first call: the question and the table of contents, nothing else. */
+export function pickRequest(message: string, contents: string, opts: CallOpts): GenerateRequest {
   return {
-    systemPrompt: QUICK_SYSTEM + guide,
+    systemPrompt: `${PICK_SYSTEM}\n\n# Contents\n${contents}`,
     messages: [{ role: "user", content: message }],
-    ...(opts.model ? { model: opts.model } : {}),
+    // a lookup: no thinking needed (a model that cannot switch it off gets its lowest level)
+    reasoning: "off",
+    ...callBase(opts),
+  };
+}
+
+/** The page ids in the pick call's reply that name real pages, in order, at most QUICK_LIMITS.pages. */
+export function parsePick(text: string, pages: GuidePageText[]): string[] {
+  const known = new Set(pages.map((p) => `${p.book}/${p.page}`));
+  const out: string[] = [];
+  for (const m of text.toLowerCase().matchAll(/[a-z0-9][a-z0-9_-]*\/[a-z0-9][a-z0-9-]*/g)) {
+    if (known.has(m[0]) && !out.includes(m[0])) out.push(m[0]);
+    if (out.length >= QUICK_LIMITS.pages) break;
+  }
+  return out;
+}
+
+/** The second call: the message, the instruction, the picked pages read whole and the titles of the rest. */
+export function quickRequest(message: string, pages: GuidePageText[], contents: string, opts: CallOpts): GenerateRequest {
+  const parts: string[] = [];
+  let used = 0;
+  for (const p of pages) {
+    const room = Math.min(QUICK_LIMITS.pageChars, QUICK_LIMITS.pagesChars - used);
+    if (room < 500) break;
+    const text = p.markdown.length > room ? `${p.markdown.slice(0, room)}…` : p.markdown;
+    parts.push(`<page book="${p.book}" page="${p.page}" title="${p.title.replace(/"/g, "'")}">\n${text}\n</page>`);
+    used += text.length;
+  }
+  const guide = parts.length ? `\n\n# Guide pages\n${parts.join("\n")}` : "\n\n(No guide page was found for this question.)";
+  const toc = contents ? `\n\n# Guide contents\n${contents}` : "";
+  return {
+    systemPrompt: QUICK_SYSTEM + guide + toc,
+    messages: [{ role: "user", content: message }],
     ...(opts.reasoning ? { reasoning: opts.reasoning } : {}),
-    // its own cache key: a quick answer must not reuse the agent's cached prefix
-    sessionId: `${opts.sessionId}-quick`,
-    source: "agent-quick",
+    ...callBase(opts),
   };
 }
 
@@ -189,7 +332,9 @@ export interface QuickRunInput {
   onDelta?: (delta: string) => void;
 }
 
-/** One quick answer: pick guide sections, make one model call, save the run. */
+type Usage = NonNullable<GenerateResult["usage"]>;
+
+/** One quick answer: pick guide pages, answer from them, save the run. */
 export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
   const file = sessionFile(input.paths, input.sessionId);
   if (!fs.existsSync(file)) {
@@ -197,32 +342,63 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
     const start: SessionStartRecord = { type: "start", at: Date.now(), user: input.message, ...(input.project ? { project: input.project } : {}) };
     fs.writeFileSync(file, `${JSON.stringify(start)}\n`, "utf8");
   }
-  const excerpts = guideExcerpts(input.paths.root, input.message, input.lang);
-  const req = quickRequest(input.message, excerpts, {
-    sessionId: input.sessionId,
-    ...(input.model ? { model: input.model } : {}),
-    ...(input.reasoning ? { reasoning: input.reasoning } : {}),
-  });
-  if (input.images?.length) req.images = input.images;
-  if (input.signal) req.signal = input.signal;
+  const opts: CallOpts = { sessionId: input.sessionId, ...(input.model ? { model: input.model } : {}), ...(input.reasoning ? { reasoning: input.reasoning } : {}) };
+  const usages: Usage[] = [];
+  let calls = 0;
+
+  // 1. pick pages from the contents (no images: the titles are text)
+  const all = guidePages(input.paths.root, input.lang);
+  const contents = guideContents(all);
+  let picked: string[] = [];
+  if (all.length) {
+    const req = pickRequest(input.message, contents, opts);
+    if (input.signal) req.signal = input.signal;
+    calls++;
+    try {
+      const res = await input.generate(req);
+      if (res.usage) usages.push(res.usage);
+      if (!res.error) picked = parsePick(res.text ?? "", all);
+    } catch {
+      // the word match below stands in
+    }
+  }
+  // 2. no page from the pick: the pages of the best word matches
+  if (!picked.length && !input.signal?.aborted) {
+    for (const e of guideExcerpts(input.paths.root, input.message, input.lang)) {
+      const id = `${e.book}/${e.page}`;
+      if (!picked.includes(id)) picked.push(id);
+      if (picked.length >= 2) break;
+    }
+  }
+  const pages = picked.map((id) => all.find((p) => `${p.book}/${p.page}` === id)).filter((p): p is GuidePageText => !!p);
+
+  // 3. the answer, from the pages read whole
   let res: GenerateResult | null = null;
   let error: string | undefined;
-  try {
-    res = await input.generate(req, input.onDelta);
-    if (res.error) error = res.error;
-  } catch (e) {
-    error = (e as Error).message;
+  if (!input.signal?.aborted) {
+    const req = quickRequest(input.message, pages, all.length ? guideContents(all, false) : "", opts);
+    if (input.images?.length) req.images = input.images;
+    if (input.signal) req.signal = input.signal;
+    calls++;
+    try {
+      res = await input.generate(req, input.onDelta);
+      if (res.usage) usages.push(res.usage);
+      if (res.error) error = res.error;
+    } catch (e) {
+      error = (e as Error).message;
+    }
   }
   const stopped = input.signal?.aborted === true;
   const raw = (res?.text ?? "").trim();
   const needsAgent = raw.startsWith(NEEDS_AGENT);
   const finalText = needsAgent ? raw.slice(NEEDS_AGENT.length).trim() : raw;
-  const u = res?.usage;
-  const usage = u ? { input: u.input, output: u.output, cacheRead: u.cacheRead } : undefined;
-  const spend = u
-    ? { input: u.input, output: u.output, cacheRead: u.cacheRead, cacheWrite: u.cacheWrite, cost: u.priced ? u.costTotal : null, calls: 1, toolCalls: 0 }
+  const sum = (k: "input" | "output" | "cacheRead" | "cacheWrite") => usages.reduce((n, u) => n + (u[k] ?? 0), 0);
+  const priced = usages.length > 0 && usages.every((u) => u.priced);
+  const usage = usages.length ? { input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead") } : undefined;
+  const spend = usages.length
+    ? { input: sum("input"), output: sum("output"), cacheRead: sum("cacheRead"), cacheWrite: sum("cacheWrite"), cost: priced ? usages.reduce((n, u) => n + (u.costTotal ?? 0), 0) : null, calls, toolCalls: 0 }
     : undefined;
-  const guidePages = [...new Set(excerpts.map((e) => `${e.book}/${e.page}`))];
+  const guidePagesUsed = pages.map((p) => `${p.book}/${p.page}`);
   // a failed call with no text leaves no run behind: the chat shows the error, history stays clean
   if (finalText) {
     const rec: SessionRunRecord = {
@@ -254,6 +430,6 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
     ...(stopped ? { stopped: true } : {}),
     ...(error && !stopped ? { error } : {}),
     ...(needsAgent ? { needsAgent: true } : {}),
-    ...(guidePages.length ? { guidePages } : {}),
+    ...(guidePagesUsed.length ? { guidePages: guidePagesUsed } : {}),
   };
 }

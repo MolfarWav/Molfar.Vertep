@@ -1,6 +1,6 @@
 // Run modes (issue #621): how much of the agent one send may use.
-//   quick     - one answer from the guide and the model's own knowledge: no tools,
-//               no chat history, at most one model call.
+//   quick     - the guide's reference desk: one call picks guide pages, one answers; no tools,
+//               no chat history, at most two model calls.
 //   assistant - one scoped task from the trusted registry (assistant-tasks.ts): a structured
 //               proposal, checked in code, shown as a diff and written only on the person's yes.
 //   agent     - the full loop as before: tools, history, approvals, loop guard (#596).
@@ -39,7 +39,7 @@ export interface RunPolicy {
 
 /** What a run may use. Pure: restrictions only narrow, nothing in the request widens them. */
 export function resolveRunPolicy(mode: RunMode, permission: PermissionMode = "normal"): RunPolicy {
-  if (mode === "quick") return { mode, tools: "none", history: "none", maxGenerations: 1, writes: false };
+  if (mode === "quick") return { mode, tools: "none", history: "none", maxGenerations: 2, writes: false };
   // writes only through the reviewed apply in code (assistant.ts), never through a model tool
   if (mode === "assistant") return { mode, tools: "none", history: "none", maxGenerations: 2, writes: permission !== "plan" };
   return { mode, tools: "granted", history: "session", maxGenerations: null, writes: permission !== "plan" };

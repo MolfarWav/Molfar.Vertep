@@ -1407,7 +1407,9 @@ function loadSessionDialogue(sFile: string, model: { api: string; provider: stri
         }
         continue;
       }
-      if (r.type !== "run" || !r.user) continue;
+      // a quick answer or task that only said "this needs Agent mode" carries nothing worth
+      // remembering, and "Ask again as Agent" sends the same message right after it
+      if (r.type !== "run" || !r.user || r.needsAgent) continue;
       out.push({ role: "user", content: r.user, timestamp: r.at } as AgentMessage);
       const zeroUsageTurn = zeroUsage;
       // per-turn reconstruction (newer records): preserves interleaved

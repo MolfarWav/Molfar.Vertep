@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **Quick answer now answers questions about the app instead of sending them to Agent.** It sent almost every question to Agent mode: its instruction read any "how do I..." as work with several steps, and with no guide page found it answered as a general chatbot. Quick answer is now the guide's reference desk in two model calls: the first gets the guide's table of contents (the engine's and every installed app's book) and picks up to three pages, the second answers from those pages read whole, with the steps. It sends you to Agent only when you ask it to do or check something in your workspace, and when the guide does not cover a question it says so and names the closest pages. When the pick names no page, a word match that knows Ukrainian and Russian word endings picks them ("агента" now finds "Агенти"). A quick reply that only sent you to Agent no longer goes into the Agent's history. The Ukrainian guide pages about Molfar and about projects and chats are current again.
+
 ## 1.24.0 (2026-12-15)
 
 - **Assistant mode works: Edit one file (#621, #627).** In the run bar, Assistant changes one file you pick with @. The model proposes exact replacements, code checks them, and you see a diff with Apply / Don't apply; nothing is written before Apply, a plan-only chat gets a preview, and a file changed while the card was open is not overwritten. A request too big for one file ends with "Ask again as Agent". The request carries only the task's instruction and that file, under its own cache key, with at most one repair. Task contract in `src/agent/assistant-contract.ts`; failures are typed and saved on the run.

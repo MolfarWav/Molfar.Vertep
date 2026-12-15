@@ -42,7 +42,7 @@ He also stops by himself when he goes in circles: the same call with the same an
 
 The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
 
-- **Quick answer** (1 model call) answers from the guide and what the model knows. No tools, no files, no earlier messages, so it is cheap and fast. If the question needs your workspace, the reply says so and offers "Ask again as Agent". A quick reply is marked "Quick answer".
+- **Quick answer** (2 model calls) is the guide's reference desk: ask how something in Molfar Vertep or an installed app works. The first call picks the guide pages that answer the question, the second answers from them, with the steps. No tools, no files, no earlier messages, so it is cheap and fast. When the guide does not cover the question, the reply says so and names the closest pages. If you ask it to do or check something in your workspace, the reply says that is Agent's job and offers "Ask again as Agent". A quick reply is marked "Quick answer".
 - **Assistant** (1-2 model calls) changes one file you pick with @. It reads only that file and your words, proposes the change, and shows it as a diff with "Apply" and "Don't apply"; nothing is written before you press Apply. In a chat that only plans it shows the change and writes nothing. If the file changed while the card was open, nothing is written and the reply says so. A request too big for one file ends with "Ask again as Agent". The reply is marked "Assistant" with how it ended.
 - **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
 

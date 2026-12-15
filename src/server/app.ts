@@ -2792,7 +2792,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       }
     }
     if (runMode.mode === "quick") {
-      // one answer, one model call, no tools and no history (issue #621, quick.ts):
+      // one answer from the guide (a page pick, then the answer), no tools and no history (issue #621, quick.ts):
       // it never touches a UserAgent, so nothing an Agent run cached can ride along
       const sessionId = body.sessionId ?? `${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 8)}`;
       const runKey = `${u.username}:${sessionId}`;

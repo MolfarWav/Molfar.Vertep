@@ -7,7 +7,7 @@ import path from "node:path";
 import { fauxAssistantMessage, fauxProvider } from "@earendil-works/pi-ai/providers/faux";
 import { UserAgent, sessionFile } from "../src/agent/agent.js";
 import { setBuiltinSkillsDir } from "../src/agent/memory.js";
-import { guideExcerpts, NEEDS_AGENT, QUICK_LIMITS, quickModel, quickRequest, runQuick } from "../src/agent/quick.js";
+import { guideContents, guideExcerpts, guidePages, NEEDS_AGENT, parsePick, pickRequest, QUICK_LIMITS, quickModel, quickRequest, queryWords, runQuick } from "../src/agent/quick.js";
 import { parseRunMode, resolveRunPolicy } from "../src/agent/run-mode.js";
 import { defaultInstanceConfig } from "../src/config.js";
 import { pageHash } from "../src/guide-pages.js";
@@ -60,7 +60,7 @@ describe("run mode at the request boundary", () => {
   });
 
   it("the policy only narrows: quick has no tools, no history, one call; plan keeps the agent read-only", () => {
-    expect(resolveRunPolicy("quick", "accept")).toEqual({ mode: "quick", tools: "none", history: "none", maxGenerations: 1, writes: false });
+    expect(resolveRunPolicy("quick", "accept")).toEqual({ mode: "quick", tools: "none", history: "none", maxGenerations: 2, writes: false });
     expect(resolveRunPolicy("agent", "plan").writes).toBe(false);
     expect(resolveRunPolicy("agent", "normal")).toMatchObject({ tools: "granted", history: "session", maxGenerations: null, writes: true });
     expect(resolveRunPolicy("assistant", "accept")).toEqual({ mode: "assistant", tools: "none", history: "none", maxGenerations: 2, writes: true });
@@ -92,12 +92,50 @@ describe("guide sections for a quick answer", () => {
     expect(guideExcerpts(p.root, "як додати підключення", "uk")[0]).toMatchObject({ page: "models", heading: "Додати підключення" });
   });
 
-  it("the request holds the message, the instruction and the sections: no history, no tools", () => {
-    const req = quickRequest("add a connection", guideExcerpts(p.root, "add a connection"), { sessionId: "s1" });
+  it("Ukrainian word endings match: agenta finds agenty, stop words and greetings do not count", () => {
+    put(path.join(tmp, "builtin"), "vertep-guide/pages/forge.md", "# Forge\n\n## Agents\n\nMake one in the editor.\n");
+    const en = fs.readFileSync(path.join(tmp, "builtin", "vertep-guide/pages/forge.md"), "utf8");
+    put(path.join(tmp, "builtin"), "vertep-guide/l10n/uk/forge.md", `<!-- source: ${pageHash(en)} -->\n# Кузня\n\n## Агенти\n\nСтворіть у редакторі.\n`);
+    expect(guideExcerpts(p.root, "як створити агента?", "uk")[0]).toMatchObject({ page: "forge", heading: "Агенти" });
+    expect(queryWords("привіт, як ти можеш мені допомогти?")).toEqual(["допомогти"]);
+    expect(queryWords("пам’ять")).toEqual(["пам'ять"]);
+  });
+
+  it("the contents list every page with its headings; they drop when the list is too long", () => {
+    const pages = guidePages(p.root);
+    expect(pages.map((x) => `${x.book}/${x.page}`).sort()).toEqual(["vertep/apps", "vertep/index", "vertep/models"]);
+    const toc = guideContents(pages);
+    expect(toc).toContain("- vertep/models: Models — Add a connection · Pick a default model");
+    const [first] = pages;
+    if (!first) throw new Error("no page");
+    const many = Array.from({ length: 200 }, (_, i) => ({ ...first, page: `p${i}`, headings: ["a long heading here", "and another one"] }));
+    const short = guideContents(many);
+    expect(short.length).toBeLessThanOrEqual(QUICK_LIMITS.contentsChars);
+    expect(short).not.toContain("a long heading");
+  });
+
+  it("the pick reads only real page ids, in order, at most the limit", () => {
+    const pages = guidePages(p.root);
+    expect(parsePick("vertep/models\nvertep/nope\nVERTEP/apps", pages)).toEqual(["vertep/models", "vertep/apps"]);
+    expect(parsePick("NONE", pages)).toEqual([]);
+    expect(parsePick("vertep/models, vertep/apps, vertep/index, vertep/models", pages).length).toBeLessThanOrEqual(QUICK_LIMITS.pages);
+  });
+
+  it("both requests hold the message and the guide only: no history, no tools", () => {
+    const pages = guidePages(p.root);
+    const pick = pickRequest("add a connection", guideContents(pages), { sessionId: "s1" });
+    expect(pick.messages).toEqual([{ role: "user", content: "add a connection" }]);
+    expect(pick.tools).toBeUndefined();
+    expect(pick.systemPrompt).toContain("vertep/models: Models");
+    expect(pick.systemPrompt).not.toContain("paste the key");
+    const req = quickRequest("add a connection", pages.filter((x) => x.page === "models"), guideContents(pages, false), { sessionId: "s1" });
     expect(req.messages).toEqual([{ role: "user", content: "add a connection" }]);
     expect(req.tools).toBeUndefined();
     expect(req.sessionId).toBe("s1-quick");
+    // the page is read whole, every section of it
     expect(req.systemPrompt).toContain("paste the key");
+    expect(req.systemPrompt).toContain("The star marks the default.");
+    expect(req.systemPrompt).not.toContain("Open the Store.");
   });
 });
 
@@ -108,14 +146,28 @@ describe("a quick answer", () => {
       return { text, model: "faux/a", usage };
     };
 
-  it("makes one call and saves the run marked quick, so the chat keeps it", async () => {
+  it("picks pages, answers from them whole, and saves the run marked quick, so the chat keeps it", async () => {
     const seen: GenerateRequest[] = [];
-    const r = await runQuick({ generate: fakeGenerate("Settings, then Connections.", seen), paths: p, sessionId: "q1", message: "where do I add a key?" });
-    expect(seen.length).toBe(1);
-    expect(r).toMatchObject({ runMode: "quick", finalText: "Settings, then Connections.", toolTrace: [], spend: { calls: 1, cost: null } });
+    const replies = ["vertep/models", "Settings, then Connections."];
+    const generate = async (req: GenerateRequest): Promise<GenerateResult> => {
+      seen.push(req);
+      return { text: replies[seen.length - 1] ?? "", model: "faux/a", usage };
+    };
+    const r = await runQuick({ generate, paths: p, sessionId: "q1", message: "where do I put my key?" });
+    expect(seen.length).toBe(2);
+    expect(seen[1]?.systemPrompt).toContain("The star marks the default.");
+    expect(r).toMatchObject({ runMode: "quick", finalText: "Settings, then Connections.", toolTrace: [], spend: { calls: 2, cost: null, input: 80 }, guidePages: ["vertep/models"] });
     const recs = records(p, "q1");
     expect(recs.map((x) => x.type)).toEqual(["start", "run"]);
-    expect(recs[1]).toMatchObject({ runMode: "quick", user: "where do I add a key?", tools: [] });
+    expect(recs[1]).toMatchObject({ runMode: "quick", user: "where do I put my key?", tools: [] });
+  });
+
+  it("a pick with no page id falls back to the word match", async () => {
+    const seen: GenerateRequest[] = [];
+    const r = await runQuick({ generate: fakeGenerate("I think the models page", seen), paths: p, sessionId: "q0", message: "how do I add a connection?" });
+    expect(seen.length).toBe(2);
+    expect(r.guidePages?.[0]).toBe("vertep/models");
+    expect(seen[1]?.systemPrompt).toContain("paste the key");
   });
 
   it("a request that needs the workspace comes back as a switch to Agent, with the reason", async () => {
@@ -167,6 +219,11 @@ describe("a quick answer", () => {
       (ctx) => {
         quickPayload = JSON.stringify(ctx);
         quickTools = toolNames(ctx).length;
+        return fauxAssistantMessage("vertep/models");
+      },
+      (ctx) => {
+        quickPayload += JSON.stringify(ctx);
+        quickTools += toolNames(ctx).length;
         return fauxAssistantMessage("Quick answer.");
       },
     ]);
@@ -195,6 +252,26 @@ describe("a quick answer", () => {
     expect(agentTools).toContain("read_file");
     expect(agentPayload).toContain("Quick answer.");
     expect(agentPayload).toContain("what is a model?");
+  }, 30_000);
+
+  it("a quick reply that only said \"needs Agent\" is left out of the Agent's history", async () => {
+    const users = new UserService(dataDir);
+    users.create("admin", "admin", { password: "admin-pass-1" });
+    users.create("mia", "user", { password: "test-pass-1" });
+    const svc = new UserModelService("mia", userPaths(dataDir, "mia"), defaultInstanceConfig());
+    const handle = fauxProvider({ models: [{ id: "faux-a" }] });
+    svc.models.setProvider(handle.provider);
+    await runQuick({ generate: fakeGenerate(`${NEEDS_AGENT} it has to edit the card file.`), paths: p, sessionId: "q9", message: "fix my card" });
+    let agentPayload = "";
+    handle.setResponses([
+      (ctx) => {
+        agentPayload = JSON.stringify(ctx.messages);
+        return fauxAssistantMessage("Done.");
+      },
+    ]);
+    const agent = await UserAgent.create("mia", svc, p, users, defaultInstanceConfig(), { sessionId: "q9" });
+    await agent.run("fix my card");
+    expect(agentPayload).not.toContain("it has to edit the card file.");
   }, 30_000);
 });
 

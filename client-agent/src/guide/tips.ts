@@ -108,8 +108,8 @@ export const AGENT_TIPS: Tip[] = [
     },
     title: { en: "Quick answer or Agent", uk: "Швидка відповідь чи Агент" },
     body: {
-      en: "The first chip above the message box sets how much Molfar does with your next message. Quick answer is one model call from the guide, with no tools or earlier messages; if the question needs your workspace, the reply offers Ask again as Agent. Agent works in your workspace with its tools. Assistant is coming soon. Your last pick stays.",
-      uk: "Перший чип над полем повідомлення задає, скільки Мольфар робить із вашим наступним повідомленням. «Quick answer» — один виклик моделі за гайдом, без інструментів і попередніх повідомлень; якщо питання потребує вашого робочого простору, відповідь пропонує «Ask again as Agent». «Agent» працює у вашому робочому просторі з інструментами. «Assistant» з’явиться згодом. Останній вибір зберігається.",
+      en: "The first chip above the message box sets how much Molfar does with your next message. Quick answer is the guide's reference desk: ask how something works, and it picks the guide pages and answers from them (two model calls, no tools or earlier messages); if you ask it to do something in your workspace, the reply offers Ask again as Agent. Assistant changes one file you pick with @. Agent works in your workspace with its tools. Your last pick stays.",
+      uk: "Перший чип над полем повідомлення задає, скільки Мольфар робить із вашим наступним повідомленням. «Quick answer» — довідка за гайдом: спитайте, як щось працює, і він вибере сторінки гайду та відповість за ними (два виклики моделі, без інструментів і попередніх повідомлень); якщо ви просите щось зробити у вашому робочому просторі, відповідь пропонує «Ask again as Agent». «Assistant» змінює один файл, названий через @. «Agent» працює у вашому робочому просторі з інструментами. Останній вибір зберігається.",
     },
   },
   {
