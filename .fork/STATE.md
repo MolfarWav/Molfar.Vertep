@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, branch `claude/quick-answer-reference`, PR not merged)
+- Owner's report: Quick answer sent almost every question to Agent. Causes found: the instruction sent anything with "several steps" (every how-to) to `NEEDS_AGENT` and let the model answer "from general knowledge"; the word match had no Ukrainian endings; the uk pages `molfar` and `projects-and-chats` were stale (1.23.0 shipped them so), so Ukrainian questions never matched the page that describes Quick answer.
+- Owner picked two calls over one: `src/agent/quick.ts` now sends the table of contents of every installed book first (`pickRequest`, reasoning off), reads up to 3 page ids from the reply (`parsePick`), then answers from those pages whole (8000 chars each, 16000 together) plus the titles of the rest. No valid id: the pages of the best stemmed word matches. `resolveRunPolicy("quick").maxGenerations` is 2. A run marked `needsAgent` is skipped in `loadSessionDialogue`.
+- Measured locally on the real guides (engine + Roleplay, uk): 27 pages, contents about 4.7k chars (about 2k tokens estimated).
+- Guide: `molfar.md` (en) and its uk translation rewritten; uk `projects-and-chats` refreshed. The other 12 locales of both pages stay stale (English served) until the release refresh. Roleplay's guide has no lorebook page and its uk `characters` is stale: lorebook questions find only passing mentions.
+- Checked: typecheck, `test/run-mode.test.ts` (16). Not checked: a real model on the pick (does it keep to page ids), the answers in the app.
+
 ## Release 1.24.0 (2026-12-15, Sergey's word "мердж та реліз")
 - Branch `claude/release-1.24.0` from main after PRs 635 and 636: version, CHANGELOG, `.fork/release-notes/1.24.0.md`; merged into main by PR; the tag `v1.24.0` is his to push.
 - Known and left for later: the guide translations of `molfar` and `projects-and-chats` are stale in all 13 locales (already at 1.23.0; the reader shows English); pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried). Not checked: a browser run and a real model for #632 (#637).

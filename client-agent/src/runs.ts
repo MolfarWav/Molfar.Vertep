@@ -51,7 +51,7 @@ export interface Msg {
   memory?: RunMemory[]
   /** the person pressed Stop: the reply is cut short, not finished */
   stopped?: boolean
-  /** a quick answer (one model call, no tools) */
+  /** a quick answer (the guide's reference desk, no tools) */
   quick?: boolean
   /** a quick answer or a task that said the request needs Agent mode: the reply offers to ask again there */
   needsAgent?: boolean

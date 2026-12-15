@@ -245,7 +245,7 @@ function storedModes(): Record<string, AgentState["mode"]> {
   }
   return out
 }
-/** How a message runs (#621): quick is one model call that answers from the guide with no tools;
+/** How a message runs (#621): quick answers from the guide (a page pick, then the answer) with no tools;
  *  assistant runs one task from the engine's registry (today: change one file picked with @, shown
  *  as a diff to approve); agent is the full run. */
 export type RunMode = "quick" | "assistant" | "agent"
