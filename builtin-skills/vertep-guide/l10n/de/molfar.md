@@ -1,4 +1,4 @@
-<!-- source: a1a0921d14dc -->
+<!-- source: 821b198570a6 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -7,57 +7,79 @@ Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind ein
 
 Öffne die Zeile „Molfar“ auf der Startseite. Er bekommt einen eigenen Tab, die Agentenseite. Schreib in das Feld und drücke Enter zum Senden (auf dem Handy macht Enter eine neue Zeile, und die Pfeiltaste sendet). Tippe `/` für Befehle und Vorlagen oder `@`, um eine Datei, einen Charakter, ein Lorebuch oder ein Preset zu nennen, damit er genau das ansieht.
 
-Bei geöffneter App legt „Teilen“ Molfar links und die App live rechts, sodass du ihr beim Ändern zusiehst, während du fragst. Auf dem Handy ist er einfach ein weiterer Tab.
+Stop beendet einen Lauf sofort; die Antwort zeigt dann „Stopped“, sodass eine abgebrochene Antwort nie fertig aussieht. Hinweise und Fehler erscheinen oben rechts: Ein Hinweis verschwindet von selbst, ein Fehler bleibt, bis du ihn schließt, und „Show all“ öffnet einen langen vollständig.
+
+Bei geöffneter App legt „Teilen“ Molfar nach links und die laufende App nach rechts, sodass du ihr beim Ändern zusiehst, während du fragst. Auf dem Handy ist er einfach ein weiterer Tab.
 
 ## Was er kann
+
+Molfar kann viele Dateien auf einmal durchgehen, etwa alle Charakterkarten oder alle Einträge eines Lorebuchs. Frag zum Beispiel „Wie viele Karten haben keine Tags?“, „Welche Einträge sind ausgeschaltet?“ oder „Was unterscheidet diese beiden Bücher?“. Er rechnet die Antwort auf deinem Computer aus und schickt dem Modell nur die Zahl und ein kurzes Beispiel, deshalb bleiben solche Fragen günstig. Konnte eine Datei nicht gelesen werden, sagt er es, denn die Zahl lässt sie dann aus.
+
+Er kann auch dasselbe Feld in mehreren Dateien in einem Schritt ändern. Jede Datei wird zuerst geprüft: Schlägt eine Prüfung fehl, wird nichts geschrieben. Ändert sich eine Datei, während er arbeitet, meldet er, welche Dateien geändert und welche nicht angerührt wurden.
 
 - Eine App ändern: ihre Bildschirme, ihr Verhalten, ihre Farben, ihr Layout.
 - Aus einer Vorlage eine neue App erstellen und sie dann mit dir ausbauen.
 - Daten in Apps bearbeiten, zum Beispiel Charakterkarten und Lorebücher, auch sehr große.
 - Plugins hinzufügen und Designs ändern.
-- Bilder mit den von dir eingerichteten Bildmodellen erzeugen.
+- Bilder mit den Bildmodellen erzeugen, die du eingerichtet hast.
 - Notizen führen sowie Gedächtniseinträge und Skills vorschlagen.
 - Wenn du Administrator bist, bei Konten und Servereinstellungen helfen. Jede solche Änderung wartet auf deine Zustimmung.
 
-Er schaut, bevor er ändert, arbeitet in kleinen Schritten, prüft seine Arbeit und endet mit einem kurzen Bericht, was geändert wurde und wie man es rückgängig macht.
+Er schaut, bevor er ändert, arbeitet in kleinen Schritten, prüft seine Arbeit und endet mit einem kurzen Bericht, was sich geändert hat und wie man es rückgängig macht. Während er arbeitet, nennt die Zeile über seiner Antwort in einfachen Worten den Schritt, an dem er gerade ist („Reading a file“, „Changing settings“), zählt die Schritte, wenn er fertig ist, und nennt einen Schritt, der fehlgeschlagen ist. Darunter bleibt die Liste der Schritte offen: Lese- und Suchschritte werden zu einer Zeile „Looked around“ zusammengefasst, sein Nachdenken zu einer Zeile „Reasoning“, und jede Änderung ist ein eigener Schritt mit ihrem Diff. „Steps / Master view“ oben in der Liste schaltet auf das rohe Protokoll um (der eigene Name jedes Tools, seine Argumente und wie lange es gedauert hat), mit einem Link zum Prompt im Inspector. Deine letzte Wahl gilt für jeden Chat.
 
 ## Was er zuerst fragt
 
 - **Große oder unklare Anfragen.** Bei einer neuen App oder einem großen Feature stellt er zuerst ein paar Fragen mit Optionen.
-- **Geschützte Dateien.** Standardmäßig sind der Quellcode einer App und ihre Hauptseite geschützt, ebenso seine eigenen festen Anweisungen und die Datei mit den Modellparametern. Eine Karte fragt „Erlauben“ oder „Nicht erlauben“, und die Antwort gilt nur für diese eine Anfrage. Du bearbeitest die Liste in Einstellungen, Molfar.
-- **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
+- **Geschützte Dateien.** Standardmäßig sind der Quellcode einer App und ihre Hauptseite geschützt, ebenso seine eigenen festen Anweisungen und die Datei mit den Modellparametern. Eine Karte fragt „Allow“ oder „Don't allow“, und die Antwort gilt nur für diese eine Anfrage. Die Liste bearbeitest du in Einstellungen, Molfar.
+- **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Sobald du einer großen Aufgabe zugestimmt hast, stellt ein schmaler Balken über dem Nachrichtenfeld das, was der Lauf ausgegeben hat, der Schätzung gegenüber („80% of the estimate · $0.40 of $0.50“), mit Review (jeder Schritt vollständig) und Stop. Er misst nur: Nichts stoppt von selbst, wenn die Schätzung aufgebraucht ist. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
 - **Shell-Befehle.** Je nach Modus, siehe unten.
-- **Eine sehr lange Aufgabe.** Nach jeweils 150 Tool-Aufrufen fragt er, ob er weitermachen soll; "Stop" lässt ihn berichten, was erledigt ist und was noch aussteht. Bei ausgeschalteter Kostenprüfung fragt er nicht.
+
+Ein Ja oder Nein zu einem Schritt, den er gleich machen will (eine geschützte Datei, ein Shell-Befehl, ein Gedächtniseintrag, Kosten), erscheint in diesem Schritt seiner Antwort, markiert mit „Waiting for you“, mit dem Befehl oder dem Diff, den Auswahlmöglichkeiten und „Skip and explain“, um Nein mit einer Begründung zu sagen, die er liest. Die Schrittliste öffnet sich von selbst, und eine Zeile über dem Nachrichtenfeld sagt, dass er wartet, mit „Show“, um zum Schritt zurückzuscrollen. Eine Frage, die er dir stellt (mit Optionen oder in deinen eigenen Worten), bleibt über dem Nachrichtenfeld.
+- **Eine sehr lange Aufgabe.** Nach jeweils 150 Tool-Aufrufen fragt er, ob er weitermachen soll; „Stop“ lässt ihn berichten, was erledigt ist und was noch fehlt. Bei ausgeschalteten Kostenprüfungen fragt er nicht.
 
 Er stoppt auch von selbst, wenn er sich im Kreis dreht: Derselbe Aufruf mit derselben Antwort wird ab dem fünften Mal abgelehnt, und nach vielen Ablehnungen endet der Lauf mit einer Zeile, die das sagt. Was er geändert hat, bleibt.
 
+## Wie eine Nachricht läuft
+
+Die Zeile über dem Nachrichtenfeld enthält alles, was bestimmt, wie deine nächste Nachricht läuft: wie viel Molfar tut, das Modell und sein Nachdenken sowie die Berechtigungen. Während er arbeitet, gilt eine Änderung dort für die nächste Nachricht.
+
+- **Quick answer** (2 Modellaufrufe) ist die Auskunftstheke des Leitfadens: Frag, wie etwas in Molfar Vertep oder in einer installierten App funktioniert. Der erste Aufruf wählt die Seiten des Leitfadens aus, die die Frage beantworten, der zweite antwortet daraus, mit den Schritten. Keine Tools, keine Dateien, keine früheren Nachrichten, deshalb ist es günstig und schnell. Deckt der Leitfaden die Frage nicht ab, sagt die Antwort das und nennt die nächstliegenden Seiten. Bittest du darum, etwas in deinem Arbeitsbereich zu tun oder zu prüfen, sagt die Antwort, dass das Sache von Agent ist, und bietet „Ask again as Agent“ an. Eine schnelle Antwort ist mit „Quick answer“ markiert.
+- **Assistant** (1-2 Modellaufrufe) ändert eine Datei, die du mit @ auswählst. Er liest nur diese Datei und deine Worte, schlägt die Änderung vor und zeigt sie als Diff mit „Apply“ und „Don't apply“; nichts wird geschrieben, bevor du Apply drückst. In einem Chat, der nur plant, zeigt er die Änderung und schreibt nichts. Hat sich die Datei geändert, während die Karte offen war, wird nichts geschrieben, und die Antwort sagt das. Eine Anfrage, die für eine einzelne Datei zu groß ist, endet mit „Ask again as Agent“. Die Antwort ist mit „Assistant“ markiert und damit, wie sie geendet hat.
+- **Agent** (viele Aufrufe) arbeitet in deinem Arbeitsbereich: Er liest, ändert und prüft Dateien, Apps und Einstellungen.
+
+Die letzte Wahl bleibt für jeden Chat, bis du sie änderst.
+
+Neben dem Modell zeigt ein kleines Zeichen, wo es läuft: „On this machine“ (ein Modell auf deinem eigenen Computer oder in deinem Heimnetz) oder „Cloud“ (beim Anbieter, über das Internet). Bei Auto wird das Modell erst beim Senden gewählt, deshalb steht dort „Location not known“. Auf dem Handy steht dieselbe Zeile unten im Modellblatt.
+
+Unter jeder Antwort sagt eine Zeile, was sie gebraucht hat, zum Beispiel „2 model calls · 6 tool calls · 12.0k tok“. Tippe darauf für die Details. Die Tokenzahlen stammen vom Anbieter selbst; die Aufteilung in Eingabe, Cache und Ausgabe ist Molfars Schätzung. Hat der Anbieter keine Zahlen gemeldet, steht in der Zeile „usage not reported“ statt 0. Der Prompt-Inspektor markiert schnelle Antworten und Assistant-Anfragen und listet sie mit dem Chat auf, zu dem sie gehören.
+
 ## Modus
 
-Die Modusauswahl in der Kopfzeile entscheidet, was er ohne Rückfrage tun darf:
+Die Berechtigungsauswahl in dieser Zeile (das Schild) entscheidet, was er ohne Rückfrage tun darf. Jeder Chat behält seine eigene Wahl; ein neuer Chat beginnt mit deiner letzten.
 
-- **Voll** plant große Änderungen zuerst, bearbeitet dann und führt Befehle aus.
-- **Akzeptieren** überspringt den Planschritt und fragt vor jedem Shell-Befehl.
-- **Planen** liest und plant nur und ändert nichts. Nach einem Plan verlässt „Vorschlag anwenden“ den Modus und führt ihn aus.
+- **Works on its own** plant große Änderungen zuerst, bearbeitet dann und führt Befehle aus.
+- **Asks before commands** überspringt den Planschritt und zeigt jeden Shell-Befehl zur Zustimmung.
+- **Only plans** liest und plant nur und ändert nichts. Nach einem Plan wechselt „Apply proposal“ zu Works on its own und führt ihn aus.
 
 ## Rückgängig machen
 
-Unter einer Antwort, die eine App geändert hat, siehst du „<App> geändert · N Dateien · Rückgängig“. Rückgängig fragt zuerst und setzt dann den Code der App auf den Stand vor diesem Durchlauf zurück. Deine Chats und Uploads bleiben. Die Projektseite einer App hat außerdem Prüfpunkte: gespeicherte Punkte des App-Codes, die Molfar anlegt, bevor er die App ändert. Mit „Prüfpunkt speichern“ kannst du eigene hinzufügen, und Wiederherstellen fragt zuerst. Jede Wiederherstellung wird selbst gespeichert und kann daher rückgängig gemacht werden.
+Unter einer Antwort, die etwas geändert hat, siehst du eine Zeile wie „Changed 3 files · memory +1 · 2 questions“, mit „What changed“ (die Liste der Dateien, Gedächtniseinträge und Skills) und Undo. Undo fragt zuerst, setzt dann den Code jeder App auf den Stand vor diesem Lauf zurück und vergisst die Gedächtniseinträge, die der Lauf gespeichert hat. Deine Chats und Uploads bleiben. Ein Skill, den der Lauf gespeichert hat, oder ein Eintrag, der einen älteren ersetzt hat, wird dort nicht rückgängig gemacht; ändere diese in Memory and skills. Die Projekteinstellungen einer App haben außerdem Checkpoints: gespeicherte Stände des App-Codes, die Molfar anlegt, bevor er die App ändert. Mit „Save checkpoint“ kannst du eigene hinzufügen, und Restore fragt zuerst. Jede Wiederherstellung wird selbst gespeichert und kann daher rückgängig gemacht werden.
 
 ## Gedächtnis und Skills
 
-Die Gehirn-Schaltfläche öffnet „Gedächtnis und Skills“. Das Gedächtnis hält fest, was er zwischen Chats behält; er schlägt Einträge vor und speichert einen erst, wenn du zustimmst. Skills sind kurze Anweisungen für eine Art von Aufgabe; „Neuer Skill“ schreibt einen, und „Mit Molfar verbessern“ verfeinert ihn. Siehe [[projects-and-chats]] für die projektspezifischen.
+„Memory and skills“ steht im ⋯-Menü oben im Chat. Es öffnet sich als Karten: About you and everything, eine Karte pro Projekt mit Gedächtnis, Skills, My commands (deine eigenen Prompts aus dem Befehlsordner), Templates und der Prompt-Inspektor; eine Karte öffnet ihren Editor, und Back führt zurück zu den Karten. Das Suchfeld über den Karten durchsucht das gesamte Gedächtnis. Das Gedächtnis hält fest, was er zwischen Chats behält; er schlägt Einträge vor und speichert einen erst, wenn du zustimmst. Skills sind kurze Anweisungen für eine Art von Aufgabe; „New skill“ schreibt einen, und „Improve with Molfar“ verfeinert ihn. Siehe [[projects-and-chats]] für die projektspezifischen.
 
-### Das Postfach
+### Der Posteingang
 
-Eine Karte, die einen Gedächtniseintrag oder einen Skill vorschlägt, hat drei Antworten: „Save“, „Later“ und „Skip“. „Later“ lässt den Vorschlag im Tab „Mailbox“ von „Gedächtnis und Skills“ liegen, ebenso eine Karte, die niemand beantwortet hat, und einen Vorschlag, den Molfar nach einer langen Aufgabe macht. Eine Zahl auf der Gehirn-Schaltfläche zeigt, wie viele warten; wartet etwas, öffnet die Schaltfläche den Tab „Mailbox“.
+Die Glocke oben auf der Seite enthält, was auf dich wartet, mit einer Zahl, wenn etwas wartet. Eine Karte, die einen Gedächtniseintrag oder einen Skill vorschlägt, hat drei Antworten: „Save“, „Later“ und „Skip“. „Later“ lässt den Vorschlag im Posteingang liegen, ebenso eine Karte, die niemand beantwortet hat, und einen Vorschlag, den Molfar nach einer langen Aufgabe macht.
 
-- Ein Gedächtniseintrag lässt sich vor dem Speichern bearbeiten. Ein Skill wird vollständig gezeigt, oder als Diff, wenn er einen vorhandenen Skill ändert, und so gespeichert, wie er gezeigt wird. Um ihn zu ändern, überspringe ihn und sage Molfar, was er korrigieren soll.
+- Ein Gedächtniseintrag lässt sich vor dem Speichern bearbeiten. Ein Skill wird vollständig gezeigt, oder als Diff, wenn er einen vorhandenen Skill ändert, und so gespeichert, wie er gezeigt wird. Um ihn zu ändern, überspringe ihn und sag Molfar, was er korrigieren soll.
 - „Skip“ wird gemerkt, damit Molfar denselben Vorschlag nicht erneut bringt. „Skip all“ leert die Liste.
-- Ein Chat, der fertig wurde, während du in einem anderen Chat warst, wartet ebenfalls im Tab „Mailbox“, mit „Open“ und „Dismiss“. Die Chatliste markiert ihn genauso.
+- Ein Chat, der fertig wurde, während du in einem anderen Chat warst, wartet ebenfalls im Posteingang, mit „Open“ und „Dismiss“. Die Chatliste markiert ihn genauso.
 
 ## Gut zu wissen
 
-- Kleine oder kostenlose Modelle: „Modus für kleine Modelle“ in Einstellungen, Molfar sendet einen kürzeren Prompt.
-- Die Augen-Schaltfläche, der Prompt-Inspektor, zeigt, was dem Modell wirklich gesendet wurde. Seine Summe mit „≈“ ist die eigene Schätzung der Engine, eher hoch gerechnet; „in / out“ ist, was der Anbieter gezählt hat. Der Rollenspiel-Prompt-Peek zählt mit einer anderen Methode und zeigt daher für denselben Prompt eine niedrigere Zahl.
-- Lange Chats lassen sich mit „Gespräch verdichten“ oder `/compact` zu einer Zusammenfassung falten.
+- Kleine oder kostenlose Modelle: „Modus für kleine Modelle“ in Einstellungen, Molfar, sendet einen kürzeren Prompt.
+- Der Prompt-Inspektor (⋯-Menü oben) zeigt, was dem Modell wirklich gesendet wurde. Seine Summe mit „≈“ ist die eigene Schätzung der Engine, eher hoch gerechnet; „in / out“ ist, was der Anbieter gezählt hat. Die Prompt-Vorschau von Roleplay zählt mit einer anderen Methode und zeigt daher für denselben Prompt eine niedrigere Zahl.
+- Lange Chats lassen sich mit „Compact conversation“ oder `/compact` zu einer Zusammenfassung falten.
 - Die hier verwendeten Wörter werden in [[glossary]] erklärt.
