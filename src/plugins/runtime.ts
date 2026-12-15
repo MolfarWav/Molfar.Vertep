@@ -567,6 +567,11 @@ export interface PluginRouteRequest {
   body: unknown;
   /** Base64 zip payload for importers (permission "zip"; 200MB cap enforced in the worker). */
   zipBase64?: string;
+  /** Set only by the engine, never from a page's request: the built-in agent called this route (app_request). */
+  from?: "agent";
+  /** Set only by the engine: the user said yes on the confirmation card this route asked for (status 428 with
+   *  `{ confirm }`), and the agent repeats the same request. A page's request never carries it (#632). */
+  confirmed?: true;
 }
 export interface PluginRouteResponse {
   status: number;

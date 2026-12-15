@@ -7,6 +7,9 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **A plugin may write a file of up to 16 MB (#631).** `host.fs.write` refused anything over 4 MB, so a Roleplay card with inline sprites (10 to 15 MB) could not be saved by the app's card operations. Measured in the sandbox: a 15.8 MB card applies within the 64 MB heap.
+- **An app route can ask the user before the agent writes (#632).** `app_request` marks its request `from: "agent"`. A route that answers 428 with `{ confirm: { question, detail, yes, no } }` gets the user's card, in every mode, and only on yes the engine sends the same request again with `confirmed: true`. A page's request can set neither field. Roleplay's card operations use it for apply and undo.
+
 ## 1.23.0 (2026-12-15)
 
 - **Molfar's page, redesigned (variant A).** A run bar above the message box picks Quick answer or Agent, the model, reasoning and permissions; the header is one row with an Inbox bell and a ⋯ menu (Memory and skills, prompt inspector, search, help); on a phone the header is one row too. A reply shows its steps as an open ledger, with read-only steps folded into "Looked around · N reads" and a Master view (raw tool names, arguments, durations) that the page remembers. An approval shows inside the step that waits for it. A project's page and side pane are gone: a gear beside the project in the sidebar opens its settings as cards (instructions, memory, skills, checkpoints, files, default model, chats), and a click on the project folds its recent chats in and out. Memory and skills opens as cards too (About you, each project's memory, Skills, My commands, Templates, prompt inspector). Proposals and finished chats moved to the Inbox.

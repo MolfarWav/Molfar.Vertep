@@ -11,7 +11,7 @@ Change X, touch Y:
 - A new card field worth editing: `card-ops.ts`, the `edit-large-card` skill, DATA-FORMATS if the format changes.
 
 Traps:
-- A plugin cannot write a file over 4 MB. A card with large inline images is refused with a 413.
+- A plugin cannot write a file over 16 MB (4 MB before engine 1.24.0, #631). A card with larger inline images is refused with a 413.
 - The revision is size and write time. Hashing a 5 MB card in the sandbox took about 2 s (measured).
 - A cast member has no stored id: `cast:2` holds only within one revision.
 - The description and personality of a card with a Profile are written from it; `core.*` refuses them.
