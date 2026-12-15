@@ -1,63 +1,85 @@
-<!-- source: a1a0921d14dc -->
+<!-- source: 821b198570a6 -->
 # Molfar, ajanın
 
-Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyorsan ve elle yapmak istemiyorsan bu sayfayı oku.
+Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
 
 ## Nerede yaşar
 
-Başlangıç sayfasındaki "Molfar" satırını aç. Kendi sekmesini, ajan sayfasını alır. Kutuya yaz ve göndermek için Enter'a bas (telefonda Enter yeni satır yapar ve ok düğmesi gönderir). Komutlar ve şablonlar için `/` yaz veya tam olarak o dosyaya baksın diye bir dosya, karakter, bilgi kitabı veya ön ayarı adlandırmak için `@` yaz.
+Başlangıç sayfasındaki "Molfar" satırını aç. Kendi sekmesi vardır: ajan sayfası. Kutuya yaz ve göndermek için Enter'a bas (telefonda Enter yeni satır açar, ok düğmesi gönderir). Komutlar ve şablonlar için `/` yaz; tam olarak o dosyaya, karaktere, bilgi kitabına veya ön ayara baksın diye birini adlandırmak için `@` yaz.
 
-Bir uygulama açıkken, "Böl" Molfar'ı sola ve uygulamayı canlı olarak sağa koyar; böylece sen sorarken onun değişmesini izlersin. Telefonda o yalnızca başka bir sekmedir.
+"Stop" bir çalışmayı hemen bitirir; o yanıtta bundan sonra "Stopped" yazar, böylece yarıda kesilmiş bir yanıt asla bitmiş gibi görünmez. Notlar ve hatalar sağ üstte görünür: bir not kendiliğinden kaybolur, bir hata sen kapatana kadar kalır ve "Show all" uzun olanı tamamen açar.
+
+Bir uygulama açıkken "Böl", Molfar'ı sola ve uygulamayı canlı olarak sağa koyar; böylece sen sorarken uygulamanın değişmesini izlersin. Telefonda o yalnızca başka bir sekmedir.
 
 ## Neler yapabilir
 
-- Bir uygulamayı değiştir: ekranları, davranışı, renkleri, yerleşimi.
-- Bir başlangıçtan yeni bir uygulama oluştur, sonra onu seninle birlikte geliştir.
-- Uygulamaların içindeki verileri düzenle, örneğin çok büyük olsalar bile karakter kartları ve bilgi kitapları.
-- Eklentiler ekle ve temaları değiştir.
-- Kurduğun görsel modelleriyle görseller üret.
-- Notlar tut, bellek girdileri ve beceriler öner.
-- Yöneticiysen, hesaplar ve sunucu ayarları konusunda yardımcı ol. Bu tür her değişiklik senin onayını bekler.
+Molfar aynı anda birçok dosya üzerinde çalışabilir, örneğin tüm karakter kartları ya da bir bilgi kitabının tüm girdileri. "Kaç kartta etiket yok?", "Hangi girdiler kapalı?" ya da "Bu iki kitap arasında ne fark var?" gibi şeyler sor. Yanıtı senin bilgisayarında hesaplar ve modele yalnızca sayıyı ve kısa bir örneği gönderir; bu da böyle soruları ucuz tutar. Bir dosya okunamadıysa bunu söyler, çünkü o zaman sayım o dosyayı dışarıda bırakır.
 
-Değiştirmeden önce bakar, küçük adımlarla çalışır, işini kontrol eder ve neyin değiştiği ile nasıl geri alınacağına dair kısa bir raporla bitirir.
+Aynı alanı birkaç dosyada tek adımda da değiştirebilir. Önce her dosya kontrol edilir: bir kontrol başarısız olursa hiçbir şey yazılmaz. O çalışırken bir dosya değişirse, hangi dosyaların değiştirildiğini ve hangilerinin olduğu gibi bırakıldığını bildirir.
+
+- Bir uygulamayı değiştirmek: ekranlarını, davranışını, renklerini, yerleşimini.
+- Bir başlangıç şablonundan yeni bir uygulama oluşturmak, sonra onu seninle birlikte geliştirmek.
+- Uygulamaların içindeki verileri düzenlemek, örneğin karakter kartlarını ve bilgi kitaplarını, çok büyük olsalar bile.
+- Eklenti eklemek ve temaları değiştirmek.
+- Kurduğun görsel modelleriyle görsel üretmek.
+- Notlar tutmak, bellek girdileri ve beceriler önermek.
+- Yöneticiysen, hesaplar ve sunucu ayarları konusunda yardım etmek. Bu tür her değişiklik senin onayını bekler.
+
+Değiştirmeden önce bakar, küçük adımlarla çalışır, işini kontrol eder ve neyin değiştiğini ve nasıl geri alınacağını anlatan kısa bir raporla bitirir. O çalışırken, yanıtının üstündeki satır hangi adımda olduğunu sade sözcüklerle söyler ("Reading a file", "Changing settings"), bitince adımları sayar ve başarısız olan bir adımın adını verir. Onun altında adım listesi açık kalır: okumalar ve aramalar tek bir "Looked around" satırında toplanır, akıl yürütmesi tek bir "Reasoning" satırında toplanır ve her değişiklik kendi diff'iyle ayrı bir adımdır. Listenin üstündeki "Steps / Master view" ham kayda geçer (her aracın kendi adı, argümanları ve ne kadar sürdüğü), denetçideki prompt'a bir bağlantıyla birlikte. Son seçimin tüm sohbetler için geçerli kalır.
 
 ## Önce ne sorar
 
 - **Büyük veya belirsiz istekler.** Yeni bir uygulama veya büyük bir özellik için önce seçenekli birkaç soru sorar.
-- **Korumalı dosyalar.** Varsayılan olarak bir uygulamanın kaynak dosyaları ve ana sayfası, kendi kalıcı talimatları ve model parametreleri dosyası korunur. Bir kart "İzin ver" veya "İzin verme" diye sorar ve yanıt yalnızca o isteği kapsar. Listeyi Ayarlar, Molfar'da düzenlersin.
-- **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Bunu Ayarlar, Molfar, Maliyet kontrolleri'nde değiştir.
-- **Kabuk komutları.** Aşağıda, moda bağlı olarak.
-- **Çok uzun bir görev.** Her 150 araç çağrısından sonra devam edip etmeyeceğini sorar; "Stop" onun neyin yapıldığını ve neyin kaldığını bildirmesini sağlar. Maliyet kontrolleri kapalıyken sormaz.
+- **Korumalı dosyalar.** Varsayılan olarak bir uygulamanın kaynak dosyaları ve ana sayfası korunur; onun kendi kalıcı talimatları ve model parametreleri dosyası da öyle. Bir kart "Allow" veya "Don't allow" diye sorar ve yanıt yalnızca o tek isteği kapsar. Listeyi Ayarlar, Molfar'da düzenlersin.
+- **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Büyük bir göreve devam de dediğinde, mesaj kutusunun üstündeki ince bir çubuk çalışmanın o tahmine göre ne kadar harcadığını gösterir ("80% of the estimate · $0.40 of $0.50"); yanında "Review" (tüm adımlar eksiksiz) ve "Stop" vardır. Çubuk yalnızca ölçer: tahmin dolduğunda hiçbir şey kendiliğinden durmaz. Bunu Ayarlar, Molfar, "Maliyet kontrolleri"nde değiştir.
+- **Kabuk komutları.** Moda bağlıdır, aşağıya bak.
 
-Ayrıca aynı döngüye girdiğinde kendi kendine durur: aynı çağrı aynı yanıtla beşinci seferden itibaren reddedilir ve çok sayıda reddin ardından çalışma bunu belirten bir satırla sona erer. Değiştirdikleri kalır.
+Atmak üzere olduğu bir adımla ilgili evet ya da hayır sorusu (korumalı bir dosya, bir kabuk komutu, bir bellek girdisi, bir maliyet) yanıtındaki o adımın içinde, "Waiting for you" işaretiyle görünür: komut ya da diff, seçenekler ve onun okuyacağı bir gerekçeyle hayır demek için "Skip and explain". Adım listesi kendiliğinden açılır ve mesaj kutusunun üstündeki bir satır onun beklediğini söyler; "Show" seni o adıma geri kaydırır. Sana sorduğu bir soru (seçenekli ya da kendi sözlerinle yanıtlamak için) mesaj kutusunun üstünde kalır.
+- **Çok uzun bir görev.** Her 150 araç çağrısından sonra devam edip etmeyeceğini sorar; "Stop" ona neyin yapıldığını ve neyin kaldığını bildirtir. Maliyet kontrolleri kapalıyken sormaz.
+
+Ayrıca kendi etrafında dönmeye başladığında kendiliğinden durur: aynı yanıtı alan aynı çağrı beşinci seferden itibaren reddedilir ve çok sayıda retten sonra çalışma bunu söyleyen bir satırla biter. Değiştirdikleri kalır.
+
+## Bir mesaj nasıl çalışır
+
+Mesaj kutusunun üstündeki satır, bir sonraki mesajının nasıl çalışacağını belirleyen her şeyi barındırır: Molfar'ın ne kadar iş yapacağı, model ve akıl yürütmesi, izinler. O çalışırken orada yaptığın bir değişiklik bir sonraki mesaj için geçerli olur.
+
+- **Quick answer** (2 model çağrısı) kılavuzun danışma masasıdır: Molfar Vertep'te ya da kurulu bir uygulamada bir şeyin nasıl çalıştığını sor. İlk çağrı soruyu yanıtlayan kılavuz sayfalarını seçer, ikincisi onlara dayanarak adımlarıyla birlikte yanıtlar. Araç yok, dosya yok, önceki mesajlar yok; bu yüzden ucuz ve hızlıdır. Kılavuz soruyu kapsamıyorsa yanıt bunu söyler ve en yakın sayfaları adlandırır. Çalışma alanında bir şey yapmasını ya da kontrol etmesini istersen, yanıt bunun Agent'ın işi olduğunu söyler ve "Ask again as Agent" önerir. Hızlı bir yanıt "Quick answer" olarak işaretlenir.
+- **Assistant** (1-2 model çağrısı) @ ile seçtiğin tek bir dosyayı değiştirir. Yalnızca o dosyayı ve senin sözlerini okur, değişikliği önerir ve "Apply" ile "Don't apply" düğmeleriyle bir diff olarak gösterir; sen "Apply"a basmadan hiçbir şey yazılmaz. Yalnızca plan yapan bir sohbette değişikliği gösterir ve hiçbir şey yazmaz. Kart açıkken dosya değiştiyse hiçbir şey yazılmaz ve yanıt bunu söyler. Tek bir dosya için fazla büyük bir istek "Ask again as Agent" ile biter. Yanıt, nasıl bittiğiyle birlikte "Assistant" olarak işaretlenir.
+- **Agent** (çok sayıda çağrı) çalışma alanında çalışır: dosyaları, uygulamaları ve ayarları okur, değiştirir ve kontrol eder.
+
+Son seçim, sen değiştirene kadar tüm sohbetler için geçerli kalır.
+
+Modelin yanındaki küçük bir işaret onun nerede çalıştığını söyler: "On this machine" (kendi bilgisayarında ya da ev ağında bir model) veya "Cloud" (sağlayıcıda, internet üzerinden). "Auto" ile model gönderdiğin anda seçilir, bu yüzden "Location not known" yazar. Telefonda aynı satır model sayfasının altındadır.
+
+Her yanıtın altında bir satır onun neye mal olduğunu söyler, örneğin "2 model calls · 6 tool calls · 12.0k tok". Ayrıntılar için ona dokun. Token sayıları sağlayıcının kendi sayılarıdır; girdi, önbellek ve çıktı arasındaki dağılım Molfar'ın tahminidir. Sağlayıcı sayı bildirmediyse satırda 0 yerine "usage not reported" yazar. Prompt denetçisi hızlı yanıtları ve Assistant isteklerini işaretler ve onları ait oldukları sohbetle birlikte listeler.
 
 ## Mod
 
-Başlıktaki mod seçici, sormadan ne yapabileceğine karar verir:
+O satırdaki izin seçici (kalkan), sormadan neler yapabileceğine karar verir. Her sohbet kendi seçimini tutar; yeni bir sohbet senin son seçiminle başlar.
 
-- **Tam**, önce büyük değişiklikleri planlar, sonra düzenler ve komutlar çalıştırır.
-- **Kabul**, plan adımını atlar ve her kabuk komutundan önce sorar.
-- **Plan**, yalnızca okur ve planlar, hiçbir şeyi değiştirmez. Bir plandan sonra "Öneriyi uygula" moddan çıkar ve onu yürütür.
+- **Works on its own** önce büyük değişiklikleri planlar, sonra düzenler ve komut çalıştırır.
+- **Asks before commands** plan adımını atlar ve her kabuk komutunu onayın için gösterir.
+- **Only plans** yalnızca okur ve plan yapar, hiçbir şeyi değiştirmez. Bir plandan sonra "Apply proposal", "Works on its own"a geçer ve planı uygular.
 
 ## Nasıl geri alınır
 
-Bir uygulamayı değiştiren bir yanıtın altında "Değişti <Uygulama> · N dosya · Geri al" görürsün. Geri al önce sorar, sonra uygulamanın kodunu o çalıştırmadan önceki haline getirir. Sohbetlerin ve yüklemelerin kalır. Bir uygulamanın proje sayfasında ayrıca Kontrol Noktaları bulunur: Molfar'ın uygulamayı değiştirmeden önce aldığı, uygulamanın kodunun kaydedilmiş noktaları. "Kontrol noktası kaydet" ile kendin de ekleyebilirsin ve Geri yükle önce sorar. Her geri yüklemenin kendisi de kaydedilir, yani geri alınabilir.
+Bir şeyi değiştiren yanıtın altında "Changed 3 files · memory +1 · 2 questions" gibi tek bir satır görürsün; yanında "What changed" (dosyaların, bellek girdilerinin ve becerilerin listesi) ve "Undo" vardır. "Undo" önce sorar, sonra her uygulamanın kodunu o çalışmadan önceki haline getirir ve çalışmanın kaydettiği bellek girdilerini unutur. Sohbetlerin ve yüklemelerin kalır. Çalışmanın kaydettiği bir beceri ya da daha eskisinin yerini alan bir girdi orada geri alınmaz; bunları "Memory and skills" içinde değiştir. Bir uygulamanın proje ayarlarında ayrıca "Checkpoints" vardır: Molfar'ın uygulamayı değiştirmeden önce aldığı, uygulama kodunun kaydedilmiş noktaları. "Save checkpoint" ile kendin de ekleyebilirsin ve "Restore" önce sorar. Her geri yükleme de kaydedilir, yani geri alınabilir.
 
 ## Bellek ve beceriler
 
-Beyin düğmesi "Bellek ve beceriler"i açar. Bellek, sohbetler arasında tuttuğu şeyleri barındırır; girdileri önerir ve yalnızca sen kabul ettiğinde kaydeder. Beceriler, bir iş türü için kısa talimatlardır; "Yeni beceri" bir tane yazar ve "Molfar ile geliştir" onu inceltir. Projeye özel olanlar için bkz. [[projects-and-chats]].
+"Memory and skills", sohbetin üstündeki ⋯ menüsündedir. Kartlar olarak açılır: "About you" ve genel her şey, belleği olan her proje için bir kart, "Skills", "My commands" (komutlar klasöründeki kendi prompt'ların), "Templates" ve prompt denetçisi; bir kart kendi düzenleyicisini açar, "Back" kartlara döndürür. Kartların üstündeki arama kutusu tüm bellekte arar. Bellek, sohbetler arasında tuttuğu şeyleri barındırır; girdileri önerir ve yalnızca sen kabul ettiğinde kaydeder. Beceriler, bir iş türü için kısa talimatlardır; "New skill" bir tane yazar ve "Improve with Molfar" onu iyileştirir. Projeye özel olanlar için bkz. [[projects-and-chats]].
 
-### Posta kutusu
+### Gelen kutusu
 
-Bir bellek girdisi ya da beceri öneren kartın üç yanıtı vardır: "Save", "Later" ve "Skip". "Later", öneriyi "Bellek ve beceriler" içindeki "Mailbox" sekmesinde bırakır; kimsenin yanıtlamadığı kart ve Molfar'ın uzun bir görevden sonra yaptığı öneri de oraya düşer. Beyin düğmesindeki sayı kaç tanesinin beklediğini gösterir; bir şey beklerken düğme "Mailbox" sekmesinde açılır.
+Sayfanın üstündeki zil, seni bekleyenleri tutar; bir şey beklediğinde üzerinde bir sayı görünür. Bir bellek girdisi ya da beceri öneren kartın üç yanıtı vardır: "Save", "Later" ve "Skip". "Later" öneriyi gelen kutusunda bırakır; kimsenin yanıtlamadığı bir kart ve Molfar'ın uzun bir görevden sonra yaptığı bir öneri de orada kalır.
 
-- Bir bellek girdisi kaydetmeden önce düzenlenebilir. Bir beceri tam olarak gösterilir, ya da sahip olduğun bir beceriyi değiştiriyorsa diff olarak gösterilir ve gösterildiği gibi kaydedilir. Değiştirmek için atla ve Molfar'a neyi düzeltmesi gerektiğini söyle.
-- "Skip" hatırlanır, böylece Molfar aynı öneriyi geri getirmez. "Skip all" listeyi boşaltır.
-- Sen başka bir sohbetteyken biten bir sohbet de "Open" ve "Dismiss" ile "Mailbox" sekmesinde bekler. Sohbet listesi de onu aynı şekilde işaretler.
+- Bir bellek girdisi kaydetmeden önce düzenlenebilir. Bir beceri tam olarak gösterilir, ya da zaten sahip olduğun bir beceriyi değiştiriyorsa diff olarak gösterilir ve gösterildiği gibi kaydedilir. Değiştirmek için onu atla ve Molfar'a neyi düzeltmesi gerektiğini söyle.
+- "Skip" hatırlanır, böylece Molfar aynı öneriyi geri getirmez. "Skip all" listeyi temizler.
+- Sen başka bir sohbetteyken biten bir sohbet de "Open" ve "Dismiss" ile gelen kutusunda bekler. Sohbet listesi de onu aynı şekilde işaretler.
 
 ## Bilinmesi iyi olanlar
 
 - Küçük veya ücretsiz modeller: Ayarlar, Molfar'daki "Küçük model modu" daha kısa bir prompt gönderir.
-- Göz düğmesi, yani prompt denetçisi, modele gerçekte ne gönderildiğini gösterir. "≈" ile toplamı, motorun kendi tahminidir ve yüksek taraftan sayılır; "in / out" sağlayıcının saydığıdır. Roleplay prompt önizlemesi başka bir yöntemle sayar, bu yüzden aynı prompt için daha düşük bir sayı gösterir.
-- Uzun sohbetler "Konuşmayı sıkıştır" veya `/compact` ile bir özete indirilebilir.
+- Prompt denetçisi (üstteki ⋯ menüsü), modele gerçekte ne gönderildiğini gösterir. "≈" ile verilen toplamı motorun kendi tahminidir ve yüksek taraftan sayılır; "in / out" sağlayıcının saydığıdır. Roleplay prompt önizlemesi başka bir yöntemle sayar, bu yüzden aynı prompt için daha düşük bir sayı gösterir.
+- Uzun sohbetler "Compact conversation" veya `/compact` ile bir özete katlanabilir.
 - Burada kullanılan kelimeler [[glossary]] içinde açıklanmıştır.

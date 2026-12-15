@@ -1,38 +1,38 @@
-<!-- source: 35bd7fc58d95 -->
+<!-- source: 9e5da643ba50 -->
 # Projeler ve sohbetler
 
-Molfar Vertep'te iki tür sohbet vardır ve bunları karıştırmak kolaydır. Bu sayfa ikisini de ve projelerin nasıl uyduğunu açıklar.
+Molfar Vertep'te iki tür sohbet vardır ve bunları karıştırmak kolaydır. Bu sayfa ikisini de ve projelerin bunlara nasıl oturduğunu açıklar.
 
 ## Molfar ile sohbetler
 
-Bunlar, ajanla uygulamaların, dosyaların ve ayarların hakkında yapılan konuşmalardır. Ajan sayfasında, kenar çubuğunda yaşarlar. "Yeni sohbet" bir tane başlatır ve arama kutusu eskilerini bulur. Bir sohbetin menüsünde Yeniden adlandır, Projeye taşı, Arşivle ve Sil bulunur; arşivlenen sohbetler Arşivlenenler altındadır. Bir sohbeti bir projenin üzerine de sürükleyebilirsin. Kenar çubuğu ince bir şeride katlanır ve telefonda bir çekmecedir.
+Bunlar, ajanla uygulamaların, dosyaların ve ayarların hakkında yaptığın konuşmalardır. Ajan sayfasında, kenar çubuğunda yaşarlar. "New chat" içinde bulunduğun projede bir sohbet başlatır (düğme hangisi olduğunu söyler); altındaki "New chat without a project" herhangi bir projenin dışında bir sohbet başlatır. Arama kutusu eskilerini bulur. Bir sohbetin menüsünde "Rename", "Move to project", "Archive" ve "Delete" bulunur; üstteki açık sohbetin başlığına tıklamak da onu yeniden adlandırır; arşivlenen sohbetler "Archived" altındadır. "Delete" önce sorar ve silindikten sonraki 10 saniye boyunca bir "Undo" notu sohbeti geri getirir. Bir sohbeti bir projenin üzerine de sürükleyebilirsin. Kenar çubuğu ince bir şeride katlanır ve telefonda bir çekmecedir.
 
-Düğmeleri için bir mesajın üzerine gel: Kopyala, bir yanıtta Yenile (tekrar sorar), kendi mesajında Düzenle. Düzenle ve Yenile, o mesajı ve ondan sonra gelen her şeyi kaldırır, sonra oradan yeniden çalıştırır. Uygulamalarda zaten yapılmış değişiklikleri geri almazlar; bunun için Geri Al'ı kullan (bkz. [[molfar]]).
+Düğmelerini görmek için bir mesajın üzerine gel: "Copy", bir yanıtta "Refresh" (tekrar sorar), kendi mesajında "Edit". "Edit" ve "Refresh", o mesajı ve ondan sonra gelen her şeyi kaldırır, sonra oradan yeniden çalıştırır. Uygulamalarda zaten yapılmış değişiklikleri geri almazlar; bunun için "Undo"yu kullan (bkz. [[molfar]]).
 
 ## Roleplay sohbetleri
 
-Bunlar, karakterlerle yaptığın hikayelerindir. Kendi listesi, dalları, alternatifleri ve belleğiyle Roleplay uygulamasının içinde yaşarlar. Molfar ile yaptığın sohbetlerden ayrıdırlar. Nasıl çalıştıkları Roleplay kılavuzundadır: [[roleplay:index]].
+Bunlar, karakterlerle yaşadığın hikâyelerdir. Kendi listesi, dalları, alternatifleri ve belleğiyle Roleplay uygulamasının içinde yaşarlar. Molfar ile yaptığın sohbetlerden ayrıdırlar. Nasıl çalıştıkları Roleplay kılavuzundadır: [[roleplay:index]].
 
 ## Projeler
 
-Bir proje, Molfar ile yapılan sohbetleri gruplandırır ve hepsine aynı bağlamı verir. Şunları içerir:
+Bir proje, Molfar ile yapılan sohbetleri gruplar ve hepsine aynı bağlamı verir. Şunları içerir:
 
 - **Talimatlar**: Molfar'ın projedeki her sohbetin başında okuduğu bir metin.
 - **Bellek** ve **Beceriler**: bu proje için tutulur.
 - **Dosyalar**: bıraktığın ve sohbetlerin kullanabileceği görseller ve metin dosyaları. Molfar listeyi görür ve ihtiyacı olanı okur.
-- **Varsayılan model**: projedeki yeni sohbetlerin başladığı model veya senin kendi varsayılanın.
+- **Varsayılan model**: projedeki yeni sohbetlerin başladığı model ya da senin kendi varsayılanın.
 
-Bir projenin içindeki sohbette "Proje bağlamı eklendi" yazar.
+Bir projenin içindeki sohbette "Project context attached" yazar.
 
-İki tür vardır:
+İki türü vardır:
 
-- **Uygulama projeleri.** Kurulu her uygulama bir projedir, UYGULAMA olarak işaretlidir. Sayfasında ayrıca Kontrol Noktaları bulunur.
-- **Serbest projeler.** Projeler'in yanındaki + ile bir tane oluştur: bir başlık gir ve Oluştur'a bas ya da birinin sana verdiği bir projeyi getirmek için İçe aktar zip'i kullan. Bunları uygulama olmayan fikirler, araştırmalar veya eklentiler için kullan.
+- **Uygulama projeleri.** Kurulu her uygulama bir projedir ve APP olarak işaretlenir. Ayarlarında ayrıca "Checkpoints" bulunur.
+- **Serbest projeler.** "Projects"in yanındaki + ile bir tane oluştur: bir başlık gir ve "Create"e bas ya da birinin sana verdiği bir projeyi getirmek için "Import zip"i kullan. Bunları fikirler, araştırmalar ya da uygulama olmayan eklentiler için kullan.
 
 ## Bir projeyi nerede bulursun
 
-Kenar çubuğunda seç. Bir proje sohbetinde, başlıktaki "Proje panelini göster" düğmesi sohbetin yanında bir yan panel açar; okları düğmesi ise Genel Bakış, Talimatlar, Bellek, Beceriler, Kontrol Noktaları (yalnızca uygulamalar) ve Dosyalar sekmeleriyle tam sayfayı açar. Telefonda bir Sohbet | Proje anahtarı aynı işi yapar.
+Kenar çubuğunda bir projeye tıklamak onun son sohbetlerini gösterir ("Show all" geri kalanını listeler), yanındaki dişli de ayarlarını açar. Ayarlar kartlardan oluşur: "Instructions", "Memory", "Skills", "Checkpoints" (yalnızca uygulamalar), "Files", "Default model" ve "Chats"; her biri şu an içinde ne olduğunu gösterir. Bir kart kendi penceresini açar, "Back" kartlara döndürür. Sohbet başlığının üstündeki proje adı, ⋯ menüsündeki "Project settings" ve mesaj kutusunun üstündeki proje etiketi aynı ayarları açar. Telefonda bunlar ekranın altından açılır.
 
 ## Birbirleriyle ilişkileri
 
-Bir proje, Molfar'ın sohbetleri için bir bağlam rafıdır. Bir Roleplay hikayesi değildir ve Roleplay sohbetlerini tutmaz. Bir uygulamanın projesinde sohbet başlatmak, Molfar'ın o uygulamanın kendi notlarını ve talimatlarını bilmesi anlamına gelir. Kelimeler [[glossary]] içinde açıklanmıştır.
+Bir proje, Molfar'ın sohbetleri için bir bağlam rafıdır. Bir Roleplay hikâyesi değildir ve Roleplay sohbetlerini tutmaz. Bir uygulamanın projesinde sohbet başlatmak, Molfar'ın o uygulamanın kendi notlarını ve talimatlarını bilmesi demektir. Kelimeler [[glossary]] içinde açıklanmıştır.
