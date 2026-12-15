@@ -69,6 +69,50 @@ describe("app_request", () => {
     await expect(run(t, { id: "roleplay", method: "DELETE", path: "/chats/1" })).rejects.toThrow("Plan mode");
     expect(out(await run(t, { id: "roleplay", path: "/chats" }))).toContain("200");
   });
+
+  // #632: a route asks the user first; the engine shows the card and repeats the request only on yes
+  describe("a route that asks first", () => {
+    const sent: unknown[][] = [];
+    const guarded: RunToolOptions["appRequest"] = async (...a) => {
+      sent.push(a);
+      if (a[5]?.confirmed) return { status: 200, payload: { applied: true } };
+      return { status: 428, payload: { error: "needs the user's yes", confirm: { question: "Change Aria's description?", detail: "- old\n+ new", yes: "Apply" } } };
+    };
+    const body = { token: "t1" };
+
+    it("shows the route's card and sends again, confirmed, on yes", async () => {
+      sent.length = 0;
+      const asked: AskRequest[] = [];
+      const ask = async (q: AskRequest) => { asked.push(q); return "Apply"; };
+      const t = tool(buildRunTools("mia", { appRequest: guarded, ask, mode: "accept" }), "app_request");
+      const r = await run(t, { id: "roleplay", method: "POST", path: "/card-ops/apply", body });
+      expect(asked).toHaveLength(1);
+      expect(asked[0]!.question).toBe("Change Aria's description?");
+      expect(asked[0]!.detail).toBe("- old\n+ new");
+      expect(asked[0]!.options?.map((o) => (typeof o === "string" ? o : o.label))).toEqual(["Apply", "Skip"]);
+      expect(sent).toHaveLength(2);
+      expect(sent[0]![5]).toBeUndefined();
+      expect(sent[1]).toEqual(["roleplay", "POST", "/card-ops/apply", {}, body, { confirmed: true }]);
+      expect(out(r)).toContain("200 json");
+      expect(out(r)).toContain('"applied": true');
+    });
+
+    it("sends nothing more when the user skips or cannot answer", async () => {
+      sent.length = 0;
+      const skip = tool(buildRunTools("mia", { appRequest: guarded, ask: async () => "Skip" }), "app_request");
+      expect(out(await run(skip, { id: "roleplay", method: "POST", path: "/card-ops/apply", body }))).toContain("Not sent: the user chose not to");
+      const away = tool(buildRunTools("mia", { appRequest: guarded }), "app_request");
+      expect(out(await run(away, { id: "roleplay", method: "POST", path: "/card-ops/apply", body }))).toContain("not available to answer");
+      expect(sent.every((a) => !a[5])).toBe(true);
+      expect(sent).toHaveLength(2);
+    });
+
+    it("passes a 428 without a card through as it is", async () => {
+      const bare: RunToolOptions["appRequest"] = async () => ({ status: 428, payload: { error: "precondition" } });
+      const t = tool(buildRunTools("mia", { appRequest: bare, ask: async () => "Apply" }), "app_request");
+      expect(out(await run(t, { id: "roleplay", method: "POST", path: "/x", body }))).toContain("428 json");
+    });
+  });
 });
 
 describe("agent_dry_run", () => {

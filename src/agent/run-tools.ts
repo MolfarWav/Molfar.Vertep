@@ -29,6 +29,8 @@ export interface RunToolOptions {
     path: string,
     query: Record<string, string>,
     body: unknown,
+    /** confirmed: the user said yes on the card the route asked for (#632); only app_request sets it. */
+    how?: { confirmed?: boolean },
   ) => Promise<{ status: number; payload: unknown; contentType?: string } | null>;
   /** model_try: resolve a model ref (undefined = the session's model), price usage, generate. */
   tryModel?: {
@@ -154,12 +156,24 @@ function pluginLogTool(username: string): AgentTool {
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 
-function appRequestTool(dispatch: NonNullable<RunToolOptions["appRequest"]>, plan: boolean): AgentTool {
+/** A route that wants the user's yes before it writes answers 428 with this (#632). The engine shows the card,
+ *  and only on yes repeats the same request with `confirmed` set, which a page's request never carries. */
+export const CONFIRM_STATUS = 428;
+const confirmCard = (payload: unknown): { question: string; detail?: string; yes: string; no: string } | null => {
+  const c = jsonOf(jsonOf(payload).confirm);
+  const line = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : undefined);
+  const question = line(c.question, 300);
+  if (!question) return null;
+  const detail = line(c.detail, 4000);
+  return { question, ...(detail ? { detail } : {}), yes: line(c.yes, 40) ?? "Apply", no: line(c.no, 40) ?? "Skip" };
+};
+
+function appRequestTool(dispatch: NonNullable<RunToolOptions["appRequest"]>, plan: boolean, ask: RunToolOptions["ask"]): AgentTool {
   return {
     name: "app_request",
     label: "Call an app route",
     description:
-      "Call one of an app's own plugin routes as the user, the way its page does (/v1/apps/<id>/<path>), and get the status and body back. Use it to test a backend you wrote or changed. Writes are real: they change the app's data and are committed to the workspace history like a page's request (the git tool can revert them)." +
+      "Call one of an app's own plugin routes as the user, the way its page does (/v1/apps/<id>/<path>), and get the status and body back. Use it to test a backend you wrote or changed. Writes are real: they change the app's data and are committed to the workspace history like a page's request (the git tool can revert them). A route may ask the user first: the engine then shows them a card and sends the request only on their yes." +
       (plan ? " Plan mode: GET only." : ""),
     parameters: Type.Object({
       id: Type.String({ description: "App id" }),
@@ -178,7 +192,27 @@ function appRequestTool(dispatch: NonNullable<RunToolOptions["appRequest"]>, pla
       for (const [k, v] of url.searchParams) query[k] = v;
       const sent = method === "GET" ? undefined : body;
       if (sent !== undefined && JSON.stringify(sent).length > 1024 * 1024) throw new Error("body over 1 MB");
-      const got = await dispatch(id, method, url.pathname, query, sent);
+      let got = await dispatch(id, method, url.pathname, query, sent);
+      const card = got?.status === CONFIRM_STATUS ? confirmCard(got.payload) : null;
+      if (got && card) {
+        // the route wants the user's yes: in every mode, accept mode too, because it changes their data
+        if (!ask) return textResult(`Not sent: ${method} ${url.pathname} needs the user's yes, and the user is not available to answer.`, { app: id, method, path: url.pathname, status: CONFIRM_STATUS, sent: false });
+        const answer = (
+          await ask({
+            question: card.question,
+            options: [
+              { label: card.yes, recommended: true },
+              { label: card.no, description: "Molfar goes on without it" },
+            ],
+            ...(card.detail ? { detail: card.detail } : {}),
+          })
+        ).trim();
+        if (answer !== card.yes) {
+          const said = answer && answer !== card.no && answer !== "(no answer)" && answer !== "(stopped)" ? ` and said: ${answer}` : "";
+          return textResult(`Not sent: the user chose not to${said}. Nothing was written. Do not retry it unasked.`, { app: id, method, path: url.pathname, status: CONFIRM_STATUS, sent: false });
+        }
+        got = await dispatch(id, method, url.pathname, query, sent, { confirmed: true });
+      }
       if (!got) return textResult(`No plugin of apps/${id} answered ${method} ${url.pathname} (no route, or its plugin is disabled, failed to load or waits for a permission). plugin_log shows load errors.`, { status: 404 });
       const shown = typeof got.payload === "string" ? got.payload : JSON.stringify(got.payload, null, 2);
       return textResult(`${got.status} ${got.contentType ?? (typeof got.payload === "string" ? "text" : "json")}\n${cap(shown ?? "", RESULT_CHARS)}`, {
@@ -657,7 +691,7 @@ function runBudgetTool(basis: NonNullable<RunToolOptions["budgetBasis"]>, ask: R
 
 export function buildRunTools(username: string, o: RunToolOptions): AgentTool[] {
   const out: AgentTool[] = [pluginLogTool(username)];
-  if (o.appRequest) out.push(appRequestTool(o.appRequest, o.mode === "plan"), agentDryRunTool(o.appRequest, o.mode === "plan", o.ask, o.tryModel));
+  if (o.appRequest) out.push(appRequestTool(o.appRequest, o.mode === "plan", o.ask), agentDryRunTool(o.appRequest, o.mode === "plan", o.ask, o.tryModel));
   if (o.tryModel) out.push(modelTryTool(o.tryModel, o.ask));
   if (o.images && o.mode !== "plan") out.push(imageGenerateTool(o.images, o.ask));
   if (o.internet) out.push(webFetchTool(o.internet));

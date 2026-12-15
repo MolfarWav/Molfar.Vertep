@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Card operations, part 2 (2026-12-15, #631, #632, #633, branches `claude/card-ops-631-633` here and in Roleplay, PRs not merged)
+- #631: `host.fs.write` takes 16 MB (`FS_WRITE_MAX` in `sandbox-worker.mjs`). Measured in the real sandbox: a 15.8 MB card with inline sprites applies within the 64 MB heap; 17.1 MB is a 413.
+- #632 engine: `app_request` marks its requests `from: "agent"`; a route answering 428 `{confirm}` gets the user's card and, on yes, the same request with `confirmed: true`. A page cannot set either. Docs and skills say "engine 1.24.0": change that if the release gets another number.
+- #632 Roleplay 4.195.0 (`studio-cards` 1.1.0): entries add/delete, new book, link, cast, soul, gallery, sprite, habits (proposals), other users of a shared book, the confirmation card on agent apply/undo. #633: `characters` translated in 13 locales.
+- Checked: engine typecheck, full suite, `build:client`; Roleplay typecheck and `test/rp-card-ops.test.ts`. Not checked: a browser, a real model.
+
 ## Assistant mode and #627 (2026-12-15, #621 step 2 and #627, branch `claude/molfar-modes-627`, PR not merged)
 - Owner picked the first Assistant task: an engine task, "change one file picked with @" (`file.edit@1`), with a contract meant to be shared with #624. `src/agent/assistant-contract.ts` (contract 1: task ID, request ID, target, base revision, selected values, action; typed failures unsupported, invalid, stale, denied, cancelled, unavailable), `assistant-tasks.ts` (the registry), `assistant.ts` (`runAssistant`). Fixtures for the other repos: `test/fixtures/assistant-contract/`.
 - A run: one call plus at most one repair; the request carries the task instruction and the one file only (own cache key `<chat>-assistant`). Code parses and applies the proposal, the person approves the diff in the usual ask card, the file is re-read before writing (changed: `stale`), an app gets a checkpoint first. Plan permission shows the change and writes nothing. Every end is saved with `runMode: "assistant"`, `task`, `outcome`, `failure`.
@@ -19,7 +25,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## Batch queries and card operations (2026-12-14, #622 and #623, branches `claude/molfar-batch` here and in Roleplay; engine half released in 1.23.0)
 - #622: `json_batch` (select, filter, sort, group, compare, check over many JSON files; capped replies and result pages) and `json_batch_set` (checked first, one approval, one commit). Started by another agent, finished here. Stub-model measure: 9 model rounds to 3, estimated input 81k to 28k tokens; no real model tried.
 - #623 (Roleplay 4.194.0 prepared): the `studio-cards` plugin, `/card-ops` routes, core in `src/lib/card-ops.ts` shared with the editor draft. Page: `handbook/roleplay-card-ops.md`.
-- Limits found: a plugin cannot write a file over 4 MB (cards with inline images; the existing card PATCH has the same limit). Guide translations of the new `characters` paragraph are not refreshed.
+- Limits found then: a plugin could not write a file over 4 MB, and the `characters` translations were missing; both done in the section above (#631, #633).
 
 ## Molfar agent page redesign: Foundation, A1, A2, A3, A4, A5, A6 (Inbox), A7 and A8 built: variant A complete (2026-12-14, released in 1.23.0)
 - Owner chose Foundation + variant A first, variant B (project as context, Ctrl+K) after it, and from variant C a run report with Undo and picking the mode by what you want done. Extra wishes: a step ledger with a "Master view" console, and card-grid nested popups like Roleplay's World DM instead of long panels. Owner's answers: the budget bar shows spend against the estimate only; Master view remembers the last choice; the full project page goes, a gear beside a project opens its settings popup and a click lists its recent chats. The plan: `.fork/handoff/molfar-agent/redesign-a/PLAN.md`.

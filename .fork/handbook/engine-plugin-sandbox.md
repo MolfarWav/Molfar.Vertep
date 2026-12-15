@@ -1,5 +1,5 @@
 # App plugins: the sandbox, the host API, hooks and limits
-Verified at: molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432)
+Verified at: molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632)
 
 ## What it does
 An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, inside an app folder. Each call evaluates the current source in a QuickJS runtime owned by a pooled worker thread. The plugin asks for models and the network through `host`, and the engine does that work between passes. A call that fails or overruns ends its worker. Manifest permissions gate each capability.
@@ -66,7 +66,7 @@ Every call gets `host` from `src/plugins/sandbox-worker.mjs`. Permission in brac
 - Manifest `limits`: `PASSES_DEFAULT` 3, `PASSES_MAX` 12, `CONCURRENCY_MAX` 4; `DEFAULT_PACE` 250 ms gap, 3 retries. `src/plugins/llm-pace.ts`
 - `PLUGIN_IMAGE_MAX` = 4, `PLUGIN_IMAGE_CHARS` = 8 MB. `src/plugins/runtime.ts`
 - `SCRIPT_LIMITS`: 8000 code chars, 64 KB in, 32 KB out, 1.5 s on the clock for one script (an interrupt, so time the device gave no CPU counts), 3.5 s wall before the worker is ended, 4 s per pass (#471: they were 0.5, 2.5 and 2 s; the stock Repetition guard needs 0.2 to 0.5 s alone). `src/plugins/script-box.ts`
-- Store 1 MB, `fs.write` 4 MB, peer read `MAX_READ` 2 MB per call (a bigger file is read in pieces). `src/plugins/sandbox-worker.mjs`
+- Store 1 MB, `fs.write` 16 MB (4 MB before 1.24.0, #631), peer read `MAX_READ` 2 MB per call (a bigger file is read in pieces). `src/plugins/sandbox-worker.mjs`
 - `UPGRADE_LIMITS`: 5 min, 512 MB; `SCHEDULE_SYNC_MS` = 10 s. `src/server/app.ts`
 
 ## Timing (#422)
@@ -74,7 +74,7 @@ The execution limit is a wall clock from the start of the script, so it counts m
 
 ## Flow
 1. The app page calls `/v1/apps/<app>/...`. The `app.all` handler in `src/server/app.ts` reads the body (8 MB cap) and calls `dispatchAppRoute`.
-2. `dispatchAppRoute` takes the enabled plugins from `discoverAppPlugins` and calls `runPluginRoute` on each until one answers.
+2. `dispatchAppRoute` takes the enabled plugins from `discoverAppPlugins` and calls `runPluginRoute` on each until one answers. The agent's `app_request` adds `from: "agent"` (and `confirmed: true` after the user's yes) to the request; a page's request never carries them, whatever its body or query say (#632).
 3. `runPluginRoute` checks `routes`. Each pass calls `sandbox.eval` with hook `__route`; `harnessCode` imports `plugin.js` and calls `handleRoute(ctx, host)`.
 4. Model call: the plugin calls `host.llm.request("draft", ...)` and returns `__llmPending` with a `stash`. `runPassRequests` runs the call in the engine; keys never enter the sandbox. The next pass reads `host.llm.results.draft`, and the route returns `{status, json | text}`.
 5. Writes with a status below 400 are committed by `queueRouteCommit`. With no answer, the app returns 404 from `noRouteReason`.

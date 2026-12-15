@@ -777,8 +777,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         ...(reasoning ? { reasoning } : {}),
         ...(mode !== "normal" ? { mode } : {}),
         ...(project ? { project } : {}),
-        // app_request: the same dispatch an app page's request goes through
-        appRequest: (appId, method, rel, query, body) => dispatchAppRoute(u, appId, method, rel, query, body),
+        // app_request: the same dispatch an app page's request goes through, marked as the agent's (#632)
+        appRequest: (appId, method, rel, query, body, how) =>
+          dispatchAppRoute(u, appId, method, rel, query, body, { from: "agent", ...(how?.confirmed ? { confirmed: true } : {}) }),
         // the chat's approval card, one at a time (chatAsk above)
         ask: (q) => chatAsk(u, () => resolvedSessionId)(q),
       });
@@ -6310,6 +6311,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     rel: string,
     query: Record<string, string>,
     body: unknown,
+    /** Only the agent's app_request passes this; a page's request never does (#632). */
+    caller?: { from: "agent"; confirmed?: true },
   ): Promise<{ status: number; payload: unknown; contentType?: string } | null> => {
     const p = userPaths(dataDir, u.username);
     if (appId === "active" || !readApp(p.apps, appId)) return { status: 404, payload: { error: "app not found" } };
@@ -6323,7 +6326,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     try {
     for (const plugin of enabledAppPlugins(p.apps, appId, p.settings)) {
       const payload = body && typeof body === "object" ? (body as { zipBase64?: string }).zipBase64 : undefined;
-      const res = await runPluginRoute(plugin, { method, path: rel, query, body, ...(typeof payload === "string" ? { zipBase64: payload } : {}) }, deps);
+      const res = await runPluginRoute(plugin, { method, path: rel, query, body, ...(typeof payload === "string" ? { zipBase64: payload } : {}), ...(caller ?? {}) }, deps);
       if (res) {
         // app data writes auto-commit (undo parity) — but AFTER the answer.
         // See queueRouteCommit: the files are already on disk, and a full

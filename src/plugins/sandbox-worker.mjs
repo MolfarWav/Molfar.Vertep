@@ -33,6 +33,9 @@ import { writeFileAtomic } from "./atomic-write.mjs";
 import { unzipSync, zipSync } from "fflate";
 
 const utf8 = new TextDecoder("utf-8");
+/** The largest text one host.fs.write takes. A Roleplay card from before the asset store carries its sprites inline
+ *  (data URLs) and runs to 10-15 MB; at 4 MB the app's own card operations could not save it (#631). */
+const FS_WRITE_MAX = 16 * 1024 * 1024;
 import variant from "@jitl/quickjs-ng-wasmfile-release-sync";
 // the wasm travels with the code: a compiled engine has no node_modules for
 // the emscripten loader to find it in
@@ -460,7 +463,7 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
         write: (rel, content) => {
           if (typeof content !== "string") throw new Error("fs.write(rel, string)");
           const full = withinNewFile(rel);
-          if (Buffer.byteLength(content) > 4 * 1024 * 1024) throw new Error("fs.write content too large (4MB)");
+          if (Buffer.byteLength(content) > FS_WRITE_MAX) throw new Error("fs.write content too large (16MB)");
           try {
             fs.mkdirSync(path.dirname(full), { recursive: true });
             // atomic: a reader (the engine plugin loading a chat, another route) never sees a half-written file (#243)

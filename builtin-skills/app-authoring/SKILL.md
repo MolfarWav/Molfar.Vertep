@@ -37,6 +37,10 @@ Exports the engine calls:
   `/v1/apps/<activeApp>/<path>` (permission `routes`). `req = { method, path, query, body }`.
   Every bundled plugin gets the same app-scoped path (the plugin id is NOT in the
   URL) and the first plugin that responds wins: prefix your routes (`chats/…`).
+  When the built-in agent calls a route (`app_request`), `req.from` is `"agent"`; a page's request never has it.
+  A write that should wait for the user's yes answers `{ status: 428, json: { confirm: { question, detail?, yes?, no? } } }`
+  to such a call: the engine shows that card and, on yes only, sends the same request again with `req.confirmed: true`
+  (engine 1.24.0 and later; an older one passes the 428 back to the agent as it is).
 - `TOOLS` + `handleTool(name, args, host)` → `{ text, isError? }` for model tools (permission `tools`).
 - `uiPanel(ctx, host)` → a declarative settings panel for this plugin.
 - `onTick(ctx, host)`: two arguments, ctx first. Fires on the manifest's
@@ -64,7 +68,7 @@ NOTHING; on the next pass read `host.llm.results[key]` and commit. `host.net`
 works the same way. Details and templates: skill `two-phase-llm`.
 
 ## Host API
-- `host.fs`: read, write (4 MB a file), readBase64, list, stat (`{ size, mtimeMs, dir }` or null, size 0 for a folder on every system; a list of paths answers a list in one call), readMany (a list of paths answers a list of texts in one call, null for a path that is missing or a folder; at most 5,000 paths and 32 MB: use it to read many small files, 161 reads one call each cost about 0.5 s, one `readMany` 35 ms; an engine older than 1.21.0 has no `readMany`, so check `typeof host.fs.readMany === "function"` and read one by one otherwise), remove. Scoped to the app's `data/` for bundled plugins. `data/.cache/` is local to the device (no git, backup or sync): put files there that the app can rebuild, such as an index checked against `stat`.
+- `host.fs`: read, write (16 MB a file; 4 MB before engine 1.24.0), readBase64, list, stat (`{ size, mtimeMs, dir }` or null, size 0 for a folder on every system; a list of paths answers a list in one call), readMany (a list of paths answers a list of texts in one call, null for a path that is missing or a folder; at most 5,000 paths and 32 MB: use it to read many small files, 161 reads one call each cost about 0.5 s, one `readMany` 35 ms; an engine older than 1.21.0 has no `readMany`, so check `typeof host.fs.readMany === "function"` and read one by one otherwise), remove. Scoped to the app's `data/` for bundled plugins. `data/.cache/` is local to the device (no git, backup or sync): put files there that the app can rebuild, such as an index checked against `stat`.
 - `host.store`: get, put, delete, keys (persists).
 - `host.zip.build([{ name, text }])`: a zip of those texts as base64, built natively (use it for exports: a zip built in plugin JS runs out the route time limit at a few MB); no permission. `host.zip.entries()` reads an uploaded zip (permission `zip`).
 - `host.llm.request` / `host.llm.results`; `host.net` (permission `network`): method, headers, body, form, json, binary, timeout, maxBytes, redirects; results carry status, headers, json/text/base64. Optional manifest `networkHosts` allowlist.
