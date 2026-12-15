@@ -67,11 +67,18 @@ export interface EngineRun {
   checkpoints?: RunCheckpoint[]
   /** the person pressed Stop during this run */
   stopped?: boolean
-  /** "quick": a quick answer with no tools (#621) */
-  runMode?: "quick"
-  /** a quick answer that said the request needs Agent mode */
+  /** "quick": a quick answer with no tools; "assistant": one scoped task (#621) */
+  runMode?: "quick" | "assistant"
+  /** an Assistant run: the task and how it ended */
+  task?: string
+  outcome?: AssistantOutcome
+  /** a quick answer or a task that said the request needs Agent mode */
   needsAgent?: boolean
 }
+
+/** How an Assistant task ended (#621): written after the person's yes, turned down, shown only
+ *  (the chat only plans), handed to Agent, or failed before a change was ready. */
+export type AssistantOutcome = "applied" | "rejected" | "previewed" | "needsAgent" | "failed"
 
 /** What one run used across its model calls; cost in USD, null when the
  *  model has no known price. */
@@ -83,6 +90,8 @@ export interface RunSpend {
   cost: number | null
   /** model calls (steps) the run made; older runs do not carry it */
   calls?: number
+  /** tool calls the run made (#627); older runs do not carry it */
+  toolCalls?: number
   /** estimated shares of the input over all calls (issue #101); older runs do not carry it */
   split?: { prompt: number; tools: number; earlier: number; steps: number; results: number; sent: number }
 }
@@ -121,9 +130,11 @@ export interface AgentResponse {
   stopped?: boolean
   error?: string
   checkpoints?: RunCheckpoint[]
-  /** "quick": one answer with no tools (#621); left out for an Agent run */
-  runMode?: "quick"
-  /** a quick answer that says the request needs Agent mode; finalText says why */
+  /** "quick": one answer with no tools; "assistant": one scoped task (#621); left out for an Agent run */
+  runMode?: "quick" | "assistant"
+  task?: string
+  outcome?: AssistantOutcome
+  /** a quick answer or a task that says the request needs Agent mode; finalText says why */
   needsAgent?: boolean
 }
 
@@ -157,6 +168,8 @@ export interface EngineModel {
   images: boolean
   /** the cost checks apply to it (off: the page shows no prices for its runs) */
   costChecks?: boolean
+  /** where it runs, from its endpoint (#627); null or missing: not known */
+  location?: "local" | "remote" | null
 }
 
 export interface McpServer {
@@ -225,8 +238,11 @@ export interface SendInput {
   message: string
   sessionId?: string
   mode?: "normal" | "plan" | "accept"
-  /** quick: one answer from the guide with no tools; left out: an Agent run */
-  runMode?: "quick" | "agent"
+  /** quick: one answer from the guide with no tools; assistant: one task from the engine's
+   *  registry (`task`); left out: an Agent run */
+  runMode?: "quick" | "assistant" | "agent"
+  /** the Assistant task id, e.g. "file.edit@1" */
+  task?: string
   /** the page's language, for the guide sections of a quick answer */
   lang?: string
   model?: string
@@ -441,6 +457,10 @@ export interface InspectorUsage {
 }
 
 export interface InspectorSummary {
+  /** the agent run mode that sent it (#621); absent for apps and helper calls */
+  runMode?: "agent" | "quick" | "assistant"
+  /** the agent chat it belongs to, for every run mode */
+  chatId?: string
   id: string
   at: number
   /** "agent", "app:roleplay/engine", … */

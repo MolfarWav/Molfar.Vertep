@@ -12,6 +12,7 @@ import { currentProjectId, effectiveModel, effectiveReasoning, useAgent } from "
 import { Inspector } from "./Inspector"
 import { openHelp, panel } from "./guide/events"
 import { Inbox } from "./Inbox"
+import { RunLocationLine } from "./RunLocation"
 import { MemoryPanel } from "./MemoryPanel"
 import { InfoRows, InfoTip, SettingsLink } from "./InfoTip"
 import { inShell, openShellSettings } from "./shell"
@@ -245,7 +246,7 @@ export function useIsDesktop(): boolean {
 }
 
 /** The model the chat runs and its short name (the starred name wins); none picked: the first shown. */
-function useCurrentModel(): { name: string | null; contextWindow: number | null } {
+export function useCurrentModel(): { name: string | null; contextWindow: number | null } {
   const models = useAgent((s) => s.models)
   const favorites = useAgent((s) => s.favorites)
   const model = useAgent(effectiveModel)
@@ -285,6 +286,7 @@ export function PhoneComposerChip(): ReactNode {
         ) : null}
         <div className="text-muted-foreground text-xs">Permissions</div>
         <div className="flex"><ModeSelect /></div>
+        <RunLocationLine />
       </PopoverContent>
     </Popover>
   )

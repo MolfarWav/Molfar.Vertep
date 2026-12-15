@@ -1,7 +1,7 @@
 // Engine run/turn records → the flat part list the UI renders. Both the
 // session history loader and the final POST response go through here, so a
 // stream and its authoritative record land on the same shapes.
-import type { AgentResponse, EngineRun, EngineTool, EngineTurn, RunCheckpoint, RunMemory, RunSkill, RunSpend } from "./api.js"
+import type { AgentResponse, AssistantOutcome, EngineRun, EngineTool, EngineTurn, RunCheckpoint, RunMemory, RunSkill, RunSpend } from "./api.js"
 import type { StreamEvent } from "./streaming.js"
 
 export type ToolState = "running" | "ok" | "error"
@@ -53,8 +53,10 @@ export interface Msg {
   stopped?: boolean
   /** a quick answer (one model call, no tools) */
   quick?: boolean
-  /** a quick answer that said the request needs Agent mode: the reply offers to ask again there */
+  /** a quick answer or a task that said the request needs Agent mode: the reply offers to ask again there */
   needsAgent?: boolean
+  /** an Assistant task (#621): how it ended */
+  assistant?: AssistantOutcome
 }
 
 /** The run facts a message carries, from a run record or a run result. */
@@ -63,15 +65,17 @@ export function runInfo(r: {
   skills?: RunSkill[]
   memory?: RunMemory[]
   stopped?: boolean
-  runMode?: "quick"
+  runMode?: "quick" | "assistant"
+  outcome?: AssistantOutcome
   needsAgent?: boolean
-}): Pick<Msg, "spend" | "skills" | "memory" | "stopped" | "quick" | "needsAgent"> {
+}): Pick<Msg, "spend" | "skills" | "memory" | "stopped" | "quick" | "needsAgent" | "assistant"> {
   return {
     ...(r.spend ? { spend: r.spend } : {}),
     ...(r.skills?.length ? { skills: r.skills } : {}),
     ...(r.memory?.length ? { memory: r.memory } : {}),
     ...(r.stopped ? { stopped: true } : {}),
     ...(r.runMode === "quick" ? { quick: true } : {}),
+    ...(r.runMode === "assistant" ? { assistant: r.outcome ?? "failed" } : {}),
     ...(r.needsAgent ? { needsAgent: true } : {}),
   }
 }

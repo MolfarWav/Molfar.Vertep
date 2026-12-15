@@ -1,0 +1,5 @@
+{
+  "summary": "Deleted the file.",
+  "edits": [{ "oldText": "# Todo", "newText": "" }],
+  "operation": "delete"
+}

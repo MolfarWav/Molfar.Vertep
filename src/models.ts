@@ -241,6 +241,9 @@ export interface ModelInfo {
   costChecks: boolean;
   /** How long the provider is asked to keep this model's prompt cache (#112). */
   cache: CacheMode;
+  /** Where the model runs, from its endpoint: "local" (this machine or the home network),
+   *  "remote" (a cloud provider), null when the endpoint is not known (#627). */
+  location: "local" | "remote" | null;
   /** The connection honours the long lifetime; where it does not, only the provider's own and keep-alive are offered. */
   cacheLong: boolean;
 }
@@ -264,6 +267,12 @@ export interface VisionModel {
 
 /** Auto: the cheapest of the models that take images, priced ones first (input
  *  plus output per million), unknown prices last, then by ref so the pick is stable. */
+/** Where a model runs, read from its endpoint (#627): the agent page shows it beside the model. */
+export function modelLocation(baseUrl: string | undefined): "local" | "remote" | null {
+  if (typeof baseUrl !== "string" || !/^https?:\/\//.test(baseUrl)) return null;
+  return isLocalEndpoint(baseUrl) ? "local" : "remote";
+}
+
 export function pickVisionModel(models: readonly Pick<ModelInfo, "provider" | "modelId" | "images" | "pricing">[]): string | null {
   const cost = (m: Pick<ModelInfo, "pricing">) => (m.pricing ? m.pricing.input + m.pricing.output : Number.POSITIVE_INFINITY);
   const best = models
@@ -1095,6 +1104,7 @@ export class UserModelService {
       costChecks: costChecksApply(resolveCostChecksMode(globalCost, connectionCostChecks(conns, m.provider)), m),
       cache: cacheModes[`${m.provider}/${m.id}`] ?? "default",
       cacheLong: longCacheSupported(m),
+      location: modelLocation(m.baseUrl),
     }));
   }
 
@@ -1699,6 +1709,8 @@ export class UserModelService {
     });
     this.inspectGenerate({
       source: req.source ?? "engine",
+      // the agent's own one-call runs (quick answers) name their chat, so the inspector can show them with it
+      ...(req.source?.startsWith("agent-") && req.sessionId ? { sessionId: req.sessionId } : {}),
       model: `${model.provider}/${model.id}`,
       contextWindow: model.contextWindow,
       params: genOpts,

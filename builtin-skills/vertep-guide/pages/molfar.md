@@ -43,10 +43,14 @@ He also stops by himself when he goes in circles: the same call with the same an
 The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
 
 - **Quick answer** (1 model call) answers from the guide and what the model knows. No tools, no files, no earlier messages, so it is cheap and fast. If the question needs your workspace, the reply says so and offers "Ask again as Agent". A quick reply is marked "Quick answer".
+- **Assistant** (1-2 model calls) changes one file you pick with @. It reads only that file and your words, proposes the change, and shows it as a diff with "Apply" and "Don't apply"; nothing is written before you press Apply. In a chat that only plans it shows the change and writes nothing. If the file changed while the card was open, nothing is written and the reply says so. A request too big for one file ends with "Ask again as Agent". The reply is marked "Assistant" with how it ended.
 - **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
-- **Assistant** (answers plus small safe steps) is coming; it shows "soon".
 
 The last pick stays for every chat until you change it.
+
+Next to the model, a small mark says where it runs: "On this machine" (a model on your own computer or home network) or "Cloud" (at the provider, over the internet). With Auto the model is picked when you send, so it says "Location not known". On a phone the same line is at the bottom of the model sheet.
+
+Under each reply, one line says what it took, for example "2 model calls · 6 tool calls · 12.0k tok". Tap it for the details. The token counts are the provider's own; the split between input, cache and output is Molfar's estimate. If the provider reported no counts, the line says "usage not reported" instead of 0. The prompt inspector marks quick answers and Assistant requests, and lists them with the chat they belong to.
 
 ## Mode
 

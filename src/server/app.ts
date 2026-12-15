@@ -40,7 +40,9 @@ import { isCostChecksMode } from "../agent/cost-checks.js";
 import { UserAgent, instructionDocsStamp, listSessions, renameSession, archiveSession, moveSession, sessionDir, sessionFile, sessionProject, isReasoningLevel, type ReasoningLevel } from "../agent/agent.js";
 import { parseRunMode } from "../agent/run-mode.js";
 import { type QuickRun, quickModel, runQuick } from "../agent/quick.js";
-import { normalizeAskOption } from "../agent/tools.js";
+import { runAssistant } from "../agent/assistant.js";
+import { ASSISTANT_TASK_IDS, resolveTask } from "../agent/assistant-tasks.js";
+import { type AskRequest, normalizeAskOption } from "../agent/tools.js";
 import { findMentionables, mentionedFiles } from "../agent/mentions.js";
 import { saveUpload, UPLOAD_MAX, UploadError } from "../agent/uploads.js";
 import * as projects from "../agent/projects.js";
@@ -690,6 +692,52 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
   const evictAgents = (username: string) => {
     for (const key of agentInstances.keys()) if (key.startsWith(`${username}:`)) agentInstances.delete(key);
   };
+  // One card at a time per chat: the page holds a single pending question, so two asked
+  // together (parallel edits to a protected app) replaced each other's card and the hidden
+  // one waited out its 10 minutes (#76). The rest queue behind the one on screen.
+  // The agent's tools and an Assistant task (#621) ask through the same card.
+  const chatAsk =
+    (u: UserRecord, sessionIdOf: () => string | undefined) =>
+    (q: AskRequest): Promise<string> => {
+      const askSessionId = sessionIdOf();
+      if (!askSessionId) return Promise.resolve("(question could not be delivered)");
+      const queueKey = `${u.username}:${askSessionId}`;
+      const epoch = askEpoch.get(queueKey) ?? 0;
+      const show = () =>
+        new Promise<string>((resolve) => {
+          // Stop was pressed while this one waited its turn
+          if ((askEpoch.get(queueKey) ?? 0) !== epoch) return resolve("(stopped)");
+          const id = nodeCrypto.randomUUID();
+          const ev = {
+            type: "ask_user",
+            id,
+            question: q.question,
+            // engine prompts pass plain labels; the card always gets objects
+            ...(q.options?.length ? { options: q.options.map(normalizeAskOption).filter((o) => o !== null) } : {}),
+            ...(q.multiSelect ? { multiSelect: true } : {}),
+            ...(q.questions?.length ? { questions: q.questions } : {}),
+            ...(q.detail ? { detail: q.detail } : {}),
+            ...(q.detail && q.detailKind ? { detailKind: q.detailKind } : {}),
+            // A4: the page draws an approval inside the step that waits on it
+            ...(q.kind ? { kind: q.kind } : {}),
+            ...(q.toolCallId ? { toolCallId: q.toolCallId } : {}),
+          };
+          pendingQuestions.set(id, { resolve, sessionId: askSessionId, username: u.username, ev });
+          bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev });
+          setTimeout(() => {
+            if (!pendingQuestions.delete(id)) return;
+            resolve("(no answer — timed out)");
+            // close the card on the page too, or its answer would meet "no pending question" (#73)
+            bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev: { type: "ask_user_done", id } });
+          }, 10 * 60_000).unref();
+        });
+      const turn = (askQueues.get(queueKey) ?? Promise.resolve()).then(show);
+      askQueues.set(queueKey, turn);
+      void turn.then(() => {
+        if (askQueues.get(queueKey) === turn) askQueues.delete(queueKey);
+      });
+      return turn;
+    };
   const getAgent = async (
     u: UserRecord,
     sessionId?: string,
@@ -731,49 +779,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         ...(project ? { project } : {}),
         // app_request: the same dispatch an app page's request goes through
         appRequest: (appId, method, rel, query, body) => dispatchAppRoute(u, appId, method, rel, query, body),
-        // One card at a time per chat: the page holds a single pending question, so two asked
-        // together (parallel edits to a protected app) replaced each other's card and the hidden
-        // one waited out its 10 minutes (#76). The rest queue behind the one on screen.
-        ask: (q) => {
-          const askSessionId = resolvedSessionId;
-          if (!askSessionId) return Promise.resolve("(question could not be delivered)");
-          const queueKey = `${u.username}:${askSessionId}`;
-          const epoch = askEpoch.get(queueKey) ?? 0;
-          const show = () =>
-            new Promise<string>((resolve) => {
-              // Stop was pressed while this one waited its turn
-              if ((askEpoch.get(queueKey) ?? 0) !== epoch) return resolve("(stopped)");
-              const id = nodeCrypto.randomUUID();
-              const ev = {
-                type: "ask_user",
-                id,
-                question: q.question,
-                // engine prompts pass plain labels; the card always gets objects
-                ...(q.options?.length ? { options: q.options.map(normalizeAskOption).filter((o) => o !== null) } : {}),
-                ...(q.multiSelect ? { multiSelect: true } : {}),
-                ...(q.questions?.length ? { questions: q.questions } : {}),
-                ...(q.detail ? { detail: q.detail } : {}),
-                ...(q.detail && q.detailKind ? { detailKind: q.detailKind } : {}),
-                // A4: the page draws an approval inside the step that waits on it
-                ...(q.kind ? { kind: q.kind } : {}),
-                ...(q.toolCallId ? { toolCallId: q.toolCallId } : {}),
-              };
-              pendingQuestions.set(id, { resolve, sessionId: askSessionId, username: u.username, ev });
-              bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev });
-              setTimeout(() => {
-                if (!pendingQuestions.delete(id)) return;
-                resolve("(no answer — timed out)");
-                // close the card on the page too, or its answer would meet "no pending question" (#73)
-                bus.emit(u.username, "agent_event", { sessionId: askSessionId, ev: { type: "ask_user_done", id } });
-              }, 10 * 60_000).unref();
-            });
-          const turn = (askQueues.get(queueKey) ?? Promise.resolve()).then(show);
-          askQueues.set(queueKey, turn);
-          void turn.then(() => {
-            if (askQueues.get(queueKey) === turn) askQueues.delete(queueKey);
-          });
-          return turn;
-        },
+        // the chat's approval card, one at a time (chatAsk above)
+        ask: (q) => chatAsk(u, () => resolvedSessionId)(q),
       });
       resolvedSessionId = a.sessionId;
       a.docsStamp = docsNow;
@@ -2740,6 +2747,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       runMode?: unknown;
       /** The page's language, for the guide sections of a quick answer. */
       lang?: string;
+      /** The Assistant task, by versioned id ("file.edit@1"); required with runMode "assistant". */
+      task?: unknown;
       images?: Array<{ data: string; mimeType: string }>;
       /** Project for a new session ("app:<id>" / "project:<name>"). */
       project?: string;
@@ -2753,6 +2762,11 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     }
     const runMode = parseRunMode(body.runMode);
     if (!runMode.ok) return c.json({ error: runMode.error }, runMode.status);
+    // the task comes from the trusted registry by id; nothing else in the request shapes it
+    const task = runMode.mode === "assistant" ? resolveTask(body.task) : null;
+    if (runMode.mode === "assistant" && !task) {
+      return c.json({ error: `unsupported task (known: ${ASSISTANT_TASK_IDS.join(", ")})`, failure: "unsupported" }, 400);
+    }
     if (body.project !== undefined) {
       try {
         if (typeof body.project !== "string") throw new Error("project must be a project id");
@@ -2823,6 +2837,57 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       } finally {
         activeRuns.delete(runKey);
         // the session file has a new run: a cached agent of this chat reloads its history
+        for (const key of agentInstances.keys()) if (key.startsWith(`${runKey}:`)) agentInstances.delete(key);
+        bus.emit(u.username, "agent_run", { sessionId, state: "end", ...(failed ? { failed: true } : {}) });
+      }
+    }
+    if (runMode.mode === "assistant" && task) {
+      // one scoped task (assistant.ts): no UserAgent, no history, no tool schemas; a write only
+      // after the person approves the diff in the chat's card
+      const sessionId = body.sessionId ?? `${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 8)}`;
+      const runKey = `${u.username}:${sessionId}`;
+      if (activeRuns.has(runKey)) {
+        return c.json({ error: "this chat is already working: send your message as a correction, or wait for it to finish" }, 409);
+      }
+      const project = fs.existsSync(sessionFile(paths, sessionId)) ? sessionProject(paths, sessionId) : (body.project ?? null);
+      const abort = new AbortController();
+      const run: QuickRun = { inflight: body.message, stop: () => abort.abort() };
+      activeRuns.set(runKey, run);
+      bus.emit(u.username, "agent_session", { sessionId });
+      bus.emit(u.username, "agent_run", { sessionId, state: "start" });
+      let failed = false;
+      try {
+        const svc = getModels(u);
+        let model: string;
+        try {
+          model = await quickModel(svc, u.username, paths, config, project, typeof body.model === "string" ? body.model.slice(0, 200) : undefined);
+        } catch (e) {
+          failed = true;
+          if (e instanceof ModelNotConfiguredError || /no models configured/i.test((e as Error).message)) return c.json({ error: (e as Error).message }, 503);
+          throw e;
+        }
+        const result = await runAssistant({
+          generate: (req, onDelta) => svc.generate(req, onDelta),
+          paths,
+          username: u.username,
+          sessionId,
+          project,
+          message: body.message,
+          task,
+          model,
+          ...(isReasoningLevel(body.reasoning) ? { reasoning: body.reasoning } : {}),
+          permission: body.mode === "plan" ? "plan" : body.mode === "accept" ? "accept" : "normal",
+          ask: chatAsk(u, () => sessionId),
+          signal: abort.signal,
+        });
+        failed = !!result.error;
+        return c.json({ sessionId, ...result });
+      } catch (e) {
+        failed = true;
+        return c.json({ error: (e as Error).message }, 500);
+      } finally {
+        activeRuns.delete(runKey);
+        // the session file has a new run and a file may have changed: cached agents of this chat reload
         for (const key of agentInstances.keys()) if (key.startsWith(`${runKey}:`)) agentInstances.delete(key);
         bus.emit(u.username, "agent_run", { sessionId, state: "end", ...(failed ? { failed: true } : {}) });
       }

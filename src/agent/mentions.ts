@@ -107,6 +107,21 @@ export interface MentionedFile {
  *  a huge file does not become the whole context. Anything that is not a
  *  readable text file in the workspace is left as the plain text it is. */
 const MENTION_BYTES = 64 * 1024;
+
+/** The "@path" names in a message, in order, each once (up to 10), with trailing punctuation cut.
+ *  Nothing is read or checked here. */
+export function mentionPaths(message: string): string[] {
+  const out: string[] = [];
+  for (const m of message.matchAll(MENTION_RE)) {
+    const rel = (m[1] ?? "").replace(/[.,;:!?)\]]+$/, "");
+    if (rel && !out.includes(rel) && out.length < 10) out.push(rel);
+  }
+  return out;
+}
+
+// a path ends at whitespace; letters of any script: an attached "картка.json" keeps its name
+const MENTION_RE = /(?:^|\s)@([\p{L}\p{N}._][\p{L}\p{N}._/-]{0,255})/gu;
+
 export function mentionedFiles(root: string, message: string): MentionedFile[] {
   const out: MentionedFile[] = [];
   const seen = new Set<string>();

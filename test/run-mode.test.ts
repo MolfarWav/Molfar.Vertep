@@ -50,11 +50,11 @@ afterEach(() => {
 });
 
 describe("run mode at the request boundary", () => {
-  it("leaving it out keeps the Agent; unknown values and the unbuilt assistant are refused", () => {
+  it("leaving it out keeps the Agent; unknown values are refused", () => {
     expect(parseRunMode(undefined)).toEqual({ ok: true, mode: "agent" });
     expect(parseRunMode("quick")).toEqual({ ok: true, mode: "quick" });
     expect(parseRunMode("agent")).toEqual({ ok: true, mode: "agent" });
-    expect(parseRunMode("assistant")).toMatchObject({ ok: false, status: 501 });
+    expect(parseRunMode("assistant")).toEqual({ ok: true, mode: "assistant" });
     expect(parseRunMode("turbo")).toMatchObject({ ok: false, status: 400 });
     expect(parseRunMode(1)).toMatchObject({ ok: false, status: 400 });
   });
@@ -63,6 +63,8 @@ describe("run mode at the request boundary", () => {
     expect(resolveRunPolicy("quick", "accept")).toEqual({ mode: "quick", tools: "none", history: "none", maxGenerations: 1, writes: false });
     expect(resolveRunPolicy("agent", "plan").writes).toBe(false);
     expect(resolveRunPolicy("agent", "normal")).toMatchObject({ tools: "granted", history: "session", maxGenerations: null, writes: true });
+    expect(resolveRunPolicy("assistant", "accept")).toEqual({ mode: "assistant", tools: "none", history: "none", maxGenerations: 2, writes: true });
+    expect(resolveRunPolicy("assistant", "plan").writes).toBe(false);
   });
 });
 
@@ -197,7 +199,7 @@ describe("a quick answer", () => {
 });
 
 describe("POST /v1/agent runMode", () => {
-  it("refuses an unknown mode and the unbuilt assistant before any run", async () => {
+  it("refuses an unknown mode, and an Assistant run with no known task, before any run", async () => {
     const { buildApp } = await import("../src/server/app.js");
     const { SessionService } = await import("../src/sessions.js");
     const { EventBus } = await import("../src/server/ws.js");
@@ -208,7 +210,11 @@ describe("POST /v1/agent runMode", () => {
     const post = (body: unknown) =>
       app.request("/v1/agent", { method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify(body) });
     expect((await post({ message: "hi", runMode: "turbo" })).status).toBe(400);
-    expect((await post({ message: "hi", runMode: "assistant" })).status).toBe(501);
+    const noTask = await post({ message: "hi", runMode: "assistant" });
+    expect(noTask.status).toBe(400);
+    expect(await noTask.json()).toMatchObject({ failure: "unsupported" });
+    expect((await post({ message: "hi", runMode: "assistant", task: "file.delete@1" })).status).toBe(400);
+    expect((await post({ message: "hi", runMode: "assistant", task: "file.edit@9" })).status).toBe(400);
     expect(fs.existsSync(path.join(p.root, "agent", "sessions")) ? fs.readdirSync(path.join(p.root, "agent", "sessions")) : []).toEqual([]);
   });
 });

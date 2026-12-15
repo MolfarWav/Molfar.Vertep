@@ -194,9 +194,14 @@ export interface SessionRunRecord {
   memory?: RunMemory[];
   /** Messages the user sent while the run worked, each after `turn` turns. */
   steers?: RunSteer[];
-  /** Set by a quick answer (issue #621, quick.ts); absent: a full agent run. */
-  runMode?: "quick";
-  /** A quick answer that said the request needs Agent mode: the page offers to ask again there. */
+  /** Set by a quick answer (quick.ts) or an Assistant task (assistant.ts), issue #621; absent: a full agent run. */
+  runMode?: "quick" | "assistant";
+  /** An Assistant run: the task it ran ("file.edit@1"), how it ended, repairs made and the failure kind. */
+  task?: string;
+  outcome?: "applied" | "rejected" | "previewed" | "needsAgent" | "failed";
+  repairs?: number;
+  failure?: "unsupported" | "invalid" | "stale" | "denied" | "cancelled" | "unavailable";
+  /** A quick answer or a task that said the request needs Agent mode: the page offers to ask again there. */
   needsAgent?: true;
   /** The person pressed Stop: the reply is cut short, not finished. */
   stopped?: true;
@@ -218,6 +223,8 @@ export interface RunSpend {
   cost: number | null;
   /** Model calls (steps) the run made. */
   calls?: number;
+  /** Tool calls the run made (#627); older runs do not carry it. */
+  toolCalls?: number;
   /** Estimated shares of the input: prompt, tools, earlier tasks, this task's steps, tool results (issue #101). */
   split?: RunSplit;
 }
@@ -1238,7 +1245,9 @@ ${closing}` : closing;
   private spendOf(fresh: readonly unknown[]): RunSpend | undefined {
     const sum = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
     let calls = 0;
+    let toolCalls = 0;
     for (const m of fresh as { role?: string; usage?: Partial<typeof sum> }[]) {
+      if (m.role === "toolResult") toolCalls++;
       if (m.role !== "assistant" || !m.usage) continue;
       calls++;
       sum.input += m.usage.input ?? 0;
@@ -1248,7 +1257,7 @@ ${closing}` : closing;
     }
     if (!calls) return undefined;
     const split = this.runState.split.calls ? { ...this.runState.split } : undefined;
-    return { ...sum, cost: this.svc.costOf(this.agent.state.model, sum), calls, ...(split ? { split } : {}) };
+    return { ...sum, cost: this.svc.costOf(this.agent.state.model, sum), calls, toolCalls, ...(split ? { split } : {}) };
   }
 
   /** The skills a run loaded, from skill_load's result details. */

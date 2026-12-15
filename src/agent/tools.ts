@@ -116,7 +116,7 @@ const MAX_DIFF_CHARS = 6000;
  *  A no-op write has no hunks — jsdiff still returns the `---`/`+++` header
  *  pair for it, which reads downstream as a diff of zero changes, so that
  *  case answers undefined instead. */
-function fileDiff(rel: string, before: string, after: string): string | undefined {
+export function fileDiff(rel: string, before: string, after: string): string | undefined {
   if (before === after) return undefined;
   const patch = createTwoFilesPatch(`a/${rel}`, `b/${rel}`, before, after, "", "", { context: 3 });
   const body = patch.replace(/^(Index [^\n]*\n)?={10,}\n/, "").trimEnd();
