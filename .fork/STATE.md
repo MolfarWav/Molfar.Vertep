@@ -16,7 +16,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Mode menu (`RunBar.tsx`): the budget panel opens to the right while Assistant is hovered or picked (under the list on a phone); Assistant's cost reads the budget.
 - Model carry-over (`store.ts`): inside a project, a new chat starts with the model and reasoning last picked in that project (`project:<id>` key). Outside a project the pick was already shared.
 - Checked: typecheck, full suite (one unrelated test failed once, passed on the rerun), `build:client`, biome adds no warnings, the mentions endpoint with seeded data of every kind (curl). Not checked: a browser (no Chromium in the session), a real model on `file.edit@2`.
-- #637 (confirmation card) left open: it also asks for a real model on card ops; the owner says the card works.
+- #637 (confirmation card) closed on the owner's word: the card works with a real model; list ops and "Not sent" with a real model were not checked separately.
 
 ## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, branch `claude/quick-answer-reference`, PR not merged)
 - Owner's report: Quick answer sent almost every question to Agent. Causes found: the instruction sent anything with "several steps" (every how-to) to `NEEDS_AGENT` and let the model answer "from general knowledge"; the word match had no Ukrainian endings; the uk pages `molfar` and `projects-and-chats` were stale (1.23.0 shipped them so), so Ukrainian questions never matched the page that describes Quick answer.
