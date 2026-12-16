@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Roleplay 4.196.0: the new desktop and phone UI (2026-12-16, Roleplay PR #276, handbook #648)
+- Desktop sections are movable windows with a dock; the rail is Home plus four hubs; blocks are arranged by dragging (`ui/layout-grid.tsx`, `vertep.*` keys, this browser only); the phone chat menu is tiles with popups, a group chat there has one Present button.
+- Built on a Codex branch plus the owner's four rounds of screenshot remarks; `main` 4.195.1 was merged in with no conflicts. 6031 tests pass, 3 fail on a CRLF checkout or in suite order (as before). The Roleplay repo ran no CI for the PR.
+- Guide pages and their 13 translations follow the new screens; handbook pages for the shell and Direction are updated.
+- Not checked: the light theme, member drag by finger. Known: the map button covers Narrator on a phone (#649); the first load of the Backgrounds folder can take about 13 s on a heavy group chat.
+
 ## The guide's feature catalog and audit (2026-12-16, #628, branch `claude/guide-catalog`, PR not merged)
 - Owner asked for a self-running sweep: which features the guide lacks, and a catalog Quick answer reads. Quick answer had only the guide pages' titles and headings.
 - `scripts/guide-audit.ts` (`src/guide-catalog.ts`, no model) parses CHANGELOG bullets since 1.10.3 and matches each to guide pages (rare words and quoted labels; hand marks in `builtin-skills/vertep-guide/features.json` win). `--write` builds `catalog.json` (feature -> pages, uk/ru terms); `quick.ts` adds feature names to each page's contents line and the terms to the word-match fallback. Word matching moved to `src/agent/word-match.ts`.
