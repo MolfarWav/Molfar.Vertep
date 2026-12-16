@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Access for external apps over MCP (2026-12-16, #626 first slice; MERGED: PR 654 and Roleplay PR 279, Roleplay 4.197.1; the engine part is Unreleased)
+- Owner picked: a client reads all cards of the account, cards and lorebooks, setup text for Claude Desktop and Claude Code.
+- Read only: `molfar-vertep mcp <grant file>` (stdio) asks the running engine at `POST /v1/inbound/mcp`; grants live beside the credentials; admin only; off by default. Handbook `engine-mcp-inbound.md`. No new network port. Roleplay 4.197.1 adds `GET /card-ops/catalogue`.
+- Checked: typecheck, `test/mcp-inbound.test.ts` (12, with a real stdio client), i18n, client build, browser (1280 dark, 390 light Ukrainian), the SDK client against a real Roleplay in a throwaway engine. `security` and `malicious-plugin` fail 9 on this Windows only at `symlink` (EPERM).
+- Not checked: Claude Desktop or Claude Code themselves, a downloaded build, macOS and Linux.
+- Left of #626: writes (needs its own review: preview and approval inside Vertep), a choice of single cards.
+
 ## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
 - Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
 - `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.
