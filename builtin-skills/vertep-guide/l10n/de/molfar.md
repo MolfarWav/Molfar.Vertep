@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -33,6 +33,7 @@ Er schaut, bevor er ändert, arbeitet in kleinen Schritten, prüft seine Arbeit 
 - **Geschützte Dateien.** Standardmäßig sind der Quellcode einer App und ihre Hauptseite geschützt, ebenso seine eigenen festen Anweisungen und die Datei mit den Modellparametern. Eine Karte fragt „Allow“ oder „Don't allow“, und die Antwort gilt nur für diese eine Anfrage. Die Liste bearbeitest du in Einstellungen, Molfar.
 - **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Sobald du einer großen Aufgabe zugestimmt hast, stellt ein schmaler Balken über dem Nachrichtenfeld das, was der Lauf ausgegeben hat, der Schätzung gegenüber („80% of the estimate · $0.40 of $0.50“), mit Review (jeder Schritt vollständig) und Stop. Er misst nur: Nichts stoppt von selbst, wenn die Schätzung aufgebraucht ist. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
 - **Shell-Befehle.** Je nach Modus, siehe unten.
+- **Änderungen an den Daten einer App.** Eine App kann verlangen, dass Molfar fragt, bevor er über sie ihre Daten ändert; Roleplay tut das beim Anwenden oder Rückgängigmachen von Änderungen an einer Charakterkarte. Eine Karte zeigt die Frage der App, was sich ändern würde, und die zwei Schaltflächen der App („Apply“ und „Skip“, wenn die App keine anderen nennt), in jedem Modus, auch bei Works on its own. Nur bei Ja wird die Änderung gesendet; bei Nein wird nichts geschrieben, und er macht ohne sie weiter.
 
 Ein Ja oder Nein zu einem Schritt, den er gleich machen will (eine geschützte Datei, ein Shell-Befehl, ein Gedächtniseintrag, Kosten), erscheint in diesem Schritt seiner Antwort, markiert mit „Waiting for you“, mit dem Befehl oder dem Diff, den Auswahlmöglichkeiten und „Skip and explain“, um Nein mit einer Begründung zu sagen, die er liest. Die Schrittliste öffnet sich von selbst, und eine Zeile über dem Nachrichtenfeld sagt, dass er wartet, mit „Show“, um zum Schritt zurückzuscrollen. Eine Frage, die er dir stellt (mit Optionen oder in deinen eigenen Worten), bleibt über dem Nachrichtenfeld.
 - **Eine sehr lange Aufgabe.** Nach jeweils 150 Tool-Aufrufen fragt er, ob er weitermachen soll; „Stop“ lässt ihn berichten, was erledigt ist und was noch fehlt. Bei ausgeschalteten Kostenprüfungen fragt er nicht.

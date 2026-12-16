@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, seu agente
 
 O Molfar é o agente de IA integrado ao Molfar Vertep. Tudo aqui são arquivos comuns, e ele edita esses arquivos para você. Leia esta página se quiser mudar algo nos seus apps e não quiser fazer isso à mão.
@@ -33,6 +33,7 @@ Ele olha antes de mudar, trabalha em pequenos passos, confere o próprio trabalh
 - **Arquivos protegidos.** Por padrão, os arquivos de código de um app e a página principal dele são protegidos, assim como as instruções permanentes do próprio Molfar e o arquivo de parâmetros do modelo. Um cartão pergunta "Allow" ou "Don't allow", e a resposta vale só para aquele pedido. Você edita a lista em Configurações, Molfar.
 - **Custo.** Antes de uma tarefa grande, de uma geração de teste paga ou de uma imagem paga, ele mostra uma estimativa e espera seu sim. Depois que você manda seguir com uma tarefa grande, uma barra fina acima da caixa de mensagem mostra quanto a execução já gastou em relação à estimativa ("80% of the estimate · $0.40 of $0.50"), com "Review" (todos os passos por inteiro) e "Stop". Ela só mede: nada para sozinho quando a estimativa acaba. Mude isso em Configurações, Molfar, "Verificações de custo".
 - **Comandos do shell.** Dependem do modo, veja abaixo.
+- **Mudanças nos dados de um app.** Um app pode pedir que o Molfar pergunte antes de mudar os dados dele; o Roleplay faz isso ao aplicar ou desfazer mudanças em um cartão de personagem. Um cartão mostra a pergunta do app, o que mudaria e os dois botões do app ("Apply" e "Skip", se o app não indicar outros), em qualquer modo, inclusive "Works on its own". Só com um sim a mudança é enviada; com um não nada é gravado e ele segue sem ela.
 
 Um sim ou não sobre um passo que ele está prestes a dar (um arquivo protegido, um comando do shell, uma entrada de memória, um custo) aparece dentro desse passo na resposta dele, marcado "Waiting for you", com o comando ou o diff, as opções e "Skip and explain" para dizer não com um motivo que ele lê. A lista de passos se abre sozinha, e uma linha acima da caixa de mensagem diz que ele está esperando, com "Show" para rolar de volta até o passo. Uma pergunta que ele faz a você (com opções ou para responder com suas palavras) fica acima da caixa de mensagem.
 - **Uma tarefa muito longa.** A cada 150 chamadas de ferramenta, ele pergunta se deve continuar; "Stop" faz com que ele informe o que está feito e o que falta. Com as verificações de custo desativadas, ele não pergunta.

@@ -12,12 +12,15 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { listGuideBooks, readGuidePage } from "../guide-pages.js";
+import { listGuideBooks, readGuideCatalog, readGuidePage } from "../guide-pages.js";
 import type { GenerateRequest, GenerateResult, UserModelService } from "../models.js";
 import type { UserPaths } from "../paths.js";
 import type { InstanceConfig } from "../config.js";
 import { type AgentRunResult, pickAgentModel, type SessionRunRecord, type SessionStartRecord, sessionFile } from "./agent.js";
 import { projectLayout, readSettings } from "./projects.js";
+import { has, queryWords, tokens } from "./word-match.js";
+
+export { queryWords };
 
 /** A guide section picked for a question. */
 export interface GuideExcerpt {
@@ -35,6 +38,10 @@ export interface GuidePageText {
   title: string;
   headings: string[];
   markdown: string;
+  /** Names of the features this page describes (the book's catalog.json), newest first. */
+  features: string[];
+  /** The search words of those features, English, Ukrainian and Russian. */
+  terms: string[];
 }
 
 /** Starting limits (#628: tunable). */
@@ -47,8 +54,10 @@ export const QUICK_LIMITS = {
   sectionChars: 2500,
   /** Pages read per book at most. */
   pagesPerBook: 60,
-  /** The table of contents the pick call gets; past this, pages lose their headings. */
+  /** The table of contents the pick call gets; past this, pages lose their headings, then their features. */
   contentsChars: 9000,
+  /** The features named on one line of the contents. */
+  featuresChars: 600,
   /** Pages the answer reads at most. */
   pages: 3,
   /** One page is cut here. */
@@ -59,57 +68,6 @@ export const QUICK_LIMITS = {
 
 /** The line the model starts with when the request needs the full agent. */
 export const NEEDS_AGENT = "NEEDS_AGENT:";
-
-// ---------- word matching (builtin-skills/cyrillic-text-matching) ----------
-
-const APOS = /['’ʼ‘`´ʹ′]/g;
-const STOP_WORDS = new Set(
-  (
-    "the and for you your how what can does with that this are was where which when why who from into about there have has not but all any use get set its one " +
-    "please tell explain show molfar vertep " +
-    "і й та а але або що це як так не ні ж же би б бо в у на до з із зі за від для по про при під над між через щоб коли де там тут вже ще теж також " +
-    "лише тільки дуже його її їх їй йому він вона воно вони ми ви я ти мене тебе себе мені мій моя моє мої твій твоя свій своя цей ця ці той те був була було " +
-    "були є буде бути може треба чи чому привіт можеш можешь будь ласка поясни розкажи скажи підкажи " +
-    "и во что он она оно они с со как то все так его ее но да к вы бы только мне вот от меня еще нет о из ему когда даже ну ли если уже или ни быть был " +
-    "него вас ведь потом себя ничего ей тут где есть надо ней мы тебя чем сам без чего раз тоже под кто этот того потому этого какой здесь этом тем чтобы сейчас"
-  ).split(" "),
-);
-const SUFFIX = /(ами|ями|ові|еві|ого|ому|ими|ему|ій|ої|ою|ею|ях|ах|ів|ям|ам|ом|ем|им|их|ий|ый|ая|яя|ое|ее|ую|юю|ов|ев|ей|ы|и|і|а|я|у|ю|о|е|ь|й)$/;
-
-/** Lower case, NFC, no stress marks, one apostrophe, ё as е. */
-function norm(s: string): string {
-  return s.normalize("NFD").replace(/́/g, "").normalize("NFC").toLowerCase().replace(APOS, "'").replace(/ё/g, "е");
-}
-
-function tokens(s: string): string[] {
-  return norm(s)
-    .split(/[^\p{L}\p{N}']+/u)
-    .map((t) => t.replace(/^'+|'+$/g, ""))
-    .filter(Boolean);
-}
-
-function stem(t: string): string {
-  if (t.length <= 3) return t;
-  const s = t.replace(SUFFIX, "");
-  return s.length >= 3 ? s : t;
-}
-
-/** Two tokens are the same word: short ones exactly, longer ones by stem ("агента" is "агенти"). */
-function sameWord(a: string, b: string): boolean {
-  if (a.length <= 3 || b.length <= 3) return a === b;
-  const x = stem(a);
-  const y = stem(b);
-  if (x === y) return true;
-  const [s, l] = x.length <= y.length ? [x, y] : [y, x];
-  return s.length >= 4 && l.startsWith(s) && l.length - s.length <= 2;
-}
-
-/** Words worth matching: 3 characters or more, no stop words. */
-export function queryWords(text: string): string[] {
-  return [...new Set(tokens(text).filter((w) => w.length >= 3 && !STOP_WORDS.has(w)))];
-}
-
-const has = (toks: string[], word: string): boolean => toks.some((t) => sameWord(t, word));
 
 // ---------- the guide ----------
 
@@ -141,18 +99,31 @@ function sections(markdown: string, title: string): { heading: string; text: str
 export function guidePages(root: string, lang = "en"): GuidePageText[] {
   const out: GuidePageText[] = [];
   for (const book of listGuideBooks(root, lang)) {
+    const catalog = readGuideCatalog(root, book.id);
     for (const info of book.pages.slice(0, QUICK_LIMITS.pagesPerBook)) {
       const page = readGuidePage(root, book.id, info.id, lang);
       if (!page) continue;
       const headings = [...page.markdown.replace(/\r\n/g, "\n").matchAll(/^##\s+(.+)$/gm)].map((m) => (m[1] ?? "").trim()).filter(Boolean);
-      out.push({ book: book.id, bookTitle: book.title, page: info.id, title: page.title, headings, markdown: page.markdown });
+      const mine = catalog.filter((f) => f.pages.includes(info.id));
+      out.push({
+        book: book.id,
+        bookTitle: book.title,
+        page: info.id,
+        title: page.title,
+        headings,
+        markdown: page.markdown,
+        // newest first; an older entry whose name a newer one starts with adds nothing
+        features: mine.map((f) => f.name).filter((n, i, a) => !a.slice(0, i).some((m) => m.startsWith(n))),
+        terms: [...new Set(mine.flatMap((f) => f.terms))],
+      });
     }
   }
   return out;
 }
 
-/** The table of contents: one line per page, "book/page: Title — heading · heading". */
-export function guideContents(pages: GuidePageText[], withHeadings = true): string {
+/** The table of contents: one line per page, "book/page: Title — heading · heading | features: a; b".
+ *  Too long for QUICK_LIMITS.contentsChars: the headings go first, then the features. */
+export function guideContents(pages: GuidePageText[], withHeadings = true, withFeatures = true): string {
   const lines: string[] = [];
   let book = "";
   for (const p of pages) {
@@ -161,10 +132,15 @@ export function guideContents(pages: GuidePageText[], withHeadings = true): stri
       lines.push(`## ${p.bookTitle}`);
     }
     const heads = withHeadings && p.headings.length ? ` — ${p.headings.join(" · ")}` : "";
-    lines.push(`- ${p.book}/${p.page}: ${p.title}${heads.length > 240 ? `${heads.slice(0, 239)}…` : heads}`);
+    let feats = withFeatures && p.features?.length ? ` | features: ${p.features.join("; ")}` : "";
+    if (feats.length > QUICK_LIMITS.featuresChars) feats = `${feats.slice(0, QUICK_LIMITS.featuresChars - 1).replace(/;[^;]*$/, "")}; …`;
+    lines.push(`- ${p.book}/${p.page}: ${p.title}${heads.length > 240 ? `${heads.slice(0, 239)}…` : heads}${feats}`);
   }
   const text = lines.join("\n");
-  return withHeadings && text.length > QUICK_LIMITS.contentsChars ? guideContents(pages, false) : text.slice(0, QUICK_LIMITS.contentsChars);
+  if (text.length <= QUICK_LIMITS.contentsChars) return text;
+  if (withHeadings) return guideContents(pages, false, withFeatures);
+  if (withFeatures) return guideContents(pages, false, false);
+  return text.slice(0, QUICK_LIMITS.contentsChars);
 }
 
 /**
@@ -179,7 +155,11 @@ export function guideExcerpts(root: string, question: string, lang = "en"): Guid
   const scored: (GuideExcerpt & { score: number })[] = [];
   const seen = new Set<string>();
   for (const book of listGuideBooks(root, "en")) {
+    const catalog = readGuideCatalog(root, book.id);
     for (const info of book.pages.slice(0, QUICK_LIMITS.pagesPerBook)) {
+      // a question word that names a feature of this page (its catalog search words, any language)
+      const terms = tokens(catalog.filter((f) => f.pages.includes(info.id)).flatMap((f) => f.terms).join(" "));
+      const bonus = terms.length ? words.filter((w) => has(terms, w)).length * 2 : 0;
       for (const l of langs) {
         const page = readGuidePage(root, book.id, info.id, l);
         // a missing or stale translation is served as English: read it once
@@ -188,7 +168,7 @@ export function guideExcerpts(root: string, question: string, lang = "en"): Guid
         for (const s of sections(page.markdown, page.title)) {
           const head = tokens(`${page.title} ${s.heading}`);
           const body = tokens(s.text);
-          let score = 0;
+          let score = bonus;
           for (const w of words) score += (has(head, w) ? 2 : 0) + (has(body, w) ? 1 : 0);
           if (score > 0) scored.push({ book: book.id, page: info.id, heading: s.heading, text: s.text, score });
         }

@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden, en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -33,6 +33,7 @@ Hij kijkt voordat hij iets verandert, werkt in kleine stappen, controleert zijn 
 - **Beschermde bestanden.** Standaard zijn de bronbestanden van een app en de hoofdpagina beschermd, en ook zijn eigen vaste instructies en het bestand met modelparameters. Een kaart vraagt "Allow" of "Don't allow", en het antwoord geldt alleen voor dat ene verzoek. Je bewerkt de lijst in Instellingen, Molfar.
 - **Kosten.** Voor een grote taak, een betaalde testgeneratie of een betaalde afbeelding toont hij een schatting en wacht hij op je ja. Zodra je bij een grote taak doorgaan zegt, zet een dunne balk boven het berichtvak de uitgaven van de run af tegen die schatting ("80% of the estimate · $0.40 of $0.50"), met Review (elke stap volledig) en Stop. De balk meet alleen: niets stopt vanzelf als de schatting op is. Verander dit in Instellingen, Molfar, Kostencontroles.
 - **Shell-commando's.** Hangt af van de modus, zie hieronder.
+- **Wijzigingen in de gegevens van een app.** Een app kan vragen dat Molfar het eerst vraagt voordat hij via die app haar gegevens wijzigt; Roleplay doet dat bij het toepassen of ongedaan maken van wijzigingen aan een personagekaart. Een kaart toont de vraag van de app, wat er zou veranderen en de twee knoppen van de app ("Apply" en "Skip", tenzij de app andere noemt), in elke modus, ook bij Works on its own. Alleen bij ja wordt de wijziging verstuurd; bij nee wordt niets geschreven en gaat hij zonder verder.
 
 Een ja of nee over een stap die hij gaat zetten (een beschermd bestand, een shell-commando, een geheugenitem, kosten) verschijnt in die stap in zijn antwoord, gemarkeerd met "Waiting for you", met het commando of de diff, de keuzes en "Skip and explain" om nee te zeggen met een reden die hij leest. De lijst met stappen gaat vanzelf open, en een regel boven het berichtvak zegt dat hij wacht, met "Show" om terug te scrollen naar de stap. Een vraag die hij jou stelt (met opties of in je eigen woorden) blijft boven het berichtvak staan.
 - **Een heel lange taak.** Na elke 150 tool calls vraagt hij of hij door moet gaan; met "Stop" meldt hij wat klaar is en wat er nog over is. Met kostencontroles uit vraagt hij het niet.
