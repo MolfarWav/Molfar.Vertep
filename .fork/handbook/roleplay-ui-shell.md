@@ -1,21 +1,25 @@
 # Roleplay UI: shell, sections, navigation, themes, shared pieces, languages
-Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74)
+Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: What it does, Owners, Sections, chat panels, Shared UI, If you change X, Traps, Tests); the rest: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74)
 
 ## What it does
-- The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and an optional drawer (`drawer`).
+- The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and open sections (`drawer` on top, `drawerParents` under it). On desktop each open section is a movable window; on a phone, over a chat, a full-screen dialog.
 - Section ids: `src/components/shell/sections.ts`; `renderView` maps each to a view. Each section has a `tier` (`playbill` or `backstage`, #448); the Stage is the chat itself, so no section has it. The design is `docs/STAGE-BACKSTAGE.md` in the Roleplay repo.
 - Navigation state is a Zustand store in `src/lib/store.ts`; no `useNav` or `use-nav` hook exists.
 
 ## Owners
 - `src/components/shell/app-shell.tsx` `AppShell`: boot gate, layout rules.
 - `src/components/shell/app-shell.tsx` `renderView`: ViewKey to view.
-- `src/components/shell/app-shell.tsx` `SectionDrawer`: drawer on desktop and phone. A desktop drawer has a title bar; a phone drawer (only over a chat) has none and ends with the Back to chat bar, hidden while the keyboard is up (#511). The chat header's arrow closes the drawer first.
-- `src/components/shell/app-shell.tsx` `IconRail`: rail items.
+- `src/components/shell/app-shell.tsx` `SectionDrawer`: hands desktop to `DesktopWindows`; on a phone (only over a chat) a full-screen dialog per level, with a Back button for a linked section and the Back to chat bar on the first one, hidden while the keyboard is up (#511).
+- `src/components/shell/desktop-windows.tsx` `DesktopWindows`, `Dock`: the windows (pin, dim, minimise), the dim layer and the dock of minimised ones. Escape closes only the front window.
+- `src/lib/section-path.ts` `openSection`, `raiseSection`: the stack of open sections; on desktop the path is the stacking order.
+- `src/lib/popup-drag.ts` `attachPopupDrag`: popups move by their top strip and resize by their edges; `src/lib/window-layout.ts` `fitWindow`, `snapRect`: window geometry.
+- `src/components/shell/desktop-panes.tsx` `DesktopPanes`: the divider and the side of a list pane (`master-detail.tsx`).
+- `src/components/shell/app-shell.tsx` `IconRail`, `RailHubs`, `HUBS`: Home, four hubs (a popup of tiles each: Play, Create, Story & lore, Game setup), then Inbox and Help.
 - `src/components/shell/sections.ts` `SECTIONS`: sections, label keys, groups, hues.
 - `src/components/shell/sections.ts` `PHONE_TABS`: the three phone tabs.
 - `src/components/shell/sections.ts` `CHAT_MENU_TILES`: Go to in the chat's phone Menu, every section but Home and Chats (#511).
 - `src/components/shell/sections.ts` `itemActive`, `prepareItem`: which rail or sheet item is current, and the board or tab a link item (Agents, DM) opens; the rail and the phone sheet both use them.
-- `src/lib/world-nav.ts` `useWorldTop`, `writeWorldTop`: the World section's Chats | Worlds | DM switch, shared with the rail (session storage).
+- `src/lib/world-nav.ts` `useWorldTop`, `writeWorldTop`: the World section's Chats | Worlds | DM switch, shared with the hub tiles (session storage).
 - `src/components/shell/section-page.tsx` `SectionPage`: page title row.
 - `src/components/shell/master-detail.tsx` `MasterDetail`: two panes.
 - `src/components/shell/mobile-tab-bar.tsx` `MobileTabBar`: phone tabs, More sheet.
@@ -41,8 +45,10 @@ Verified at: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59
 | litopys (Library) | nav.litopys | 2 | `LitopysView`, in `library/` |
 | canvas | nav.canvas | 2 | `CanvasView`, in `canvas/` |
 | canvas, id `agents` | nav.agents | 2 | `CanvasView`, board `agents` (a link) |
-| world | nav.world | 2 | `WorldView`, in `world/` |
-| world, id `dm` | nav.dm | 2 | `WorldView`, tab `dm` (a link, #183); its count is the DM Memory proposals waiting (`useMemoryOverview`) |
+| world, id `worlds` | nav.worlds | 1 | `WorldView`, tab `worlds` |
+| world, id `chat-worlds` | nav.chatWorlds | 2 | `WorldView`, tab `chats` |
+| world, id `dm` | nav.gameMaster | 3 | `WorldView`, tab `dm` (a link, #183); its count is the DM Memory proposals waiting (`useMemoryOverview`) |
+| models | nav.models | none | the model choice per task |
 | presets | nav.presets | 3 | `PresetsView` |
 | quickreplies (Shortcuts) | nav.quickreplies | 4 | `QuickRepliesView` |
 | extensions (Tools) | nav.extensions | 4 | `ExtensionsView` |
@@ -73,7 +79,9 @@ All in src/components/chat/; `chat-view.tsx` mounts the screen.
 - `chat-log-import-dialog.tsx`: import a text log.
 - `chat-preview-text.tsx`: message text as shown.
 - `chat-quick-bar.tsx`: header pill (preset/persona/model).
-- `chat-tools.tsx`: story tools menu.
+- `chat-tools.tsx`: story tools menu and `ChatToolTiles`.
+- `composer-resize.tsx`: `useComposerCap`, `ComposerGrip`, the message box height limit (localStorage `rp.composer.max`).
+- `menu-tile.tsx`: `MenuTile`, one coloured tile of the phone Menu; with `sections` it opens a `ColorMenu` popup.
 - `chat-view.tsx`: the chat screen, `ChatView`.
 - `composer-autocomplete.tsx`: macro autocomplete.
 - `composer.tsx`: message input, `Composer`.
@@ -151,7 +159,7 @@ Judged by what each section opens. World is placed by its head.
 - `src/globals.css` `:root` holds light tokens, `.dark` dark ones. `src/shadcn-theme.css` holds keyframes and variants, no colour tokens.
 
 ## Shared UI pieces and the state of docs/UI-CATALOG.md
-Files in src/components/ui/ (38):
+Files in src/components/ui/:
 - `alert-dialog.tsx`: confirm dialog.
 - `avatar.tsx`: avatar.
 - `badge.tsx`: Badge.
@@ -159,6 +167,12 @@ Files in src/components/ui/ (38):
 - `card.tsx`: card, "rows" variant.
 - `checkbox.tsx`: checkbox.
 - `collapsible.tsx`: bare collapsible.
+- `color-menu.tsx`: `ColorMenu`, a popup of actions grouped by colour (the chat's ⋮, + and phone Menu popups).
+- `layout-grid.tsx`: `LayoutGrid`, `useLayoutMode`, `LayoutBar`: blocks dragged and resized with the mouse, snap or free (localStorage `vertep.layout.v2.<id>`); `src/lib/layout-history.ts` gives Step back, Undo changes and Default.
+- `tab-blocks.tsx`: `TabBlocks`: an editor tab made of those blocks.
+- `sortable-row.tsx`: `SortableRow`: header buttons dragged in a row, with dividers.
+- `search-select.tsx`: `SearchSelect`.
+- `window-tools.tsx`: `WindowTools`, the buttons of a window's title bar.
 - `command.tsx`: command list.
 - `confirm.tsx`: `useConfirm`.
 - `dialog.tsx`: dialog.
@@ -200,7 +214,7 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 - Language choice: `resolveLanguage`; `store.ts` follows the shell locale until the user picks.
 
 ## If you change X, also touch Y
-- Add a section: `SECTIONS` in `sections.ts`, `ViewKey` in `store.ts`, `renderView`, `RAIL_HUES`, `DRAWER_VIEWS` if a drawer, and both languages.
+- Add a section: `SECTIONS` in `sections.ts`, `ViewKey` in `store.ts`, `renderView`, `RAIL_HUES`, `DRAWER_VIEWS` if a drawer, `HUBS` in `app-shell.tsx` with its `nav.hub.<id>` line, and both languages.
 - Add a settings tab: `SECTIONS` or `navItems` in `settings-view.tsx`.
 - Change a palette token: `globals.css` `:root` and `.dark`, and `ThemeApplier`'s key list.
 - Add or move a section between tiers: `tier` in `sections.ts` (the drawer tone and chip follow it); add a row to the Backstage menu in `backstage-targets.ts` and `useBackstageRows`.
@@ -209,7 +223,9 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 - Add a link item to a section's view (like Agents or DM): `board` or `worldTop` on the item, `itemActive` and `prepareItem` in `sections.ts`, `isLinkItem` (keeps it out of `sectionsFor`).
 
 ## Traps
-- `settings` has group `'none'` (off the rail); Home's Settings button opens it.
+- `settings` has group `'none'`; Home's Settings button and the Game setup hub open it.
+- A window's DOM order is fixed (`[...path].sort()`): reordering it would remount what is inside.
+- Layouts, panes, windows and the dock live in this browser only (`vertep.*` keys).
 - Two arrays are named `SECTIONS`: `sections.ts` and `settings-view.tsx`.
 - Agents and Canvas share the key `canvas`; titles come from `sectionItemOf(key, board)`, so the Agents board reads "Agents".
 - In a phone drawer `SectionPage` adds no title: a view needs its own `PaneTitle` there (Canvas has one in `CanvasView`; Settings has none).
@@ -220,7 +236,7 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 - `ThemeApplier`'s doc comment sits above `PROSE_FONTS`, not the component.
 
 ## Tests that guard it
-`test/rp-i18n.test.ts`, `test/rp-dm-rail-link.test.ts`, `test/rp-shell-view.test.ts`, `test/ui-mobile-tab-bar.test.tsx`, `test/rp-themes.test.ts`, `test/rp-legible-fill.test.ts`, `test/rp-chat-header-tint.test.ts`, `test/ui-sheet-width.test.ts`, `test/ui-fold.test.tsx`, `test/ui-section.test.tsx`, `test/ui-setting-row.test.tsx`, `test/type-scale.test.ts`. No test imports `app-shell`, `use-back-close` or `inbox`.
+`test/rp-i18n.test.ts`, `test/rp-dm-rail-link.test.ts`, `test/rp-shell-view.test.ts`, `test/rp-windows.test.ts`, `test/rp-layout-history.test.ts`, `test/ui-mobile-tab-bar.test.tsx`, `test/rp-themes.test.ts`, `test/rp-legible-fill.test.ts`, `test/rp-chat-header-tint.test.ts`, `test/ui-sheet-width.test.ts`, `test/ui-fold.test.tsx`, `test/ui-section.test.tsx`, `test/ui-setting-row.test.tsx`, `test/type-scale.test.ts`. No test imports `app-shell`, `use-back-close` or `inbox`.
 
 ## Not verified
 - How the outer shell's theme reaches the app (`shell-bridge.ts` has no theme call).
