@@ -11,11 +11,13 @@ Change X, touch Y:
 - A new tool: `buildUserTools` or `buildRunTools`; `WRITE_TOOLS` if it writes; `GROUP_OF`, `CORE_TOOLS` and the description maps in `small-window.ts`; `AUTO_CHECKPOINT_TOOLS` if it changes an app.
 - A new write path that skips the tools: call `agentWriteDenied` and `protectedRefusal`.
 - The auto-compact threshold: the literal 0.8 in `app.ts`, and the setting's range check in the same file.
-- The session record: `persistRun`, `loadSessionDialogue` and `sessionListCache`.
-- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`.
+- The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`), and the Assistant record in `runAssistant` (`runMode: "assistant"`).
+- The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would.
+- The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 Traps:
 - `appTools` does not reach this loop.
+- The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
 - A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
 - A call pi refuses itself (unknown tool, arguments that do not fit, another gate's block) reaches no hook: `countRejected` counts it from the agent's events, in `create`.
 - `json_batch_set` names its files in `writes[].path`, not in `path`: a new gate that reads `args.path` must read `batchPaths(args)` too (memory scope, `planGate`, checkpoints do).

@@ -32,6 +32,7 @@ He looks before he changes, works in small steps, checks his work, and finishes 
 - **Protected files.** By default an app's source files and its main page are protected, and so are his own standing instructions and the model parameters file. A card asks "Allow" or "Don't allow", and the answer covers that one request only. You edit the list in Settings, Molfar.
 - **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Once you say go on to a big task, a thin bar over the message box sets what the run has spent against that estimate ("80% of the estimate · $0.40 of $0.50"), with Review (every step in full) and Stop. It only measures: nothing stops by itself when the estimate runs out. Change this in Settings, Molfar, Cost checks.
 - **Shell commands.** Depending on the mode, below.
+- **Changes to an app's data.** An app can ask before Molfar changes its data through it; Roleplay does, for applying or undoing changes to a character card. A card shows the app's question, what would change, and the app's own two buttons ("Apply" and "Skip" unless the app names them), in every mode, Works on its own too. Only yes sends the change; on no nothing is written and he goes on without it.
 
 A yes or no about a step he is about to take (a protected file, a shell command, a memory entry, a cost) shows inside that step in his reply, marked "Waiting for you", with the command or the diff, the choices, and "Skip and explain" to say no with a reason he reads. The step list opens by itself, and a line above the message box says he waits, with "Show" to scroll back to the step. A question he asks you (with options or in your own words) stays above the message box.
 - **A very long task.** After every 150 tool calls he asks whether to go on; "Stop" makes him report what is done and what is left. With cost checks off he does not ask.
@@ -48,6 +49,8 @@ The row above the message box holds everything that decides how your next messag
 - **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
 
 The last pick stays for every chat until you change it.
+
+In a project, a new chat starts with the model and reasoning you picked last in that project.
 
 Next to the model, a small mark says where it runs: "On this machine" (a model on your own computer or home network) or "Cloud" (at the provider, over the internet). With Auto the model is picked when you send, so it says "Location not known". On a phone the same line is at the bottom of the model sheet.
 

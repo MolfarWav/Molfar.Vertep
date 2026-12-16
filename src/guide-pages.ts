@@ -137,3 +137,42 @@ export function readGuidePage(root: string, book: string, id: string, lang: stri
   const markdown = (t.text ?? english).replace(/^﻿/, "");
   return { book, id, title: titleOf(markdown, id), markdown, lang: t.text === null ? "en" : lang, stale: t.stale };
 }
+
+/** A feature of a book's catalog (catalog.json beside its pages, written by scripts/guide-audit.ts). */
+export interface GuideCatalogEntry {
+  name: string;
+  pages: string[];
+  /** Search words: English from the CHANGELOG title, Ukrainian and Russian from features.json. */
+  terms: string[];
+}
+
+const MAX_CATALOG_BYTES = 256_000;
+const str = (v: unknown, max: number): string | null => (typeof v === "string" && v.trim() && v.length <= max ? v.trim() : null);
+const strs = (v: unknown, max: number, count: number): string[] => (Array.isArray(v) ? v.map((x) => str(x, max)).filter((x): x is string => x !== null).slice(0, count) : []);
+
+/** The book's feature catalog, newest first; empty when it has none or it does not parse. */
+export function readGuideCatalog(root: string, book: string): GuideCatalogEntry[] {
+  const dir = bookDir(root, book);
+  if (!dir) return [];
+  let raw: unknown;
+  try {
+    const file = path.join(dir, "catalog.json");
+    const st = fs.lstatSync(file);
+    if (!st.isFile() || st.size > MAX_CATALOG_BYTES) return [];
+    raw = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch {
+    return [];
+  }
+  const list = (raw as { features?: unknown })?.features;
+  if (!Array.isArray(list)) return [];
+  const out: GuideCatalogEntry[] = [];
+  for (const f of list.slice(0, 500)) {
+    const e = f as { name?: unknown; pages?: unknown; terms?: Record<string, unknown> };
+    const name = str(e?.name, 80);
+    const pages = strs(e?.pages, 40, 8).filter((p) => PAGE_ID.test(p));
+    if (!name || !pages.length) continue;
+    const t = e.terms && typeof e.terms === "object" ? e.terms : {};
+    out.push({ name, pages, terms: [...strs(t.en, 40, 12), ...strs(t.uk, 40, 12), ...strs(t.ru, 40, 12)] });
+  }
+  return out;
+}

@@ -9,7 +9,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR not merged)
+## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
 - Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
 - `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.
 - `findMentionables`: 9 kinds, 12 per kind without `?kind=` (before: the first 30 by name, so characters filled the list), 60 of one kind with it. Picker: the typed query as a search line, chips per kind (`FileMentions.tsx`).
@@ -18,7 +18,20 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Checked: typecheck, full suite (one unrelated test failed once, passed on the rerun), `build:client`, biome adds no warnings, the mentions endpoint with seeded data of every kind (curl). Not checked: a browser (no Chromium in the session), a real model on `file.edit@2`.
 - #637 (confirmation card) closed on the owner's word: the card works with a real model; list ops and "Not sent" with a real model were not checked separately.
 
-## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, branch `claude/quick-answer-reference`, PR not merged)
+## Roleplay 4.196.0: the new desktop and phone UI (2026-12-16, Roleplay PR #276, handbook #648)
+- Desktop sections are movable windows with a dock; the rail is Home plus four hubs; blocks are arranged by dragging (`ui/layout-grid.tsx`, `vertep.*` keys, this browser only); the phone chat menu is tiles with popups, a group chat there has one Present button.
+- Built on a Codex branch plus the owner's four rounds of screenshot remarks; `main` 4.195.1 was merged in with no conflicts. 6031 tests pass, 3 fail on a CRLF checkout or in suite order (as before). The Roleplay repo ran no CI for the PR.
+- Guide pages and their 13 translations follow the new screens; handbook pages for the shell and Direction are updated.
+- Not checked: the light theme, member drag by finger. Known: the map button covers Narrator on a phone (#649); the first load of the Backgrounds folder can take about 13 s on a heavy group chat.
+
+## The guide's feature catalog and audit (2026-12-16, #628, branch `claude/guide-catalog`, PR not merged)
+- Owner asked for a self-running sweep: which features the guide lacks, and a catalog Quick answer reads. Quick answer had only the guide pages' titles and headings.
+- `scripts/guide-audit.ts` (`src/guide-catalog.ts`, no model) parses CHANGELOG bullets since 1.10.3 and matches each to guide pages (rare words and quoted labels; hand marks in `builtin-skills/vertep-guide/features.json` win). `--write` builds `catalog.json` (feature -> pages, uk/ru terms); `quick.ts` adds feature names to each page's contents line and the terms to the word-match fallback. Word matching moved to `src/agent/word-match.ts`.
+- `.github/workflows/guide-audit.yml` keeps one "Guide gaps" issue (label `documentation`) open, rewritten or closed on each push to main. RELEASE.md step 2b. The `guide-writer` skill (`.claude/skills/`) closes gaps: en first, uk by hand, other locales via ask-model, stamped, one PR.
+- First pass: the one gap (#632, an app asks before Molfar changes its data) is now in `molfar.md` in all 13 locales (stamped). 0 gaps; 30 features in the catalog; no stale translations.
+- Not done: Roleplay's book has no features.json or catalog yet (`--dir`/`--changelog`); the 73 skip marks were made by hand on 2026-12-16 and are the main thing to review. Not checked: the workflow on GitHub (runs after merge), a real model on the contents with features.
+
+## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, MERGED as PR 640)
 - Owner's report: Quick answer sent almost every question to Agent. Causes found: the instruction sent anything with "several steps" (every how-to) to `NEEDS_AGENT` and let the model answer "from general knowledge"; the word match had no Ukrainian endings; the uk pages `molfar` and `projects-and-chats` were stale (1.23.0 shipped them so), so Ukrainian questions never matched the page that describes Quick answer.
 - Owner picked two calls over one: `src/agent/quick.ts` now sends the table of contents of every installed book first (`pickRequest`, reasoning off), reads up to 3 page ids from the reply (`parsePick`), then answers from those pages whole (8000 chars each, 16000 together) plus the titles of the rest. No valid id: the pages of the best stemmed word matches. `resolveRunPolicy("quick").maxGenerations` is 2. A run marked `needsAgent` is skipped in `loadSessionDialogue`.
 - Measured locally on the real guides (engine + Roleplay, uk): 27 pages, contents about 4.7k chars (about 2k tokens estimated).

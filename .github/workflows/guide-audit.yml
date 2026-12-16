@@ -1,0 +1,68 @@
+# Which CHANGELOG features the user guide does not describe (scripts/guide-audit.ts).
+# Quick answer answers only from the guide, so a feature without a page is one it
+# cannot answer about. Keeps one open issue, "Guide gaps", up to date: opened when
+# there are gaps, rewritten on each run, closed when none are left. No model here:
+# the gaps are found by words and by the marks in features.json; pages are drafted
+# with the guide-writer skill (.claude/skills/guide-writer) and land as a PR.
+name: Guide audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - CHANGELOG.md
+      - builtin-skills/vertep-guide/**
+      - scripts/guide-audit.ts
+      - src/guide-catalog.ts
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Guide gaps issue
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - name: Run the audit
+        id: audit
+        run: |
+          bun scripts/guide-audit.ts --issue > "$RUNNER_TEMP/guide-gaps.md"
+          bun scripts/guide-audit.ts --json > "$RUNNER_TEMP/guide-audit.json"
+          gaps=$(jq '[.rows[] | select(.status == "gap")] | length' "$RUNNER_TEMP/guide-audit.json")
+          stale=$(jq '(.unknownNotes | length > 0) or (.missingPages | length > 0)' "$RUNNER_TEMP/guide-audit.json")
+          echo "gaps=$gaps" >> "$GITHUB_OUTPUT"
+          echo "stale=$stale" >> "$GITHUB_OUTPUT"
+          bun scripts/guide-audit.ts | head -1 >> "$GITHUB_STEP_SUMMARY"
+      - name: Open, update or close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAPS: ${{ steps.audit.outputs.gaps }}
+          STALE: ${{ steps.audit.outputs.stale }}
+        run: |
+          title="Guide gaps: features the user guide does not describe"
+          num=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label documentation --search "\"Guide gaps\" in:title" --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")
+          if [ "$GAPS" = "0" ] && [ "$STALE" != "true" ]; then
+            if [ -n "$num" ]; then
+              gh issue close "$num" --repo "$GITHUB_REPOSITORY" --comment "Every audited feature has a guide page or a skip mark (commit $GITHUB_SHA)."
+            fi
+            exit 0
+          fi
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/guide-gaps.md"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --label documentation --body-file "$RUNNER_TEMP/guide-gaps.md"
+          fi

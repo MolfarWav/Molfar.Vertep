@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, il tuo agente
 
 Molfar è l'agente AI integrato in Molfar Vertep. Qui tutto è fatto di semplici file, e lui modifica quei file per te. Leggi questa pagina se vuoi cambiare qualcosa nelle tue app e non vuoi farlo a mano.
@@ -33,6 +33,7 @@ Guarda prima di cambiare, lavora a piccoli passi, controlla il suo lavoro e chiu
 - **File protetti.** Per impostazione predefinita sono protetti i file sorgente di un'app e la sua pagina principale, e anche le sue istruzioni permanenti e il file dei parametri del modello. Una scheda chiede "Allow" o "Don't allow", e la risposta vale solo per quella richiesta. L'elenco si modifica in Impostazioni, Molfar.
 - **Costi.** Prima di un compito grande, di una generazione di prova a pagamento o di un'immagine a pagamento, mostra una stima e aspetta il tuo sì. Quando dai il via a un compito grande, una barra sottile sopra la casella del messaggio confronta quanto ha speso l'esecuzione con quella stima ("80% of the estimate · $0.40 of $0.50"), con Review (ogni passaggio per intero) e Stop. Misura soltanto: nulla si ferma da solo quando la stima si esaurisce. Puoi cambiarlo in Impostazioni, Molfar, Controlli dei costi.
 - **Comandi della shell.** Dipende dalla modalità, vedi sotto.
+- **Modifiche ai dati di un’app.** Un’app può chiedere che Molfar domandi prima di cambiare i suoi dati tramite essa; Roleplay lo fa quando applica o annulla modifiche a una scheda personaggio. Una scheda mostra la domanda dell’app, cosa cambierebbe e i due pulsanti dell’app ("Apply" e "Skip", se l’app non ne indica altri), in ogni modalità, anche Works on its own. Solo un sì invia la modifica; con un no non viene scritto nulla e lui prosegue senza.
 
 Un sì o un no su un passaggio che sta per fare (un file protetto, un comando della shell, una voce di memoria, un costo) compare dentro quel passaggio nella sua risposta, segnato "Waiting for you", con il comando o il diff, le scelte e "Skip and explain" per dire di no con un motivo che lui legge. L'elenco dei passaggi si apre da solo, e una riga sopra la casella del messaggio dice che sta aspettando, con "Show" per tornare al passaggio. Una domanda che ti fa (con opzioni o a parole tue) resta sopra la casella del messaggio.
 - **Un compito molto lungo.** Ogni 150 chiamate agli strumenti chiede se andare avanti; "Stop" gli fa riferire cosa è fatto e cosa resta. Con i controlli dei costi disattivati non lo chiede.

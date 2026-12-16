@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, votre agent
 
 Molfar est l’agent IA intégré à Molfar Vertep. Tout ici est fait de simples fichiers, et il modifie ces fichiers pour vous. Lisez cette page si vous voulez changer quelque chose dans vos apps sans le faire à la main.
@@ -33,6 +33,7 @@ Il regarde avant de modifier, travaille par petites étapes, vérifie son travai
 - **Fichiers protégés.** Par défaut, les fichiers source d’une app et sa page principale sont protégés, ainsi que ses propres instructions permanentes et le fichier des paramètres du modèle. Une carte demande « Allow » ou « Don't allow », et la réponse ne vaut que pour cette seule demande. Vous modifiez la liste dans Paramètres, Molfar.
 - **Coût.** Avant une grosse tâche, une génération de test payante ou une image payante, il montre une estimation et attend votre accord. Une fois que vous avez donné le feu vert à une grosse tâche, une fine barre au-dessus de la zone de message compare ce que l’exécution a dépensé à cette estimation (« 80% of the estimate · $0.40 of $0.50 »), avec Review (chaque étape en entier) et Stop. Elle ne fait que mesurer : rien ne s’arrête de lui-même quand l’estimation est épuisée. Modifiez ceci dans Paramètres, Molfar, Contrôles de coût.
 - **Commandes shell.** Selon le mode, ci-dessous.
+- **Modifications des données d’une app.** Une app peut demander que Molfar pose la question avant de modifier ses données par son intermédiaire ; Roleplay le fait pour appliquer ou annuler des modifications d’une fiche de personnage. Une carte affiche la question de l’app, ce qui changerait et les deux boutons de l’app (« Apply » et « Skip », sauf si l’app en nomme d’autres), dans tous les modes, Works on its own compris. Seul un oui envoie la modification ; sur un non, rien n’est écrit et il continue sans elle.
 
 Un oui ou un non sur une étape qu’il s’apprête à faire (un fichier protégé, une commande shell, une entrée de mémoire, un coût) s’affiche dans cette étape de sa réponse, marqué « Waiting for you », avec la commande ou le diff, les choix, et « Skip and explain » pour dire non avec une raison qu’il lit. La liste des étapes s’ouvre d’elle-même, et une ligne au-dessus de la zone de message indique qu’il attend, avec « Show » pour revenir à l’étape. Une question qu’il vous pose (avec des options ou avec vos propres mots) reste au-dessus de la zone de message.
 - **Une tâche très longue.** Tous les 150 appels d’outils, il demande s’il doit continuer ; « Stop » l’amène à indiquer ce qui est fait et ce qui reste. Quand les contrôles de coût sont désactivés, il ne demande pas.
