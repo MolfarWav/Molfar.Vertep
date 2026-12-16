@@ -422,6 +422,7 @@ Change X, touch Y:
 - Add a link item to a section's view (like Agents or DM): `board` or `worldTop` on the item, `itemActive` and `prepareItem` in `sections.ts`, `isLinkItem` (keeps it out of `sectionsFor`).
 
 Traps:
+- `useIsMobile` and `sm:`/`lg:` follow the browser's width, not a window's: half a screen is about 600 px. Inside a window use container queries or `MasterDetail`'s `onCompact` (#650).
 - `settings` has group `'none'`; Home's Settings button and the Game setup hub open it.
 - A window's DOM order is fixed (`[...path].sort()`): reordering it would remount what is inside.
 - Layouts, panes, windows and the dock live in this browser only (`vertep.*` keys).

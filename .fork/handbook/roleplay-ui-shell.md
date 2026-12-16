@@ -1,5 +1,5 @@
 # Roleplay UI: shell, sections, navigation, themes, shared pieces, languages
-Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: What it does, Owners, Sections, chat panels, Shared UI, If you change X, Traps, Tests); the rest: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74)
+Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: What it does, Owners, Sections, chat panels, Shared UI, If you change X, Traps, Tests); the rest: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74); the one-pane narrow window (#650: Owners, Traps) at molfar.vertep-roleplay 43d412c6 (branch claude/lorebooks-narrow-window)
 
 ## What it does
 - The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and open sections (`drawer` on top, `drawerParents` under it). On desktop each open section is a movable window; on a phone, over a chat, a full-screen dialog.
@@ -13,7 +13,7 @@ Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.
 - `src/components/shell/desktop-windows.tsx` `DesktopWindows`, `Dock`: the windows (pin, dim, minimise), the dim layer and the dock of minimised ones. Escape closes only the front window.
 - `src/lib/section-path.ts` `openSection`, `raiseSection`: the stack of open sections; on desktop the path is the stacking order.
 - `src/lib/popup-drag.ts` `attachPopupDrag`: popups move by their top strip and resize by their edges; `src/lib/window-layout.ts` `fitWindow`, `snapRect`: window geometry.
-- `src/components/shell/desktop-panes.tsx` `DesktopPanes`: the divider and the side of a list pane (`master-detail.tsx`).
+- `src/components/shell/desktop-panes.tsx` `DesktopPanes`: the divider and the side of a list pane (`master-detail.tsx`). When its own area is narrower than the phone breakpoint (a window snapped to half a screen) it shows one pane with a back row; both stay mounted.
 - `src/components/shell/app-shell.tsx` `IconRail`, `RailHubs`, `HUBS`: Home, four hubs (a popup of tiles each: Play, Create, Story & lore, Game setup), then Inbox and Help.
 - `src/components/shell/sections.ts` `SECTIONS`: sections, label keys, groups, hues.
 - `src/components/shell/sections.ts` `PHONE_TABS`: the three phone tabs.
@@ -21,7 +21,7 @@ Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.
 - `src/components/shell/sections.ts` `itemActive`, `prepareItem`: which rail or sheet item is current, and the board or tab a link item (Agents, DM) opens; the rail and the phone sheet both use them.
 - `src/lib/world-nav.ts` `useWorldTop`, `writeWorldTop`: the World section's Chats | Worlds | DM switch, shared with the hub tiles (session storage).
 - `src/components/shell/section-page.tsx` `SectionPage`: page title row.
-- `src/components/shell/master-detail.tsx` `MasterDetail`: two panes.
+- `src/components/shell/master-detail.tsx` `MasterDetail`: two panes. `onCompact` tells a view that only one shows (Roleplay settings then puts search results in the list).
 - `src/components/shell/mobile-tab-bar.tsx` `MobileTabBar`: phone tabs, More sheet.
 - `src/components/shell/rail-hues.ts` `RAIL_HUES`: icon tints.
 - `src/components/shell/inbox.tsx` `InboxDrawer`: needs-you inbox.
@@ -223,6 +223,7 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 - Add a link item to a section's view (like Agents or DM): `board` or `worldTop` on the item, `itemActive` and `prepareItem` in `sections.ts`, `isLinkItem` (keeps it out of `sectionsFor`).
 
 ## Traps
+- `useIsMobile` and `sm:`/`lg:` follow the browser's width, not a window's: half a screen is about 600 px. Inside a window use container queries or `MasterDetail`'s `onCompact` (#650).
 - `settings` has group `'none'`; Home's Settings button and the Game setup hub open it.
 - A window's DOM order is fixed (`[...path].sort()`): reordering it would remount what is inside.
 - Layouts, panes, windows and the dock live in this browser only (`vertep.*` keys).
