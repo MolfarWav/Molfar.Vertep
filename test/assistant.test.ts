@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { sessionFile } from "../src/agent/agent.js";
 import { assistantRequest, resolveFileTarget, runAssistant } from "../src/agent/assistant.js";
+import { brokenInline, foldInline, unfoldInline } from "../src/agent/assistant-inline.js";
 import { applyEdits, CONTRACT_VERSION, parseProposal, parseTaskId, type TaskInput } from "../src/agent/assistant-contract.js";
 import { ASSISTANT_TASK_IDS, resolveTask } from "../src/agent/assistant-tasks.js";
 import { mentionPaths } from "../src/agent/mentions.js";
@@ -290,6 +291,52 @@ describe("the inspector keeps each mode apart (#627)", () => {
     expect(runModeOf("agent-quick", "c1-quick")).toEqual({ runMode: "quick", chatId: "c1" });
     expect(runModeOf("agent-assistant", "c1-assistant")).toEqual({ runMode: "assistant", chatId: "c1" });
     expect(runModeOf("chat", "c1")).toEqual({});
+  });
+});
+
+// A card keeps its portrait inline: a short card is not a large file for that (#652)
+describe("data kept inside a file", () => {
+  const PORTRAIT = `data:image/jpeg;base64,${"QUJD".repeat(20_000)}`;
+  const CARD = `${JSON.stringify({ name: "Ilse", personality: "Dry.", avatar: PORTRAIT }, null, 2)}\n`;
+  const card = () => path.join(p.root, "notes", "card.json");
+  const edit = (oldText: string, newText: string) => JSON.stringify({ summary: "Changed.", edits: [{ oldText, newText }] });
+  beforeEach(() => fs.writeFileSync(card(), CARD));
+
+  for (const id of ["file.edit@1", "file.edit@2"]) {
+    const task = resolveTask(id);
+    if (!task) throw new Error(`${id} is not registered`);
+
+    it(`${id}: the model and the diff see a mark, the file keeps its data`, async () => {
+      expect(CARD.length).toBeGreaterThan(task.limits.maxTargetChars);
+      const seen: GenerateRequest[] = [];
+      const asked: AskRequest[] = [];
+      const res = await run({ task, message: "@notes/card.json add humour", replies: [edit('"Dry."', '"Dry, with humour."')], seen, asked });
+      expect(res.outcome).toBe("applied");
+      const sent = String(seen[0]?.messages[0]?.content);
+      expect(sent).toContain("data:image/jpeg;base64,[inline data 1: kept as it is]");
+      expect(sent).not.toContain("QUJDQUJD");
+      expect(asked[0]?.detail).not.toContain("QUJDQUJD");
+      expect(fs.readFileSync(card(), "utf8")).toBe(CARD.replace("Dry.", "Dry, with humour."));
+    });
+
+    it(`${id}: a rewritten mark is sent back for repair, a removed one drops the data`, async () => {
+      const mark = "data:image/jpeg;base64,[inline data 1: kept as it is]";
+      const seen: GenerateRequest[] = [];
+      const res = await run({ task, message: "@notes/card.json drop the portrait", replies: [edit(mark, "data:image/jpeg;base64,[inline data 1]"), edit(`"${mark}"`, '""')], seen, calls: 3 });
+      expect(res.outcome).toBe("applied");
+      expect(JSON.stringify(seen[1]?.messages)).toContain("copy it exactly");
+      expect(JSON.parse(fs.readFileSync(card(), "utf8"))).toEqual({ name: "Ilse", personality: "Dry.", avatar: "" });
+    });
+  }
+
+  it("folds each long data URL and leaves a short one", () => {
+    const icon = "data:image/png;base64,iVBORw0KGgo=";
+    const folded = foldInline(`${PORTRAIT} ${icon} ${PORTRAIT}`);
+    expect(folded.inline).toHaveLength(2);
+    expect(folded.text).toContain(icon);
+    expect(folded.text).toContain("[inline data 2: kept as it is]");
+    expect(unfoldInline(folded.text, folded.inline)).toBe(`${PORTRAIT} ${icon} ${PORTRAIT}`);
+    expect(brokenInline(folded.text, folded.text, folded.inline)).toBeNull();
   });
 });
 

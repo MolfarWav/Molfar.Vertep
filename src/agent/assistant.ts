@@ -26,6 +26,7 @@ import {
 } from "./assistant-contract.js";
 import { changedSince, createCheckpoint, dataChangedSince, dataFileHash } from "./checkpoints.js";
 import { type TaskFile, resolveTaskFiles } from "./assistant-files.js";
+import { brokenInline, foldInline, type InlineData, unfoldInline } from "./assistant-inline.js";
 import { callBudget } from "./assistant-tasks.js";
 import { mentionPaths } from "./mentions.js";
 import type { PermissionMode } from "./run-mode.js";
@@ -74,7 +75,7 @@ const sha = (text: string): string => nodeCrypto.createHash("sha256").update(tex
 
 /** The one file a task may touch: picked with "@", inside the workspace, readable and writable by
  *  the agent, text, and small enough. */
-export function resolveFileTarget(root: string, message: string, task: AssistantTaskDef): { ok: true; rel: string; abs: string; text: string } | { ok: false; failure: TaskFailure } {
+export function resolveFileTarget(root: string, message: string, task: AssistantTaskDef): { ok: true; rel: string; abs: string; text: string; raw: string; inline: InlineData[] } | { ok: false; failure: TaskFailure } {
   const picked = mentionPaths(message);
   if (picked.length === 0) return { ok: false, failure: { kind: "invalid", message: "Pick the file to change with @ in your message (type @ and choose it)." } };
   if (picked.length > 1) return { ok: false, failure: { kind: "invalid", message: `This task changes one file, and the message names ${picked.length}. Keep one @file, or use Agent.` } };
@@ -97,11 +98,12 @@ export function resolveFileTarget(root: string, message: string, task: Assistant
     return { ok: false, failure: { kind: "invalid", message: `${rel} is not a file in your workspace.` } };
   }
   if (buf.subarray(0, 4096).includes(0)) return { ok: false, failure: { kind: "unsupported", message: `${rel} is not a text file.` } };
-  const text = buf.toString("utf8");
+  const raw = buf.toString("utf8");
+  const { text, inline } = foldInline(raw);
   if (text.length > task.limits.maxTargetChars) {
     return { ok: false, failure: { kind: "unsupported", message: `${rel} is too large for Assistant (${text.length.toLocaleString("en")} characters, the limit is ${task.limits.maxTargetChars.toLocaleString("en")}). Agent can change it in parts.` } };
   }
-  return { ok: true, rel, abs, text };
+  return { ok: true, rel, abs, text, raw, inline };
 }
 
 /** The request one call of the task sends: the task's instruction and the input, nothing else. */
@@ -127,13 +129,15 @@ export function assistantRequest(task: AssistantTaskDef, input: TaskInput, opts:
 }
 
 /** The proposal checked against the target: the new text, or the problems for a repair. */
-export function checkProposal(task: AssistantTaskDef, rel: string, base: string, raw: string): { ok: true; proposal: Exclude<TaskProposal, { answer: string }>; next?: string } | { ok: false; errors: string[] } {
+export function checkProposal(task: AssistantTaskDef, rel: string, base: string, raw: string, inline: readonly InlineData[] = []): { ok: true; proposal: Exclude<TaskProposal, { answer: string }>; next?: string } | { ok: false; errors: string[] } {
   const parsed = parseProposal(raw, task.limits.maxEdits);
   if (!parsed.ok) return parsed;
   if ("needsAgent" in parsed.proposal) return { ok: true, proposal: parsed.proposal };
   if ("answer" in parsed.proposal) return { ok: false, errors: ["this task takes a change, not an answer"] };
   const applied = applyEdits(base, parsed.proposal.edits);
   if (!applied.ok) return applied;
+  const broken = brokenInline(base, applied.text, inline);
+  if (broken) return { ok: false, errors: [broken] };
   try {
     keepJsonValid(rel, base, applied.text);
   } catch (e) {
@@ -234,7 +238,7 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
     taskId,
     requestId: nodeCrypto.randomUUID(),
     target: { kind: "file", id: target.rel },
-    baseRevision: sha(target.text),
+    baseRevision: sha(target.raw),
     selected: { text: target.text },
     action: input.message,
   };
@@ -252,13 +256,13 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
   // one generation, then at most one repair inside the task's call budget
   let reply = await call();
   if ("failure" in reply) return fail(reply.failure, reply);
-  let checked = checkProposal(task, target.rel, target.text, reply.text);
+  let checked = checkProposal(task, target.rel, target.text, reply.text, target.inline);
   while (!checked.ok && repairs < task.limits.maxRepairs && spend.calls < task.limits.maxGenerations) {
     repairs++;
     const again = await call({ reply: reply.text, errors: checked.errors });
     if ("failure" in again) return fail(again.failure, again);
     reply = again;
-    checked = checkProposal(task, target.rel, target.text, reply.text);
+    checked = checkProposal(task, target.rel, target.text, reply.text, target.inline);
   }
   if (!checked.ok) {
     return fail({ kind: "invalid", message: `I could not make a usable change to ${target.rel}: ${checked.errors.slice(0, 3).join("; ")}. Nothing was changed; try rewording, or use Agent.` });
@@ -309,7 +313,7 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
     step(false, `Not applied: ${target.rel} changed meanwhile`);
     return fail({ kind: "stale", message: `${target.rel} changed while the change waited for you, so nothing was written. Ask again to get a change for the file as it is now.` });
   }
-  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, next);
+  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, unfoldInline(next, target.inline));
   checkpoints = written.checkpoints;
   const committed = written.committed;
   step(true, `Edited ${target.rel}${committed}`);
@@ -409,6 +413,8 @@ export function checkFilesReply(
   const base = current.get(file) ?? target.text;
   const applied = applyEdits(base, p.edits);
   if (!applied.ok) return applied;
+  const broken = brokenInline(base, applied.text, target.inline);
+  if (broken) return { ok: false, errors: [broken] };
   try {
     keepJsonValid(file, target.text, applied.text);
   } catch (e) {
@@ -521,11 +527,11 @@ async function runFiles(ctx: { input: AssistantRunInput; send: Send; finish: Fin
   } catch {
     now = "";
   }
-  if (sha(now) !== sha(target.text)) {
+  if (sha(now) !== sha(target.raw)) {
     step(false, `Not applied: ${target.rel} changed meanwhile`);
     return fail({ kind: "stale", message: `${target.rel} changed while the change waited for you, so nothing was written. Ask again to get a change for the file as it is now.` });
   }
-  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, next);
+  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, unfoldInline(next, target.inline));
   ctx.setCheckpoints(written.checkpoints);
   step(true, `Edited ${target.rel}${written.committed}`);
   return finish("applied", `${summary}${partial}\n\nApplied to ${target.rel}.`);

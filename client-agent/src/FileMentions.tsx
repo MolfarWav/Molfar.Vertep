@@ -67,10 +67,13 @@ function kindLabel(kind: string): string {
 }
 
 /** The search line and the kind chips. Pressing a chip must not take focus
- *  from the composer, or the popover closes and the typed text is lost. */
+ *  from the composer, or the popover closes and the typed text is lost.
+ *  The popover renders its children in place while the list is closed, so
+ *  anything that is not a popover primitive has to hide itself. */
 function MentionsHeader({ only, setOnly }: { only: MentionFilter | null; setOnly: (k: MentionFilter | null) => void }): ReactNode {
   const scope = unstable_useTriggerPopoverScopeContextOptional()
-  const query = scope?.query ?? ""
+  if (!scope?.open) return null
+  const { query } = scope
   return (
     <div className="bg-popover sticky -top-1 z-10 -mx-1 -mt-1 mb-1 border-b px-2 pt-2 pb-1.5" data-testid="mention-search">
       <div className="flex items-center gap-2 px-0.5 text-sm">

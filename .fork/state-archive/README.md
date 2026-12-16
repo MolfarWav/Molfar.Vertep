@@ -7,6 +7,7 @@ had reached 488 KB). One file per period, newest first inside each. Nothing here
 
 | File | Covers |
 | --- | --- |
+| `2026-12-07-to-12-08.md` | 2026-12-07 to 2026-12-08: the three sensor models checked live, #576 and #573, World DM events (#605, #606), #598, the phone gaps (#511), sync conflicts sorted into folders |
 | `2026-12-03-to-12-06.md` | 2026-12-03 to 2026-12-06: the browser-check bench (#174, #141), #189 and #211 replay, #401, #588 thinking, #430 p3 world by hand, Relations and World people, RPG sheet experience (Roleplay 4.179 to 4.183) |
 | `2026-12-02.md` | 2026-12-02: #580 outcome check (Roleplay 4.178.1), Relations look and World record keys (PR 246), #573 own plans built (4.178.0), #574 relations between characters (4.176.0) |
 | `2026-12-01.md` | 2026-12-01: #430 points 6.2 and 6.3 (Roleplay 4.175.1), "Find it in the card" on a new growth block |
