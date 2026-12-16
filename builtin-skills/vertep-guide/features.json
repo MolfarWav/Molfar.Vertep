@@ -2,26 +2,6 @@
   "$comment": "Marks for scripts/guide-audit.ts: per CHANGELOG feature key (see its output), the guide pages that describe it with a short name and Ukrainian and Russian search words, or skip with a reason. Older releases than since are not audited.",
   "since": "1.10.3",
   "features": {
-    "another-ai-app-can-read-your-cards": {
-      "pages": [
-        "external-apps"
-      ],
-      "name": "Access for external apps (MCP)",
-      "uk": [
-        "зовнішні програми",
-        "доступ до карток",
-        "Claude Desktop",
-        "MCP сервер",
-        "читати картки"
-      ],
-      "ru": [
-        "внешние программы",
-        "доступ к карточкам",
-        "Claude Desktop",
-        "MCP сервер",
-        "читать карточки"
-      ]
-    },
     "a-big-backup-zip-no-longer-times-out": {
       "skip": "a fix: no new screen or option"
     },
@@ -207,6 +187,26 @@
     },
     "an-open-app-catches-up-on-edits-it": {
       "skip": "a fix: no new screen or option"
+    },
+    "another-ai-app-can-read-your-cards": {
+      "pages": [
+        "external-apps"
+      ],
+      "name": "Access for external apps (MCP)",
+      "uk": [
+        "зовнішні програми",
+        "доступ до карток",
+        "Claude Desktop",
+        "MCP сервер",
+        "читати картки"
+      ],
+      "ru": [
+        "внешние программы",
+        "доступ к карточкам",
+        "Claude Desktop",
+        "MCP сервер",
+        "читать карточки"
+      ]
     },
     "app-routes-a-route-queues-a-workspace-commit": {
       "skip": "internal: no change a user sees"
@@ -593,6 +593,12 @@
     },
     "the-engine-ships-painted-place-icons-and-ready": {
       "skip": "Roleplay's places map: its own guide"
+    },
+    "the-guide-and-other-built-in-skills-reach": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-guide-s-molfar-page-is-current-in": {
+      "skip": "the guide's own upkeep: no new screen or option"
     },
     "the-in-browser-build-no-longer-stops-after": {
       "skip": "a fix: no new screen or option"

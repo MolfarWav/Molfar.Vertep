@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Release 1.25.0 (2026-12-16, Sergey's word "Зроби реліз рушія")
+- Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648; PR 654, #626 MCP read access, merged in during CI and shipped too): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
+- Checked: typecheck, `build:client`, full suite (2 failed: the skill digests, rebuilt after, and one store test that passed on the rerun). Not checked: a browser run of the 1.25.0 features (Assistant budget panel, @ chips) and a real model on `file.edit@2`.
+- `builtin-skills/.digests.json` was rebuilt in shallow clones for 1.24.0 and by PR 654 (2 to 6 versions per skill instead of all): rebuilt here from the full history (vertep-guide 60). Trap: run `bun scripts/skill-digests.ts` only where `git rev-parse --is-shallow-repository` prints false (in the cloud: `git fetch --depth=5000 origin main` first). The new `external-apps` guide page was translated by hand into 13 locales.
+- Known: the @ list lists 12 per kind without a chip and 60 of one kind with it; a workspace with more cards reaches the rest by typing. pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried).
+
 ## Two UI bugs: the @ list header and the narrow window (2026-12-16, #651 and #650; branches `claude/elated-cartwright-fdc9b0` here and `claude/lorebooks-narrow-window` in Roleplay; #651 has its PR, the Roleplay branch has none yet)
 - #651: the @ list's search line and chips showed under the composer all the time. assistant-ui renders a closed popover's plain children in place; `MentionsHeader` now returns null unless the popover is open. It belongs in engine 1.25.0 (release PR 655 was open without it).
 - #650: a Roleplay window narrower than 768 px (half a screen) shows the list or the item with a back row (`DesktopPanes` measures itself). Preset part tiles wrap, the persona preview shrinks. Roleplay CHANGELOG Unreleased, not released.
