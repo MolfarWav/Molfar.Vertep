@@ -16,6 +16,7 @@ Change X, touch Y:
 - The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 Traps:
+- assistant-ui's `Unstable_TriggerPopover` renders its children in place while it is closed. Its own primitives hide themselves; anything else in `client-agent` checks `scope.open` first (#651).
 - `appTools` does not reach this loop.
 - The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
 - A repeat is the same call giving the same answer, counted per run. `noteResult` notes the third (`REPEAT_NOTE`), `checkCall` refuses from the fifth (`REPEAT_LIMIT`), ten refusals (`REFUSALS_TO_STOP`) tell the model to reply, and a few more calls end the run (`terminate`). A change not made before in the run (`changes`: `WRITE_TOOLS` except a looking `bash`, a non-GET `app_request`, `ask_user`) starts the count over, and so does a steer.
@@ -63,6 +64,19 @@ Traps:
 - A frame cannot load an engine picture by itself: a plain subresource request carries no session. The frame's rewriter (`rewriteElement`, `scanTree` and the MutationObserver in `client/public/app-bridge.js`) fetches each `/v1/` address over the bridge and swaps in a `blob:` URL, in `src`, `poster`, `srcset`, `style` and `<style>`, and in `href` / `xlink:href` of an SVG `<image>` or `<feImage>` (#460). A `/v1/` address in any other attribute stays broken: add it to the rewriter and to the observer's `attributeFilter`.
 - No server code handles app notices. The `notify` op stops in the browser. The `bus.emit` call in `src/server/app.ts` is the agent's event bus, not an app notice.
 - The browser copy decodes the path with `decodeURIComponent` and refuses a path that does not decode. The server relies on the router's decoded path.
+
+
+## From `engine-mcp-inbound.md`
+
+Change X, touch Y:
+- A new operation: `operations.ts`, the tool list in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
+- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` reads their shape.
+- Any write operation needs its own review first (#626): preview and approval inside Vertep, never a consent from the client.
+
+Traps:
+- The bridge's stdout is the protocol: nothing on its path may print (`log.info` writes to stdout).
+- The grant file path is in the client's config. Renaming the account moves the file: add the client again.
+- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields.
 
 
 ## From `engine-models-embeddings.md`
