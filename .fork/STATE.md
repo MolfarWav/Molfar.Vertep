@@ -9,7 +9,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Two UI bugs: the @ list header and the narrow window (2026-12-16, #651 and #650; branches `claude/elated-cartwright-fdc9b0` here and `claude/lorebooks-narrow-window` in Roleplay, no PRs yet)
+## Two UI bugs: the @ list header and the narrow window (2026-12-16, #651 and #650; branches `claude/elated-cartwright-fdc9b0` here and `claude/lorebooks-narrow-window` in Roleplay; #651 has its PR, the Roleplay branch has none yet)
 - #651: the @ list's search line and chips showed under the composer all the time. assistant-ui renders a closed popover's plain children in place; `MentionsHeader` now returns null unless the popover is open. It belongs in engine 1.25.0 (release PR 655 was open without it).
 - #650: a Roleplay window narrower than 768 px (half a screen) shows the list or the item with a back row (`DesktopPanes` measures itself). Preset part tiles wrap, the persona preview shrinks. Roleplay CHANGELOG Unreleased, not released.
 - Checked: engine typecheck, client build, browser (1280 dark and light, 390); Roleplay typecheck, full suite 6058 pass with 3 known failures, browser at 1440x900 snapped to half (Lorebooks, Presets, Personas, Library, Game Master, settings and its search; light; Lorebooks at 390). Engine suite on Windows: 1470 pass, 31 fail (symlinks, file modes, self-update); no test imports the changed file.
