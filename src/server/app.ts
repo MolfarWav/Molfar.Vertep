@@ -9,6 +9,8 @@ import path from "node:path";
 import nodeCrypto from "node:crypto";
 import { PluginStoreService } from "../plugins/store.js";
 import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcome, runPluginRoute, runPluginTool, readPluginExport, syncSchedules, stopSchedules, invalidatePluginCache, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, mergeToolBridges, type LoadedPlugin, type PluginRuntimeDeps, type PluginToolBridge } from "../plugins/runtime.js";
+import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
+import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
 import { forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
@@ -20,7 +22,7 @@ import { bootstrapUserDir } from "../paths.js";
 import type { UserService, UserRecord } from "../users.js";
 import type { SessionService } from "../sessions.js";
 import type { InstanceConfig } from "../config.js";
-import { APP_API_VERSION, ENGINE_REPOSITORY, ENGINE_VERSION, resourcesDir } from "../install.js";
+import { APP_API_VERSION, ENGINE_REPOSITORY, ENGINE_VERSION, INSTALL_KIND, resourcesDir } from "../install.js";
 import type { ServerSettings } from "./settings.js";
 import { contentDisposition } from "./disposition.js";
 import { latestRelease } from "../updates.js";
@@ -73,7 +75,7 @@ import { placeIconBytes, placeIconIndex } from "../place-icons.js";
 import { mapPackBytes, mapPacks } from "../map-packs.js";
 import * as assetCleanup from "../assets/cleanup.js";
 import { createSandbox, type SandboxRunner } from "../sandbox/index.js";
-import { sandboxConfigOf } from "../config.js";
+import { listenHost, sandboxConfigOf } from "../config.js";
 import { BrowserSandbox } from "../sandbox/browser.js";
 import { sandboxAsset, sandboxFrameCsp, sandboxVersion, wasmshAsset } from "../sandbox/assets.js";
 import { workspaceFs, type FsOp as WorkspaceFsOp } from "../sandbox/workspace.js";
@@ -1218,7 +1220,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
   });
 
   // ---------- auth middleware ----------
-  const PUBLIC_PATHS = new Set(["/v1/health", "/v1/ws", "/v1/auth/users", "/v1/auth/setup", "/v1/auth/login", "/v1/auth/forgot", "/v1/auth/reset", "/v1/sync/drive/callback"]);
+  const PUBLIC_PATHS = new Set(["/v1/inbound/mcp", "/v1/health", "/v1/ws", "/v1/auth/users", "/v1/auth/setup", "/v1/auth/login", "/v1/auth/forgot", "/v1/auth/reset", "/v1/sync/drive/callback"]);
   /** Sandboxed app frames (opaque origin) send no cookies. Their static
    *  files live under /app/<user>/<id>/ and are public; every byte of data
    *  they show comes back through the shell bridge. */
@@ -4042,6 +4044,95 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (!deleteConnection(p, c.req.param("id"))) return c.json({ error: "connection not found" }, 404);
     connectionsMutated(u, c.req.param("id"));
     return c.json({ ok: true });
+  });
+
+  // ---------- inbound MCP: external apps read, over the local stdio bridge (#626) ----------
+  /** True for a request made on this computer and not passed on by a proxy or a tunnel. */
+  const fromThisMachine = (c: Context): boolean => {
+    if (["x-forwarded-for", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip", "origin"].some((h) => c.req.header(h) !== undefined)) return false;
+    // env is absent when a caller drives app.fetch directly (tests, embedding)
+    const peer = (c.env as { peerAddress?: string } | undefined)?.peerAddress?.replace(/^::ffff:/, "");
+    // an engine bound to one LAN address is reached from that address by this machine itself
+    return peer === undefined || peer === "127.0.0.1" || peer === "::1" || peer === listenHost(config);
+  };
+
+  // No session and no API token: the grant in the body is the whole authority, and it reads five things.
+  app.post("/v1/inbound/mcp", async (c) => {
+    if (!fromThisMachine(c)) return c.json({ error: "only from this computer" }, 403);
+    const capped = await readCappedBody(c, 16 * 1024);
+    if (!capped.ok) { c.header("connection", "close"); return c.json({ error: capped.error }, 413); }
+    let body: { user?: unknown; client?: unknown; token?: unknown; op?: unknown; args?: unknown };
+    try {
+      body = JSON.parse(new TextDecoder().decode(capped.bytes)) as typeof body;
+    } catch {
+      return c.json({ error: "not JSON" }, 400);
+    }
+    const username = typeof body?.user === "string" && /^[a-z0-9][a-z0-9_-]{0,31}$/i.test(body.user) ? body.user : "";
+    const u = username ? users.get(username) : null;
+    // only an admin can grant, so a demoted or disabled account's grants stop with it
+    const check = (): GrantCheck =>
+      u && users.get(username)?.enabled !== false && users.get(username)?.role === "admin"
+        ? checkGrant(dataDir, username, body.client, body.token)
+        : { ok: false, error: "This client has no access. It was removed, or it belongs to another account." };
+    const before = check();
+    if (!u || !before.ok) return c.json({ error: before.ok ? "no access" : before.error }, 403);
+    const client = before.client;
+    const op = typeof body.op === "string" ? body.op.slice(0, 40) : "";
+    const answer = await runInbound(op, body.args, client, (route, query) => dispatchAppRoute(u, INBOUND_APP, "GET", route, query, undefined));
+    // removed, expired or switched off while the read ran: the answer stays here
+    const after = check();
+    if (!after.ok) return c.json({ error: after.error }, 403);
+    touchClient(dataDir, username, client.id);
+    log.info(`[mcp-inbound] ${username}/${client.name}: ${INBOUND_OPERATIONS.find((o) => o === op) ?? "unknown"} ${answer.ok ? "ok" : `refused ${answer.status}`}`);
+    return answer.ok ? c.json({ result: answer.result }) : c.json({ error: answer.error }, answer.status);
+  });
+
+  /** What the Settings screen shows: no token and no hash, and the line an external app starts the bridge with. */
+  const inboundState = (u: UserRecord) => {
+    const p = userPaths(dataDir, u.username);
+    const store = readStore(dataDir, u.username);
+    // a downloaded program is its own entry point; from source the runtime needs the script
+    const entry = INSTALL_KIND === "binary" ? [] : [path.resolve(process.argv[1] ?? "src/index.ts")];
+    return {
+      enabled: store.enabled,
+      appInstalled: !!readApp(p.apps, INBOUND_APP),
+      clients: store.clients.map(({ tokenHash: _hash, ...client }) => ({
+        ...client,
+        command: process.execPath,
+        args: [...entry, "mcp", grantFile(dataDir, u.username, client.id)],
+      })),
+    };
+  };
+  app.get("/v1/inbound-mcp", (c) => { requireAdmin(c); return c.json(inboundState(c.get("user"))); });
+  app.put("/v1/inbound-mcp", async (c) => {
+    requireAdmin(c);
+    const body = await c.req.json<{ enabled?: unknown }>().catch(() => null);
+    if (typeof body?.enabled !== "boolean") return c.json({ error: "enabled is true or false" }, 400);
+    setEnabled(dataDir, c.get("user").username, body.enabled);
+    log.info(`[mcp-inbound] ${c.get("user").username}: access ${body.enabled ? "on" : "off"}`);
+    return c.json(inboundState(c.get("user")));
+  });
+  app.post("/v1/inbound-mcp/clients", async (c) => {
+    requireAdmin(c);
+    const body = await c.req.json<{ name?: unknown; days?: unknown; lorebooks?: unknown }>().catch(() => null);
+    const name = cleanName(body?.name);
+    const days = body?.days;
+    if (!name) return c.json({ error: "name the client" }, 400);
+    if (!GRANT_DAYS.includes(days as (typeof GRANT_DAYS)[number])) return c.json({ error: `days is one of ${GRANT_DAYS.join(", ")}` }, 400);
+    let id: string;
+    try {
+      id = createClient(dataDir, c.get("user").username, { name, days: days as number, lorebooks: body?.lorebooks === true }).id;
+    } catch (e) {
+      return c.json({ error: (e as Error).message }, 400);
+    }
+    log.info(`[mcp-inbound] ${c.get("user").username}: added client ${name}`);
+    return c.json({ ...inboundState(c.get("user")), added: id });
+  });
+  app.delete("/v1/inbound-mcp/clients/:id", (c) => {
+    requireAdmin(c);
+    if (!removeClient(dataDir, c.get("user").username, c.req.param("id"))) return c.json({ error: "no such client" }, 404);
+    log.info(`[mcp-inbound] ${c.get("user").username}: removed a client`);
+    return c.json(inboundState(c.get("user")));
   });
 
   // ---------- MCP (per-user mcp.json registry; SPEC §5.5) ----------

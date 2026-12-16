@@ -33,6 +33,7 @@ import { stopLookWatchers } from "./server/look-watch.js";
 import { createSandbox } from "./sandbox/index.js";
 import { currentLogFile, log, logFileOnly, logToFile } from "./logger.js";
 import { writeStdioApproval, type McpServerConfig } from "./mcp/registry.js";
+import { runBridge } from "./mcp/inbound/bridge.js";
 import { bindLegacyKeys } from "./connections.js";
 import { readLock, releaseLock, runningEngine, writeLock } from "./lock.js";
 import { rollBack, snapshotOnVersionChange } from "./rollback.js";
@@ -110,6 +111,8 @@ Commands:
                            (Molfar Vertep must be stopped). A downloaded copy
                            swaps its program back; from source, the launcher
                            runs this, then checks out that version
+  mcp <access file>        The read-only MCP server an external app starts (stdio);
+                           add the app in Settings > MCP servers to get the line
   restore-app <app> [--yes] [--user <u>]
                            Put an app's code back to the version it shipped in
                            (Molfar Vertep must be stopped). Without --yes it only
@@ -136,6 +139,14 @@ function fail(message: string): never {
 }
 
 async function main(): Promise<void> {
+  // the MCP bridge (#626) is started by another program and speaks protocol on stdout: it loads no
+  // config and writes nothing else there. Its one argument, the access file, says where the data is.
+  if (process.argv[2] === "mcp") {
+    const file = process.argv[3];
+    if (!file) fail("usage: molfar-vertep mcp <access file> (Settings > MCP servers gives the whole line)");
+    await runBridge(file);
+    process.exit(0);
+  }
   let flags: ReturnType<typeof parseFlags>;
   try {
     flags = parseFlags(process.argv.slice(2));
