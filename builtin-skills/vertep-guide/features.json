@@ -1,0 +1,595 @@
+{
+  "$comment": "Marks for scripts/guide-audit.ts: per CHANGELOG feature key (see its output), the guide pages that describe it with a short name and Ukrainian and Russian search words, or skip with a reason. Older releases than since are not audited.",
+  "since": "1.10.3",
+  "features": {
+    "a-big-backup-zip-no-longer-times-out": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-budget-bar-against-the-estimate": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Budget bar against the estimate",
+      "uk": [
+        "бюджет",
+        "кошторис",
+        "оцінка вартості",
+        "витрати"
+      ],
+      "ru": [
+        "бюджет",
+        "смета",
+        "оценка стоимости",
+        "расходы"
+      ]
+    },
+    "a-connection-s-model-list-no-longer-disappears": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-damaged-users-json-no-longer-makes-the": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-model-newer-than-the-built-in-catalog": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-model-that-cannot-switch-thinking-off-no": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-picture-changed-while-an-app-is-open": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-plugin-call-that-runs-out-of-time": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-plugin-can-read-many-files-in-one": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "a-plugin-may-write-a-file-of-up": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "a-plugin-s-file-write-is-atomic": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-run-report-with-undo": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Run report with Undo",
+      "uk": [
+        "звіт",
+        "скасувати",
+        "відкотити",
+        "що змінилося"
+      ],
+      "ru": [
+        "отчет",
+        "отменить",
+        "откатить",
+        "что изменилось"
+      ]
+    },
+    "a-running-build-is-visible-also-on-a": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Build progress with a clock",
+      "uk": [
+        "збірка",
+        "перезібрати",
+        "годинник"
+      ],
+      "ru": [
+        "сборка",
+        "пересобрать"
+      ]
+    },
+    "a-script-card-may-run-three-times-longer": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-send-may-take-up-to-30-s": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-trusted-plugin-may-ask-for-up-to": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-can-hand-a-short-name-to": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-frame-s-storage-writes-are-cheaper": {
+      "skip": "a fix: no new screen or option"
+    },
+    "an-app-reads-another-app-s-file-of": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-update-keeps-the-app-s-build": {
+      "pages": [
+        "apps"
+      ],
+      "name": "After an update only changed files rebuild",
+      "uk": [
+        "оновлення",
+        "збірка",
+        "швидко"
+      ],
+      "ru": [
+        "обновление",
+        "сборка"
+      ]
+    },
+    "an-app-whose-engine-range-this-engine-cannot": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Install refuses an app this engine cannot run",
+      "uk": [
+        "контракт застосунку",
+        "встановлення"
+      ],
+      "ru": [
+        "контракт приложения",
+        "установка"
+      ]
+    },
+    "an-embeddings-model-on-this-computer-one-click": {
+      "pages": [
+        "settings"
+      ],
+      "name": "An embeddings model on this computer, one click",
+      "uk": [
+        "завантажити і підключити",
+        "модель на цьому комп'ютері",
+        "ембединги"
+      ],
+      "ru": [
+        "скачать и подключить",
+        "модель на этом компьютере",
+        "эмбеддинги"
+      ]
+    },
+    "an-engine-picture-in-an-svg-image-loads": {
+      "skip": "a fix: no new screen or option"
+    },
+    "an-open-app-catches-up-on-edits-it": {
+      "skip": "a fix: no new screen or option"
+    },
+    "app-routes-a-route-queues-a-workspace-commit": {
+      "skip": "internal: no change a user sees"
+    },
+    "app-settings-are-in-the-shell-s-settings": {
+      "pages": [
+        "settings",
+        "apps"
+      ],
+      "name": "App settings inside Settings",
+      "uk": [
+        "налаштування застосунку",
+        "налаштування"
+      ],
+      "ru": [
+        "настройки приложения",
+        "настройки"
+      ]
+    },
+    "apps-can-follow-the-shell-s-theme": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "apps-can-read-other-apps-with-your-say": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Apps read other apps, with your say",
+      "uk": [
+        "доступ до інших застосунків",
+        "дозволити читати"
+      ],
+      "ru": [
+        "доступ к другим приложениям",
+        "разрешить читать"
+      ]
+    },
+    "apps-can-send-you-home": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "apps-can-tell-you-something-is-waiting": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Messages and counts from apps",
+      "uk": [
+        "сповіщення",
+        "повідомлення від застосунків",
+        "лічильник"
+      ],
+      "ru": [
+        "уведомления",
+        "сообщения от приложений",
+        "счетчик"
+      ]
+    },
+    "assistant-mode-works-edit-one-file": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Assistant mode: edit one file",
+      "uk": [
+        "асистент",
+        "режим асистента",
+        "редагувати файл",
+        "застосувати зміни"
+      ],
+      "ru": [
+        "ассистент",
+        "режим ассистента",
+        "редактировать файл",
+        "применить изменения"
+      ]
+    },
+    "cache-lifetime-per-model-and-keep-alive": {
+      "pages": [
+        "models"
+      ],
+      "name": "Cache lifetime and keep-alive",
+      "uk": [
+        "кеш",
+        "час життя кешу",
+        "підтримувати"
+      ],
+      "ru": [
+        "кэш",
+        "время жизни кэша"
+      ]
+    },
+    "comfyui-on-runpod-serverless": {
+      "pages": [
+        "models"
+      ],
+      "name": "ComfyUI on RunPod Serverless",
+      "uk": [
+        "генерація зображень",
+        "картинки",
+        "сервер comfyui"
+      ],
+      "ru": [
+        "генерация изображений",
+        "картинки",
+        "сервер comfyui"
+      ]
+    },
+    "corrects-1-16-7-s-note-on-the": {
+      "skip": "internal: no change a user sees"
+    },
+    "edge-tts-when-the-refused-handshake-carries-no": {
+      "skip": "a fix: no new screen or option"
+    },
+    "embeddings-one-name-per-model-and-vectors-that": {
+      "skip": "internal: no change a user sees"
+    },
+    "embeddings-pick-their-source-by-themselves-in-automatic": {
+      "pages": [
+        "settings"
+      ],
+      "name": "Embeddings pick their source (Automatic)",
+      "uk": [
+        "ембединги",
+        "автоматично",
+        "джерело"
+      ],
+      "ru": [
+        "эмбеддинги",
+        "автоматически",
+        "источник"
+      ]
+    },
+    "file-names-with-a-long-dash-or-cyrillic": {
+      "skip": "a fix: no new screen or option"
+    },
+    "fork-bench-dashboard-update-scripts-that-time-the": {
+      "skip": "for developers"
+    },
+    "help-a-tip-and-the-molfar-guide-page": {
+      "skip": "docs"
+    },
+    "molfar-no-longer-goes-in-circles-until-you": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Molfar stops when he goes in circles",
+      "uk": [
+        "ходить по колу",
+        "зациклився",
+        "повторює"
+      ],
+      "ru": [
+        "ходит по кругу",
+        "зациклился",
+        "повторяет"
+      ]
+    },
+    "molfar-queries-and-changes-many-json-files-in": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Questions and changes across many files at once",
+      "uk": [
+        "багато файлів",
+        "всі картки",
+        "порахувати",
+        "змінити поле"
+      ],
+      "ru": [
+        "много файлов",
+        "все карточки",
+        "посчитать",
+        "изменить поле"
+      ]
+    },
+    "molfar-s-mailbox-takes-skills": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Inbox: Later for memory and skill cards",
+      "uk": [
+        "вхідні",
+        "пізніше",
+        "навички",
+        "пам'ять"
+      ],
+      "ru": [
+        "входящие",
+        "позже",
+        "навыки",
+        "память"
+      ]
+    },
+    "molfar-s-page-redesigned-variant-a": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Molfar's page: run bar, Inbox, menu",
+      "uk": [
+        "сторінка мольфара",
+        "вхідні",
+        "дзвіночок",
+        "меню",
+        "режим"
+      ],
+      "ru": [
+        "страница мольфара",
+        "входящие",
+        "колокольчик",
+        "меню",
+        "режим"
+      ]
+    },
+    "pi-ai-and-pi-agent-core-1-2": {
+      "skip": "internal: no change a user sees"
+    },
+    "plugins-get-embeddings-lined-up-with-the-texts": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "plugins-read-a-long-text-file-of-a": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "post-v1-images-takes-a-shape": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "quick-answer": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Quick answer",
+      "uk": [
+        "швидка відповідь"
+      ],
+      "ru": [
+        "быстрый ответ"
+      ]
+    },
+    "quick-answer-now-answers-questions-about-the-app": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Quick answer: the guide's reference desk",
+      "uk": [
+        "швидка відповідь",
+        "довідка",
+        "питання про застосунок"
+      ],
+      "ru": [
+        "быстрый ответ",
+        "справка",
+        "вопрос о приложении"
+      ]
+    },
+    "removed-the-load-the-active-app-s-rules": {
+      "skip": "a removed switch the guide never described"
+    },
+    "reply-requests-carry-scanmodel-the-embeddings-model-that": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "settings-memory-the-embedding-model-is-saved-when": {
+      "skip": "a fix: no new screen or option"
+    },
+    "settings-sync-asks-less-and-a-chat-is": {
+      "pages": [
+        "devices"
+      ],
+      "name": "Sync asks less, a chat is one choice",
+      "uk": [
+        "синхронізація",
+        "вибір версії"
+      ],
+      "ru": [
+        "синхронизация",
+        "выбор версии"
+      ]
+    },
+    "settings-sync-changed-on-both-devices-is-sorted": {
+      "pages": [
+        "devices"
+      ],
+      "name": "Sync: changes on both devices, sorted into folders",
+      "uk": [
+        "синхронізація",
+        "конфлікт",
+        "на обох пристроях",
+        "мої",
+        "синхронізовані"
+      ],
+      "ru": [
+        "синхронизация",
+        "конфликт",
+        "на обоих устройствах",
+        "мои",
+        "синхронизированные"
+      ]
+    },
+    "smaller-page-changes-one-in-app-confirm-instead": {
+      "pages": [
+        "molfar",
+        "projects-and-chats"
+      ],
+      "name": "Per-chat permissions, Undo after deleting a chat",
+      "uk": [
+        "дозволи",
+        "видалити чат",
+        "права чату"
+      ],
+      "ru": [
+        "разрешения",
+        "удалить чат",
+        "права чата"
+      ]
+    },
+    "social-asks-to-read-roleplay-again": {
+      "pages": [
+        "apps"
+      ],
+      "name": "An app asks again to read another app",
+      "uk": [
+        "доступ до інших застосунків",
+        "дозвіл"
+      ],
+      "ru": [
+        "доступ к другим приложениям",
+        "разрешение"
+      ]
+    },
+    "social-s-life-plugin-is-the-only-plugin": {
+      "skip": "internal: no change a user sees"
+    },
+    "stop-works-while-the-prompt-is-still-being": {
+      "skip": "a fix: no new screen or option"
+    },
+    "sync-after-a-pull-the-engine-tells-open": {
+      "skip": "a fix: no new screen or option"
+    },
+    "sync-asks-once-for-a-long-chat-parts": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-30-s-a-plugin-asks-for-now": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-agent-no-longer-mistakes-a-cut-result": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-build-failed-card-tells-a-first-build": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-engine-no-longer-dies-when-the-local": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-engine-row-s-warning-about-apps-names": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Update warning names the app contract",
+      "uk": [
+        "контракт застосунку",
+        "попередження"
+      ],
+      "ru": [
+        "контракт приложения",
+        "предупреждение"
+      ]
+    },
+    "the-engine-ships-painted-place-icons-and-ready": {
+      "skip": "Roleplay's places map: its own guide"
+    },
+    "the-in-browser-build-no-longer-stops-after": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-mailbox-number-no-longer-lags": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-per-app-update-check-reports-why-it": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-prompt-inspector-marks-its-total-as-an": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Prompt inspector: the total is an estimate",
+      "uk": [
+        "інспектор промпту",
+        "оцінка токенів"
+      ],
+      "ru": [
+        "инспектор промпта",
+        "оценка токенов"
+      ]
+    },
+    "the-repository-stops-tracking-agents-a-local-copy": {
+      "skip": "internal: no change a user sees"
+    },
+    "updates-dialog-apps-with-no-update-source": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Updates: apps with no update source",
+      "uk": [
+        "оновлення",
+        "джерело оновлень"
+      ],
+      "ru": [
+        "обновления",
+        "источник обновлений"
+      ]
+    },
+    "where-the-model-runs-and-what-a-reply": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Where the model runs, calls and tokens under a reply",
+      "uk": [
+        "на цьому комп'ютері",
+        "хмара",
+        "виклики моделі",
+        "токени"
+      ],
+      "ru": [
+        "на этом компьютере",
+        "облако",
+        "вызовы модели",
+        "токены"
+      ]
+    },
+    "which-embeddings-source-a-device-uses-is-no": {
+      "pages": [
+        "devices",
+        "settings"
+      ],
+      "name": "The embeddings model stays on each device",
+      "uk": [
+        "ембединги",
+        "модель пам'яті",
+        "не синхронізується"
+      ],
+      "ru": [
+        "эмбеддинги",
+        "модель памяти",
+        "не синхронизируется"
+      ]
+    }
+  }
+}
