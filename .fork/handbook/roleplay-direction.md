@@ -1,6 +1,6 @@
 # Direction: who is in a group chat's scene, the director, the lock
 
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged); the Owners anchors re-checked at molfar.vertep-roleplay 85fbdea8 (main, #553); the new-chat step at molfar.vertep-roleplay 6883a41c (4.170.0, #405)
+Verified at: molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: Owners' bar, window and member lines); the rest: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: World reads the queued note for its secret hint, #545); molfar.vertep-roleplay branch claude/direction-phase4 (phase 4: nine genre sets, beat templates, a draft of a plan from the cards; 3b released in 4.152.0; 4 not yet merged); the Owners anchors re-checked at molfar.vertep-roleplay 85fbdea8 (main, #553); the new-chat step at molfar.vertep-roleplay 6883a41c (4.170.0, #405)
 
 ## What it does
 - In a group chat, after each reply, one small director call reads the newest pair of messages and reports the kind of scene and which members are in it. Code maps the names to members and applies the `alone_moment` precedence.
@@ -42,13 +42,13 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - roleplay: `src/lib/store.ts` `newChat`: a new group chat starts with Direction on when a model is picked.
 - roleplay: `scripts/direction-bench.ts`: the phase 0 bench (synthetic corpus, variants, delivery, score); `deliverReal` sends the notes through the real prompt (0b).
 - roleplay: `src/lib/direction-ui.ts` `presenceOf`, `barMode`, `useDirectionState`: what the bar and the member chips show.
-- roleplay: `src/components/chat/director-bar.tsx` `GroupBars`, `DirectorBar`, `DirectorBarView`: the bar under the member bar (scene, model, switch, lock chip, log).
-- roleplay: `src/components/chat/direction-sheet.tsx` `DirectionSheet`, `RulesTab`, `RuleCard`: the sheet (tabs Rules and Log), genre row, queued-note callout, a rule's state, Fire now, Numbers; `src/components/chat/direction-log.tsx` `DirectionLog`: the log in words (moved out of `director-bar.tsx`).
+- roleplay: `src/components/chat/director-bar.tsx` `GroupBars`, `DirectorBar`, `DirectorBarView`: the bar under the member bar (scene, model, switch, lock chip, log); the scene and model chips open dialogs.
+- roleplay: `src/components/chat/direction-sheet.tsx` `DirectionSheet`, `RulesTab`, `RuleCard`: the Direction window, a centred dialog since 4.196.0 (tabs Rules and Log), genre row, queued-note callout, a rule's state, Fire now, Numbers; `src/components/chat/direction-log.tsx` `DirectionLog`: the log in words (moved out of `director-bar.tsx`).
 - roleplay: `src/components/chat/direction-plan.tsx` `PlanTab`, `PlanTabView`: the Plan tab (beat cards, the inline editor, Fire now, move, skip, delete); the World cast switch "Wait for a new scene" and the cast panel's wait line.
 - roleplay: `src/components/chat/direction-note.tsx` `DirectionNote`: the mark under the reply that carried a rule's note (found by the firing's `carrier`), mounted in `chat-view.tsx` beside the dice notes.
 - roleplay: `src/lib/direction.ts` `setDirectionRules`, `fireDirectionRule`, `skipDirectionNext`; `src/lib/direction-ui.ts` `RULE_DEFAULTS`, `needPercent`: client side of the rules (the rom-com defaults are repeated there for "Restore defaults", and `fetchDirectionSets` in `direction.ts` reads the plugin's `SETS` through `/direction/sets` for the group tab, with `FALLBACK_SETS` (rom-com only) when an older plugin has no such route).
 - roleplay: `src/components/chat/model-palette.tsx` `ModelPalette`, `ModelPaletteGroups`: the chat top bar's model palette, shared with the bar and the group's Direction tab.
-- roleplay: `src/components/chat/group-member-bar.tsx` `PresenceMark`: away and locked marks; the member popover's lock and release.
+- roleplay: `src/components/chat/group-member-bar.tsx` `PresenceMark`: away and locked marks; `MemberPopup`: a member's dialog with lock and release; `PresentButton`: on a phone one button with the list of members stands in for the chips (4.196.0).
 - roleplay: `src/components/chat/create-group-dialog.tsx` `CreateGroupDialog` and `src/lib/group-picker.ts`: the wide member picker (search, scope, tags, sort, order).
 - roleplay: `src/components/groups/group-direction.tsx`: the group's Direction tab (`direction: false` opts the group's new chats out).
 - roleplay: `src/components/chat/new-chat-step.tsx`: the Direction switch of a group's new chat (the step always opens for a group), and How they talk (`DynamicsFields` in a closed `<details>`, #405): only a dial that differs from the group goes into the chat's `turns`.
@@ -92,7 +92,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - The scene's priority (lock, director, Dashboard): `sceneNow` and `directionScene` together.
 - A group's Dashboard focus: `GROUP_FOCUS` in relations and `DASHBOARD_FOCUS` in the engine's `hookInsertTable`.
 - The note texts: `sceneLines`, `ruleNote`, and the reserve row "direction scene".
-- A rule's shape or a set's numbers: `SETS`, `activeRules`, `cleanRules`, the Rules tab of the sheet, the guide page `direction`.
+- A rule's shape or a set's numbers: `SETS`, `activeRules`, `cleanRules`, the Rules tab of the Direction window, the guide page `direction`.
 - A beat's shape or `when` kinds: `cleanBeat`/`cleanWhen`, `beatCondition`, `beatStatuses`, `planRoute`, the Plan tab, the guide page `direction`, DATA-FORMATS.
 - The scene boundary: `sceneOf` `moved` (World) and `dashboardScene` (Direction) read the same Dashboard fields in two places; the director's `sceneNew` is read by World's `sceneBoundary` from the state file.
 - World people: the record shape World writes (`entities`: `id`, `kind`, `name`, `aliases`, `text`, `status`, `noReturn`) is read by `worldPeople`; a change to those fields in World's `cleanEntity` needs the reader updated. The director's `others` is read in `parseReport`, `inputFor`, `runRoute`, `judgeNext`.

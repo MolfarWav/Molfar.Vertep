@@ -8,14 +8,18 @@ rebuild this file. The page named in each heading has the detail.
 
 Change X, touch Y:
 - `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
-- A new card field worth editing: `card-ops.ts`, the `edit-large-card` skill, DATA-FORMATS if the format changes.
+- A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
+- The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
 
 Traps:
-- A plugin cannot write a file over 16 MB (4 MB before engine 1.24.0, #631). A card with larger inline images is refused with a 413.
+- A plugin cannot write a file over 16 MB (4 MB before engine 1.24.0, #631). A larger card is refused with a 413.
+  A 15.8 MB card with inline sprites applied in about 0.9 s within the sandbox's 64 MB heap (measured).
 - The revision is size and write time. Hashing a 5 MB card in the sandbox took about 2 s (measured).
 - A cast member has no stored id: `cast:2` holds only within one revision.
 - The description and personality of a card with a Profile are written from it; `core.*` refuses them.
-- The shared-book scan sees cards only, not a book attached to a chat, a persona or all chats.
+- Pictures are asset-store URLs only (`/v1/assets/<64 hex>`). The avatar stays with the editor.
+- The confirmation is a step for the user, not a lock: the agent can still write the workspace files directly.
+- An engine before 1.24.0 sets no `req.from`, so the route writes without a card there.
 
 
 ## From `roleplay-dashboard.md`
@@ -59,7 +63,7 @@ Change X, touch Y:
 - The scene's priority (lock, director, Dashboard): `sceneNow` and `directionScene` together.
 - A group's Dashboard focus: `GROUP_FOCUS` in relations and `DASHBOARD_FOCUS` in the engine's `hookInsertTable`.
 - The note texts: `sceneLines`, `ruleNote`, and the reserve row "direction scene".
-- A rule's shape or a set's numbers: `SETS`, `activeRules`, `cleanRules`, the Rules tab of the sheet, the guide page `direction`.
+- A rule's shape or a set's numbers: `SETS`, `activeRules`, `cleanRules`, the Rules tab of the Direction window, the guide page `direction`.
 - A beat's shape or `when` kinds: `cleanBeat`/`cleanWhen`, `beatCondition`, `beatStatuses`, `planRoute`, the Plan tab, the guide page `direction`, DATA-FORMATS.
 - The scene boundary: `sceneOf` `moved` (World) and `dashboardScene` (Direction) read the same Dashboard fields in two places; the director's `sceneNew` is read by World's `sceneBoundary` from the state file.
 - World people: the record shape World writes (`entities`: `id`, `kind`, `name`, `aliases`, `text`, `status`, `noReturn`) is read by `worldPeople`; a change to those fields in World's `cleanEntity` needs the reader updated. The director's `others` is read in `parseReport`, `inputFor`, `runRoute`, `judgeNext`.
@@ -409,7 +413,7 @@ Traps:
 ## From `roleplay-ui-shell.md`
 
 Change X, touch Y:
-- Add a section: `SECTIONS` in `sections.ts`, `ViewKey` in `store.ts`, `renderView`, `RAIL_HUES`, `DRAWER_VIEWS` if a drawer, and both languages.
+- Add a section: `SECTIONS` in `sections.ts`, `ViewKey` in `store.ts`, `renderView`, `RAIL_HUES`, `DRAWER_VIEWS` if a drawer, `HUBS` in `app-shell.tsx` with its `nav.hub.<id>` line, and both languages.
 - Add a settings tab: `SECTIONS` or `navItems` in `settings-view.tsx`.
 - Change a palette token: `globals.css` `:root` and `.dark`, and `ThemeApplier`'s key list.
 - Add or move a section between tiers: `tier` in `sections.ts` (the drawer tone and chip follow it); add a row to the Backstage menu in `backstage-targets.ts` and `useBackstageRows`.
@@ -418,7 +422,9 @@ Change X, touch Y:
 - Add a link item to a section's view (like Agents or DM): `board` or `worldTop` on the item, `itemActive` and `prepareItem` in `sections.ts`, `isLinkItem` (keeps it out of `sectionsFor`).
 
 Traps:
-- `settings` has group `'none'` (off the rail); Home's Settings button opens it.
+- `settings` has group `'none'`; Home's Settings button and the Game setup hub open it.
+- A window's DOM order is fixed (`[...path].sort()`): reordering it would remount what is inside.
+- Layouts, panes, windows and the dock live in this browser only (`vertep.*` keys).
 - Two arrays are named `SECTIONS`: `sections.ts` and `settings-view.tsx`.
 - Agents and Canvas share the key `canvas`; titles come from `sectionItemOf(key, board)`, so the Agents board reads "Agents".
 - In a phone drawer `SectionPage` adds no title: a view needs its own `PaneTitle` there (Canvas has one in `CanvasView`; Settings has none).
