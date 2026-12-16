@@ -13,7 +13,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Owner asked for a self-running sweep: which features the guide lacks, and a catalog Quick answer reads. Quick answer had only the guide pages' titles and headings.
 - `scripts/guide-audit.ts` (`src/guide-catalog.ts`, no model) parses CHANGELOG bullets since 1.10.3 and matches each to guide pages (rare words and quoted labels; hand marks in `builtin-skills/vertep-guide/features.json` win). `--write` builds `catalog.json` (feature -> pages, uk/ru terms); `quick.ts` adds feature names to each page's contents line and the terms to the word-match fallback. Word matching moved to `src/agent/word-match.ts`.
 - `.github/workflows/guide-audit.yml` keeps one "Guide gaps" issue (label `documentation`) open, rewritten or closed on each push to main. RELEASE.md step 2b. The `guide-writer` skill (`.claude/skills/`) closes gaps: en first, uk by hand, other locales via ask-model, stamped, one PR.
-- First pass: the one gap (#632, an app asks before Molfar changes its data) is now in `molfar.md` en + uk (stamped). 0 gaps; 29 features in the catalog. The other 12 locales of `molfar` stay stale, as before.
+- First pass: the one gap (#632, an app asks before Molfar changes its data) is now in `molfar.md` in all 13 locales (stamped). 0 gaps; 30 features in the catalog; no stale translations.
 - Not done: Roleplay's book has no features.json or catalog yet (`--dir`/`--changelog`); the 73 skip marks were made by hand on 2026-12-16 and are the main thing to review. Not checked: the workflow on GitHub (runs after merge), a real model on the contents with features.
 
 ## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, MERGED as PR 640)

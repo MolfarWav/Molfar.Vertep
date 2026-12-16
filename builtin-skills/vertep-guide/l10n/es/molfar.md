@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, tu agente
 
 Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos simples, y él edita esos archivos por ti. Lee esta página si quieres cambiar algo de tus apps y no quieres hacerlo a mano.
@@ -33,6 +33,7 @@ Mira antes de cambiar, trabaja en pasos pequeños, revisa su trabajo y termina c
 - **Archivos protegidos.** Por defecto, los archivos fuente de una app y su página principal están protegidos, igual que sus propias instrucciones permanentes y el archivo de parámetros del modelo. Una tarjeta pregunta «Allow» o «Don't allow», y la respuesta cubre solo esa solicitud. Editas la lista en Ajustes, Molfar.
 - **Coste.** Antes de una tarea grande, una generación de prueba de pago o una imagen de pago, muestra una estimación y espera tu sí. Cuando das el visto bueno a una tarea grande, una barra fina sobre la caja de mensajes compara lo que lleva gastado la ejecución con esa estimación («80% of the estimate · $0.40 of $0.50»), con Review (cada paso completo) y Stop. Solo mide: nada se detiene por sí solo cuando se agota la estimación. Cambia esto en Ajustes, Molfar, Control de costes.
 - **Comandos de shell.** Según el modo, abajo.
+- **Cambios en los datos de una app.** Una app puede pedir que Molfar pregunte antes de cambiar sus datos a través de ella; Roleplay lo hace al aplicar o deshacer cambios en una tarjeta de personaje. Una tarjeta muestra la pregunta de la app, lo que cambiaría y los dos botones de la app («Apply» y «Skip», si la app no nombra otros), en cualquier modo, también en Works on its own. Solo con un sí se envía el cambio; con un no no se escribe nada y él sigue sin él.
 
 Un sí o un no sobre un paso que está a punto de dar (un archivo protegido, un comando de shell, una entrada de memoria, un coste) aparece dentro de ese paso en su respuesta, marcado «Waiting for you», con el comando o el diff, las opciones y «Skip and explain» para decir que no con un motivo que él lee. La lista de pasos se abre sola, y una línea sobre la caja de mensajes indica que espera, con «Show» para volver al paso. Una pregunta que te hace (con opciones o con tus propias palabras) se queda sobre la caja de mensajes.
 - **Una tarea muy larga.** Cada 150 llamadas a herramientas pregunta si seguir; «Stop» hace que informe de lo que está hecho y lo que queda. Con el control de costes desactivado, no pregunta.

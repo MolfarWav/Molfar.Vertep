@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
@@ -33,6 +33,7 @@ Değiştirmeden önce bakar, küçük adımlarla çalışır, işini kontrol ede
 - **Korumalı dosyalar.** Varsayılan olarak bir uygulamanın kaynak dosyaları ve ana sayfası korunur; onun kendi kalıcı talimatları ve model parametreleri dosyası da öyle. Bir kart "Allow" veya "Don't allow" diye sorar ve yanıt yalnızca o tek isteği kapsar. Listeyi Ayarlar, Molfar'da düzenlersin.
 - **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Büyük bir göreve devam de dediğinde, mesaj kutusunun üstündeki ince bir çubuk çalışmanın o tahmine göre ne kadar harcadığını gösterir ("80% of the estimate · $0.40 of $0.50"); yanında "Review" (tüm adımlar eksiksiz) ve "Stop" vardır. Çubuk yalnızca ölçer: tahmin dolduğunda hiçbir şey kendiliğinden durmaz. Bunu Ayarlar, Molfar, "Maliyet kontrolleri"nde değiştir.
 - **Kabuk komutları.** Moda bağlıdır, aşağıya bak.
+- **Bir uygulamanın verilerindeki değişiklikler.** Bir uygulama, Molfar onun üzerinden verilerini değiştirmeden önce sormasını isteyebilir; Roleplay bunu bir karakter kartındaki değişiklikleri uygularken veya geri alırken yapar. Bir kart uygulamanın sorusunu, neyin değişeceğini ve uygulamanın iki düğmesini ("Apply" ve "Skip", uygulama başka adlar vermediyse) gösterir; her modda, "Works on its own"da da. Değişiklik yalnızca evet dersen gönderilir; hayır dersen hiçbir şey yazılmaz ve o, değişiklik olmadan devam eder.
 
 Atmak üzere olduğu bir adımla ilgili evet ya da hayır sorusu (korumalı bir dosya, bir kabuk komutu, bir bellek girdisi, bir maliyet) yanıtındaki o adımın içinde, "Waiting for you" işaretiyle görünür: komut ya da diff, seçenekler ve onun okuyacağı bir gerekçeyle hayır demek için "Skip and explain". Adım listesi kendiliğinden açılır ve mesaj kutusunun üstündeki bir satır onun beklediğini söyler; "Show" seni o adıma geri kaydırır. Sana sorduğu bir soru (seçenekli ya da kendi sözlerinle yanıtlamak için) mesaj kutusunun üstünde kalır.
 - **Çok uzun bir görev.** Her 150 araç çağrısından sonra devam edip etmeyeceğini sorar; "Stop" ona neyin yapıldığını ve neyin kaldığını bildirtir. Maliyet kontrolleri kapalıyken sormaz.

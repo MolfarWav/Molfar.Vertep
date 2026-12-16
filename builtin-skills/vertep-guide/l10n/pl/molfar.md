@@ -1,4 +1,4 @@
-<!-- source: 821b198570a6 -->
+<!-- source: 5abab28d19c2 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -33,6 +33,7 @@ Zanim coś zmieni, najpierw się przygląda, pracuje małymi krokami, sprawdza s
 - **Chronione pliki.** Domyślnie chronione są pliki źródłowe aplikacji i jej główna strona, a także jego własne stałe instrukcje i plik parametrów modelu. Karta pyta „Allow” lub „Don't allow”, a odpowiedź dotyczy tylko tej jednej prośby. Listę edytujesz w Ustawieniach, Molfar.
 - **Koszt.** Przed dużym zadaniem, płatnym generowaniem testowym lub płatnym obrazem pokazuje szacunek i czeka na Twoje „tak”. Gdy pozwolisz ruszyć z dużym zadaniem, cienki pasek nad polem wiadomości zestawia to, co przebieg wydał, z tym szacunkiem („80% of the estimate · $0.40 of $0.50”), z Review (każdy krok w całości) i Stop. Pasek tylko mierzy: nic nie zatrzymuje się samo, gdy szacunek się wyczerpie. Zmienisz to w Ustawieniach, Molfar, Kontrola kosztów.
 - **Polecenia powłoki.** Zależnie od trybu, opisanego niżej.
+- **Zmiany danych aplikacji.** Aplikacja może wymagać, by Molfar pytał, zanim zmieni przez nią jej dane; Roleplay robi tak przy stosowaniu lub cofaniu zmian w karcie postaci. Karta pokazuje pytanie aplikacji, co by się zmieniło, i dwa przyciski aplikacji („Apply” i „Skip”, jeśli aplikacja nie poda innych), w każdym trybie, także w Works on its own. Zmiana idzie tylko po „tak”; po „nie” nic nie zostaje zapisane, a on działa dalej bez niej.
 
 Pytanie tak lub nie o krok, który zaraz wykona (chroniony plik, polecenie powłoki, wpis pamięci, koszt), pojawia się wewnątrz tego kroku w jego odpowiedzi, oznaczone „Waiting for you”, z poleceniem albo diffem, wyborami i „Skip and explain”, aby odmówić z podaniem powodu, który on przeczyta. Lista kroków otwiera się sama, a wiersz nad polem wiadomości mówi, że czeka, z „Show”, aby przewinąć z powrotem do kroku. Pytanie, które Ci zadaje (z opcjami albo do odpowiedzi własnymi słowami), zostaje nad polem wiadomości.
 - **Bardzo długie zadanie.** Po każdych 150 wywołaniach narzędzi pyta, czy kontynuować; „Stop” sprawia, że raportuje, co jest zrobione, a co zostało. Przy wyłączonej kontroli kosztów nie pyta.
