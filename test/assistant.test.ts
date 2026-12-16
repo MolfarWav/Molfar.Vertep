@@ -73,8 +73,8 @@ describe("the task contract (#628)", () => {
   it("task ids carry a name and a version; the registry knows only its own tasks", () => {
     expect(parseTaskId("file.edit@1")).toEqual({ name: "file.edit", version: 1 });
     for (const bad of ["file.edit", "edit@1", "File.edit@1", "file.edit@0", "file.edit@1@2", 3, null]) expect(parseTaskId(bad)).toBeNull();
-    expect(ASSISTANT_TASK_IDS).toEqual(["file.edit@1"]);
-    expect(resolveTask("file.edit@2")).toBeNull();
+    expect(ASSISTANT_TASK_IDS).toEqual(["file.edit@1", "file.edit@2"]);
+    expect(resolveTask("file.edit@3")).toBeNull();
     expect(resolveTask("chat.reply@1")).toBeNull();
   });
 
@@ -290,5 +290,109 @@ describe("the inspector keeps each mode apart (#627)", () => {
     expect(runModeOf("agent-quick", "c1-quick")).toEqual({ runMode: "quick", chatId: "c1" });
     expect(runModeOf("agent-assistant", "c1-assistant")).toEqual({ runMode: "assistant", chatId: "c1" });
     expect(runModeOf("chat", "c1")).toEqual({});
+  });
+});
+
+describe("file.edit@2: several files, answers, steps and a call budget", () => {
+  const V2 = resolveTask("file.edit@2");
+  if (!V2) throw new Error("file.edit@2 is not registered");
+  const chatDir = () => path.join(p.root, "apps", "roleplay", "data", "chats");
+  const writeChat = () => {
+    fs.mkdirSync(path.join(chatDir(), "c1.parts"), { recursive: true });
+    fs.writeFileSync(path.join(chatDir(), "c1.meta.json"), JSON.stringify({ title: "Docks" }));
+    fs.writeFileSync(path.join(chatDir(), "c1.parts", "1.jsonl"), `${JSON.stringify({ id: "m1", role: "user", name: "Rowan", text: "OLDEST-LINE where is the ship?" })}\n`);
+    fs.writeFileSync(path.join(chatDir(), "c1.jsonl"), `${JSON.stringify({ id: "m2", role: "char", name: "Ada", text: "At pier nine, under a red flag.", swipes: ["x"], extra: { big: "SENTINEL-EXTRA" } })}\n`);
+  };
+  const run2 = (over: Partial<Parameters<typeof runAssistant>[0]> & { replies?: string[]; seen?: GenerateRequest[] }) => {
+    const { replies = [OK], seen = [], ...rest } = over;
+    return runAssistant({
+      generate: fakeModel(replies, seen),
+      paths: p,
+      username: "mia",
+      sessionId: "chat2",
+      message: "@notes/todo.md mark the milk as done",
+      task: V2,
+      permission: "normal",
+      ask: async () => "Apply",
+      ...rest,
+    });
+  };
+
+  it("answers a question about a chat, read as a transcript with its parts, and writes nothing", async () => {
+    writeChat();
+    const seen: GenerateRequest[] = [];
+    const res = await run2({ message: "@apps/roleplay/data/chats/c1.jsonl where is the ship?", replies: [JSON.stringify({ answer: "Pier nine." })], seen });
+    expect(res).toMatchObject({ outcome: "answered", finalText: "Pier nine." });
+    const sent = String(seen[0]?.messages[0]?.content);
+    expect(sent).toContain("read-only");
+    expect(sent).toContain("Rowan (player): OLDEST-LINE");
+    expect(sent).toContain("Ada (character): At pier nine");
+    expect(sent.indexOf("OLDEST-LINE")).toBeLessThan(sent.indexOf("At pier nine"));
+    expect(sent).not.toContain("SENTINEL-EXTRA");
+    expect(records("chat2").find((r) => r.type === "run")).toMatchObject({ outcome: "answered", runMode: "assistant", task: "file.edit@2" });
+  });
+
+  it("refuses edits to a chat and repairs into the file that may change", async () => {
+    writeChat();
+    const bad = JSON.stringify({ summary: "x", file: "apps/roleplay/data/chats/c1.jsonl", edits: [{ oldText: "pier", newText: "dock" }] });
+    const good = JSON.stringify({ summary: "Noted the ship.", file: "notes/todo.md", edits: [{ oldText: "- call the bank", newText: "- call the bank\n- ship at pier nine" }] });
+    const seen: GenerateRequest[] = [];
+    const res = await run2({ message: "@apps/roleplay/data/chats/c1.jsonl @notes/todo.md add where the ship is", replies: [bad, good], seen, calls: 3 });
+    expect(res.outcome).toBe("applied");
+    expect(seen).toHaveLength(2);
+    expect(JSON.stringify(seen[1]?.messages)).toContain("read-only");
+    expect(todo()).toContain("- ship at pier nine");
+    expect(fs.readFileSync(path.join(chatDir(), "c1.jsonl"), "utf8")).toContain("pier nine");
+  });
+
+  it("makes a change in steps, one approval for the whole diff", async () => {
+    const step1 = JSON.stringify({ summary: "Milk done.", edits: [{ oldText: "- buy milk", newText: "- [x] buy milk" }], more: true });
+    const step2 = JSON.stringify({ summary: "Bank done.", edits: [{ oldText: "- call the bank", newText: "- [x] call the bank" }], more: false });
+    const seen: GenerateRequest[] = [];
+    const asked: AskRequest[] = [];
+    const res = await run2({ replies: [step1, step2], seen, calls: 3, ask: async (q) => {
+        asked.push(q);
+        return "Apply";
+      },
+    });
+    expect(res.outcome).toBe("applied");
+    expect(asked).toHaveLength(1);
+    expect(todo()).toBe("# Todo\n\n- [x] buy milk\n- [x] call the bank\n");
+    // the second call sees the first step done
+    const second = String(seen[1]?.messages[0]?.content);
+    expect(second).toContain("call 2 of at most 3");
+    expect(second).toContain("Milk done.");
+    expect(second).toContain("- [x] buy milk");
+  });
+
+  it("stops at the budget and offers the part done so far", async () => {
+    const step = (n: number) => JSON.stringify({ summary: `Step ${n}.`, edits: [{ oldText: n === 1 ? "- buy milk" : "- call the bank", newText: n === 1 ? "- [x] buy milk" : "- [x] call the bank" }], more: true });
+    const seen: GenerateRequest[] = [];
+    const res = await run2({ replies: [step(1), step(2), step(3)], seen });
+    expect(seen).toHaveLength(2);
+    expect(res.outcome).toBe("applied");
+    expect(res.finalText).toContain("The 2 calls ran out");
+    expect(todo()).toBe("# Todo\n\n- [x] buy milk\n- [x] call the bank\n");
+  });
+
+  it("takes only the offered budgets", async () => {
+    const seen: GenerateRequest[] = [];
+    const res = await run2({ replies: ["not json"], seen, calls: 50 });
+    expect(seen).toHaveLength(2);
+    expect(res).toMatchObject({ outcome: "failed", failure: { kind: "invalid" } });
+    const seen5: GenerateRequest[] = [];
+    await run2({ replies: ["not json"], seen: seen5, calls: 5 });
+    expect(seen5).toHaveLength(5);
+  });
+
+  it("caps the files of one request", async () => {
+    const res = await run2({ message: "@a.md @b.md @c.md @d.md merge" });
+    expect(res).toMatchObject({ outcome: "failed", failure: { kind: "invalid" } });
+    expect(res.finalText).toContain("up to 3 files");
+  });
+
+  it("version 1 still takes no answer", () => {
+    expect(parseProposal(JSON.stringify({ answer: "x" }), 20).ok).toBe(false);
+    expect(parseProposal(JSON.stringify({ answer: "x" }), 20, { answer: true })).toMatchObject({ ok: true, proposal: { answer: "x" } });
   });
 });

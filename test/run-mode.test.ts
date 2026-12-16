@@ -63,7 +63,7 @@ describe("run mode at the request boundary", () => {
     expect(resolveRunPolicy("quick", "accept")).toEqual({ mode: "quick", tools: "none", history: "none", maxGenerations: 2, writes: false });
     expect(resolveRunPolicy("agent", "plan").writes).toBe(false);
     expect(resolveRunPolicy("agent", "normal")).toMatchObject({ tools: "granted", history: "session", maxGenerations: null, writes: true });
-    expect(resolveRunPolicy("assistant", "accept")).toEqual({ mode: "assistant", tools: "none", history: "none", maxGenerations: 2, writes: true });
+    expect(resolveRunPolicy("assistant", "accept")).toEqual({ mode: "assistant", tools: "none", history: "none", maxGenerations: 7, writes: true });
     expect(resolveRunPolicy("assistant", "plan").writes).toBe(false);
   });
 });

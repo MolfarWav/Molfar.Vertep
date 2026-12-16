@@ -34,7 +34,15 @@ export interface AssistantTaskDef {
     maxEdits: number;
     /** Output tokens asked of the model per call. */
     maxOutputTokens: number;
+    /** Files one request may pick with "@" (1 when left out). */
+    maxFiles?: number;
   };
+  /** Call budgets the person may pick for a run (the first is the default). Left out: only
+   *  `limits.maxGenerations`. A bigger budget lets a change go in steps and leaves room for repairs. */
+  callBudgets?: readonly number[];
+  /** What else a reply may be besides a change: an answer about the files, and `more` (a
+   *  change made in steps). Left out: a change or a note that Agent is needed, nothing else. */
+  replies?: { answer?: boolean; steps?: boolean };
 }
 
 /** One request for a task, built by the engine from trusted state (never sent whole by a client). */
@@ -44,6 +52,8 @@ export interface TaskInput {
   taskId: string;
   requestId: string;
   target: { kind: "file"; id: string };
+  /** Every file the request picked, the target first; `readOnly` ones are shown, never changed. */
+  files?: Array<{ kind: "file"; id: string; readOnly?: boolean }>;
   /** The target as it was read: an edit is applied only while it is unchanged. */
   baseRevision: string;
   /** The values the task may see, by field id ("text" for a file). */
@@ -58,8 +68,10 @@ export interface TaskEdit {
   newText: string;
 }
 
-/** What the model returns: a change, or a note that the request is beyond the task. */
-export type TaskProposal = { summary: string; edits: TaskEdit[] } | { needsAgent: string };
+/** What the model returns: a change (in steps: `more` asks for another call; `file` names the
+ *  file when several were picked), an answer about the files, or a note that the request is
+ *  beyond the task. */
+export type TaskProposal = { summary: string; edits: TaskEdit[]; file?: string; more?: boolean } | { answer: string } | { needsAgent: string };
 
 /** Why a task did not end in a reviewed change. */
 export type TaskFailureKind = "unsupported" | "invalid" | "stale" | "denied" | "cancelled" | "unavailable";
@@ -81,7 +93,7 @@ export const taskIdOf = (def: Pick<AssistantTaskDef, "name" | "version">): strin
 
 /** The model's reply as a proposal, or the problems found, in words short enough for one repair.
  *  Takes the JSON alone or inside a ```json fence. */
-export function parseProposal(raw: string, maxEdits: number): { ok: true; proposal: TaskProposal } | { ok: false; errors: string[] } {
+export function parseProposal(raw: string, maxEdits: number, allow: { answer?: boolean; steps?: boolean; file?: boolean } = {}): { ok: true; proposal: TaskProposal } | { ok: false; errors: string[] } {
   const text = raw.trim();
   const fenced = /^```(?:json)?\s*\n([\s\S]*?)\n?```$/i.exec(text);
   const body = (fenced ? (fenced[1] ?? "") : text).trim();
@@ -94,8 +106,10 @@ export function parseProposal(raw: string, maxEdits: number): { ok: true; propos
   if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, errors: ["the reply must be one JSON object"] };
   const obj = value as Record<string, unknown>;
   if (typeof obj.needsAgent === "string" && obj.needsAgent.trim()) return { ok: true, proposal: { needsAgent: obj.needsAgent.trim().slice(0, 500) } };
+  if (allow.answer && typeof obj.answer === "string" && obj.answer.trim()) return { ok: true, proposal: { answer: obj.answer.trim().slice(0, 12_000) } };
   const errors: string[] = [];
-  const extra = Object.keys(obj).filter((k) => k !== "summary" && k !== "edits");
+  const known = new Set(["summary", "edits", ...(allow.steps ? ["more"] : []), ...(allow.file ? ["file"] : [])]);
+  const extra = Object.keys(obj).filter((k) => !known.has(k));
   if (extra.length) errors.push(`unknown keys: ${extra.join(", ")}`);
   if (typeof obj.summary !== "string" || !obj.summary.trim()) errors.push(`"summary" must be a non-empty string`);
   if (!Array.isArray(obj.edits) || obj.edits.length === 0) errors.push(`"edits" must be a non-empty list`);
@@ -109,12 +123,16 @@ export function parseProposal(raw: string, maxEdits: number): { ok: true; propos
       else if (Object.keys(edit).some((k) => k !== "oldText" && k !== "newText")) errors.push(`edit ${i + 1}: only "oldText" and "newText" are allowed`);
     });
   }
+  if ("more" in obj && allow.steps && typeof obj.more !== "boolean") errors.push(`"more" must be true or false`);
+  if ("file" in obj && allow.file && typeof obj.file !== "string") errors.push(`"file" must be the path of one file you were shown`);
   if (errors.length) return { ok: false, errors };
   return {
     ok: true,
     proposal: {
       summary: (obj.summary as string).trim().slice(0, 500),
       edits: (obj.edits as TaskEdit[]).map((e) => ({ oldText: e.oldText, newText: e.newText })),
+      ...(allow.file && typeof obj.file === "string" ? { file: obj.file.trim() } : {}),
+      ...(allow.steps && obj.more === true ? { more: true } : {}),
     },
   };
 }

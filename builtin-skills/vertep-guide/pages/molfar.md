@@ -4,7 +4,7 @@ Molfar is the AI agent built into Molfar Vertep. Everything here is plain files,
 
 ## Where he lives
 
-Open the "Molfar" row on the start page. He gets his own tab, the agent page. Write in the box and press Enter to send (on a phone, Enter makes a new line and the arrow button sends). Type `/` for commands and templates, or `@` to name a file, character, lorebook or preset so he looks at exactly that one.
+Open the "Molfar" row on the start page. He gets his own tab, the agent page. Write in the box and press Enter to send (on a phone, Enter makes a new line and the arrow button sends). Type `/` for commands and templates, or `@` to name a file or a thing of an app (a character, lorebook, preset, persona, group, world, agent, chat or Chronicle record) so he looks at exactly that one. The list shows what you type after `@` as its search line; the chips under it show only one kind, or only files.
 
 Stop ends a run at once; that reply then says "Stopped", so a cut-short answer never looks finished. Notes and errors appear at the top right: a note goes away by itself, an error stays until you close it, and "Show all" opens a long one in full.
 
@@ -43,7 +43,8 @@ He also stops by himself when he goes in circles: the same call with the same an
 The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
 
 - **Quick answer** (2 model calls) is the guide's reference desk: ask how something in Molfar Vertep or an installed app works. The first call picks the guide pages that answer the question, the second answers from them, with the steps. No tools, no files, no earlier messages, so it is cheap and fast. When the guide does not cover the question, the reply says so and names the closest pages. If you ask it to do or check something in your workspace, the reply says that is Agent's job and offers "Ask again as Agent". A quick reply is marked "Quick answer".
-- **Assistant** (1-2 model calls) changes one file you pick with @. It reads only that file and your words, proposes the change, and shows it as a diff with "Apply" and "Don't apply"; nothing is written before you press Apply. In a chat that only plans it shows the change and writes nothing. If the file changed while the card was open, nothing is written and the reply says so. A request too big for one file ends with "Ask again as Agent". The reply is marked "Assistant" with how it ended.
+- **Assistant** works on up to 3 files you pick with @: a card, a lorebook, a preset, an agent, a world, a chat, a Chronicle record or any text file. It reads only those files and your words. It either answers about them (for example sums up a chat or judges a card) or changes one of them, shown as a diff with "Apply" and "Don't apply"; nothing is written before you press Apply. Chats are only read, never changed. In a chat that only plans it shows the change and writes nothing. If the file changed while the card was open, nothing is written and the reply says so. A request too big for it ends with "Ask again as Agent". The reply is marked "Assistant" with how it ended.
+  Beside Assistant in the menu (under it on a phone) you pick the most calls one message may take: 1-2 (the default), 2-3, 3-5 or 5-7. A bigger budget lets a long change go in steps, still with one Apply at the end. If the calls run out first, you get the part done so far to apply, and the reply says to pick more calls or ask again for the rest.
 - **Agent** (many calls) works in your workspace: it reads, changes and checks files, apps and settings.
 
 The last pick stays for every chat until you change it.

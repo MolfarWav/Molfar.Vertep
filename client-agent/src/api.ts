@@ -78,7 +78,7 @@ export interface EngineRun {
 
 /** How an Assistant task ended (#621): written after the person's yes, turned down, shown only
  *  (the chat only plans), handed to Agent, or failed before a change was ready. */
-export type AssistantOutcome = "applied" | "rejected" | "previewed" | "needsAgent" | "failed"
+export type AssistantOutcome = "applied" | "rejected" | "previewed" | "needsAgent" | "answered" | "failed"
 
 /** What one run used across its model calls; cost in USD, null when the
  *  model has no known price. */
@@ -243,6 +243,8 @@ export interface SendInput {
   runMode?: "quick" | "assistant" | "agent"
   /** the Assistant task id, e.g. "file.edit@1" */
   task?: string
+  /** Assistant's call budget (2, 3, 5 or 7); the engine checks it against the task. */
+  assistantCalls?: number
   /** the page's language, for the guide sections of a quick answer */
   lang?: string
   model?: string
@@ -314,8 +316,8 @@ export async function agentFiles(q: string): Promise<string[]> {
 }
 
 /** Characters, lorebooks and presets whose display name or id contains `q`. */
-export async function agentMentionables(q: string): Promise<Mentionable[]> {
-  const r = await api<{ items?: Mentionable[] }>("GET", `/v1/agent/mentions?q=${encodeURIComponent(q)}`)
+export async function agentMentionables(q: string, kind?: string): Promise<Mentionable[]> {
+  const r = await api<{ items?: Mentionable[] }>("GET", `/v1/agent/mentions?q=${encodeURIComponent(q)}${kind ? `&kind=${encodeURIComponent(kind)}` : ""}`)
   return r.items ?? []
 }
 

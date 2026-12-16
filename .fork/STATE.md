@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-15.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-16.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,15 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR not merged)
+- Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
+- `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.
+- `findMentionables`: 9 kinds, 12 per kind without `?kind=` (before: the first 30 by name, so characters filled the list), 60 of one kind with it. Picker: the typed query as a search line, chips per kind (`FileMentions.tsx`).
+- Mode menu (`RunBar.tsx`): the budget panel opens to the right while Assistant is hovered or picked (under the list on a phone); Assistant's cost reads the budget.
+- Model carry-over (`store.ts`): inside a project, a new chat starts with the model and reasoning last picked in that project (`project:<id>` key). Outside a project the pick was already shared.
+- Checked: typecheck, full suite (one unrelated test failed once, passed on the rerun), `build:client`, biome adds no warnings, the mentions endpoint with seeded data of every kind (curl). Not checked: a browser (no Chromium in the session), a real model on `file.edit@2`.
+- #637 (confirmation card) left open: it also asks for a real model on card ops; the owner says the card works.
 
 ## Quick answer as the guide's reference desk (2026-12-15, #621 follow-up, branch `claude/quick-answer-reference`, PR not merged)
 - Owner's report: Quick answer sent almost every question to Agent. Causes found: the instruction sent anything with "several steps" (every how-to) to `NEEDS_AGENT` and let the model answer "from general knowledge"; the word match had no Ukrainian endings; the uk pages `molfar` and `projects-and-chats` were stale (1.23.0 shipped them so), so Ukrainian questions never matched the page that describes Quick answer.
