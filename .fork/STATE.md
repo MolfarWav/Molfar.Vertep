@@ -9,7 +9,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Access for external apps over MCP (2026-12-16, #626 first slice, branches `claude/mcp-inbound-626` in both repos)
+## Access for external apps over MCP (2026-12-16, #626 first slice; MERGED: PR 654 and Roleplay PR 279, Roleplay 4.197.1; the engine part is Unreleased)
 - Owner picked: a client reads all cards of the account, cards and lorebooks, setup text for Claude Desktop and Claude Code.
 - Read only: `molfar-vertep mcp <grant file>` (stdio) asks the running engine at `POST /v1/inbound/mcp`; grants live beside the credentials; admin only; off by default. Handbook `engine-mcp-inbound.md`. No new network port. Roleplay 4.197.1 adds `GET /card-ops/catalogue`.
 - Checked: typecheck, `test/mcp-inbound.test.ts` (12, with a real stdio client), i18n, client build, browser (1280 dark, 390 light Ukrainian), the SDK client against a real Roleplay in a throwaway engine. `security` and `malicious-plugin` fail 9 on this Windows only at `symlink` (EPERM).
