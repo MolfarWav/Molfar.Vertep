@@ -146,6 +146,27 @@
       }
     },
     {
+      "key": "a-card-with-its-portrait-inside-is-no",
+      "name": "A card with its portrait inside is no longer \"too large\"…",
+      "since": "Unreleased",
+      "issues": [
+        652
+      ],
+      "pages": [
+        "molfar"
+      ],
+      "terms": {
+        "en": [
+          "card",
+          "portrait",
+          "inside",
+          "too",
+          "large",
+          "assistant"
+        ]
+      }
+    },
+    {
       "key": "assistant-mode-works-edit-one-file",
       "name": "Assistant mode: edit one file",
       "since": "1.24.0",

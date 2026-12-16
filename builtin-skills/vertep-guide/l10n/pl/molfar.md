@@ -1,15 +1,15 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 964b1b8e8b98 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
 
 ## Gdzie mieszka
 
-Otwórz wiersz „Molfar” na stronie startowej. Dostaje on własną kartę, stronę agenta. Pisz w polu i naciśnij Enter, aby wysłać (na telefonie Enter robi nową linię, a wysyła przycisk ze strzałką). Wpisz `/`, aby zobaczyć polecenia i szablony, albo `@`, aby wskazać plik, postać, lorebook lub preset, żeby spojrzał dokładnie na ten jeden.
+Otwórz wiersz „Molfar” na stronie startowej. Dostaje on własną kartę, stronę agenta. Pisz w polu i naciśnij Enter, aby wysłać (na telefonie Enter robi nową linię, a wysyła przycisk ze strzałką). Wpisz `/`, aby zobaczyć polecenia i szablony, albo `@`, aby wskazać plik lub rzecz z aplikacji (postać, lorebook, preset, personę, grupę, świat, agenta, czat albo wpis Kroniki), żeby spojrzał dokładnie na tę jedną. Lista pokazuje to, co wpiszesz po `@`, jako swoją linię wyszukiwania; plakietki pod nią pokazują tylko jeden rodzaj albo tylko pliki.
 
-Stop od razu kończy przebieg; ta odpowiedź mówi wtedy „Stopped”, więc ucięta odpowiedź nigdy nie wygląda na skończoną. Powiadomienia i błędy pojawiają się w prawym górnym rogu: powiadomienie znika samo, błąd zostaje, dopóki go nie zamkniesz, a „Show all” otwiera długi komunikat w całości.
+Stop od razu kończy przebieg; ta odpowiedź mówi wtedy „Stopped”, więc ucięta odpowiedź nigdy nie wygląda na skończoną. Notatki i błędy pojawiają się w prawym górnym rogu: notatka znika sama, błąd zostaje, dopóki go nie zamkniesz, a „Show all” otwiera długi komunikat w całości.
 
-Przy otwartej aplikacji „Podziel” umieszcza Molfara po lewej, a aplikację na żywo po prawej, więc widzisz, jak się zmienia, gdy pytasz. Na telefonie jest po prostu kolejną kartą.
+Przy otwartej aplikacji „Split” umieszcza Molfara po lewej, a aplikację na żywo po prawej, więc widzisz, jak się zmienia, gdy pytasz. Na telefonie jest po prostu kolejną kartą.
 
 ## Co potrafi
 
@@ -45,10 +45,13 @@ Zatrzymuje się też sam, gdy kręci się w kółko: to samo wywołanie z tą sa
 Wiersz nad polem wiadomości zawiera wszystko, co decyduje o tym, jak przebiegnie Twoja następna wiadomość: ile robi Molfar, model i jego rozumowanie oraz uprawnienia. Gdy Molfar pracuje, zmiana w tym wierszu dotyczy następnej wiadomości.
 
 - **Quick answer** (2 wywołania modelu) to punkt informacyjny przewodnika: zapytaj, jak działa coś w Molfar Vertep albo w zainstalowanej aplikacji. Pierwsze wywołanie wybiera strony przewodnika, które odpowiadają na pytanie, drugie odpowiada na ich podstawie, z krokami. Bez narzędzi, bez plików, bez wcześniejszych wiadomości, więc jest tanio i szybko. Gdy przewodnik nie obejmuje pytania, odpowiedź o tym mówi i wskazuje najbliższe strony. Jeśli poprosisz o zrobienie lub sprawdzenie czegoś w Twoim obszarze roboczym, odpowiedź mówi, że to zadanie dla Agent, i proponuje „Ask again as Agent”. Szybka odpowiedź jest oznaczona „Quick answer”.
-- **Assistant** (1-2 wywołania modelu) zmienia jeden plik wskazany przez @. Czyta tylko ten plik i Twoje słowa, proponuje zmianę i pokazuje ją jako diff z „Apply” i „Don't apply”; nic nie zostaje zapisane, zanim naciśniesz Apply. W czacie, który tylko planuje, pokazuje zmianę i niczego nie zapisuje. Jeśli plik zmienił się, gdy karta była otwarta, nic nie zostaje zapisane, a odpowiedź o tym mówi. Prośba zbyt duża na jeden plik kończy się „Ask again as Agent”. Odpowiedź jest oznaczona „Assistant” wraz z tym, jak się skończyła.
+- **Assistant** pracuje na maksymalnie 3 plikach, które wskażesz przez @: karcie, lorebooku, presecie, agencie, świecie, czacie, wpisie Kroniki albo dowolnym pliku tekstowym. Czyta tylko te pliki i Twoje słowa. Albo odpowiada o nich (na przykład streszcza czat albo ocenia kartę), albo zmienia jeden z nich, pokazując to jako diff z „Apply” i „Don't apply”; nic nie zostaje zapisane, zanim nie naciśniesz Apply. Obraz przechowywany wewnątrz pliku, taki jak portret karty, nie liczy się do tego, jak duży może być plik, i zostaje taki, jaki jest. Czaty są tylko czytane, nigdy niezmieniane. W czacie, który tylko planuje, pokazuje zmianę i niczego nie zapisuje. Jeśli plik zmienił się, gdy karta była otwarta, nic nie zostaje zapisane, a odpowiedź o tym mówi. Prośba zbyt duża dla niego kończy się „Ask again as Agent”. Odpowiedź jest oznaczona „Assistant” wraz z tym, jak się skończyła.
+  Obok Assistant w menu (na telefonie pod nim) wybierasz największą liczbę wywołań, jaką może zająć jedna wiadomość: 1-2 (domyślnie), 2-3, 3-5 albo 5-7. Większy budżet pozwala długiej zmianie iść krokami, wciąż z jednym Apply na końcu. Jeśli wywołania skończą się wcześniej, dostajesz to, co już zrobione, do zastosowania, a odpowiedź mówi, by wybrać więcej wywołań albo zapytać ponownie o resztę.
 - **Agent** (wiele wywołań) pracuje w Twoim obszarze roboczym: czyta, zmienia i sprawdza pliki, aplikacje i ustawienia.
 
 Ostatni wybór zostaje we wszystkich czatach, dopóki go nie zmienisz.
+
+W projekcie nowy czat zaczyna się od modelu i rozumowania, które ostatnio wybrałeś w tym projekcie.
 
 Obok modelu mały znacznik mówi, gdzie działa: „On this machine” (model na Twoim komputerze albo w sieci domowej) lub „Cloud” (u dostawcy, przez internet). Przy Auto model jest wybierany w chwili wysłania, więc znacznik mówi „Location not known”. Na telefonie ten sam wiersz jest na dole arkusza modelu.
 
@@ -80,7 +83,7 @@ Dzwonek u góry strony zbiera to, co na Ciebie czeka, z liczbą, gdy coś czeka.
 
 ## Dobrze wiedzieć
 
-- Małe lub darmowe modele: po włączeniu opcji „Tryb małego modelu” (Ustawienia, Molfar) Molfar wysyła krótszy prompt.
+- Małe lub darmowe modele: „Small-model mode” w Ustawieniach, Molfar wysyła krótszy prompt.
 - Inspektor promptów (menu ⋯ u góry) pokazuje, co naprawdę wysłano do modelu. Jego suma z „≈” to własny szacunek silnika, liczony z zapasem; „in / out” to to, co policzył dostawca. Podgląd promptu w Roleplay liczy inną metodą, więc dla tego samego promptu pokazuje niższą liczbę.
 - Długie czaty można zwinąć w podsumowanie przez „Compact conversation” lub `/compact`.
 - Słowa użyte tutaj są wyjaśnione w [[glossary]].
