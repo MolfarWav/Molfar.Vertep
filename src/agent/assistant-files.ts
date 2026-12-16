@@ -8,13 +8,18 @@ import path from "node:path";
 import { agentReadDenied, agentWriteDenied, safeResolve } from "../paths.js";
 import { makePathGuard } from "../sandbox/workspace.js";
 import type { AssistantTaskDef, TaskFailure } from "./assistant-contract.js";
+import { foldInline, type InlineData } from "./assistant-inline.js";
 import { mentionPaths, readOnlyMention } from "./mentions.js";
 
 export interface TaskFile {
   rel: string;
   abs: string;
-  /** The file as read; for a chat, its transcript. */
+  /** The file as the model reads it (inline data folded); for a chat, its transcript. */
   text: string;
+  /** The file as it is on disk; empty for a chat. */
+  raw: string;
+  /** The data folded out of `text`, to put back when it is written. */
+  inline: InlineData[];
   readOnly: boolean;
   /** Why it is read-only, shown beside its name. */
   note?: string;
@@ -91,7 +96,7 @@ export function resolveTaskFiles(root: string, message: string, task: AssistantT
   if (picked.length === 0) return { ok: false, failure: { kind: "invalid", message: "Pick the file to work on with @ in your message (type @ and choose it)." } };
   if (picked.length > max) return { ok: false, failure: { kind: "invalid", message: `Assistant works on up to ${max} files, and the message names ${picked.length}. Keep fewer, or use Agent.` } };
   const guard = makePathGuard(root);
-  const found: Array<Omit<TaskFile, "text"> & { buf: Buffer; chat: boolean }> = [];
+  const found: Array<Omit<TaskFile, "text" | "raw" | "inline"> & { buf: Buffer; chat: boolean }> = [];
   for (const rel of picked) {
     if (agentReadDenied(rel)) return { ok: false, failure: { kind: "denied", message: `${rel} is not a file Molfar may read.` } };
     let abs: string;
@@ -126,12 +131,13 @@ export function resolveTaskFiles(root: string, message: string, task: AssistantT
   const files: TaskFile[] = [];
   let used = 0;
   for (const f of found.filter((x) => !x.readOnly)) {
-    const text = f.buf.toString("utf8");
+    const raw = f.buf.toString("utf8");
+    const { text, inline } = foldInline(raw);
     if (text.length > task.limits.maxTargetChars) {
       return { ok: false, failure: { kind: "unsupported", message: `${f.rel} is too large for Assistant (${text.length.toLocaleString("en")} characters, the limit is ${task.limits.maxTargetChars.toLocaleString("en")}). Agent can change it in parts.` } };
     }
     used += text.length;
-    files.push({ rel: f.rel, abs: f.abs, text, readOnly: false });
+    files.push({ rel: f.rel, abs: f.abs, text, raw, inline, readOnly: false });
   }
   if (used > SHOWN_MAX) return { ok: false, failure: { kind: "unsupported", message: `These files are too large together for Assistant (${used.toLocaleString("en")} characters, the limit is ${SHOWN_MAX.toLocaleString("en")}). Pick fewer, or use Agent.` } };
   const readers = found.filter((x) => x.readOnly);
@@ -140,10 +146,10 @@ export function resolveTaskFiles(root: string, message: string, task: AssistantT
     let shown: { text: string; cut: boolean };
     if (f.chat) shown = newestThatFit(chatTranscript(f.abs), room);
     else {
-      const text = f.buf.toString("utf8");
+      const { text } = foldInline(f.buf.toString("utf8"));
       shown = text.length > room ? { text: text.slice(0, room), cut: true } : { text, cut: false };
     }
-    files.push({ rel: f.rel, abs: f.abs, text: shown.text, readOnly: true, ...(f.note ? { note: f.note } : {}), ...(shown.cut ? { cut: true } : {}) });
+    files.push({ rel: f.rel, abs: f.abs, text: shown.text, raw: "", inline: [], readOnly: true, ...(f.note ? { note: f.note } : {}), ...(shown.cut ? { cut: true } : {}) });
   }
   // the order the person picked them in
   files.sort((a, b) => picked.indexOf(a.rel) - picked.indexOf(b.rel));

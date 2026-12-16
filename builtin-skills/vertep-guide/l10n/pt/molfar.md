@@ -1,11 +1,11 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 964b1b8e8b98 -->
 # Molfar, seu agente
 
 O Molfar é o agente de IA integrado ao Molfar Vertep. Tudo aqui são arquivos comuns, e ele edita esses arquivos para você. Leia esta página se quiser mudar algo nos seus apps e não quiser fazer isso à mão.
 
 ## Onde ele vive
 
-Abra a linha "Molfar" na página inicial. Ele ganha sua própria aba, a página do agente. Escreva na caixa e pressione Enter para enviar (no celular, Enter faz uma nova linha e o botão de seta envia). Digite `/` para comandos e modelos, ou `@` para nomear um arquivo, personagem, lorebook ou preset, para que ele olhe exatamente aquele.
+Abra a linha "Molfar" na página inicial. Ele ganha sua própria aba, a página do agente. Escreva na caixa e pressione Enter para enviar (no celular, Enter faz uma nova linha e o botão de seta envia). Digite `/` para comandos e modelos, ou `@` para nomear um arquivo ou uma coisa de um app (um personagem, lorebook, preset, persona, grupo, mundo, agente, chat ou registro de Chronicle) para que ele olhe exatamente aquele. A lista mostra o que você digita depois de `@` como sua linha de busca; os chips abaixo dela mostram só um tipo, ou só arquivos.
 
 "Stop" encerra uma execução na hora; a resposta passa então a dizer "Stopped", para que uma resposta interrompida nunca pareça terminada. Avisos e erros aparecem no canto superior direito: um aviso some sozinho, um erro fica até você fechá-lo, e "Show all" abre um longo por inteiro.
 
@@ -45,10 +45,13 @@ Ele também para por conta própria quando fica dando voltas: a mesma chamada co
 A linha acima da caixa de mensagem reúne tudo o que decide como sua próxima mensagem será executada: quanto o Molfar faz, o modelo e o raciocínio dele, e as permissões. Enquanto ele trabalha, uma mudança ali vale para a próxima mensagem.
 
 - **Quick answer** (2 chamadas ao modelo) é o balcão de consulta do guia: pergunte como algo funciona no Molfar Vertep ou num app instalado. A primeira chamada escolhe as páginas do guia que respondem à pergunta, a segunda responde a partir delas, com os passos. Sem ferramentas, sem arquivos, sem mensagens anteriores, por isso é barato e rápido. Quando o guia não cobre a pergunta, a resposta diz isso e nomeia as páginas mais próximas. Se você pedir para fazer ou verificar algo no seu espaço de trabalho, a resposta diz que isso é trabalho do Agent e oferece "Ask again as Agent". Uma resposta rápida é marcada "Quick answer".
-- **Assistant** (1-2 chamadas ao modelo) muda um arquivo que você escolhe com @. Ele lê só esse arquivo e suas palavras, propõe a mudança e a mostra como diff com "Apply" e "Don't apply"; nada é gravado antes de você pressionar "Apply". Num chat que só planeja, ele mostra a mudança e não grava nada. Se o arquivo mudou enquanto o cartão estava aberto, nada é gravado e a resposta diz isso. Um pedido grande demais para um só arquivo termina com "Ask again as Agent". A resposta é marcada "Assistant", junto com o modo como terminou.
+- **Assistant** trabalha em até 3 arquivos que você escolhe com @: um cartão, um lorebook, um preset, um agente, um mundo, um chat, um registro de Chronicle ou qualquer arquivo de texto. Ele lê só esses arquivos e suas palavras. Ou responde sobre eles (por exemplo, resume um chat ou avalia um cartão) ou muda um deles, mostrado como diff com "Apply" e "Don't apply"; nada é gravado antes de você pressionar Apply. Uma imagem guardada dentro de um arquivo, como o retrato de um cartão, não conta para o tamanho máximo do arquivo e fica como está. Chats só são lidos, nunca alterados. Num chat que só planeja, ele mostra a mudança e não grava nada. Se o arquivo mudou enquanto o cartão estava aberto, nada é gravado e a resposta diz isso. Um pedido grande demais para ele termina com "Ask again as Agent". A resposta é marcada "Assistant", junto com o modo como terminou.
+  Ao lado de Assistant no menu (abaixo dele no celular) você escolhe o máximo de chamadas que uma mensagem pode fazer: 1-2 (o padrão), 2-3, 3-5 ou 5-7. Um orçamento maior deixa uma mudança longa ir em passos, ainda com um Apply no final. Se as chamadas acabarem antes, você recebe a parte feita até então para aplicar, e a resposta diz para escolher mais chamadas ou pedir de novo o restante.
 - **Agent** (muitas chamadas) trabalha no seu espaço de trabalho: lê, muda e verifica arquivos, apps e configurações.
 
 A última escolha fica valendo para todos os chats até você mudá-la.
+
+Num projeto, um chat novo começa com o modelo e o raciocínio que você escolheu por último naquele projeto.
 
 Ao lado do modelo, uma pequena marca diz onde ele roda: "On this machine" (um modelo no seu próprio computador ou na rede de casa) ou "Cloud" (no provedor, pela internet). Com "Auto", o modelo é escolhido no momento do envio, então a marca diz "Location not known". No celular, a mesma linha fica na parte de baixo da folha de modelos.
 

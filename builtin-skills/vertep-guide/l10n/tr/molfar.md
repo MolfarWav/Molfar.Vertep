@@ -1,15 +1,15 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 964b1b8e8b98 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
 
 ## Nerede yaşar
 
-Başlangıç sayfasındaki "Molfar" satırını aç. Kendi sekmesi vardır: ajan sayfası. Kutuya yaz ve göndermek için Enter'a bas (telefonda Enter yeni satır açar, ok düğmesi gönderir). Komutlar ve şablonlar için `/` yaz; tam olarak o dosyaya, karaktere, bilgi kitabına veya ön ayara baksın diye birini adlandırmak için `@` yaz.
+Başlangıç sayfasındaki "Molfar" satırını aç. Kendi sekmesi vardır: ajan sayfası. Kutuya yaz ve göndermek için Enter'a bas (telefonda Enter yeni satır açar, ok düğmesi gönderir). Komutlar ve şablonlar için `/` yaz; ya da bir dosyayı veya bir uygulamanın bir şeyini (bir karakter, bilgi kitabı, ön ayar, persona, grup, dünya, ajan, sohbet veya Chronicle kaydı) adlandırmak için `@` yaz, böylece tam olarak ona bakar. Liste, `@`'den sonra yazdığın şeyi arama satırı olarak gösterir; altındaki çipler yalnızca tek bir türü ya da yalnızca dosyaları gösterir.
 
 "Stop" bir çalışmayı hemen bitirir; o yanıtta bundan sonra "Stopped" yazar, böylece yarıda kesilmiş bir yanıt asla bitmiş gibi görünmez. Notlar ve hatalar sağ üstte görünür: bir not kendiliğinden kaybolur, bir hata sen kapatana kadar kalır ve "Show all" uzun olanı tamamen açar.
 
-Bir uygulama açıkken "Böl", Molfar'ı sola ve uygulamayı canlı olarak sağa koyar; böylece sen sorarken uygulamanın değişmesini izlersin. Telefonda o yalnızca başka bir sekmedir.
+Bir uygulama açıkken "Split", Molfar'ı sola ve uygulamayı canlı olarak sağa koyar; böylece sen sorarken uygulamanın değişmesini izlersin. Telefonda o yalnızca başka bir sekmedir.
 
 ## Neler yapabilir
 
@@ -45,10 +45,13 @@ Ayrıca kendi etrafında dönmeye başladığında kendiliğinden durur: aynı y
 Mesaj kutusunun üstündeki satır, bir sonraki mesajının nasıl çalışacağını belirleyen her şeyi barındırır: Molfar'ın ne kadar iş yapacağı, model ve akıl yürütmesi, izinler. O çalışırken orada yaptığın bir değişiklik bir sonraki mesaj için geçerli olur.
 
 - **Quick answer** (2 model çağrısı) kılavuzun danışma masasıdır: Molfar Vertep'te ya da kurulu bir uygulamada bir şeyin nasıl çalıştığını sor. İlk çağrı soruyu yanıtlayan kılavuz sayfalarını seçer, ikincisi onlara dayanarak adımlarıyla birlikte yanıtlar. Araç yok, dosya yok, önceki mesajlar yok; bu yüzden ucuz ve hızlıdır. Kılavuz soruyu kapsamıyorsa yanıt bunu söyler ve en yakın sayfaları adlandırır. Çalışma alanında bir şey yapmasını ya da kontrol etmesini istersen, yanıt bunun Agent'ın işi olduğunu söyler ve "Ask again as Agent" önerir. Hızlı bir yanıt "Quick answer" olarak işaretlenir.
-- **Assistant** (1-2 model çağrısı) @ ile seçtiğin tek bir dosyayı değiştirir. Yalnızca o dosyayı ve senin sözlerini okur, değişikliği önerir ve "Apply" ile "Don't apply" düğmeleriyle bir diff olarak gösterir; sen "Apply"a basmadan hiçbir şey yazılmaz. Yalnızca plan yapan bir sohbette değişikliği gösterir ve hiçbir şey yazmaz. Kart açıkken dosya değiştiyse hiçbir şey yazılmaz ve yanıt bunu söyler. Tek bir dosya için fazla büyük bir istek "Ask again as Agent" ile biter. Yanıt, nasıl bittiğiyle birlikte "Assistant" olarak işaretlenir.
+- **Assistant** @ ile seçtiğin en fazla 3 dosya üzerinde çalışır: bir kart, bir bilgi kitabı, bir ön ayar, bir ajan, bir dünya, bir sohbet, bir Chronicle kaydı ya da herhangi bir metin dosyası. Yalnızca o dosyaları ve senin sözlerini okur. Ya onlar hakkında yanıtlar (örneğin bir sohbeti özetler ya da bir kartı değerlendirir) ya da birini değiştirir; değişiklik "Apply" ve "Don't apply" ile bir diff olarak gösterilir; sen "Apply"a basmadan hiçbir şey yazılmaz. Bir dosyanın içinde saklanan bir görsel, örneğin bir kartın portresi, dosyanın ne kadar büyük olabileceğine sayılmaz ve olduğu gibi kalır. Sohbetler yalnızca okunur, asla değiştirilmez. Yalnızca plan yapan bir sohbette değişikliği gösterir ve hiçbir şey yazmaz. Kart açıkken dosya değiştiyse hiçbir şey yazılmaz ve yanıt bunu söyler. Onun için fazla büyük bir istek "Ask again as Agent" ile biter. Yanıt, nasıl bittiğiyle birlikte "Assistant" olarak işaretlenir.
+  Menüde Assistant'ın yanında (telefonda altında) bir mesajın alabileceği en fazla çağrıyı seçersin: 1-2 (varsayılan), 2-3, 3-5 veya 5-7. Daha büyük bir bütçe uzun bir değişikliğin adım adım ilerlemesini sağlar, yine sonunda tek bir Apply ile. Çağrılar önce tükenirse, o ana kadar yapılan kısmı uygulaman için alırsın ve yanıt daha fazla çağrı seçmeni ya da geri kalanı için yeniden sormanı söyler.
 - **Agent** (çok sayıda çağrı) çalışma alanında çalışır: dosyaları, uygulamaları ve ayarları okur, değiştirir ve kontrol eder.
 
 Son seçim, sen değiştirene kadar tüm sohbetler için geçerli kalır.
+
+Bir projede, yeni bir sohbet o projede en son seçtiğin model ve akıl yürütmeyle başlar.
 
 Modelin yanındaki küçük bir işaret onun nerede çalıştığını söyler: "On this machine" (kendi bilgisayarında ya da ev ağında bir model) veya "Cloud" (sağlayıcıda, internet üzerinden). "Auto" ile model gönderdiğin anda seçilir, bu yüzden "Location not known" yazar. Telefonda aynı satır model sayfasının altındadır.
 

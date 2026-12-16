@@ -15,6 +15,7 @@ Versions here count from 0.1.0 and are independent of upstream's.
 - **Assistant works on more kinds of files, and you set how many calls it may take.** Pick up to 3 files with @: a card, lorebook, preset, persona, group, world, agent, chat or Chronicle record, or any text file. Assistant answers about them (sums up a chat, judges a card) or changes one of them with the usual Apply / Don't apply; chats are only read. Beside Assistant in the mode menu you pick the most calls per message: 1-2 (default), 2-3, 3-5 or 5-7. A bigger budget lets a long change go in steps with one Apply at the end; if the calls run out, you get the part done so far.
 - **The @ list has a search line and a filter by kind.** It shows what you typed after @ and chips for each kind (characters, lorebooks, chats, Chronicle and the rest, or only files). Each kind gets its share of the list, so characters no longer fill it.
 - **A new chat keeps the model.** In a project, a new chat starts with the model and reasoning you picked last in that project.
+- **A card with its portrait inside is no longer "too large" for Assistant (#652).** A picture stored in a file as a data URL counted against the 48,000-character limit, so a card of a few hundred words was refused. Assistant now shows the model a short mark in its place, so the picture is not sent, does not count and does not fill the diff, and it is put back unchanged when you press Apply.
 
 ## 1.24.0 (2026-12-15)
 
