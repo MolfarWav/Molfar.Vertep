@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Release 1.25.0 (2026-12-16, Sergey's word "Зроби реліз рушія")
+- Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
+- Checked: typecheck, `build:client`, full suite (2 failed: the skill digests, rebuilt after, and one store test that passed on the rerun). Not checked: a browser run of the 1.25.0 features (Assistant budget panel, @ chips) and a real model on `file.edit@2`.
+- Known: the @ list lists 12 per kind without a chip and 60 of one kind with it; a workspace with more cards reaches the rest by typing. pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried).
+
 ## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
 - Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
 - `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.

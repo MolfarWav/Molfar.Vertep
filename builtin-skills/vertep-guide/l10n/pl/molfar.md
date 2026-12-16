@@ -1,11 +1,11 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 53d0cb911118 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
 
 ## Gdzie mieszka
 
-Otwórz wiersz „Molfar” na stronie startowej. Dostaje on własną kartę, stronę agenta. Pisz w polu i naciśnij Enter, aby wysłać (na telefonie Enter robi nową linię, a wysyła przycisk ze strzałką). Wpisz `/`, aby zobaczyć polecenia i szablony, albo `@`, aby wskazać plik, postać, lorebook lub preset, żeby spojrzał dokładnie na ten jeden.
+Otwórz wiersz „Molfar” na stronie startowej. Dostaje on własną kartę, stronę agenta. Pisz w polu i naciśnij Enter, aby wysłać (na telefonie Enter robi nową linię, a wysyła przycisk ze strzałką). Wpisz `/`, aby zobaczyć polecenia i szablony, albo `@`, aby wskazać plik lub coś z aplikacji (postać, lorebook, preset, personę, grupę, świat, agenta, czat lub wpis Chronicle), żeby spojrzał dokładnie na ten jeden. Lista traktuje to, co wpiszesz po `@`, jako swoją linię wyszukiwania; chipy pod nią pokazują tylko jeden rodzaj albo tylko pliki.
 
 Stop od razu kończy przebieg; ta odpowiedź mówi wtedy „Stopped”, więc ucięta odpowiedź nigdy nie wygląda na skończoną. Powiadomienia i błędy pojawiają się w prawym górnym rogu: powiadomienie znika samo, błąd zostaje, dopóki go nie zamkniesz, a „Show all” otwiera długi komunikat w całości.
 
@@ -45,10 +45,13 @@ Zatrzymuje się też sam, gdy kręci się w kółko: to samo wywołanie z tą sa
 Wiersz nad polem wiadomości zawiera wszystko, co decyduje o tym, jak przebiegnie Twoja następna wiadomość: ile robi Molfar, model i jego rozumowanie oraz uprawnienia. Gdy Molfar pracuje, zmiana w tym wierszu dotyczy następnej wiadomości.
 
 - **Quick answer** (2 wywołania modelu) to punkt informacyjny przewodnika: zapytaj, jak działa coś w Molfar Vertep albo w zainstalowanej aplikacji. Pierwsze wywołanie wybiera strony przewodnika, które odpowiadają na pytanie, drugie odpowiada na ich podstawie, z krokami. Bez narzędzi, bez plików, bez wcześniejszych wiadomości, więc jest tanio i szybko. Gdy przewodnik nie obejmuje pytania, odpowiedź o tym mówi i wskazuje najbliższe strony. Jeśli poprosisz o zrobienie lub sprawdzenie czegoś w Twoim obszarze roboczym, odpowiedź mówi, że to zadanie dla Agent, i proponuje „Ask again as Agent”. Szybka odpowiedź jest oznaczona „Quick answer”.
-- **Assistant** (1-2 wywołania modelu) zmienia jeden plik wskazany przez @. Czyta tylko ten plik i Twoje słowa, proponuje zmianę i pokazuje ją jako diff z „Apply” i „Don't apply”; nic nie zostaje zapisane, zanim naciśniesz Apply. W czacie, który tylko planuje, pokazuje zmianę i niczego nie zapisuje. Jeśli plik zmienił się, gdy karta była otwarta, nic nie zostaje zapisane, a odpowiedź o tym mówi. Prośba zbyt duża na jeden plik kończy się „Ask again as Agent”. Odpowiedź jest oznaczona „Assistant” wraz z tym, jak się skończyła.
+- **Assistant** pracuje na maksymalnie 3 plikach wskazanych przez @: karcie, lorebooku, presecie, agencie, świecie, czacie, wpisie Chronicle lub dowolnym pliku tekstowym. Czyta tylko te pliki i Twoje słowa. Albo odpowiada na ich temat (na przykład streszcza czat lub ocenia kartę), albo zmienia jeden z nich, pokazując zmianę jako diff z „Apply” i „Don't apply”; nic nie zostaje zapisane, zanim naciśniesz Apply. Czaty są tylko czytane, nigdy zmieniane. W czacie, który tylko planuje, pokazuje zmianę i niczego nie zapisuje. Jeśli plik zmienił się, gdy karta była otwarta, nic nie zostaje zapisane, a odpowiedź o tym mówi. Prośba zbyt duża dla niego kończy się „Ask again as Agent”. Odpowiedź jest oznaczona „Assistant” wraz z tym, jak się skończyła.
+  Obok Assistant w menu (na telefonie pod nim) wybierasz, ile wywołań może najwyżej zająć jedna wiadomość: 1-2 (domyślnie), 2-3, 3-5 lub 5-7. Większy budżet pozwala długiej zmianie iść krokami, wciąż z jednym Apply na końcu. Jeśli wywołania skończą się wcześniej, dostajesz do zastosowania część zrobioną do tej pory, a odpowiedź mówi, by wybrać więcej wywołań albo poprosić o resztę jeszcze raz.
 - **Agent** (wiele wywołań) pracuje w Twoim obszarze roboczym: czyta, zmienia i sprawdza pliki, aplikacje i ustawienia.
 
 Ostatni wybór zostaje we wszystkich czatach, dopóki go nie zmienisz.
+
+W projekcie nowy czat zaczyna się z modelem i rozumowaniem, które ostatnio wybrałeś w tym projekcie.
 
 Obok modelu mały znacznik mówi, gdzie działa: „On this machine” (model na Twoim komputerze albo w sieci domowej) lub „Cloud” (u dostawcy, przez internet). Przy Auto model jest wybierany w chwili wysłania, więc znacznik mówi „Location not known”. Na telefonie ten sam wiersz jest na dole arkusza modelu.
 

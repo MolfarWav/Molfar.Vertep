@@ -1,11 +1,11 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 53d0cb911118 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden, en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
 
 ## Waar hij woont
 
-Open de rij "Molfar" op de startpagina. Hij krijgt een eigen tabblad, de agentpagina. Schrijf in het vak en druk op Enter om te verzenden (op een telefoon maakt Enter een nieuwe regel en verstuurt de pijlknop). Typ `/` voor commando's en sjablonen, of `@` om een bestand, personage, lorebook of preset te noemen, zodat hij precies daarnaar kijkt.
+Open de rij "Molfar" op de startpagina. Hij krijgt een eigen tabblad, de agentpagina. Schrijf in het vak en druk op Enter om te verzenden (op een telefoon maakt Enter een nieuwe regel en verstuurt de pijlknop). Typ `/` voor commando's en sjablonen, of `@` om een bestand of iets van een app te noemen (een personage, lorebook, preset, persona, groep, wereld, agent, chat of Chronicle-record), zodat hij precies daarnaar kijkt. De lijst gebruikt wat je na `@` typt als zoekregel; de chips eronder tonen maar één soort, of alleen bestanden.
 
 Stop beëindigt een run meteen; dat antwoord zegt dan "Stopped", zodat een afgebroken antwoord er nooit af uitziet. Meldingen en fouten verschijnen rechtsboven: een melding verdwijnt vanzelf, een fout blijft staan tot je hem sluit, en "Show all" opent een lange in zijn geheel.
 
@@ -45,10 +45,13 @@ Hij stopt ook uit zichzelf als hij in cirkels draait: dezelfde call met hetzelfd
 De rij boven het berichtvak bevat alles wat bepaalt hoe je volgende bericht wordt uitgevoerd: hoeveel Molfar doet, het model en zijn redenering, en de rechten. Terwijl hij werkt, geldt een wijziging daar voor het volgende bericht.
 
 - **Quick answer** (2 model calls) is de informatiebalie van de gids: vraag hoe iets in Molfar Vertep of in een geïnstalleerde app werkt. De eerste call kiest de gidspagina's die de vraag beantwoorden, de tweede antwoordt op basis daarvan, met de stappen. Geen tools, geen bestanden, geen eerdere berichten, dus het is goedkoop en snel. Als de gids de vraag niet dekt, zegt het antwoord dat en noemt het de pagina's die er het dichtst bij komen. Vraag je het om iets in je werkruimte te doen of te controleren, dan zegt het antwoord dat dat werk voor Agent is en biedt het "Ask again as Agent" aan. Een snel antwoord is gemarkeerd met "Quick answer".
-- **Assistant** (1-2 model calls) wijzigt één bestand dat je met @ kiest. Het leest alleen dat bestand en je woorden, stelt de wijziging voor en toont die als diff met "Apply" en "Don't apply"; er wordt niets geschreven voordat je op Apply drukt. In een chat die alleen plant, toont het de wijziging en schrijft het niets. Als het bestand veranderde terwijl de kaart open stond, wordt er niets geschreven en zegt het antwoord dat. Een verzoek dat te groot is voor één bestand eindigt met "Ask again as Agent". Het antwoord is gemarkeerd met "Assistant", samen met hoe het afliep.
+- **Assistant** werkt met maximaal 3 bestanden die je met @ kiest: een kaart, een lorebook, een preset, een agent, een wereld, een chat, een Chronicle-record of een willekeurig tekstbestand. Het leest alleen die bestanden en je woorden. Het antwoordt over ze (vat bijvoorbeeld een chat samen of beoordeelt een kaart) of wijzigt er één, getoond als diff met "Apply" en "Don't apply"; er wordt niets geschreven voordat je op Apply drukt. Chats worden alleen gelezen, nooit gewijzigd. In een chat die alleen plant, toont het de wijziging en schrijft het niets. Als het bestand veranderde terwijl de kaart open stond, wordt er niets geschreven en zegt het antwoord dat. Een verzoek dat er te groot voor is, eindigt met "Ask again as Agent". Het antwoord is gemarkeerd met "Assistant", samen met hoe het afliep.
+  Naast Assistant in het menu (eronder op een telefoon) kies je hoeveel calls één bericht hooguit mag gebruiken: 1-2 (standaard), 2-3, 3-5 of 5-7. Met een groter budget gaat een lange wijziging in stappen, nog steeds met één Apply aan het eind. Raken de calls eerder op, dan krijg je het deel dat tot dan klaar is om toe te passen, en het antwoord zegt dat je meer calls kiest of de rest opnieuw vraagt.
 - **Agent** (veel calls) werkt in je werkruimte: het leest, wijzigt en controleert bestanden, apps en instellingen.
 
 De laatste keuze blijft voor elke chat staan tot je hem verandert.
+
+In een project begint een nieuwe chat met het model en het redeneren dat je in dat project het laatst koos.
 
 Naast het model zegt een klein label waar het draait: "On this machine" (een model op je eigen computer of thuisnetwerk) of "Cloud" (bij de provider, via internet). Met Auto wordt het model gekozen bij het verzenden, dus staat er "Location not known". Op een telefoon staat dezelfde regel onderaan het modelvenster.
 

@@ -574,6 +574,9 @@
     "the-engine-ships-painted-place-icons-and-ready": {
       "skip": "Roleplay's places map: its own guide"
     },
+    "the-guide-s-molfar-page-is-current-in": {
+      "skip": "the guide's own upkeep: no new screen or option"
+    },
     "the-in-browser-build-no-longer-stops-after": {
       "skip": "a fix: no new screen or option"
     },

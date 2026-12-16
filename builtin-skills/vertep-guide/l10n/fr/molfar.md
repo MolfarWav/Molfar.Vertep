@@ -1,11 +1,11 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 53d0cb911118 -->
 # Molfar, votre agent
 
 Molfar est l’agent IA intégré à Molfar Vertep. Tout ici est fait de simples fichiers, et il modifie ces fichiers pour vous. Lisez cette page si vous voulez changer quelque chose dans vos apps sans le faire à la main.
 
 ## Où il vit
 
-Ouvrez la ligne « Molfar » de la page d’accueil. Il a son propre onglet, la page de l’agent. Écrivez dans la zone et appuyez sur Entrée pour envoyer (sur un téléphone, Entrée crée une nouvelle ligne et le bouton fléché envoie). Tapez `/` pour les commandes et modèles, ou `@` pour nommer un fichier, un personnage, un livre de lore ou un préréglage afin qu’il examine exactement celui-là.
+Ouvrez la ligne « Molfar » de la page d’accueil. Il a son propre onglet, la page de l’agent. Écrivez dans la zone et appuyez sur Entrée pour envoyer (sur un téléphone, Entrée crée une nouvelle ligne et le bouton fléché envoie). Tapez `/` pour les commandes et modèles, ou `@` pour nommer un fichier ou un élément d’une app (un personnage, un livre de lore, un préréglage, une persona, un groupe, un monde, un agent, un chat ou une entrée de Chronicle) afin qu’il examine exactement celui-là. La liste prend ce que vous tapez après `@` comme ligne de recherche ; les puces en dessous n’affichent qu’un type, ou que les fichiers.
 
 Stop arrête une exécution immédiatement ; la réponse indique alors « Stopped », pour qu’une réponse interrompue n’ait jamais l’air terminée. Les notes et les erreurs apparaissent en haut à droite : une note disparaît d’elle-même, une erreur reste jusqu’à ce que vous la fermiez, et « Show all » en ouvre une longue en entier.
 
@@ -45,10 +45,13 @@ Il s’arrête aussi de lui-même quand il tourne en rond : le même appel avec 
 La rangée au-dessus de la zone de message contient tout ce qui décide comment votre prochain message s’exécute : ce que Molfar fait et dans quelle mesure, le modèle et son raisonnement, et les autorisations. Pendant qu’il travaille, un changement à cet endroit s’applique au message suivant.
 
 - **Quick answer** (2 appels au modèle) est le guichet de renseignements du guide : demandez comment fonctionne quelque chose dans Molfar Vertep ou dans une app installée. Le premier appel choisit les pages du guide qui répondent à la question, le second répond à partir d’elles, avec les étapes. Pas d’outils, pas de fichiers, pas de messages précédents, c’est donc peu coûteux et rapide. Quand le guide ne couvre pas la question, la réponse le dit et nomme les pages les plus proches. Si vous lui demandez de faire ou de vérifier quelque chose dans votre espace de travail, la réponse indique que c’est le travail d’Agent et propose « Ask again as Agent ». Une réponse rapide est marquée « Quick answer ».
-- **Assistant** (1-2 appels au modèle) modifie un fichier que vous choisissez avec @. Il ne lit que ce fichier et vos mots, propose la modification et l’affiche sous forme de diff avec « Apply » et « Don't apply » ; rien n’est écrit avant que vous appuyiez sur Apply. Dans un chat qui ne fait que planifier, il montre la modification et n’écrit rien. Si le fichier a changé pendant que la carte était ouverte, rien n’est écrit et la réponse le dit. Une demande trop grande pour un seul fichier se termine par « Ask again as Agent ». La réponse est marquée « Assistant », avec la façon dont elle s’est terminée.
+- **Assistant** travaille sur jusqu’à 3 fichiers que vous choisissez avec @ : une carte, un livre de lore, un préréglage, un agent, un monde, un chat, une entrée de Chronicle ou n’importe quel fichier texte. Il ne lit que ces fichiers et vos mots. Soit il répond à leur sujet (par exemple résume un chat ou juge une carte), soit il modifie l’un d’eux, affiché sous forme de diff avec « Apply » et « Don't apply » ; rien n’est écrit avant que vous appuyiez sur Apply. Les chats sont seulement lus, jamais modifiés. Dans un chat qui ne fait que planifier, il montre la modification et n’écrit rien. Si le fichier a changé pendant que la carte était ouverte, rien n’est écrit et la réponse le dit. Une demande trop grande pour lui se termine par « Ask again as Agent ». La réponse est marquée « Assistant », avec la façon dont elle s’est terminée.
+  À côté d’Assistant dans le menu (en dessous sur un téléphone), vous choisissez le nombre maximal d’appels qu’un message peut prendre : 1-2 (par défaut), 2-3, 3-5 ou 5-7. Un budget plus grand permet à une longue modification de se faire par étapes, toujours avec un seul Apply à la fin. Si les appels s’épuisent avant, vous recevez la partie déjà faite à appliquer, et la réponse vous dit de choisir plus d’appels ou de redemander le reste.
 - **Agent** (de nombreux appels) travaille dans votre espace de travail : il lit, modifie et vérifie des fichiers, des apps et des réglages.
 
 Le dernier choix reste valable pour tous les chats jusqu’à ce que vous le changiez.
+
+Dans un projet, un nouveau chat démarre avec le modèle et le raisonnement que vous avez choisis en dernier dans ce projet.
 
 À côté du modèle, une petite marque indique où il s’exécute : « On this machine » (un modèle sur votre propre ordinateur ou votre réseau domestique) ou « Cloud » (chez le fournisseur, via internet). Avec Auto, le modèle est choisi à l’envoi, elle indique donc « Location not known ». Sur un téléphone, la même ligne se trouve en bas de la fiche du modèle.
 

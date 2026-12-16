@@ -1,11 +1,11 @@
-<!-- source: 5abab28d19c2 -->
+<!-- source: 53d0cb911118 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
 
 ## Wo er lebt
 
-Öffne die Zeile „Molfar“ auf der Startseite. Er bekommt einen eigenen Tab, die Agentenseite. Schreib in das Feld und drücke Enter zum Senden (auf dem Handy macht Enter eine neue Zeile, und die Pfeiltaste sendet). Tippe `/` für Befehle und Vorlagen oder `@`, um eine Datei, einen Charakter, ein Lorebuch oder ein Preset zu nennen, damit er genau das ansieht.
+Öffne die Zeile „Molfar“ auf der Startseite. Er bekommt einen eigenen Tab, die Agentenseite. Schreib in das Feld und drücke Enter zum Senden (auf dem Handy macht Enter eine neue Zeile, und die Pfeiltaste sendet). Tippe `/` für Befehle und Vorlagen oder `@`, um eine Datei oder etwas aus einer App zu nennen (einen Charakter, ein Lorebuch, ein Preset, eine Persona, eine Gruppe, eine Welt, einen Agenten, einen Chat oder einen Chronicle-Eintrag), damit er genau das ansieht. Die Liste zeigt, was du nach `@` tippst, als ihre Suchzeile; die Chips darunter zeigen nur eine Art oder nur Dateien.
 
 Stop beendet einen Lauf sofort; die Antwort zeigt dann „Stopped“, sodass eine abgebrochene Antwort nie fertig aussieht. Hinweise und Fehler erscheinen oben rechts: Ein Hinweis verschwindet von selbst, ein Fehler bleibt, bis du ihn schließt, und „Show all“ öffnet einen langen vollständig.
 
@@ -45,10 +45,13 @@ Er stoppt auch von selbst, wenn er sich im Kreis dreht: Derselbe Aufruf mit ders
 Die Zeile über dem Nachrichtenfeld enthält alles, was bestimmt, wie deine nächste Nachricht läuft: wie viel Molfar tut, das Modell und sein Nachdenken sowie die Berechtigungen. Während er arbeitet, gilt eine Änderung dort für die nächste Nachricht.
 
 - **Quick answer** (2 Modellaufrufe) ist die Auskunftstheke des Leitfadens: Frag, wie etwas in Molfar Vertep oder in einer installierten App funktioniert. Der erste Aufruf wählt die Seiten des Leitfadens aus, die die Frage beantworten, der zweite antwortet daraus, mit den Schritten. Keine Tools, keine Dateien, keine früheren Nachrichten, deshalb ist es günstig und schnell. Deckt der Leitfaden die Frage nicht ab, sagt die Antwort das und nennt die nächstliegenden Seiten. Bittest du darum, etwas in deinem Arbeitsbereich zu tun oder zu prüfen, sagt die Antwort, dass das Sache von Agent ist, und bietet „Ask again as Agent“ an. Eine schnelle Antwort ist mit „Quick answer“ markiert.
-- **Assistant** (1-2 Modellaufrufe) ändert eine Datei, die du mit @ auswählst. Er liest nur diese Datei und deine Worte, schlägt die Änderung vor und zeigt sie als Diff mit „Apply“ und „Don't apply“; nichts wird geschrieben, bevor du Apply drückst. In einem Chat, der nur plant, zeigt er die Änderung und schreibt nichts. Hat sich die Datei geändert, während die Karte offen war, wird nichts geschrieben, und die Antwort sagt das. Eine Anfrage, die für eine einzelne Datei zu groß ist, endet mit „Ask again as Agent“. Die Antwort ist mit „Assistant“ markiert und damit, wie sie geendet hat.
+- **Assistant** arbeitet mit bis zu 3 Dateien, die du mit @ auswählst: einer Karte, einem Lorebuch, einem Preset, einem Agenten, einer Welt, einem Chat, einem Chronicle-Eintrag oder einer beliebigen Textdatei. Er liest nur diese Dateien und deine Worte. Er antwortet entweder über sie (fasst zum Beispiel einen Chat zusammen oder beurteilt eine Karte) oder ändert eine davon, gezeigt als Diff mit „Apply“ und „Don't apply“; nichts wird geschrieben, bevor du Apply drückst. Chats werden nur gelesen, nie geändert. In einem Chat, der nur plant, zeigt er die Änderung und schreibt nichts. Hat sich die Datei geändert, während die Karte offen war, wird nichts geschrieben, und die Antwort sagt das. Eine Anfrage, die zu groß für ihn ist, endet mit „Ask again as Agent“. Die Antwort ist mit „Assistant“ markiert und damit, wie sie geendet hat.
+  Neben Assistant im Menü (auf dem Handy darunter) wählst du, wie viele Aufrufe eine Nachricht höchstens nehmen darf: 1-2 (Standard), 2-3, 3-5 oder 5-7. Ein größeres Budget lässt eine lange Änderung in Schritten laufen, trotzdem mit einem Apply am Ende. Gehen die Aufrufe vorher aus, bekommst du den bis dahin fertigen Teil zum Anwenden, und die Antwort sagt, dass du mehr Aufrufe wählen oder für den Rest noch einmal fragen sollst.
 - **Agent** (viele Aufrufe) arbeitet in deinem Arbeitsbereich: Er liest, ändert und prüft Dateien, Apps und Einstellungen.
 
 Die letzte Wahl bleibt für jeden Chat, bis du sie änderst.
+
+In einem Projekt startet ein neuer Chat mit dem Modell und dem Nachdenken, die du in diesem Projekt zuletzt gewählt hast.
 
 Neben dem Modell zeigt ein kleines Zeichen, wo es läuft: „On this machine“ (ein Modell auf deinem eigenen Computer oder in deinem Heimnetz) oder „Cloud“ (beim Anbieter, über das Internet). Bei Auto wird das Modell erst beim Senden gewählt, deshalb steht dort „Location not known“. Auf dem Handy steht dieselbe Zeile unten im Modellblatt.
 

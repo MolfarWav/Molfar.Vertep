@@ -5,7 +5,7 @@
     {
       "key": "quick-answer-knows-the-features-each-guide-page",
       "name": "Quick answer knows the features each guide page covers",
-      "since": "Unreleased",
+      "since": "1.25.0",
       "issues": [],
       "pages": [
         "molfar"
@@ -25,7 +25,7 @@
     {
       "key": "quick-answer-now-answers-questions-about-the-app",
       "name": "Quick answer: the guide's reference desk",
-      "since": "Unreleased",
+      "since": "1.25.0",
       "issues": [],
       "pages": [
         "molfar"
@@ -55,7 +55,7 @@
     {
       "key": "assistant-works-on-more-kinds-of-files-and",
       "name": "Assistant on several files, with a call budget",
-      "since": "Unreleased",
+      "since": "1.25.0",
       "issues": [],
       "pages": [
         "molfar"
@@ -90,7 +90,7 @@
     {
       "key": "the-list-has-a-search-line-and-a",
       "name": "Search and kind filter in the @ list",
-      "since": "Unreleased",
+      "since": "1.25.0",
       "issues": [],
       "pages": [
         "molfar"
@@ -120,7 +120,7 @@
     {
       "key": "a-new-chat-keeps-the-model",
       "name": "A new chat keeps the project's model",
-      "since": "Unreleased",
+      "since": "1.25.0",
       "issues": [],
       "pages": [
         "molfar"

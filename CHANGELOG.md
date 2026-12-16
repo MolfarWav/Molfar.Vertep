@@ -7,12 +7,15 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.25.0 (2026-12-16)
+
 - **Quick answer knows the features each guide page covers.** The guide now has a catalog of features (from this changelog) and the pages that describe them, with the words people use for them in Ukrainian and Russian. Quick answer shows it next to each page when it picks pages, so a question that names a feature finds its page even when no heading mentions it. An audit lists the features no page covers yet, and a GitHub issue tracks them. The guide's Molfar page now says that an app can ask before Molfar changes its data.
 - **Quick answer now answers questions about the app instead of sending them to Agent.** It sent almost every question to Agent mode: its instruction read any "how do I..." as work with several steps, and with no guide page found it answered as a general chatbot. Quick answer is now the guide's reference desk in two model calls: the first gets the guide's table of contents (the engine's and every installed app's book) and picks up to three pages, the second answers from those pages read whole, with the steps. It sends you to Agent only when you ask it to do or check something in your workspace, and when the guide does not cover a question it says so and names the closest pages. When the pick names no page, a word match that knows Ukrainian and Russian word endings picks them ("агента" now finds "Агенти"). A quick reply that only sent you to Agent no longer goes into the Agent's history. The Ukrainian guide pages about Molfar and about projects and chats are current again.
 
 - **Assistant works on more kinds of files, and you set how many calls it may take.** Pick up to 3 files with @: a card, lorebook, preset, persona, group, world, agent, chat or Chronicle record, or any text file. Assistant answers about them (sums up a chat, judges a card) or changes one of them with the usual Apply / Don't apply; chats are only read. Beside Assistant in the mode menu you pick the most calls per message: 1-2 (default), 2-3, 3-5 or 5-7. A bigger budget lets a long change go in steps with one Apply at the end; if the calls run out, you get the part done so far.
 - **The @ list has a search line and a filter by kind.** It shows what you typed after @ and chips for each kind (characters, lorebooks, chats, Chronicle and the rest, or only files). Each kind gets its share of the list, so characters no longer fill it.
 - **A new chat keeps the model.** In a project, a new chat starts with the model and reasoning you picked last in that project.
+- The guide's Molfar page is current in every language again (the @ list, Assistant's files and call budget, the model a new chat starts with). The handbook's Assistant line names the files that hold it.
 
 ## 1.24.0 (2026-12-15)
 
