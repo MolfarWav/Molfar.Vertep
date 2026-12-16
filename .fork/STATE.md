@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Roleplay 4.197.2 (2026-12-16, #650)
+- Released (Roleplay PR 280): a section window narrower than the phone breakpoint shows the list or the item, not both. No engine release. #650 closed.
+- Not checked: Chats in a narrow area, dragging by touch, a real-mouse snap to half (the browser run narrowed windows by their edge).
+
 ## Release 1.25.0 (2026-12-16, Sergey's word "Зроби реліз рушія")
 - The tag run failed twice on the macOS x64 smoke job (no runner). Owner's choice: it is optional now, like arm64 (`build.yml` input `macos`, job `smoke-macos`); releases run no Mac at all. Neither macOS download of 1.25.0 was started on a Mac.
 - Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648; PR 654, #626 MCP read access, merged in during CI and shipped too): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
