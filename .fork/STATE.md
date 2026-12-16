@@ -10,9 +10,17 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## Release 1.25.0 (2026-12-16, Sergey's word "Зроби реліз рушія")
-- Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
+- Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648; PR 654, #626 MCP read access, merged in during CI and shipped too): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
 - Checked: typecheck, `build:client`, full suite (2 failed: the skill digests, rebuilt after, and one store test that passed on the rerun). Not checked: a browser run of the 1.25.0 features (Assistant budget panel, @ chips) and a real model on `file.edit@2`.
+- `builtin-skills/.digests.json` was rebuilt in shallow clones for 1.24.0 and by PR 654 (2 to 6 versions per skill instead of all): rebuilt here from the full history (vertep-guide 60). Trap: run `bun scripts/skill-digests.ts` only where `git rev-parse --is-shallow-repository` prints false (in the cloud: `git fetch --depth=5000 origin main` first). The new `external-apps` guide page was translated by hand into 13 locales.
 - Known: the @ list lists 12 per kind without a chip and 60 of one kind with it; a workspace with more cards reaches the rest by typing. pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried).
+
+## Access for external apps over MCP (2026-12-16, #626 first slice; MERGED: PR 654 and Roleplay PR 279, Roleplay 4.197.1; the engine part is Unreleased)
+- Owner picked: a client reads all cards of the account, cards and lorebooks, setup text for Claude Desktop and Claude Code.
+- Read only: `molfar-vertep mcp <grant file>` (stdio) asks the running engine at `POST /v1/inbound/mcp`; grants live beside the credentials; admin only; off by default. Handbook `engine-mcp-inbound.md`. No new network port. Roleplay 4.197.1 adds `GET /card-ops/catalogue`.
+- Checked: typecheck, `test/mcp-inbound.test.ts` (12, with a real stdio client), i18n, client build, browser (1280 dark, 390 light Ukrainian), the SDK client against a real Roleplay in a throwaway engine. `security` and `malicious-plugin` fail 9 on this Windows only at `symlink` (EPERM).
+- Not checked: Claude Desktop or Claude Code themselves, a downloaded build, macOS and Linux.
+- Left of #626: writes (needs its own review: preview and approval inside Vertep), a choice of single cards.
 
 ## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
 - Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.

@@ -188,6 +188,26 @@
     "an-open-app-catches-up-on-edits-it": {
       "skip": "a fix: no new screen or option"
     },
+    "another-ai-app-can-read-your-cards": {
+      "pages": [
+        "external-apps"
+      ],
+      "name": "Access for external apps (MCP)",
+      "uk": [
+        "зовнішні програми",
+        "доступ до карток",
+        "Claude Desktop",
+        "MCP сервер",
+        "читати картки"
+      ],
+      "ru": [
+        "внешние программы",
+        "доступ к карточкам",
+        "Claude Desktop",
+        "MCP сервер",
+        "читать карточки"
+      ]
+    },
     "app-routes-a-route-queues-a-workspace-commit": {
       "skip": "internal: no change a user sees"
     },
@@ -573,6 +593,9 @@
     },
     "the-engine-ships-painted-place-icons-and-ready": {
       "skip": "Roleplay's places map: its own guide"
+    },
+    "the-guide-and-other-built-in-skills-reach": {
+      "skip": "a fix: no new screen or option"
     },
     "the-guide-s-molfar-page-is-current-in": {
       "skip": "the guide's own upkeep: no new screen or option"
