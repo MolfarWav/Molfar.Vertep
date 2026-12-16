@@ -35,6 +35,24 @@
     "a-model-that-cannot-switch-thinking-off-no": {
       "skip": "a fix: no new screen or option"
     },
+    "a-new-chat-keeps-the-model": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "A new chat keeps the project's model",
+      "uk": [
+        "модель",
+        "новий",
+        "чат",
+        "проєкт"
+      ],
+      "ru": [
+        "модель",
+        "новый",
+        "чат",
+        "проект"
+      ]
+    },
     "a-picture-changed-while-an-app-is-open": {
       "skip": "a fix: no new screen or option"
     },
@@ -100,6 +118,24 @@
     },
     "an-app-reads-another-app-s-file-of": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-route-can-ask-the-user-before": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "An app asks before Molfar changes its data",
+      "uk": [
+        "підтвердження",
+        "застосувати",
+        "дані застосунку",
+        "картка"
+      ],
+      "ru": [
+        "подтверждение",
+        "применить",
+        "данные приложения",
+        "карточка"
+      ]
     },
     "an-app-update-keeps-the-app-s-build": {
       "pages": [
@@ -222,6 +258,28 @@
         "режим ассистента",
         "редактировать файл",
         "применить изменения"
+      ]
+    },
+    "assistant-works-on-more-kinds-of-files-and": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Assistant on several files, with a call budget",
+      "uk": [
+        "асистент",
+        "виклик",
+        "бюджет",
+        "файл",
+        "чат",
+        "лорбук"
+      ],
+      "ru": [
+        "ассистент",
+        "вызов",
+        "бюджет",
+        "файл",
+        "чат",
+        "лорбук"
       ]
     },
     "cache-lifetime-per-model-and-keep-alive": {
@@ -519,6 +577,24 @@
     "the-in-browser-build-no-longer-stops-after": {
       "skip": "a fix: no new screen or option"
     },
+    "the-list-has-a-search-line-and-a": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Search and kind filter in the @ list",
+      "uk": [
+        "пошук",
+        "фільтр",
+        "згадка",
+        "список"
+      ],
+      "ru": [
+        "поиск",
+        "фильтр",
+        "упоминание",
+        "список"
+      ]
+    },
     "the-mailbox-number-no-longer-lags": {
       "skip": "a fix: no new screen or option"
     },
@@ -589,24 +665,6 @@
         "эмбеддинги",
         "модель памяти",
         "не синхронизируется"
-      ]
-    },
-    "an-app-route-can-ask-the-user-before": {
-      "pages": [
-        "molfar"
-      ],
-      "name": "An app asks before Molfar changes its data",
-      "uk": [
-        "підтвердження",
-        "застосувати",
-        "дані застосунку",
-        "картка"
-      ],
-      "ru": [
-        "подтверждение",
-        "применить",
-        "данные приложения",
-        "карточка"
       ]
     }
   }

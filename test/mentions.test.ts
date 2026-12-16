@@ -47,6 +47,47 @@ describe("findMentionables", () => {
     expect(findMentionables(root, apps, "cinder").map((m) => m.name)).toEqual(["Cinder the Fox"]);
   });
 
+  it("lists personas, groups, worlds, agents, chats and Litopys records, and keeps one kind on request", () => {
+    const { root, apps } = workspace();
+    const data = path.join(apps, "roleplay", "data");
+    const write = (rel: string, doc: unknown) => {
+      fs.mkdirSync(path.dirname(path.join(data, rel)), { recursive: true });
+      fs.writeFileSync(path.join(data, rel), typeof doc === "string" ? doc : JSON.stringify(doc));
+    };
+    write("personas/me.json", { name: "Rowan" });
+    write("groups/g1.json", { name: "The Crew" });
+    write("world/library/w-1.json", { v: 1, id: "w-1", name: "Saltmarsh" });
+    write("world/library/w-2.draft.json", { name: "Half built" });
+    write("agents/mood.vertep-agent.json", { format: "vertep-canvas", kind: "agent", title: "t", agent: { name: "Mood tracker" } });
+    write("chats/c1.meta.json", { title: "Night at the docks" });
+    write("chats/c1.jsonl", '{"id":"m1","role":"user","text":"hi"}\n');
+    write("chats/c2.meta.json", { title: "No messages yet" });
+    write("litopys/chats/c1.json", { chapters: [] });
+    const all = findMentionables(root, apps, "");
+    const byKind = (k: string) => all.filter((m) => m.kind === k).map((m) => [m.name, m.path]);
+    expect(byKind("persona")).toEqual([["Rowan", "apps/roleplay/data/personas/me.json"]]);
+    expect(byKind("group")).toEqual([["The Crew", "apps/roleplay/data/groups/g1.json"]]);
+    expect(byKind("world")).toEqual([["Saltmarsh", "apps/roleplay/data/world/library/w-1.json"]]);
+    expect(byKind("agent")).toEqual([["Mood tracker", "apps/roleplay/data/agents/mood.vertep-agent.json"]]);
+    expect(byKind("chat")).toEqual([["Night at the docks", "apps/roleplay/data/chats/c1.jsonl"]]);
+    expect(byKind("chronicle")).toEqual([["Night at the docks", "apps/roleplay/data/litopys/chats/c1.json"]]);
+    expect(findMentionables(root, apps, "", 30, "chat").map((m) => m.kind)).toEqual(["chat"]);
+    expect(findMentionables(root, apps, "docks", 30, "chronicle")).toHaveLength(1);
+  });
+
+  it("gives every kind its share of an unfiltered list", () => {
+    const { root, apps } = workspace();
+    const data = path.join(apps, "roleplay", "data");
+    for (let i = 0; i < 40; i++) {
+      fs.mkdirSync(path.join(data, "characters", `c${i}`), { recursive: true });
+      fs.writeFileSync(path.join(data, "characters", `c${i}`, "card.json"), JSON.stringify({ name: `Char ${i}` }));
+    }
+    const all = findMentionables(root, apps, "");
+    expect(all.filter((m) => m.kind === "character")).toHaveLength(12);
+    expect(all.some((m) => m.kind === "lorebook") && all.some((m) => m.kind === "preset")).toBe(true);
+    expect(findMentionables(root, apps, "", 60, "character")).toHaveLength(43);
+  });
+
   it("is empty without apps", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "mentions-none-"));
     expect(findMentionables(root, path.join(root, "apps"), "")).toEqual([]);

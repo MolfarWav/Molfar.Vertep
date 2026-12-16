@@ -40,7 +40,8 @@ export interface RunPolicy {
 /** What a run may use. Pure: restrictions only narrow, nothing in the request widens them. */
 export function resolveRunPolicy(mode: RunMode, permission: PermissionMode = "normal"): RunPolicy {
   if (mode === "quick") return { mode, tools: "none", history: "none", maxGenerations: 2, writes: false };
-  // writes only through the reviewed apply in code (assistant.ts), never through a model tool
-  if (mode === "assistant") return { mode, tools: "none", history: "none", maxGenerations: 2, writes: permission !== "plan" };
+  // writes only through the reviewed apply in code (assistant.ts), never through a model tool;
+  // 7 is the largest call budget a person can pick (file.edit@2), 2 the default
+  if (mode === "assistant") return { mode, tools: "none", history: "none", maxGenerations: 7, writes: permission !== "plan" };
   return { mode, tools: "granted", history: "session", maxGenerations: null, writes: permission !== "plan" };
 }

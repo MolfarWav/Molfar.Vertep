@@ -4,11 +4,19 @@ import type {
   Unstable_TriggerItem,
 } from "@assistant-ui/core"
 
-/** A character, lorebook or preset of an app (GET /v1/agent/mentions). Kept
- *  here rather than in api.ts: the engine's tests import this file, and api.ts
- *  is not written for the engine's module resolution. */
+/** What an app's thing can be (GET /v1/agent/mentions). Kept in step with
+ *  MENTION_KINDS in the engine's src/agent/mentions.ts. */
+export const MENTIONABLE_KINDS = ["character", "lorebook", "preset", "persona", "group", "world", "agent", "chat", "chronicle"] as const
+export type MentionableKind = (typeof MENTIONABLE_KINDS)[number]
+
+/** What the picker can be narrowed to: one kind of thing, or plain files. */
+export type MentionFilter = MentionableKind | "file"
+
+/** A thing of an app by its name (GET /v1/agent/mentions). Kept here rather
+ *  than in api.ts: the engine's tests import this file, and api.ts is not
+ *  written for the engine's module resolution. */
 export interface Mentionable {
-  kind: "character" | "lorebook" | "preset"
+  kind: MentionableKind
   name: string
   /** Workspace-relative path of its file. */
   path: string
@@ -34,7 +42,7 @@ export const fileTriggerItem = (path: string): Unstable_TriggerItem => ({
   description: path,
 })
 
-/** A character, lorebook or preset as a picker row. Its id is its file, so it
+/** A thing of an app as a picker row. Its id is its file, so it
  *  serializes exactly like a picked file: `@<path>`. */
 export const mentionableTriggerItem = (m: Mentionable): Unstable_TriggerItem => ({
   id: m.path,
@@ -55,12 +63,14 @@ export const mentionableTriggerItem = (m: Mentionable): Unstable_TriggerItem => 
  * `mentionables` come from their own endpoint and, like `files`, are what was
  * last fetched. `onQuery` is how the caller refreshes `files` from the engine — the adapter
  * contract is synchronous, so a search answers from what is already loaded and
- * asks for what was just typed.
+ * asks for what was just typed. `only` narrows the list to one kind of thing,
+ * or to plain files; without it, things come first and files after.
  */
 export function fileTriggerAdapter(
   files: readonly string[],
   onQuery: (q: string) => void,
   mentionables: readonly Mentionable[] = [],
+  only: MentionFilter | null = null,
 ): Unstable_TriggerAdapter {
   return {
     categories: () => [],
@@ -68,11 +78,15 @@ export function fileTriggerAdapter(
     search: (query: string) => {
       const q = query.toLowerCase()
       onQuery(q)
-      // characters, lorebooks and presets first: they are what a person
-      // means by a name, and their files are also in the list below
-      const named = mentionables
-        .filter((m) => m.name.toLowerCase().includes(q) || m.path.toLowerCase().includes(q))
-        .map(mentionableTriggerItem)
+      // things first: they are what a person means by a name, and their
+      // files are also in the list below
+      const named =
+        only === "file"
+          ? []
+          : mentionables
+              .filter((m) => (only === null || m.kind === only) && (m.name.toLowerCase().includes(q) || m.path.toLowerCase().includes(q)))
+              .map(mentionableTriggerItem)
+      if (only !== null && only !== "file") return named
       const taken = new Set(named.map((i) => i.id))
       return [...named, ...files.filter((p) => !taken.has(p) && p.toLowerCase().includes(q)).map(fileTriggerItem)]
     },

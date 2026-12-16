@@ -93,6 +93,10 @@ export function lastUsage(runs: readonly EngineRun[]): EngineUsage | null {
 
 /** Session key of a chat that has no id yet. */
 const NEW_KEY = "new"
+/** Where the picks maps keep the last model and reasoning picked in a project's chats: a new chat
+ *  there starts on them (the project's own default counts only until the first pick). The prefix
+ *  cannot be a session id, so the key never meets a chat's own. */
+const lastPickKey = (projectId: string): string => `project:${projectId}`
 
 export interface AgentState {
   sessions: EngineSession[]
@@ -197,6 +201,9 @@ export interface AgentState {
   /** how the next message runs: one quick answer, or the agent with its tools (#621); the last pick sticks */
   runMode: RunMode
   setRunMode: (m: RunMode) => void
+  /** Assistant's call budget for the next messages; the last pick sticks */
+  assistantCalls: AssistantCalls
+  setAssistantCalls: (n: AssistantCalls) => void
   /** how a reply's steps show: plain-words cards, or the raw log (Master view); the last pick sticks */
   ledgerView: LedgerView
   /** the running run's spend so far and its agreed estimate, for the budget bar (A5); null between runs */
@@ -251,7 +258,17 @@ function storedModes(): Record<string, AgentState["mode"]> {
 export type RunMode = "quick" | "assistant" | "agent"
 const RUN_MODE_KEY = "agent-ui-run-mode"
 /** The Assistant task the run bar sends. One task today; the registry is the engine's. */
-export const ASSISTANT_TASK = "file.edit@1"
+export const ASSISTANT_TASK = "file.edit@2"
+/** Most model calls one Assistant message may make, as the person picks them in the mode menu:
+ *  a bigger budget lets a long change go in steps instead of stopping halfway. Each value shows
+ *  as its range ("1-2" is one call, two with a repair). The engine takes only these. */
+export const ASSISTANT_CALLS = [2, 3, 5, 7] as const
+export type AssistantCalls = (typeof ASSISTANT_CALLS)[number]
+const ASSISTANT_CALLS_KEY = "agent-ui-assistant-calls"
+const storedAssistantCalls = (): AssistantCalls => {
+  const n = Number(prefs.get(ASSISTANT_CALLS_KEY))
+  return (ASSISTANT_CALLS as readonly number[]).includes(n) ? (n as AssistantCalls) : 2
+}
 const storedRunMode = (): RunMode => {
   const v = prefs.get(RUN_MODE_KEY)
   return v === "quick" || v === "assistant" ? v : "agent"
@@ -444,6 +461,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     undone: {},
     mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
     runMode: storedRunMode(),
+    assistantCalls: storedAssistantCalls(),
     ledgerView: storedLedgerView(),
     liveSpend: null,
     sessionModes: storedModes(),
@@ -652,9 +670,15 @@ export const useAgent = create<AgentState>()((set, get) => {
       parkOpenRun()
       streamDeltaBatcher.reset()
       rememberSession(null)
-      const sessionModels = without(get().sessionModels, NEW_KEY)
-      const sessionReasoning = without(get().sessionReasoning, NEW_KEY)
+      // copies: a new chat in a project gets the "new" key set below
+      const sessionModels = { ...without(get().sessionModels, NEW_KEY) }
+      const sessionReasoning = { ...without(get().sessionReasoning, NEW_KEY) }
       const sessionModes = without(get().sessionModes, NEW_KEY)
+      // a new chat in a project starts on the model and reasoning last picked there
+      const lastModel = project ? sessionModels[lastPickKey(project)] : undefined
+      const lastReasoning = project ? sessionReasoning[lastPickKey(project)] : undefined
+      if (lastModel) sessionModels[NEW_KEY] = lastModel
+      if (lastReasoning !== undefined) sessionReasoning[NEW_KEY] = lastReasoning
       writeMap("agent-ui-session-models", sessionModels)
       writeMap("agent-ui-session-reasoning", sessionReasoning)
       writeMap(MODES_KEY, sessionModes)
@@ -736,7 +760,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           reasoning,
           mode: s.mode,
           ...(runMode === "quick" ? { runMode, lang: pageLang() } : {}),
-          ...(runMode === "assistant" ? { runMode, task: ASSISTANT_TASK } : {}),
+          ...(runMode === "assistant" ? { runMode, task: ASSISTANT_TASK, assistantCalls: s.assistantCalls } : {}),
           images: images?.length ? images : undefined,
         })
         inflight.delete(sid)
@@ -933,13 +957,16 @@ export const useAgent = create<AgentState>()((set, get) => {
     setModel: (m) => {
       const s = get()
       const mdl = s.models.find((x) => `${x.provider}/${x.modelId}` === m)
-      if (currentProjectId(s)) {
-        // inside a project the pick belongs to this chat; the project keeps its default
+      const pid = currentProjectId(s)
+      if (pid) {
+        // inside a project the pick belongs to this chat; the project keeps its default, and the
+        // next new chat of the project starts on this pick
         const key = s.sessionId ?? NEW_KEY
-        updateMaps({ sessionModels: { ...s.sessionModels, [key]: m } })
+        updateMaps({ sessionModels: { ...s.sessionModels, [key]: m, [lastPickKey(pid)]: m } })
         const now = effectiveReasoning(get())
         if (mdl && !mdl.reasoningLevels.includes(now)) {
-          updateMaps({ sessionReasoning: { ...get().sessionReasoning, [key]: mdl.reasoningLevels[0] ?? "" } })
+          const level = mdl.reasoningLevels[0] ?? ""
+          updateMaps({ sessionReasoning: { ...get().sessionReasoning, [key]: level, [lastPickKey(pid)]: level } })
         }
         return
       }
@@ -964,8 +991,9 @@ export const useAgent = create<AgentState>()((set, get) => {
 
     setReasoning: (r) => {
       const s = get()
-      if (currentProjectId(s)) {
-        updateMaps({ sessionReasoning: { ...s.sessionReasoning, [s.sessionId ?? NEW_KEY]: r } })
+      const pid = currentProjectId(s)
+      if (pid) {
+        updateMaps({ sessionReasoning: { ...s.sessionReasoning, [s.sessionId ?? NEW_KEY]: r, [lastPickKey(pid)]: r } })
         return
       }
       prefs.set("agent-ui-reasoning", r)
@@ -975,6 +1003,11 @@ export const useAgent = create<AgentState>()((set, get) => {
     setRunMode: (m) => {
       prefs.set(RUN_MODE_KEY, m)
       set({ runMode: m })
+    },
+
+    setAssistantCalls: (n) => {
+      prefs.set(ASSISTANT_CALLS_KEY, String(n))
+      set({ assistantCalls: n })
     },
 
     setLedgerView: (v) => {

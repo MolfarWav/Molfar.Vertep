@@ -158,6 +158,7 @@ export const ASSISTANT_OUTCOME: Record<AssistantOutcome, string> = {
   rejected: "not applied",
   previewed: "preview only, nothing written",
   needsAgent: "needs Agent",
+  answered: "answered, nothing changed",
   failed: "nothing changed",
 }
 

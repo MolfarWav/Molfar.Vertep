@@ -9,6 +9,15 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
+- Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
+- `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.
+- `findMentionables`: 9 kinds, 12 per kind without `?kind=` (before: the first 30 by name, so characters filled the list), 60 of one kind with it. Picker: the typed query as a search line, chips per kind (`FileMentions.tsx`).
+- Mode menu (`RunBar.tsx`): the budget panel opens to the right while Assistant is hovered or picked (under the list on a phone); Assistant's cost reads the budget.
+- Model carry-over (`store.ts`): inside a project, a new chat starts with the model and reasoning last picked in that project (`project:<id>` key). Outside a project the pick was already shared.
+- Checked: typecheck, full suite (one unrelated test failed once, passed on the rerun), `build:client`, biome adds no warnings, the mentions endpoint with seeded data of every kind (curl). Not checked: a browser (no Chromium in the session), a real model on `file.edit@2`.
+- #637 (confirmation card) closed on the owner's word: the card works with a real model; list ops and "Not sent" with a real model were not checked separately.
+
 ## Roleplay 4.196.0: the new desktop and phone UI (2026-12-16, Roleplay PR #276, handbook #648)
 - Desktop sections are movable windows with a dock; the rail is Home plus four hubs; blocks are arranged by dragging (`ui/layout-grid.tsx`, `vertep.*` keys, this browser only); the phone chat menu is tiles with popups, a group chat there has one Present button.
 - Built on a Codex branch plus the owner's four rounds of screenshot remarks; `main` 4.195.1 was merged in with no conflicts. 6031 tests pass, 3 fail on a CRLF checkout or in suite order (as before). The Roleplay repo ran no CI for the PR.

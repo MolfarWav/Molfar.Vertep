@@ -198,7 +198,7 @@ export interface SessionRunRecord {
   runMode?: "quick" | "assistant";
   /** An Assistant run: the task it ran ("file.edit@1"), how it ended, repairs made and the failure kind. */
   task?: string;
-  outcome?: "applied" | "rejected" | "previewed" | "needsAgent" | "failed";
+  outcome?: "applied" | "rejected" | "previewed" | "needsAgent" | "answered" | "failed";
   repairs?: number;
   failure?: "unsupported" | "invalid" | "stale" | "denied" | "cancelled" | "unavailable";
   /** A quick answer or a task that said the request needs Agent mode: the page offers to ask again there. */

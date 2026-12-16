@@ -43,7 +43,7 @@ import { type QuickRun, quickModel, runQuick } from "../agent/quick.js";
 import { runAssistant } from "../agent/assistant.js";
 import { ASSISTANT_TASK_IDS, resolveTask } from "../agent/assistant-tasks.js";
 import { type AskRequest, normalizeAskOption } from "../agent/tools.js";
-import { findMentionables, mentionedFiles } from "../agent/mentions.js";
+import { findMentionables, isMentionKind, MENTION_KINDS, mentionedFiles } from "../agent/mentions.js";
 import { saveUpload, UPLOAD_MAX, UploadError } from "../agent/uploads.js";
 import * as projects from "../agent/projects.js";
 import * as checkpoints from "../agent/checkpoints.js";
@@ -2666,10 +2666,13 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       },
     });
   });
-  // characters, lorebooks and presets by display name, for the same "@" picker
+  // characters, lorebooks, presets, personas, groups, worlds, agents, chats and Litopys records
+  // by display name, for the same "@" picker; ?kind= keeps one kind (the picker's type filter)
   app.get("/v1/agent/mentions", (c) => {
     const p = c.get("paths");
-    return c.json({ items: findMentionables(p.root, p.apps, c.req.query("q") ?? "") });
+    const kind = c.req.query("kind");
+    if (kind !== undefined && kind !== "" && !isMentionKind(kind)) return c.json({ error: `unknown kind (known: ${MENTION_KINDS.join(", ")})` }, 400);
+    return c.json({ items: findMentionables(p.root, p.apps, c.req.query("q") ?? "", 60, isMentionKind(kind) ? kind : undefined) });
   });
 
   // commands/: the user's own reusable prompts, one markdown file each. The
@@ -2750,6 +2753,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       lang?: string;
       /** The Assistant task, by versioned id ("file.edit@1"); required with runMode "assistant". */
       task?: unknown;
+      /** The Assistant's call budget the person picked (2, 3, 5 or 7); the task checks it. */
+      assistantCalls?: unknown;
       images?: Array<{ data: string; mimeType: string }>;
       /** Project for a new session ("app:<id>" / "project:<name>"). */
       project?: string;
@@ -2876,6 +2881,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
           message: body.message,
           task,
           model,
+          ...(typeof body.assistantCalls === "number" ? { calls: body.assistantCalls } : {}),
           ...(isReasoningLevel(body.reasoning) ? { reasoning: body.reasoning } : {}),
           permission: body.mode === "plan" ? "plan" : body.mode === "accept" ? "accept" : "normal",
           ask: chatAsk(u, () => sessionId),

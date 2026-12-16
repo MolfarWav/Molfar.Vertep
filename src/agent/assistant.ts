@@ -25,12 +25,14 @@ import {
   taskIdOf,
 } from "./assistant-contract.js";
 import { changedSince, createCheckpoint, dataChangedSince, dataFileHash } from "./checkpoints.js";
+import { type TaskFile, resolveTaskFiles } from "./assistant-files.js";
+import { callBudget } from "./assistant-tasks.js";
 import { mentionPaths } from "./mentions.js";
 import type { PermissionMode } from "./run-mode.js";
 import { type AskRequest, fileDiff, keepJsonValid } from "./tools.js";
 
 /** How the run ended. */
-export type AssistantOutcome = "applied" | "rejected" | "previewed" | "needsAgent" | "failed";
+export type AssistantOutcome = "applied" | "rejected" | "previewed" | "needsAgent" | "answered" | "failed";
 
 export interface AssistantResult extends AgentRunResult {
   runMode: "assistant";
@@ -59,6 +61,8 @@ export interface AssistantRunInput {
   /** The chat's approval card. Without it nothing can be written. */
   ask?: (q: AskRequest) => Promise<string>;
   signal?: AbortSignal;
+  /** The call budget the person picked (one of the task's `callBudgets`); others fall back to the default. */
+  calls?: number;
   /** Called before each model call: a test reads the outgoing request here. */
   onRequest?: (req: GenerateRequest) => void;
 }
@@ -123,10 +127,11 @@ export function assistantRequest(task: AssistantTaskDef, input: TaskInput, opts:
 }
 
 /** The proposal checked against the target: the new text, or the problems for a repair. */
-export function checkProposal(task: AssistantTaskDef, rel: string, base: string, raw: string): { ok: true; proposal: TaskProposal; next?: string } | { ok: false; errors: string[] } {
+export function checkProposal(task: AssistantTaskDef, rel: string, base: string, raw: string): { ok: true; proposal: Exclude<TaskProposal, { answer: string }>; next?: string } | { ok: false; errors: string[] } {
   const parsed = parseProposal(raw, task.limits.maxEdits);
   if (!parsed.ok) return parsed;
   if ("needsAgent" in parsed.proposal) return { ok: true, proposal: parsed.proposal };
+  if ("answer" in parsed.proposal) return { ok: false, errors: ["this task takes a change, not an answer"] };
   const applied = applyEdits(base, parsed.proposal.edits);
   if (!applied.ok) return applied;
   try {
@@ -195,25 +200,7 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
   };
   const fail = (failure: TaskFailure, extra: { error?: string; stopped?: boolean } = {}): AssistantResult => finish("failed", failure.message, { failure, ...extra });
 
-  const target = resolveFileTarget(paths.root, input.message, task);
-  if (!target.ok) return fail(target.failure);
-  const taskInput: TaskInput = {
-    contract: CONTRACT_VERSION,
-    taskId,
-    requestId: nodeCrypto.randomUUID(),
-    target: { kind: "file", id: target.rel },
-    baseRevision: sha(target.text),
-    selected: { text: target.text },
-    action: input.message,
-  };
-
-  const call = async (repair?: { reply: string; errors: string[] }): Promise<{ text: string } | { failure: TaskFailure; stopped?: boolean; error?: string }> => {
-    const req = assistantRequest(task, taskInput, {
-      sessionId: input.sessionId,
-      ...(input.model ? { model: input.model } : {}),
-      ...(input.reasoning ? { reasoning: input.reasoning } : {}),
-      ...(repair ? { repair } : {}),
-    });
+  const send = async (req: GenerateRequest): Promise<{ text: string } | { failure: TaskFailure; stopped?: boolean; error?: string }> => {
     if (input.signal) req.signal = input.signal;
     input.onRequest?.(req);
     let res: GenerateResult;
@@ -237,6 +224,30 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
     if (res.error) return { failure: { kind: "unavailable", message: `The model answered with an error: ${res.error}` }, error: res.error };
     return { text: res.text ?? "" };
   };
+
+  if (task.replies) return runFiles({ input, send, finish, fail, tools, setCheckpoints: (c) => { checkpoints = c; } });
+
+  const target = resolveFileTarget(paths.root, input.message, task);
+  if (!target.ok) return fail(target.failure);
+  const taskInput: TaskInput = {
+    contract: CONTRACT_VERSION,
+    taskId,
+    requestId: nodeCrypto.randomUUID(),
+    target: { kind: "file", id: target.rel },
+    baseRevision: sha(target.text),
+    selected: { text: target.text },
+    action: input.message,
+  };
+
+  const call = (repair?: { reply: string; errors: string[] }) =>
+    send(
+      assistantRequest(task, taskInput, {
+        sessionId: input.sessionId,
+        ...(input.model ? { model: input.model } : {}),
+        ...(input.reasoning ? { reasoning: input.reasoning } : {}),
+        ...(repair ? { repair } : {}),
+      }),
+    );
 
   // one generation, then at most one repair inside the task's call budget
   let reply = await call();
@@ -298,19 +309,30 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
     step(false, `Not applied: ${target.rel} changed meanwhile`);
     return fail({ kind: "stale", message: `${target.rel} changed while the change waited for you, so nothing was written. Ask again to get a change for the file as it is now.` });
   }
-  const app = /^apps\/([^/]+)\//.exec(target.rel)?.[1];
+  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, next);
+  checkpoints = written.checkpoints;
+  const committed = written.committed;
+  step(true, `Edited ${target.rel}${committed}`);
+  return finish("applied", `${proposal.summary}\n\nApplied to ${target.rel}.`);
+}
+
+/** Write an approved change: a checkpoint first when the file is an app's, then the file, then a
+ *  commit. Returns the commit note and the checkpoint the chat offers Undo with. */
+async function writeApproved(paths: UserPaths, username: string, message: string, rel: string, abs: string, next: string): Promise<{ committed: string; checkpoints: RunCheckpoint[] }> {
+  let checkpoints: RunCheckpoint[] = [];
+  const app = /^apps\/([^/]+)\//.exec(rel)?.[1];
   let cp: Awaited<ReturnType<typeof createCheckpoint>> | undefined;
   if (app && fs.existsSync(path.join(paths.root, "apps", app, "manifest.json"))) {
     try {
-      cp = await createCheckpoint(paths.root, input.username, app, `before: ${input.message.slice(0, 80)}`, true);
+      cp = await createCheckpoint(paths.root, username, app, `before: ${message.slice(0, 80)}`, true);
     } catch {
       /* no checkpoint: the git commit below still keeps the old text */
     }
   }
-  fs.writeFileSync(target.abs, next, "utf8");
+  fs.writeFileSync(abs, next, "utf8");
   let committed = "";
   try {
-    const oid = await git.commitAll(paths.root, input.username, `assistant: edit ${target.rel}`, true);
+    const oid = await git.commitAll(paths.root, username, `assistant: edit ${rel}`, true);
     if (oid) committed = ` (commit ${oid.slice(0, 8)})`;
   } catch {
     /* the change is on disk; the next commit takes it */
@@ -325,6 +347,186 @@ export async function runAssistant(input: AssistantRunInput): Promise<AssistantR
       /* Undo is offered only when the checkpoint can be read */
     }
   }
-  step(true, `Edited ${target.rel}${committed}`);
-  return finish("applied", `${proposal.summary}\n\nApplied to ${target.rel}.`);
+  return { committed, checkpoints };
+}
+
+type Send = (req: GenerateRequest) => Promise<{ text: string } | { failure: TaskFailure; stopped?: boolean; error?: string }>;
+type Finish = (outcome: AssistantOutcome, text: string, extra?: { failure?: TaskFailure; error?: string; stopped?: boolean; needsAgent?: boolean }) => AssistantResult;
+
+/** The request of one call of a files task (file.edit@2): the instruction, the person's words,
+ *  the calls left, what earlier steps did, and the files (one being changed as it is now). */
+export function filesTaskRequest(
+  task: AssistantTaskDef,
+  files: readonly TaskFile[],
+  opts: { action: string; sessionId: string; call: number; budget: number; current: ReadonlyMap<string, string>; done: readonly string[]; model?: string; reasoning?: GenerateRequest["reasoning"]; repair?: { reply: string; errors: string[] } },
+): GenerateRequest {
+  const parts = [`Request: ${opts.action}`, `This is call ${opts.call} of at most ${opts.budget}.`];
+  if (opts.done.length) parts.push(`Done in earlier steps (the file below already has it):\n- ${opts.done.join("\n- ")}`);
+  for (const f of files) {
+    const marks = [f.readOnly ? `read-only: ${f.note ?? "do not change it"}` : "", f.cut ? (f.note?.startsWith("a chat") ? "the oldest messages are left out" : "cut to fit") : ""].filter(Boolean);
+    parts.push(`File: ${f.rel}${marks.length ? ` (${marks.join("; ")})` : ""}\n<file>\n${opts.current.get(f.rel) ?? f.text}\n</file>`);
+  }
+  const messages: GenerateRequest["messages"] = [{ role: "user", content: parts.join("\n\n") }];
+  if (opts.repair) {
+    messages.push(
+      { role: "assistant", content: opts.repair.reply.slice(0, 6000) },
+      { role: "user", content: `That reply could not be used:\n- ${opts.repair.errors.join("\n- ")}\nReply again with the JSON object only.` },
+    );
+  }
+  return {
+    systemPrompt: task.instruction,
+    messages,
+    ...(opts.model ? { model: opts.model } : {}),
+    ...(opts.reasoning ? { reasoning: opts.reasoning } : {}),
+    presetParams: { max_tokens: task.limits.maxOutputTokens },
+    sessionId: `${opts.sessionId}-assistant`,
+    source: "agent-assistant",
+  };
+}
+
+/** A reply of a files task checked against the files: a step of the change, an answer, a note
+ *  that Agent is needed, or the problems for a repair. */
+export function checkFilesReply(
+  task: AssistantTaskDef,
+  files: readonly TaskFile[],
+  current: ReadonlyMap<string, string>,
+  changing: string | undefined,
+  raw: string,
+): { ok: true; kind: "answer"; text: string } | { ok: true; kind: "needsAgent"; text: string } | { ok: true; kind: "step"; file: string; next: string; summary: string; more: boolean } | { ok: false; errors: string[] } {
+  const parsed = parseProposal(raw, task.limits.maxEdits, { answer: !!task.replies?.answer, steps: !!task.replies?.steps, file: true });
+  if (!parsed.ok) return parsed;
+  const p = parsed.proposal;
+  if ("answer" in p) return { ok: true, kind: "answer", text: p.answer };
+  if ("needsAgent" in p) return { ok: true, kind: "needsAgent", text: p.needsAgent };
+  const editable = files.filter((f) => !f.readOnly);
+  if (!editable.length) return { ok: false, errors: ["every file here is read-only: reply with an answer, not edits"] };
+  const file = p.file ?? (editable.length === 1 ? (editable[0] as TaskFile).rel : changing);
+  if (!file) return { ok: false, errors: [`name the file you change in "file" (one of: ${editable.map((f) => f.rel).join(", ")})`] };
+  const target = files.find((f) => f.rel === file);
+  if (!target) return { ok: false, errors: [`"file" must be one of the files shown (${editable.map((f) => f.rel).join(", ")})`] };
+  if (target.readOnly) return { ok: false, errors: [`${file} is read-only; change one of: ${editable.map((f) => f.rel).join(", ")}`] };
+  if (changing && file !== changing) return { ok: false, errors: [`this request already changes ${changing}; all its edits go to that file`] };
+  const base = current.get(file) ?? target.text;
+  const applied = applyEdits(base, p.edits);
+  if (!applied.ok) return applied;
+  try {
+    keepJsonValid(file, target.text, applied.text);
+  } catch (e) {
+    return { ok: false, errors: [(e as Error).message.replace(/ Fix the text.*$/, "")] };
+  }
+  return { ok: true, kind: "step", file, next: applied.text, summary: p.summary, more: !!p.more };
+}
+
+/** A files task (file.edit@2): up to `maxFiles` picked files, an answer or a change made in steps
+ *  within the call budget the person picked, then the same review and write as file.edit@1. */
+async function runFiles(ctx: { input: AssistantRunInput; send: Send; finish: Finish; fail: (f: TaskFailure, extra?: { error?: string; stopped?: boolean }) => AssistantResult; tools: SessionRunRecord["tools"]; setCheckpoints: (c: RunCheckpoint[]) => void }): Promise<AssistantResult> {
+  const { input, send, finish, fail, tools } = ctx;
+  const { task, paths } = input;
+  const resolved = resolveTaskFiles(paths.root, input.message, task);
+  if (!resolved.ok) return fail(resolved.failure);
+  const files = resolved.files;
+  const budget = callBudget(task, input.calls);
+  const current = new Map<string, string>();
+  const done: string[] = [];
+  let changing: string | undefined;
+  let calls = 0;
+  let repair: { reply: string; errors: string[] } | undefined;
+  let lastErrors: string[] = [];
+  let ranOut = false;
+  while (calls < budget) {
+    calls++;
+    const reply = await send(
+      filesTaskRequest(task, files, {
+        action: input.message,
+        sessionId: input.sessionId,
+        call: calls,
+        budget,
+        current,
+        done,
+        ...(input.model ? { model: input.model } : {}),
+        ...(input.reasoning ? { reasoning: input.reasoning } : {}),
+        ...(repair ? { repair } : {}),
+      }),
+    );
+    if ("failure" in reply) {
+      // a dropped call after finished steps still leaves those steps to review
+      if (!done.length || reply.stopped) return fail(reply.failure, reply);
+      lastErrors = [reply.failure.message];
+      break;
+    }
+    const checked = checkFilesReply(task, files, current, changing, reply.text);
+    if (!checked.ok) {
+      repair = { reply: reply.text, errors: checked.errors };
+      lastErrors = checked.errors;
+      continue;
+    }
+    repair = undefined;
+    lastErrors = [];
+    if (checked.kind === "answer" || checked.kind === "needsAgent") {
+      // after steps of a change an answer or a hand-over ends the change where it is
+      if (done.length) break;
+      return checked.kind === "answer" ? finish("answered", checked.text) : finish("needsAgent", checked.text, { needsAgent: true });
+    }
+    changing = checked.file;
+    current.set(checked.file, checked.next);
+    done.push(checked.summary);
+    if (!checked.more) break;
+    if (calls >= budget) ranOut = true;
+  }
+  if (!changing || !done.length) {
+    const why = lastErrors.length ? `: ${lastErrors.slice(0, 3).join("; ")}` : "";
+    return fail({ kind: "invalid", message: `I could not make a usable change${why}. Nothing was changed; try rewording, a bigger call budget, or Agent.` });
+  }
+  const target = files.find((f) => f.rel === changing) as TaskFile;
+  const next = current.get(changing) as string;
+  const summary = done.join(" ");
+  const partial = ranOut
+    ? `\n\nThe ${budget} calls ran out before the change was complete: this is the part done so far. Pick more calls in the Assistant menu, or ask again for the rest.`
+    : lastErrors.length
+      ? `\n\nThe last step could not be used (${lastErrors.slice(0, 2).join("; ")}): this is the part done before it.`
+      : "";
+  const diff = fileDiff(target.rel, target.text, next) ?? "";
+  const step = (ok: boolean, text: string) => {
+    tools.push({ name: "edit_file", ok, summary: text, ...(diff ? { diff } : {}), args: { path: target.rel } });
+  };
+  if (input.permission === "plan") {
+    step(false, `Proposed for ${target.rel}, not applied (only plans)`);
+    return finish("previewed", `${summary}${partial}\n\nThis chat only plans, so ${target.rel} was not changed. Switch the permissions to apply it.`);
+  }
+  if (!input.ask) return fail({ kind: "denied", message: "Nobody is there to approve the change, so nothing was written." });
+  const answer = (
+    await input.ask({
+      question: `Apply this change to ${target.rel}?`,
+      options: [
+        { label: APPLY, description: "save it to the file; the chat keeps a record" },
+        { label: DONT, description: "the file stays as it is" },
+      ],
+      detail: diff,
+      detailKind: "diff",
+      kind: "approval",
+    })
+  ).trim();
+  if (input.signal?.aborted || answer === "(stopped)") {
+    step(false, `Not applied to ${target.rel} (stopped)`);
+    return finish("failed", `${summary}\n\nStopped before it was applied: ${target.rel} was not changed.`, { failure: { kind: "cancelled", message: "stopped" }, stopped: true });
+  }
+  if (answer !== APPLY) {
+    step(false, `Not applied to ${target.rel}`);
+    const said = answer && answer !== DONT && !answer.startsWith("(") ? ` You said: ${answer.slice(0, 300)}` : "";
+    return finish("rejected", `${summary}\n\nNot applied: ${target.rel} was not changed.${said}`);
+  }
+  let now: string;
+  try {
+    now = fs.readFileSync(target.abs, "utf8");
+  } catch {
+    now = "";
+  }
+  if (sha(now) !== sha(target.text)) {
+    step(false, `Not applied: ${target.rel} changed meanwhile`);
+    return fail({ kind: "stale", message: `${target.rel} changed while the change waited for you, so nothing was written. Ask again to get a change for the file as it is now.` });
+  }
+  const written = await writeApproved(paths, input.username, input.message, target.rel, target.abs, next);
+  ctx.setCheckpoints(written.checkpoints);
+  step(true, `Edited ${target.rel}${written.committed}`);
+  return finish("applied", `${summary}${partial}\n\nApplied to ${target.rel}.`);
 }
