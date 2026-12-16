@@ -13,9 +13,9 @@ on:
         description: Build the Android APK
         type: boolean
         default: true
-      macos_arm64:
+      macos:
         description: >-
-          Start the macOS arm64 download on a Mac. Off for releases and staging:
+          Start the macOS downloads on Macs. Off for releases and staging:
           when GitHub has no such runner the job is cancelled, the called
           workflow fails, and its outputs never reach the caller.
         type: boolean
@@ -31,7 +31,7 @@ on:
         required: false
     outputs:
       ready:
-        description: "true when every required job passed (the macOS arm64 run is not required)"
+        description: "true when every required job passed (the macOS runs are not required)"
         value: ${{ jobs.gate.outputs.ready }}
 
 permissions:
@@ -133,7 +133,6 @@ jobs:
           - { target: linux-x64, os: ubuntu-latest }
           - { target: linux-arm64, os: ubuntu-24.04-arm }
           - { target: windows-x64, os: windows-latest }
-          - { target: macos-x64, os: macos-15-intel }
           - { target: npm, os: ubuntu-latest }
     runs-on: ${{ matrix.os }}
     steps:
@@ -167,21 +166,23 @@ jobs:
         shell: bash
         run: bun run scripts/smoke.ts $CMD
 
-  # GitHub often has no macOS arm64 runner free ("capacity constraints"): the
-  # job then waits 15 minutes and is cancelled, and 1.10.0 could not be
-  # published for three hours. The download itself is built on Linux above,
-  # so this run is a check, not a build: it no longer blocks a release (see
-  # the gate below). A real failure still shows red in the run.
-  smoke-macos-arm64:
-    name: Run on macos-arm64 (optional)
+  # GitHub often has no macOS runner free ("capacity constraints"): the job
+  # then waits 15 minutes and is cancelled. It held 1.10.0 back for three hours
+  # (arm64) and 1.25.0 twice (x64). The downloads are built on Linux above, so
+  # these runs are a check, not a build: they do not block a release (see the
+  # gate below). A real failure still shows red in the run.
+  smoke-macos:
+    name: Run on ${{ matrix.target }} (optional)
     needs: binaries
-    if: inputs.macos_arm64
+    if: inputs.macos
     continue-on-error: true
     timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { target: macos-arm64, os: macos-latest }
+          - { target: macos-x64, os: macos-15-intel }
     runs-on: ${{ matrix.os }}
     steps:
       # only the smoke script and package.json: no node_modules, so the
@@ -214,7 +215,7 @@ jobs:
         shell: bash
         run: bun run scripts/smoke.ts $CMD
 
-  # What a release waits for: every job but the optional macOS arm64 run.
+  # What a release waits for: every job but the optional macOS runs.
   gate:
     name: Required builds passed
     if: ${{ always() }}
