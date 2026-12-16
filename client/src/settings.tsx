@@ -51,6 +51,7 @@ import { LOCALES, getLocale, setLocale, tr, useLocale, type Locale } from "./i18
 import { GuideSection } from "./guide/guide-settings"
 import { useGuidePlace } from "./guide/place"
 import { SyncTab } from "./sync-settings"
+import { InboundAccess } from "./mcp-inbound"
 import { ImagesTab } from "./image-settings"
 import { StorageTab } from "./storage-settings"
 import { notifyEnabled, notifyPermission, requestNotifyPermission, setNotifyEnabled, showTestNotice, type NotifyPermission } from "./notice"
@@ -153,7 +154,7 @@ export function SettingsBody(props: { onClose: () => void; me: Me; initialTab?: 
       {v === "images" && <ImagesTab />}
       {v === "agent" && <AgentTab />}
       {v === "memory" && <MemoryTab />}
-      {v === "mcp" && <McpTab />}
+      {v === "mcp" && <McpTab isAdmin={props.me.role === "admin"} />}
       {v === "developer" && <DeveloperTab />}
       {v === "server" && <ServerTab />}
       {v === "users" && <UsersTab me={props.me} />}
@@ -239,7 +240,7 @@ export function SettingsBody(props: { onClose: () => void; me: Me; initialTab?: 
             <MemoryTab />
           </Tabs.Content>
           <Tabs.Content value="mcp" className="no-scrollbar">
-            <McpTab />
+            <McpTab isAdmin={props.me.role === "admin"} />
           </Tabs.Content>
           <Tabs.Content value="developer" className="no-scrollbar">
             <DeveloperTab />
@@ -3004,7 +3005,7 @@ type McpAccess = "all" | "agent" | "off"
 const MCP_ACCESS: McpAccess[] = ["all", "agent", "off"]
 const mcpAccessLabel = (a: McpAccess) => (a === "all" ? tr("All apps") : a === "agent" ? tr("Molfar only") : tr("Off"))
 
-function McpTab() {
+function McpTab(props: { isAdmin: boolean }) {
   const servers = useResource(() => mcpApi.list())
   const [id, setId] = useState("")
   const [type, setType] = useState<"stdio" | "http" | "sse">("stdio")
@@ -3168,6 +3169,7 @@ function McpTab() {
             {tr("Add server")}
           </Button>}
         {err ? <div className="text-12 text-danger">{err}</div> : null}
+        {props.isAdmin ? <InboundAccess /> : null}
       </div>
     </Pane>
   )

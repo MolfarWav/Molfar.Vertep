@@ -416,6 +416,35 @@ export const mcpApi = {
   setAccess: (id: string, access: { enabled?: boolean; share?: "all" | "agent" }) => api("PATCH", `/v1/mcp/${encodeURIComponent(id)}`, access),
 }
 
+// ---- access for external apps (#626): the engine's own MCP server, over stdio ----
+
+export interface InboundClient {
+  id: string
+  name: string
+  createdAt: number
+  expiresAt: number
+  lorebooks: boolean
+  lastUsedAt?: number
+  /** What an external app starts: no secret in either. */
+  command: string
+  args: string[]
+}
+
+export interface InboundState {
+  enabled: boolean
+  appInstalled: boolean
+  clients: InboundClient[]
+  /** The id of the client just added. */
+  added?: string
+}
+
+export const inboundMcpApi = {
+  get: () => api<InboundState>("GET", "/v1/inbound-mcp"),
+  setEnabled: (enabled: boolean) => api<InboundState>("PUT", "/v1/inbound-mcp", { enabled }),
+  add: (client: { name: string; days: number; lorebooks: boolean }) => api<InboundState>("POST", "/v1/inbound-mcp/clients", client),
+  remove: (id: string) => api<InboundState>("DELETE", `/v1/inbound-mcp/clients/${encodeURIComponent(id)}`),
+}
+
 // ---- sign-in (user picker + optional password; cookies do the auth) ----
 
 export interface AuthUser {
