@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Einstellungen im Überblick
 
 Einstellungen ist das eigene Fenster der Shell, das alle Apps gemeinsam nutzen. Öffne es mit dem Zahnrad in der oberen Leiste oder auf dem Handy über das Kontomenü oben rechts. Diese Seite listet jeden Abschnitt auf, damit du weißt, wo du suchen musst.
@@ -13,6 +13,7 @@ Einstellungen ist das eigene Fenster der Shell, das alle Apps gemeinsam nutzen. 
 - **Sprache.** Text-zu-Sprache: Edge-Stimmen und deine eigenen Sprach-Endpunkte.
 - **Bilder.** Bilderzeugung: Bildmodelle und Bildserver.
 - **Molfar.** Wie Molfar sich in jeder App verhält:
+  - „Name and portrait“: wie du ihn nennst und sein Bild;
   - sein Internetzugang in der Sandbox;
   - „Lange Sitzungen automatisch verdichten“;
   - „Modus für kleine Modelle“;

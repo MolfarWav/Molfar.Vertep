@@ -1,4 +1,4 @@
-<!-- source: 964b1b8e8b98 -->
+<!-- source: 838d462b21f1 -->
 # Molfar, tu agente
 
 Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos simples, y él edita esos archivos por ti. Lee esta página si quieres cambiar algo de tus apps y no quieres hacerlo a mano.
@@ -26,6 +26,12 @@ También puede cambiar el mismo campo en varios archivos en un solo paso. Primer
 - Si eres el administrador, ayudar con cuentas y ajustes del servidor. Cada cambio de ese tipo espera tu aprobación.
 
 Mira antes de cambiar, trabaja en pasos pequeños, revisa su trabajo y termina con un informe breve de qué cambió y cómo deshacerlo. Mientras trabaja, la línea sobre su respuesta nombra con palabras sencillas el paso en el que está («Reading a file», «Changing settings»), cuenta los pasos cuando termina y nombra el paso que haya fallado. Debajo, la lista de pasos queda abierta: las lecturas y búsquedas se agrupan en una línea «Looked around», su razonamiento en una línea «Reasoning», y cada cambio es un paso propio con su diff. «Steps / Master view», arriba de la lista, cambia al registro en bruto (el nombre propio de cada herramienta, sus argumentos y cuánto tardó) con un enlace al prompt en el Inspector. Tu última elección se mantiene para todos los chats.
+
+## Su nombre, su imagen y tus colores
+
+En Ajustes > Molfar, el bloque «Name and portrait» te permite llamarlo de otra forma y darle tu propia imagen. El nombre aparece en toda la app, en las notificaciones y en la guía, y él responde a él. «Use the default name» y «Use the default picture» devuelven a Molfar. La imagen se recorta a un cuadrado. Solo tú puedes cambiarlos: él no puede. En sus instrucciones permanentes puedes escribir `{{agent}}` donde deba decir su propio nombre.
+
+Para cambiar los colores de la interfaz, abre el menú de arriba a la derecha y pulsa «New theme from this one» bajo Theme. Guarda los colores que ves ahora como un archivo, `themes/<name>.json`, y cambia a él. Luego pídele a Assistant que los cambie: escribe @, elige ese archivo y di qué quieres, por ejemplo «make the accent closer to maroon and the dark colours a little more blue». Ves el cambio antes de pulsar Apply. Si Assistant fuera a usar un nombre de color que no existe, o a dejar el texto difícil de leer, se corrige antes. El modo Agent también puede crear un tema desde cero, con la habilidad «shell-theme».
 
 ## Qué pide primero
 

@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Mapa Ustawień
 
 Ustawienia to własne okno powłoki, wspólne dla wszystkich aplikacji. Otwórz je kołem zębatym na górnym pasku, a na telefonie z menu konta w prawym górnym rogu. Ta strona wymienia każdą sekcję, żebyś wiedział, gdzie szukać.
@@ -13,6 +13,7 @@ Ustawienia to własne okno powłoki, wspólne dla wszystkich aplikacji. Otwórz 
 - **Mowa.** Synteza mowy: głosy Edge i Twoje własne endpointy mowy.
 - **Obrazy.** Generowanie obrazów: modele obrazów i serwery obrazów.
 - **Molfar.** Jak Molfar się zachowuje, w każdej aplikacji:
+  - „Nazwa i portret”: jak go nazywasz i jego zdjęcie;
   - jego dostęp do internetu w piaskownicy;
   - „Automatycznie kompaktuj długie sesje”;
   - „Tryb małego modelu”;

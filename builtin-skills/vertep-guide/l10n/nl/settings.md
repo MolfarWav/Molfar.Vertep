@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Instellingenkaart
 
 Instellingen is het eigen venster van de shell, gedeeld door alle apps. Open het met het tandwiel in de bovenste balk, of op een telefoon vanuit het accountmenu rechtsboven. Deze pagina noemt elk gedeelte zodat je weet waar je moet kijken.
@@ -13,6 +13,7 @@ Instellingen is het eigen venster van de shell, gedeeld door alle apps. Open het
 - **Spraak.** Tekst-naar-spraak: Edge-stemmen en je eigen spraak-endpoints.
 - **Afbeeldingen.** Beeldgeneratie: beeldmodellen en beeldservers.
 - **Molfar.** Hoe Molfar zich gedraagt, in elke app:
+  - "Naam en portret": hoe je hem noemt en zijn afbeelding;
   - zijn internettoegang in de sandbox;
   - "Lange sessies automatisch comprimeren";
   - "Modus voor kleine modellen";

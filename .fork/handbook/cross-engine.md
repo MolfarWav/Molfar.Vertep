@@ -16,6 +16,7 @@ Change X, touch Y:
 - The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 Traps:
+- The agent's own name is written in exactly three prompt places (see `src/agent-identity.ts` above). A new prompt that says "You are Molfar" must take `agentNameOf(paths.root)` too, and the skills and the guide stay "Molfar" on purpose (#662).
 - assistant-ui's `Unstable_TriggerPopover` renders its children in place while it is closed. Its own primitives hide themselves; anything else in `client-agent` checks `scope.open` first (#651).
 - `appTools` does not reach this loop.
 - The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
@@ -62,6 +63,7 @@ Traps:
 - The worker's matcher is a separate copy and must stay in step with `patternMatches`.
 - The frame's `fetch` is the bridge: a request body over 32 MB (`TOO_BIG` in `client/public/app-bridge.js`) is refused inside the frame, before any network, and the app's own error wrapper shows it as a lost connection. An app that has more to send sends it in parts (Roleplay's backup import does, `splitLibrary`).
 - A frame cannot load an engine picture by itself: a plain subresource request carries no session. The frame's rewriter (`rewriteElement`, `scanTree` and the MutationObserver in `client/public/app-bridge.js`) fetches each `/v1/` address over the bridge and swaps in a `blob:` URL, in `src`, `poster`, `srcset`, `style` and `<style>`, and in `href` / `xlink:href` of an SVG `<image>` or `<feImage>` (#460). A `/v1/` address in any other attribute stays broken: add it to the rewriter and to the observer's `attributeFilter`.
+- A download started in an app frame (`<a download>` on a `blob:` URL, the export of every app) is checked by Firefox against the CSP of the page that frames the app, the shell. Without `frame-src` in `serveClientFile`'s policy it falls back to `default-src 'self'`, which a `blob:` URL does not match, and the file is dropped with no error (#660). The shell's policy therefore carries `frame-src 'self' blob:`; keep it when editing that header. Chromium does not care.
 - No server code handles app notices. The `notify` op stops in the browser. The `bus.emit` call in `src/server/app.ts` is the agent's event bus, not an app notice.
 - The browser copy decodes the path with `decodeURIComponent` and refuses a path that does not decode. The server relies on the router's decoded path.
 
@@ -131,6 +133,9 @@ Change X, touch Y:
 - Notice rules: `client/src/notice-rules.ts` and the two notice tests.
 
 Traps:
+- A new shell string that says "Molfar" needs no change: `tr()` swaps the name. A new string on the agent page (English literals, no `tr`) must wrap it in `nameIn(...)`, or a renamed agent shows "Molfar" there (#662). The agent page reloads itself when the name changes, because those literals are written once; the portrait follows without a reload.
+- `tr("Molfar")` returns the chosen name. To show the default one, use `DEFAULT_AGENT_NAME` (the Settings placeholder does).
+- After a run ends the agent page tells the shell (`run-ended`), and the shell reads `GET /v1/themes` again, so a theme file changed by Assistant or Molfar repaints at once.
 - `client/src/store.tsx` is the app Store, not shared state.
 - No "app rail" exists in the code; the strip holds tabs of kind `agent`, `app` or `new`.
 - The settings tab `models` is redirected to `api` (`SettingsBody`).
@@ -156,6 +161,7 @@ Change X, touch Y:
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 
 Traps:
+- The agent's name and portrait (`identity/`, #662) travel as ordinary workspace files. With the "media" switch off the portrait stays behind (`MEDIA` matches `.png`, `.webp`), the name still goes.
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.
 - "Newer" is approximate: the sync keeps no time per file, so a file here is compared with the time of the whole push.

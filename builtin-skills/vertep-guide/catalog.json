@@ -5,7 +5,7 @@
     {
       "key": "you-can-name-molfar-and-give-him-a",
       "name": "Name and portrait for Molfar",
-      "since": "Unreleased",
+      "since": "1.26.0",
       "issues": [
         662
       ],
@@ -39,7 +39,7 @@
     {
       "key": "colour-themes-are-easier-to-start-and-safer",
       "name": "New theme from this one, recolour with Assistant",
-      "since": "Unreleased",
+      "since": "1.26.0",
       "issues": [
         662
       ],

@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Ayarlar haritası
 
 Ayarlar, kabuğun tüm uygulamalar tarafından paylaşılan kendi iletişim kutusudur. Üst çubuktaki dişliyle veya telefonda sağ üstteki hesap menüsünden aç. Bu sayfa, nereye bakacağını bilmen için her bölümü listeler.
@@ -13,6 +13,7 @@ Ayarlar, kabuğun tüm uygulamalar tarafından paylaşılan kendi iletişim kutu
 - **Konuşma.** Metin okuma: Edge sesleri ve kendi konuşma uç noktaların.
 - **Görseller.** Görsel üretimi: görsel modelleri ve görsel sunucuları.
 - **Molfar.** Molfar'ın her uygulamada nasıl davrandığı:
+  - "Ad ve portre": ona ne diye hitap ettiğin ve resmi;
   - kum havuzunda internet erişimi;
   - "Uzun oturumları otomatik sıkıştır";
   - "Küçük model modu";
