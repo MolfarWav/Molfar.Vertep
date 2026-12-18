@@ -63,6 +63,7 @@ export const AGENT_WRITE_DENYLIST: readonly { pattern: RegExp; reason: string }[
   { pattern: /^mcp\.json$/i, reason: "MCP servers are configured by the user in Settings; mcp.json lives outside the workspace" },
   { pattern: /^settings\.json$/i, reason: "settings are the user's (Settings UI); agents do not edit them" },
   { pattern: /^\.git(\/|$)/, reason: "git internals are managed by the server" },
+  { pattern: /^identity(\/|$)/i, reason: "the agent's name and portrait are the user's choice (Settings > Molfar); agents do not edit them" },
   { pattern: /^assets-store(\/|$)/i, reason: "asset store is content-addressed (use asset APIs)" },
   { pattern: /^store(\/|$)/i, reason: "plugin store is runtime state managed by services (use store APIs)" },
   // memory and skills change only through memory_propose / skill_propose,

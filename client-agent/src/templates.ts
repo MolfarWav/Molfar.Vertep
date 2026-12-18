@@ -6,6 +6,7 @@
 // ours that would drift from what the skill actually needs.
 import type { AgentSkill } from "./api"
 import { skillPrefix } from "./SlashCommands"
+import { nameIn } from "@/agent-identity"
 
 export interface TaskTemplate {
   /** the slash command, without "/" */
@@ -61,7 +62,7 @@ export const TEMPLATES: readonly TaskTemplate[] = [
   {
     id: "skill",
     label: "Write a skill",
-    description: "Teach Molfar a repeatable job, step by step",
+    description: nameIn("Teach Molfar a repeatable job, step by step"),
     skill: "skill-authoring",
     task: "write a new skill.",
     asks: "the job it is for, when it should be used, and where it should live (global or this project)",

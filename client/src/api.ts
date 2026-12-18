@@ -394,6 +394,22 @@ export async function listProviders(): Promise<EngineProvider[]> {
   return r.providers ?? []
 }
 
+/** The built-in agent's name and portrait (#662); the engine keeps them in the workspace's identity/ folder. */
+export interface AgentIdentityInfo {
+  name: string | null
+  defaultName: string
+  nameMax: number
+  hasAvatar: boolean
+  avatarVersion: number | null
+}
+export const agentIdentityApi = {
+  get: () => api<AgentIdentityInfo>("GET", "/v1/settings/agent-identity"),
+  /** An empty name puts the default back. */
+  setName: (name: string) => api<AgentIdentityInfo>("PUT", "/v1/settings/agent-identity", { name }),
+  uploadAvatar: (data: string, mimeType: string) => api<AgentIdentityInfo>("PUT", "/v1/settings/agent-avatar", { data, mimeType }),
+  removeAvatar: () => api<AgentIdentityInfo>("DELETE", "/v1/settings/agent-avatar"),
+}
+
 export const personaApi = {
   /** `default` is the engine's built-in instructions, for "Restore default". */
   get: () => api<{ persona: string; default: string }>("GET", "/v1/settings/persona").then((r) => ({ persona: r.persona ?? "", default: r.default ?? "" })),

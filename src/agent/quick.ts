@@ -19,6 +19,7 @@ import type { InstanceConfig } from "../config.js";
 import { type AgentRunResult, pickAgentModel, type SessionRunRecord, type SessionStartRecord, sessionFile } from "./agent.js";
 import { projectLayout, readSettings } from "./projects.js";
 import { has, queryWords, tokens } from "./word-match.js";
+import { agentNameOf, DEFAULT_AGENT_NAME, nameNote } from "../agent-identity.js";
 
 export { queryWords };
 
@@ -262,7 +263,7 @@ export function parsePick(text: string, pages: GuidePageText[]): string[] {
 }
 
 /** The second call: the message, the instruction, the picked pages read whole and the titles of the rest. */
-export function quickRequest(message: string, pages: GuidePageText[], contents: string, opts: CallOpts): GenerateRequest {
+export function quickRequest(message: string, pages: GuidePageText[], contents: string, opts: CallOpts, agentName: string = DEFAULT_AGENT_NAME): GenerateRequest {
   const parts: string[] = [];
   let used = 0;
   for (const p of pages) {
@@ -275,7 +276,7 @@ export function quickRequest(message: string, pages: GuidePageText[], contents: 
   const guide = parts.length ? `\n\n# Guide pages\n${parts.join("\n")}` : "\n\n(No guide page was found for this question.)";
   const toc = contents ? `\n\n# Guide contents\n${contents}` : "";
   return {
-    systemPrompt: QUICK_SYSTEM + guide + toc,
+    systemPrompt: QUICK_SYSTEM.replace("You are Molfar,", `You are ${agentName},`) + nameNote(agentName) + guide + toc,
     messages: [{ role: "user", content: message }],
     ...(opts.reasoning ? { reasoning: opts.reasoning } : {}),
     ...callBase(opts),
@@ -356,7 +357,7 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
   let res: GenerateResult | null = null;
   let error: string | undefined;
   if (!input.signal?.aborted) {
-    const req = quickRequest(input.message, pages, all.length ? guideContents(all, false) : "", opts);
+    const req = quickRequest(input.message, pages, all.length ? guideContents(all, false) : "", opts, agentNameOf(input.paths.root));
     if (input.images?.length) req.images = input.images;
     if (input.signal) req.signal = input.signal;
     calls++;

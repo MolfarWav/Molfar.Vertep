@@ -2,6 +2,7 @@
 // The stream updates a live assistant message in place; when POST /v1/agent
 // resolves it is replaced by the authoritative turn record.
 import { create } from "zustand"
+import { refreshAgentIdentity } from "./agent-identity"
 import {
   answerAgent,
   getSettings,
@@ -27,9 +28,10 @@ import {
 import { foldParked, newSessionId, type ParkedRun } from "./parallel"
 import { applyStreamEvent, keepShownIds, msgsFromRuns, partsFromResponse, runInfo, uid, type Msg, type PartData } from "./runs"
 import { confirmAction } from "./confirm"
-import { announceAsk, announceNotice } from "./shell"
+import { announceAsk, announceNotice, announceRunEnded } from "./shell"
 import { ACTION_MS, dismissToast, NOTE_MS, pushToast, updateToast } from "./toasts"
 import { createStreamDeltaBatcher, type AskOption, type AskQuestion, type StreamEvent } from "./streaming"
+import { nameIn } from "@/agent-identity"
 
 export interface PendingAsk {
   sessionId: string
@@ -638,7 +640,7 @@ export const useAgent = create<AgentState>()((set, get) => {
       try {
         const r = await projectsApi.restoreCheckpoint(`app:${app}`, id, data)
         const files = r.changed.length === 1 ? "1 file" : `${r.changed.length} files`
-        const deps = r.depsChanged ? ". Reinstall dependencies: ask Molfar to run app_deps" : ""
+        const deps = r.depsChanged ? nameIn(". Reinstall dependencies: ask Molfar to run app_deps") : ""
         const kept = r.keptData?.length ? `. Left as they are, edited since the run: ${r.keptData.slice(0, 3).map((p) => p.replace(/^apps\/[^/]+\/data\//, "")).join(", ")}${r.keptData.length > 3 ? ` and ${r.keptData.length - 3} more` : ""}` : ""
         set((st) => ({
           checkpointsRev: st.checkpointsRev + 1,
@@ -713,7 +715,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           // the bubble the correction interrupts stops streaming; the run goes on in a new one
           msgs: [...s.msgs.map((m) => (m.id === prev ? { ...m, streaming: false } : m)), { id: steerId, role: "user", parts: [{ kind: "text", text }] }, { id: live, role: "assistant", parts: [], streaming: true }],
           steerPending: [...s.steerPending, { id: steerId, text }],
-          ...(images?.length ? { banner: { kind: "info", text: "Pictures can't be added while Molfar is working; only the text was sent." } } : {}),
+          ...(images?.length ? { banner: { kind: "info", text: nameIn("Pictures can't be added while Molfar is working; only the text was sent.") } } : {}),
         })
         try {
           await steerAgent(s.sessionId, text)
@@ -1110,6 +1112,11 @@ export function connectWs(): void {
       }
       return
     }
+    if (msg.type === "agent_identity_changed") {
+      // the name or portrait changed (this device or another): the page follows
+      void refreshAgentIdentity()
+      return
+    }
     if (msg.type === "connections_changed") {
       // engine-side connection change (added key, new endpoint): the model
       // catalog is stale. The engine emits after discovery finished, so the
@@ -1130,6 +1137,7 @@ export function connectWs(): void {
     if (msg.type === "agent_run") {
       // a run of any chat began or ended: the chat list's marks come from the engine
       if (payload.sessionId && payload.state === "end") {
+        announceRunEnded()
         const sid = payload.sessionId
         const kind = payload.failed ? "error" : "done"
         runEnded(sid)

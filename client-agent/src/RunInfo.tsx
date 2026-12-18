@@ -9,6 +9,7 @@ import { compactTokens, usd } from "./lib/format"
 import { InfoRows, InfoTip } from "./InfoTip"
 import { hasSpend, spendLabel, spendTokens } from "./spend-label"
 import { effectiveModel, useAgent } from "./store"
+import { nameIn } from "@/agent-identity"
 
 interface SkillChip extends RunSkill {
   count: number
@@ -53,7 +54,7 @@ function SpendDetails({ s, showCost }: { s: RunSpend; showCost: boolean }): Reac
       <InfoRows rows={rows} />
       <p className="text-muted-foreground" data-testid="run-spend-source">
         {reported
-          ? "Token counts are the provider's own. The split below is Molfar's estimate."
+          ? nameIn("Token counts are the provider's own. The split below is Molfar's estimate.")
           : "The provider reported no token counts for this run, so there is nothing to price."}
       </p>
       {sp?.sent ? (

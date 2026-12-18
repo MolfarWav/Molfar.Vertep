@@ -8,6 +8,7 @@ import "./legacy-prefs"
 import App from "./App"
 import { relayFirstGesture } from "./shell"
 import { connectWs, useAgent } from "./store"
+import { agentName, refreshAgentIdentity, subscribeAgentIdentity } from "./agent-identity"
 
 // The theme comes from the shell (same-origin localStorage; the shell writes
 // these keys, see client/src/theme.ts): "vertep" (default), "dark", "light" or
@@ -53,6 +54,20 @@ function applyTheme(): void {
   }
 }
 applyTheme()
+
+// The name the user gave the built-in agent is in many labels that are written once, so a new name
+// reloads this page (as a new engine build does): composer drafts and chats are kept by the engine.
+// The portrait follows on its own.
+const shownName = agentName()
+let reloadWanted = false
+subscribeAgentIdentity(() => {
+  if (agentName() === shownName || reloadWanted) return
+  reloadWanted = true
+  if (document.visibilityState === "visible") location.reload()
+  else document.addEventListener("visibilitychange", () => location.reload(), { once: true })
+})
+void refreshAgentIdentity()
+
 window.addEventListener("storage", (e) => {
   if (e.key !== null && THEME_KEYS.includes(e.key)) applyTheme()
 })

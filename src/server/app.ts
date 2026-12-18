@@ -86,7 +86,8 @@ import { log } from "../logger.js";
 import type { EventBus } from "./ws.js";
 import { ensureLookWatcher, stopLookWatcher } from "./look-watch.js";
 import { assertPublicHost } from "../net-guard.js";
-import { listShellThemes } from "../themes.js";
+import { createShellTheme, listShellThemes } from "../themes.js";
+import * as agentIdentity from "../agent-identity.js";
 import { installApp, hasPackages, healPackages, installMissingPackages, packagesBusy } from "../apps/packages.js";
 import { ackUnchangedBuild, appFsOps, checkOutput, cleanChanged, leaseHolder, MAX_BATCH_OPS, readBuildStatus, readDevMeta, resumePlan, sourceRev, takeLease, writeClientErrors, writeClientLogs, writeOutput } from "../builder/server.js";
 import { builderAsset, builderFrameCsp, builderVersion } from "../builder/assets.js";
@@ -1290,6 +1291,15 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
   // the workspace's own shell themes (themes/*.json); refused files come back
   // with the reason so the agent can fix what it wrote
   app.get("/v1/themes", (c) => c.json(listShellThemes(c.get("paths").themes)));
+  // "New theme from this one": the shell sends the colours it shows now, the engine writes
+  // themes/<id>.json (never over a file) so Assistant or Molfar can change it from there (#662)
+  app.post("/v1/themes", async (c) => {
+    const body = await c.req.json<{ name?: unknown; scheme?: unknown; colors?: unknown }>().catch(() => null) ?? {};
+    const made = createShellTheme(c.get("paths").themes, { name: body.name, scheme: body.scheme, colors: body.colors });
+    if (typeof made === "string") return c.json({ error: made }, 400);
+    await git.commitAll(c.get("paths").root, c.get("user").username, `settings: theme ${made.id}`).catch(() => undefined);
+    return c.json({ ok: true, theme: made, file: `themes/${made.id}.json` });
+  });
 
   // the guide (Help > Guide): the engine's book and each installed app's, read from
   // their skill folders; a page in the asked language when its translation is current
@@ -3957,6 +3967,62 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     await git.commitAll(p.root, u.username, "settings: agent instructions").catch(() => undefined);
     evictAgents(u.username); // system prompt snapshots at agent creation
     return c.json({ ok: true });
+  });
+
+  // the built-in agent's name and portrait (#662): the user's choice, kept in the workspace's
+  // identity/ folder (the agent itself cannot write it). Shell only, like the persona above.
+  const identityView = (root: string) => {
+    const i = agentIdentity.readIdentity(root);
+    return { name: i.name, defaultName: agentIdentity.DEFAULT_AGENT_NAME, nameMax: agentIdentity.AGENT_NAME_MAX, hasAvatar: i.hasAvatar, avatarVersion: i.avatarVersion };
+  };
+  const identityChanged = async (c: Context<AppEnv>, what: string) => {
+    const u = c.get("user");
+    await git.commitAll(c.get("paths").root, u.username, `settings: agent ${what}`).catch(() => undefined);
+    evictAgents(u.username); // the system prompt names the agent
+    bus.emit(u.username, "agent_identity_changed", {});
+  };
+  app.get("/v1/settings/agent-identity", (c) => c.json(identityView(c.get("paths").root)));
+
+  app.put("/v1/settings/agent-identity", async (c) => {
+    const body = await c.req.json<{ name?: unknown }>().catch(() => null) ?? {};
+    let name: string | null = null;
+    if (typeof body.name === "string" && body.name.trim()) {
+      const r = agentIdentity.parseAgentName(body.name);
+      if ("error" in r) return c.json({ error: r.error }, 400);
+      name = r.name;
+    } else if (body.name !== null && body.name !== undefined && body.name !== "") {
+      return c.json({ error: "name must be text, or empty for the default" }, 400);
+    }
+    agentIdentity.writeName(c.get("paths").root, name);
+    await identityChanged(c, "name");
+    return c.json({ ok: true, ...identityView(c.get("paths").root) });
+  });
+
+  app.put("/v1/settings/agent-avatar", async (c) => {
+    const body = await c.req.json<{ data?: string; mimeType?: string }>().catch(() => ({}) as { data?: string; mimeType?: string });
+    const ext = typeof body.mimeType === "string" ? agentIdentity.AVATAR_MIME_TO_EXT[body.mimeType] : undefined;
+    if (!ext || typeof body.data !== "string") return c.json({ error: "data (base64) + mimeType (png/jpeg/webp/gif) required" }, 400);
+    const bytes = Buffer.from(body.data, "base64");
+    if (bytes.length === 0 || bytes.length > agentIdentity.AGENT_AVATAR_MAX_BYTES) return c.json({ error: "the picture must be 1 byte to 1 MB" }, 400);
+    if (!agentIdentity.looksLikeImage(bytes, ext)) return c.json({ error: `the file is not a real ${ext} picture` }, 400);
+    agentIdentity.writeAvatar(c.get("paths").root, bytes, ext);
+    await identityChanged(c, "portrait");
+    return c.json({ ok: true, ...identityView(c.get("paths").root) });
+  });
+
+  app.delete("/v1/settings/agent-avatar", async (c) => {
+    agentIdentity.deleteAvatar(c.get("paths").root);
+    await identityChanged(c, "portrait removed");
+    return c.json({ ok: true, ...identityView(c.get("paths").root) });
+  });
+
+  app.get("/v1/settings/agent-avatar", (c) => {
+    const file = agentIdentity.avatarPath(c.get("paths").root);
+    if (!file) return c.json({ error: "no portrait" }, 404);
+    const ext = path.extname(file).slice(1) as agentIdentity.AvatarExt;
+    c.header("cache-control", "no-cache");
+    c.header("x-content-type-options", "nosniff");
+    return c.body(new Uint8Array(fs.readFileSync(file)), 200, { "content-type": agentIdentity.AVATAR_EXT_TO_MIME[ext] ?? "image/png" });
   });
 
   // workspace AGENTS.md against the engine's default; restore puts the

@@ -33,6 +33,7 @@ import { PROJECT_FILE_ACCEPT, projectFileProblem, projectsApi, type Checkpoint, 
 import { restoreConfirm } from "./Checkpoints"
 import { useAgent } from "./store"
 import { confirmAction } from "./confirm"
+import { nameIn } from "@/agent-identity"
 
 /** "popup": a section alone in a nested popup that already carries its title (ProjectSettings.tsx) */
 export type Layout = "pane" | "page" | "phone" | "popup"
@@ -504,7 +505,7 @@ export function CheckpointsSection({ detail, mode }: { detail: ProjectDetail; mo
           ))}
         </ul>
       ) : (
-        <p className="text-muted-foreground text-sm">No checkpoints yet. Molfar takes one before it changes the app, or save one yourself.</p>
+        <p className="text-muted-foreground text-sm">{nameIn("No checkpoints yet. Molfar takes one before it changes the app, or save one yourself.")}</p>
       )}
       {list && list.length > max ? (
         <button type="button" className={cn("text-muted-foreground mt-2 text-xs", inlineLink)} onClick={() => goTab("checkpoints")}>

@@ -7,6 +7,9 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **You can name Molfar and give him a portrait (#662).** Settings > Molfar has a new block, Name and portrait. The name shows across the app (the tab, buttons, notifications, the guide) and in his instructions to the model, so he answers to it; write `{{agent}}` in your standing instructions where he should say his own name. The picture is cropped to a square and kept at 256 px. Both live in the workspace folder `identity/`, so a backup and a sync carry them, and Molfar himself cannot change them. The default name and picture come back with one button.
+- **Colour themes are easier to start and safer to change with Assistant (#662).** The Theme list in the account menu has New theme from this one: it saves the colours you see now as `themes/<name>.json`, switches to it and offers a message that asks Assistant to recolour it. When Assistant changes a theme file it is told the format (the 18 colour keys, hex only) and its change is checked the way the engine will read it, text contrast included, before you see Apply, so a misspelt key no longer makes the engine drop the whole theme. The shell reads the themes again when a run ends, so the colours change at once.
+
 ## 1.25.0 (2026-12-16)
 
 - **The @ list's search line and kind chips show only while the list is open (#651).** They sat in the Molfar message box all the time.

@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { ModeSelect, ModelPicker, PhoneComposerChip, ReasoningSelect, useIsDesktop } from "./Header"
 import { RunLocationChip } from "./RunLocation"
 import { ASSISTANT_CALLS, type AssistantCalls, type RunMode, useAgent } from "./store"
+import { nameIn } from "@/agent-identity"
 
 /** The three ways to run, cheapest first. Assistant runs one task from the engine (#621): today it
  *  works on up to three files you pick with @. The call counts are what each mode costs, so the
@@ -91,7 +92,7 @@ export function RunModeSelect({ className }: { className?: string }): ReactNode 
     >
       <SelectTrigger
         className={cn("h-8 shrink-0 gap-1 rounded-full border-0 bg-transparent px-1.5 text-xs", className)}
-        aria-label="How Molfar runs the next message"
+        aria-label={nameIn("How Molfar runs the next message")}
         data-guide="agent.run-mode"
         data-testid="run-mode"
       >

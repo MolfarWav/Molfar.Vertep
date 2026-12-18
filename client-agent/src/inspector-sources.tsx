@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { CaretDown, CaretRight } from "@phosphor-icons/react"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import type { InspectorEntry } from "./api"
+import { nameIn } from "@/agent-identity"
 
 type Sources = NonNullable<InspectorEntry["sources"]>
 type SourcePart = Sources["parts"][number]
@@ -35,7 +36,7 @@ const KIND: Record<string, { label: string; fill: string; text: string; mark: st
   skills: { label: "Skills", fill: "bg-slate-500", text: "text-slate-700 dark:text-slate-300", mark: "bg-slate-500/15", markActive: "bg-slate-500/35" },
   tools: { label: "Tools", fill: "bg-amber-500", text: "text-amber-700 dark:text-amber-300", mark: "bg-amber-500/15", markActive: "bg-amber-500/35" },
   user: { label: "User", fill: "bg-sky-500", text: "text-sky-700 dark:text-sky-300", mark: "bg-sky-500/15", markActive: "bg-sky-500/35" },
-  assistant: { label: "Molfar", fill: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300", mark: "bg-emerald-500/15", markActive: "bg-emerald-500/35" },
+  assistant: { label: nameIn("Molfar"), fill: "bg-emerald-500", text: "text-emerald-700 dark:text-emerald-300", mark: "bg-emerald-500/15", markActive: "bg-emerald-500/35" },
   toolResult: { label: "Tool result", fill: "bg-violet-500", text: "text-violet-700 dark:text-violet-300", mark: "bg-violet-500/15", markActive: "bg-violet-500/35" },
   other: { label: "Other", fill: "bg-gray-500", text: "text-gray-700 dark:text-gray-300", mark: "bg-gray-500/15", markActive: "bg-gray-500/35" },
 }

@@ -57,6 +57,18 @@ export interface ShellTheme {
 const HEX = /^#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i
 const cssVar = (key: string) => `--c-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`
 
+/** The colours the shell shows right now, read back from the page (a built-in theme is a CSS block, so
+ *  its values cannot be had from anywhere else): the start of "New theme from this one". */
+export function shownColors(): ThemeColors {
+  const style = getComputedStyle(document.documentElement)
+  const out: ThemeColors = {}
+  for (const key of THEME_COLOR_KEYS) {
+    const value = style.getPropertyValue(cssVar(key)).trim()
+    if (HEX.test(value)) out[key] = value
+  }
+  return out
+}
+
 export function storedThemeId(): string {
   return prefs.get(THEME_KEY) || DEFAULT_THEME
 }

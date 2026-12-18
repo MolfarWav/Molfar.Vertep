@@ -29,6 +29,7 @@ import { type TaskFile, resolveTaskFiles } from "./assistant-files.js";
 import { brokenInline, foldInline, type InlineData, unfoldInline } from "./assistant-inline.js";
 import { callBudget } from "./assistant-tasks.js";
 import { mentionPaths } from "./mentions.js";
+import { themeFileProblem, themeHint } from "../themes.js";
 import type { PermissionMode } from "./run-mode.js";
 import { type AskRequest, fileDiff, keepJsonValid } from "./tools.js";
 
@@ -108,7 +109,8 @@ export function resolveFileTarget(root: string, message: string, task: Assistant
 
 /** The request one call of the task sends: the task's instruction and the input, nothing else. */
 export function assistantRequest(task: AssistantTaskDef, input: TaskInput, opts: { sessionId: string; model?: string; reasoning?: GenerateRequest["reasoning"]; repair?: { reply: string; errors: string[] } }): GenerateRequest {
-  const user = `Request: ${input.action}\n\nFile: ${input.target.id}\n<file>\n${input.selected.text ?? ""}\n</file>`;
+  const hint = themeHint([input.target.id]);
+  const user = `Request: ${input.action}\n\nFile: ${input.target.id}\n<file>\n${input.selected.text ?? ""}\n</file>${hint ? `\n\nAbout the file:\n${hint}` : ""}`;
   const messages: GenerateRequest["messages"] = [{ role: "user", content: user }];
   if (opts.repair) {
     messages.push(
@@ -143,6 +145,8 @@ export function checkProposal(task: AssistantTaskDef, rel: string, base: string,
   } catch (e) {
     return { ok: false, errors: [(e as Error).message.replace(/ Fix the text.*$/, "")] };
   }
+  const themeProblem = themeFileProblem(rel, applied.text);
+  if (themeProblem) return { ok: false, errors: [themeProblem] };
   return { ok: true, proposal: parsed.proposal, next: applied.text };
 }
 
@@ -370,6 +374,8 @@ export function filesTaskRequest(
     const marks = [f.readOnly ? `read-only: ${f.note ?? "do not change it"}` : "", f.cut ? (f.note?.startsWith("a chat") ? "the oldest messages are left out" : "cut to fit") : ""].filter(Boolean);
     parts.push(`File: ${f.rel}${marks.length ? ` (${marks.join("; ")})` : ""}\n<file>\n${opts.current.get(f.rel) ?? f.text}\n</file>`);
   }
+  const hint = themeHint(files.map((f) => f.rel));
+  if (hint) parts.push(`About the files:\n${hint}`);
   const messages: GenerateRequest["messages"] = [{ role: "user", content: parts.join("\n\n") }];
   if (opts.repair) {
     messages.push(
@@ -420,6 +426,8 @@ export function checkFilesReply(
   } catch (e) {
     return { ok: false, errors: [(e as Error).message.replace(/ Fix the text.*$/, "")] };
   }
+  const themeProblem = themeFileProblem(file, applied.text);
+  if (themeProblem) return { ok: false, errors: [themeProblem] };
   return { ok: true, kind: "step", file, next: applied.text, summary: p.summary, more: !!p.more };
 }
 

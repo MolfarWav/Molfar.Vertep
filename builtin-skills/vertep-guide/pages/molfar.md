@@ -26,6 +26,12 @@ He can also change the same field in several files in one step. Every file is ch
 
 He looks before he changes, works in small steps, checks his work, and finishes with a short report of what changed and how to undo it. While he works, the line above his reply names the step he is on in plain words ("Reading a file", "Changing settings"), counts the steps when he is done and names a step that failed. Under it, the list of steps stays open: reads and searches fold into one "Looked around" line, his reasoning folds into one "Reasoning" line, and each change is its own step with its diff. "Steps / Master view" at the top of the list switches to the raw log (each tool's own name, its arguments and how long it took) with a link to the prompt in the Inspector. Your last pick holds for every chat.
 
+## His name, his picture and your colours
+
+In Settings > Molfar, the "Name and portrait" block lets you call him something else and give him your own picture. The name shows across the app, in notifications and in the guide, and he answers to it. "Use the default name" and "Use the default picture" bring Molfar back. The picture is cropped to a square. Only you can change them: he cannot. In his standing instructions you can write `{{agent}}` where he should say his own name.
+
+To change the colours of the interface, open the menu at the top right and press "New theme from this one" under Theme. It saves the colours you see now as a file, `themes/<name>.json`, and switches to it. Then ask Assistant to change them: type @, pick that file, and say what you want, for example "make the accent closer to maroon and the dark colours a little more blue". You see the change before you press Apply. If Assistant would use a colour name that does not exist, or make the text hard to read, it corrects itself first. Agent mode can also make a theme from nothing, with the skill "shell-theme".
+
 ## What he asks first
 
 - **Big or unclear requests.** For a new app or a large feature he asks a few questions with options first.

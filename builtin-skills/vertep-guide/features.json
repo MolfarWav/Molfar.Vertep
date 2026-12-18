@@ -317,6 +317,26 @@
         "время жизни кэша"
       ]
     },
+    "colour-themes-are-easier-to-start-and-safer": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "New theme from this one, recolour with Assistant",
+      "uk": [
+        "тема",
+        "кольори",
+        "колір",
+        "акцент",
+        "перефарбувати"
+      ],
+      "ru": [
+        "тема",
+        "цвета",
+        "цвет",
+        "акцент",
+        "перекрасить"
+      ]
+    },
     "comfyui-on-runpod-serverless": {
       "pages": [
         "models"
@@ -691,6 +711,28 @@
         "эмбеддинги",
         "модель памяти",
         "не синхронизируется"
+      ]
+    },
+    "you-can-name-molfar-and-give-him-a": {
+      "pages": [
+        "molfar",
+        "settings"
+      ],
+      "name": "Name and portrait for Molfar",
+      "uk": [
+        "ім'я",
+        "імʼя",
+        "портрет",
+        "аватар",
+        "картинка",
+        "перейменувати"
+      ],
+      "ru": [
+        "имя",
+        "портрет",
+        "аватар",
+        "картинка",
+        "переименовать"
       ]
     }
   }

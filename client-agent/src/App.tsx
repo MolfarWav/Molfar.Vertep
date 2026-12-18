@@ -22,6 +22,7 @@ import { GuidePlace } from "./guide/place"
 import { ProjectSettingsDialog } from "./ProjectSettings"
 import { Sidebar, SidebarRail } from "./Sidebar"
 import { MolfarAvatar } from "./MolfarAvatar"
+import { agentName } from "./agent-identity"
 import { OtherChatsStrip } from "./OtherChats"
 import { ConfirmHost } from "./confirm"
 import { ToastStack } from "./toasts"
@@ -252,7 +253,7 @@ export default function App(): ReactNode {
             <>
               <div className="font-heading flex h-12 shrink-0 items-center gap-2 px-4 text-base font-normal">
                 <MolfarAvatar size={24} />
-                Molfar
+                {agentName()}
               </div>
               <div className="min-h-0 flex-1 overflow-y-auto p-2"><Sidebar /></div>
             </>

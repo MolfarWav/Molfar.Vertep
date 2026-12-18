@@ -4,6 +4,7 @@
 // `{name}` placeholders interpolate from the second argument.
 import { useSyncExternalStore } from "react"
 import { prefs } from "../prefs"
+import { nameIn } from "../agent-identity"
 import { LOCALES, RTL, type Locale } from "./locales"
 import de from "./de"
 import en from "./en"
@@ -75,7 +76,8 @@ export type Key = keyof typeof en
 
 export function tr(key: Key, vars?: Vars): string {
   const dict = DICTS[locale]
-  const text = (dict && dict[key]) || en[key] || key
+  // the user may call the built-in agent something else than Molfar (#662): every label follows
+  const text = nameIn((dict && dict[key]) || en[key] || key)
   if (!vars) return text
   return text.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m))
 }
