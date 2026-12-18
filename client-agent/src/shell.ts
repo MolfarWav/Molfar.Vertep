@@ -20,6 +20,13 @@ export function announceNotice(n: { kind: "ask" | "done" | "error"; chatId: stri
   window.parent.postMessage({ __molfarAgent: "notice", kind: n.kind, chatId: n.chatId, text: n.text.slice(0, 200) }, location.origin)
 }
 
+/** Tell the shell a run ended: it may have changed a file the shell shows (a colour theme, say), so the
+ *  shell reads those again. Said for every run, seen or not. */
+export function announceRunEnded(): void {
+  if (!inShell()) return
+  window.parent.postMessage({ __molfarAgent: "run-ended" }, location.origin)
+}
+
 /** The user's first click or key in this page: the shell may ask the browser for its permission to
  *  show notifications now (a click in a frame counts as a gesture for the page that holds it). */
 export function relayFirstGesture(): void {

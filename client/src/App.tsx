@@ -21,13 +21,15 @@ import { InstallDialog, promptInstall, useInstallWay } from "./pwa"
 import type { LaunchInfo, Me, StoreApp } from "./types"
 import { StoreDialog, WelcomeApps, useStore } from "./store"
 import { getLocale, tr, useLocale } from "./i18n/index"
+import { refreshAgentIdentity, useAgentIdentity } from "./agent-identity"
+import { MolfarAvatar } from "./molfar-avatar"
 import { GuideHost } from "./guide/guide-host"
 import { NOTICE_KINDS, type NoticeKind } from "./notice-rules"
 import { askPermissionOnce, askPermissionOnFirstGesture, closeNotices, showNotice } from "./notice"
 import { GUIDE_MENU_EVENT, GUIDE_STORE_EVENT, openHelp } from "./guide/events"
 import { GuidePlace, useGuidePlace } from "./guide/place"
 import { elapsedOf, isBuilding, setAppBuild, useAppBuild, useNow, type AppBuildEntry } from "./build-state"
-import { DEFAULT_THEME, THEME_KEY, applyStoredTheme, applyTheme, isBuiltinTheme, storedThemeId, themeSwatch, type ShellTheme } from "./theme"
+import { DEFAULT_THEME, THEME_KEY, applyStoredTheme, applyTheme, isBuiltinTheme, shownColors, storedThemeId, themeSwatch, type ShellTheme } from "./theme"
 
 type Tab = { id: string; kind: "agent" | "app" | "new"; name: string }
 // the community server, linked beside GitHub at the bottom of the apps page
@@ -52,22 +54,6 @@ function Logo(props: { size?: number }) {
       width={props.size ?? 20}
       height={props.size ?? 20}
       style={{ width: `${props.size ?? 20}px`, height: `${props.size ?? 20}px` }}
-    />
-  )
-}
-
-/** Molfar's face: the built-in agent's avatar, round. The 128 px file serves
- *  the small sizes; it is a static file of the shell, the agent page loads the
- *  same one. */
-function MolfarAvatar(props: { size: number }) {
-  return (
-    <img
-      src="/client/molfar-128.webp"
-      alt="Molfar"
-      width={props.size}
-      height={props.size}
-      className="shrink-0 rounded-full object-cover ring-1 ring-line"
-      style={{ width: `${props.size}px`, height: `${props.size}px` }}
     />
   )
 }
@@ -123,6 +109,7 @@ function useThemeControl(): ThemeControl {
 
 export default function App() {
   useLocale() // subscribe here so a language switch re-renders the whole shell
+  useAgentIdentity() // and so does a new name for the built-in agent: every label says it
   const theme = useThemeControl()
   return <Shell theme={theme} />
 }
@@ -199,6 +186,25 @@ function Shell(props: { theme: ThemeControl }) {
   useEffect(() => {
     if (authed === true) void loadThemes()
   }, [authed, loadThemes])
+
+  // the name and portrait the user gave the built-in agent (#662): read once signed in, and again
+  // when the page comes back (another device may have changed them)
+  const identity = useAgentIdentity()
+  useEffect(() => {
+    if (authed !== true) return
+    void refreshAgentIdentity()
+    const onShow = () => {
+      if (document.visibilityState === "visible") void refreshAgentIdentity()
+    }
+    document.addEventListener("visibilitychange", onShow)
+    return () => document.removeEventListener("visibilitychange", onShow)
+  }, [authed])
+  // a tab keeps the name it was made with: the agent's follows the chosen one
+  useEffect(() => {
+    const rename = (t: Tab): Tab => (t.kind === "agent" && t.name !== tr("Molfar") ? { ...t, name: tr("Molfar") } : t)
+    setTabs((ts) => (ts.some((t) => rename(t) !== t) ? ts.map(rename) : ts))
+    setActive((a) => (a && rename(a) !== a ? rename(a) : a))
+  }, [identity.name])
 
   useEffect(() => {
     void (async () => {
@@ -354,6 +360,11 @@ function Shell(props: { theme: ThemeControl }) {
       if (d?.__molfarAgent === "ask") {
         setAgentAsk(d.open === true && typeof d.id === "string" ? { id: d.id, question: typeof d.question === "string" ? d.question.slice(0, 300) : "" } : null)
         if (d.open === true) tell("ask", d.chatId, d.question)
+        return
+      }
+      // a run ended: it may have changed the file of the colour theme on screen, so read the themes again
+      if (d?.__molfarAgent === "run-ended") {
+        void loadThemes()
         return
       }
       // the user's first click or key inside the agent page: the moment to ask the browser for its permission
@@ -652,6 +663,7 @@ function Shell(props: { theme: ThemeControl }) {
                 onSync={() => openSettings("sync")}
                 onReportBug={() => setBugOpen(true)}
                 onInstall={() => void promptInstall().then((shown) => { if (!shown) setInstallOpen(true) })}
+                onAskAgent={(text) => askAgent(text, "draft")}
                 app={active?.kind === "app" ? { id: active.id, name: active.name, onPlugins: () => openPlugins(active.id) } : null}
               />
             </div>
@@ -844,9 +856,15 @@ function UserMenu(props: {
   onSync: () => void
   onReportBug: () => void
   onInstall: () => void
+  /** Put a message in Molfar's box, unsent. */
+  onAskAgent: (text: string) => void
   app: { id: string; name: string; onPlugins: () => void } | null
 }) {
   const [open, setOpen] = useState(false)
+  // "New theme from this one": the file made, so the menu can say where it is and offer the next step (#662)
+  const [madeTheme, setMadeTheme] = useState<{ name: string; file: string } | null>(null)
+  const [themeBusy, setThemeBusy] = useState(false)
+  const [themeErr, setThemeErr] = useState("")
   const installWay = useInstallWay()
   const [avatarOk, setAvatarOk] = useState(true)
   const app = props.app
@@ -887,6 +905,27 @@ function UserMenu(props: {
     { id: "light", name: tr("Light") },
     ...props.theme.themes.map((t) => ({ id: t.id, name: t.name })),
   ]
+  const makeTheme = async () => {
+    setThemeBusy(true)
+    setThemeErr("")
+    try {
+      const now = props.theme.id
+      const scheme = isBuiltinTheme(now) ? (now === "light" ? "light" : "dark") : (props.theme.themes.find((t) => t.id === now)?.scheme ?? "dark")
+      const from = themeChoices.find((c) => c.id === now)?.name ?? ""
+      const made = await api<{ theme: ShellTheme; file: string }>("POST", "/v1/themes", {
+        name: tr("{name} copy", { name: from }),
+        scheme,
+        colors: shownColors(),
+      })
+      await props.theme.load()
+      props.theme.choose(made.theme.id)
+      setMadeTheme({ name: made.theme.name, file: made.file })
+    } catch (e) {
+      setThemeErr(e instanceof Error ? e.message : tr("Could not create the theme."))
+    } finally {
+      setThemeBusy(false)
+    }
+  }
   return (
     <div className="shrink-0">
       <Button
@@ -1055,6 +1094,33 @@ function UserMenu(props: {
                   </button>
                 )
               })}
+              <button
+                role="menuitem"
+                disabled={themeBusy}
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-13 text-ink-muted transition-colors hover:bg-hover disabled:opacity-50"
+                onClick={() => void makeTheme()}
+              >
+                <span className="flex size-4 shrink-0 items-center justify-center">
+                  <IconSmall name="plus" />
+                </span>
+                {tr("New theme from this one")}
+              </button>
+              {madeTheme ? (
+                <div className="mx-2 mt-1 flex flex-col gap-1.5 rounded-md bg-hover px-2 py-1.5 text-12 text-ink-muted">
+                  <span>{tr("Made “{name}”. To change its colours, ask Assistant or Molfar; the file is {file}.", { name: madeTheme.name, file: madeTheme.file })}</span>
+                  <button
+                    type="button"
+                    className="w-full rounded-md border border-line px-2 py-1.5 text-center text-12 text-ink transition-colors hover:bg-hover"
+                    onClick={() => {
+                      setOpen(false)
+                      props.onAskAgent(`@${madeTheme.file} ${tr("Change the colours of this theme: ")}`)
+                    }}
+                  >
+                    {tr("Ask to change its colours")}
+                  </button>
+                </div>
+              ) : null}
+              {themeErr ? <div className="px-2 pt-1 text-12 text-danger">{themeErr}</div> : null}
             </div>
             <button
               role="menuitem"

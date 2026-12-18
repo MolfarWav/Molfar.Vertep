@@ -52,6 +52,7 @@ import { GuideSection } from "./guide/guide-settings"
 import { useGuidePlace } from "./guide/place"
 import { SyncTab } from "./sync-settings"
 import { InboundAccess } from "./mcp-inbound"
+import { AgentIdentitySection } from "./agent-identity-settings"
 import { ImagesTab } from "./image-settings"
 import { StorageTab } from "./storage-settings"
 import { notifyEnabled, notifyPermission, requestNotifyPermission, setNotifyEnabled, showTestNotice, type NotifyPermission } from "./notice"
@@ -844,6 +845,7 @@ function AgentTab() {
   return (
     <Pane title={tr("Molfar")} description={tr("How Molfar behaves and manages context across every app.")}>
       <div className="flex flex-col gap-6 pb-4">
+        <AgentIdentitySection />
         <InternetSection />
         <AutoCompactSection />
         <SmallModelSection />
@@ -853,7 +855,8 @@ function AgentTab() {
           <h3 className="text-13 font-medium text-ink">{tr("Molfar's instructions")}</h3>
           <p className="text-12 text-ink-muted">
             {tr("Your standing preferences for Molfar. The engine's own rules (language, safety, verification) always apply.")}{" "}
-            {tr("Appended to Molfar's system prompt (saved to persona.md). Molfar can change it only after you allow it.")}
+            {tr("Appended to Molfar's system prompt (saved to persona.md). Molfar can change it only after you allow it.")}{" "}
+            {tr("Write {{agent}} in your instructions where the agent should say its own name.")}
           </p>
           <textarea
             className="min-h-[160px] w-full resize-y rounded-lg border border-line bg-panel px-3 py-2 text-13 leading-5 text-ink outline-none placeholder:text-ink-faint focus:border-line-focus"

@@ -19,6 +19,7 @@ import {
 import { api } from "./api"
 import { useAgent } from "./store"
 import type { ToolResult } from "./tools"
+import { nameIn } from "@/agent-identity"
 
 interface BugSolutionArgs {
   solved: boolean
@@ -183,7 +184,7 @@ export const BugSolutionTool: ToolCallMessagePartComponent<Record<string, unknow
 
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer text-muted-foreground hover:text-foreground">
-            What Molfar found
+            {nameIn("What Molfar found")}
           </summary>
           <div className="mt-2 space-y-2">
             <Labeled label="Cause" text={args.cause} />
@@ -214,7 +215,7 @@ export const BugSolutionTool: ToolCallMessagePartComponent<Record<string, unknow
                   void send("Still broken: the fix did not help.")
                 }}
               >
-                {sentStillBroken ? "Sent to Molfar" : "Still broken"}
+                {sentStillBroken ? nameIn("Sent to Molfar") : "Still broken"}
               </Button>
             </>
           )}
@@ -411,7 +412,7 @@ function SolutionDialog({
             <Field label="What happened" value={what} onChange={setWhat} textarea rows={2} />
             <Field label="Cause" value={cause} onChange={setCause} textarea rows={2} />
             <Field
-              label={args.solved ? "What Molfar changed" : "What was tried"}
+              label={args.solved ? nameIn("What Molfar changed") : "What was tried"}
               value={changed}
               onChange={setChanged}
               textarea

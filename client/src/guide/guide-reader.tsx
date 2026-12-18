@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { api } from "../api"
 import { tr } from "../i18n/index"
+import { nameIn } from "../agent-identity"
 import { Button, IconButton } from "../ui/button"
 import { Icon } from "../ui/icon"
 import { TextShimmer } from "../ui/text-shimmer"
@@ -223,7 +224,7 @@ export function GuideReader(props: {
     titleOf: (b: string, p: string) => pagesOf.get(b)?.get(p) ?? null,
     onOpen: open,
   }
-  const blocks = useMemo(() => (page.s === "ok" ? parseGuideMarkdown(page.v.markdown) : []), [page])
+  const blocks = useMemo(() => (page.s === "ok" ? parseGuideMarkdown(nameIn(page.v.markdown)) : []), [page])
 
   const startOf = current ? list?.find((b) => b.id === current.book)?.pages[0]?.id : undefined
   const body = (

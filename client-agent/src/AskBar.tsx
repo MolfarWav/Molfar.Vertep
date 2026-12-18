@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import { showStepApproval } from "./StepApproval"
 import { useAgent } from "./store"
 import type { AskOption, AskQuestion } from "./streaming"
+import { nameIn } from "@/agent-identity"
 
 /** The picks a card starts with: the recommended choice of each question in a
  *  multi-question card, so "Send" right away takes the agent's defaults. */
@@ -80,7 +81,7 @@ function StepPointer({ id }: { id: string }): ReactNode {
   return (
     <div data-testid="ask-step-pointer" className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-sm">
       <HandPalm aria-hidden size={16} weight="fill" className="shrink-0 text-amber-600 dark:text-amber-400" />
-      <span className="min-w-0 flex-1">Molfar is waiting for your approval in the step above.</span>
+      <span className="min-w-0 flex-1">{nameIn("Molfar is waiting for your approval in the step above.")}</span>
       <button type="button" onClick={() => showStepApproval(id)} className="border-border hover:bg-accent shrink-0 rounded-lg border px-2.5 py-1 text-xs font-medium">
         Show
       </button>

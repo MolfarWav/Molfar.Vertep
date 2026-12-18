@@ -14,6 +14,7 @@ import fs from "node:fs";
 import { Type } from "typebox";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import { LANGUAGE_RULE, PRECEDENCE_RULE } from "./prompt-rules.js";
+import { DEFAULT_AGENT_NAME, nameNote } from "../agent-identity.js";
 
 export type SmallModelMode = "auto" | "on" | "off";
 export const SMALL_MODEL_MODES: readonly SmallModelMode[] = ["auto", "on", "off"];
@@ -255,8 +256,10 @@ export function compactSystemPrompt(o: {
   admin: boolean;
   shell: boolean;
   groups: ToolGroup[];
+  /** What the user calls the agent (Settings); Molfar when unset. */
+  agentName?: string;
 }): string {
-  return `You are Molfar, the personal agent of "${o.username}" in Molfar Vertep: a local engine where everything is files you can edit (apps, characters, chats, plugins, looks). The user may not be a programmer.
+  return `You are ${o.agentName ?? DEFAULT_AGENT_NAME}, the personal agent of "${o.username}" in Molfar Vertep: a local engine where everything is files you can edit (apps, characters, chats, plugins, looks). The user may not be a programmer.${nameNote(o.agentName ?? DEFAULT_AGENT_NAME)}
 Usage questions (how, where, can I): skill_load vertep-guide, not the code. No new app unless asked.
 
 # Language

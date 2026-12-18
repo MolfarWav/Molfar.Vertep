@@ -945,7 +945,7 @@ describe("A2 the bridge's second lock (server side)", () => {
     for (const [method, url] of [
       ["GET", "/v1/apps/evil/%74ree"], ["GET", "/v1/apps/evil/tree"], ["POST", "/v1/apps/evil/%70lugins/import"],
       ["POST", "/v1/apps/evil/%69nstall"], ["GET", "/v1/apps/evil/reads"], ["PUT", "/v1/apps/evil/reads/roleplay"], ["POST", "/v1/apps/roleplay/chats"], ["GET", "/v1/agent/sessions"], ["GET", "/v1/agent/mentions"], ["PUT", "/v1/agent/uploads/a.json"], ["GET", "/v1/agent/file?path=a.json"], ["GET", "/v1/agent/bug-patch?app=evil&checkpoint=x"],
-      ["POST", "/v1/shell"], ["PUT", "/v1/mcp/x"], ["GET", "/v1/settings/persona"], ["GET", "/v1/settings/agents-md"], ["POST", "/v1/settings/agents-md/restore"], ["PUT", "/v1/settings/agent-protection"], ["GET", "/v1/inspector"], ["GET", "/v1/themes"], ["GET", "/v1/guide"], ["GET", "/v1/guide/vertep/index"],
+      ["POST", "/v1/shell"], ["PUT", "/v1/mcp/x"], ["GET", "/v1/settings/persona"], ["GET", "/v1/settings/agents-md"], ["POST", "/v1/settings/agents-md/restore"], ["PUT", "/v1/settings/agent-protection"], ["GET", "/v1/settings/agent-identity"], ["PUT", "/v1/settings/agent-identity"], ["PUT", "/v1/settings/agent-avatar"], ["DELETE", "/v1/settings/agent-avatar"], ["GET", "/v1/settings/agent-avatar"], ["GET", "/v1/inspector"], ["GET", "/v1/themes"], ["POST", "/v1/themes"], ["GET", "/v1/guide"], ["GET", "/v1/guide/vertep/index"],
       // an app that CLAIMS official in its own manifest is still imported to the engine
       ["PATCH", "/v1/apps/evil/mcp/web-search"], ["PUT", "/v1/models/pricing"], ["PUT", "/v1/models/params"], ["PUT", "/v1/models/favorites"],
       ["PUT", "/v1/models/vision"], ["POST", "/v1/images/workflow/adapt"], ["POST", "/v1/models/cache-check"],

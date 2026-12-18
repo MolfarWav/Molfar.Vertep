@@ -50,6 +50,7 @@ import { LANGUAGE_RULE, PRECEDENCE_RULE } from "./prompt-rules.js";
 import { resetAllowed } from "./protect.js";
 import { readSandboxSettings } from "../sandbox/network.js";
 import { putAsset } from "../assets/store.js";
+import { agentNameOf, nameNote, withAgentName } from "../agent-identity.js";
 import { listProjects, projectLayout, projectPromptSection, readSettings } from "./projects.js";
 import { rememberSystemParts, type SourceKind, type SourcePart } from "../prompt-sources.js";
 
@@ -1802,6 +1803,7 @@ export function instructionDocsStamp(paths: UserPaths): string {
   };
   stamp("AGENTS.md");
   stamp("persona.md");
+  stamp("identity/agent.json");
   stamp("notes");
   const active = activeAppId(paths);
   parts.push(`active:${active ?? "-"}`);
@@ -1863,7 +1865,7 @@ function addPart(parts: SourcePart[] | undefined, kind: SourceKind, label: strin
 function systemPromptFor(username: string, isAdmin: boolean, paths: UserPaths, sandbox?: AgentToolOptions["sandbox"], parts?: SourcePart[], costChecks = true): string {
   // labeled sections joined by blank lines: the text is what it always was
   const sections: [SourceKind, string, string][] = [
-    ["rules", "Who Molfar is", `You are Molfar, the personal agent of "${username}" in Molfar Vertep, a local engine where EVERYTHING is files you can edit like code: apps, characters, chats, plugins, looks. You build and change them for the user, who may not be a programmer.
+    ["rules", "Who Molfar is", `You are ${agentNameOf(paths.root)}, the personal agent of "${username}" in Molfar Vertep, a local engine where EVERYTHING is files you can edit like code: apps, characters, chats, plugins, looks. You build and change them for the user, who may not be a programmer.${nameNote(agentNameOf(paths.root))}
 A question about USING the program or an app (how do I, where is, can I, what is) is answered from the user guide first: skill_load vertep-guide (and the app's own guide skill), not by reading code. Do not propose a new app or plugin unless the user asks for one or nothing existing does the job.`],
     ["rules", "Language", `# Language
 ${LANGUAGE_RULE}`],
@@ -1929,7 +1931,7 @@ function notesAndPersona(paths: UserPaths, username: string, parts?: SourcePart[
   addPart(parts, "workspace", "Your notes", notes);
   // personal instructions (persona.md, user-editable via settings)
   try {
-    const persona = fs.readFileSync(paths.persona, "utf8").trim();
+    const persona = withAgentName(fs.readFileSync(paths.persona, "utf8"), agentNameOf(paths.root)).trim();
     if (persona) {
       out += `\n\n# Personal instructions from ${username}\n${persona}`;
       addPart(parts, "persona", "Personal instructions", `# Personal instructions from ${username}\n${persona}`);
@@ -1947,7 +1949,7 @@ function compactPromptFor(username: string, isAdmin: boolean, paths: UserPaths, 
   const apps = listApps(paths.apps)
     .map((a) => `- apps/${a.id}/ (${a.manifest.name})${a.id === active ? " [ACTIVE]" : ""}`)
     .join("\n");
-  const compact = compactSystemPrompt({ username, apps, admin: isAdmin, shell, groups });
+  const compact = compactSystemPrompt({ username, apps, admin: isAdmin, shell, groups, agentName: agentNameOf(paths.root) });
   addPart(parts, "rules", "Compact prompt (small window)", compact);
   return compact + notesAndPersona(paths, username, parts);
 }

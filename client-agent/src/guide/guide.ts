@@ -9,6 +9,8 @@
 // A tip points at an element by its `data-guide="<target>"` attribute, never by a CSS
 // class or text. Tip texts are English and Ukrainian; other shell locales read English.
 
+import { nameIn } from '../agent-identity.js'
+
 export type Text = { en: string; uk: string }
 
 /** Where "Show me" takes the user before the tip is drawn. */
@@ -154,7 +156,7 @@ export function resetTours(state: GuideState | undefined): GuideState {
 }
 
 /** The tip's text in the user's language (English when a translation is missing). */
-export const tipText = (text: Text, locale: string): string => (locale === 'uk' && text.uk) || text.en
+export const tipText = (text: Text, locale: string): string => nameIn((locale === 'uk' && text.uk) || text.en)
 
 /** The help list for a search: tips with a group whose title, body or keywords contain
  *  every word of the query (either language, so a mixed query still finds), in group

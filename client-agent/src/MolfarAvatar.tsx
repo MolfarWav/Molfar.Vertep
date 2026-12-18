@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from "react"
 import { cn } from "@/lib/utils"
+import { agentAvatarUrl, DEFAULT_AGENT_NAME, useAgentIdentity } from "./agent-identity"
 
 /** The Vertep mark: a 12-point star with rings (same drawing as the shell's brand mark). */
 export function VertepMark({ className, style }: { className?: string; style?: CSSProperties }): ReactNode {
@@ -42,28 +43,34 @@ export function MolfarHalo({ size, className }: { size: number; className?: stri
  *  for the big one on the welcome screen. With the engine offline the image
  *  fails: a plain "M" on the brand color stands in, never the alt text. */
 export function MolfarAvatar(props: { size: number; className?: string }): ReactNode {
-  const src = props.size > 48 ? "/client/molfar-512.webp" : "/client/molfar-128.webp"
+  const identity = useAgentIdentity()
+  const custom = agentAvatarUrl(identity)
+  const name = identity.name ?? DEFAULT_AGENT_NAME
+  const builtIn = props.size > 48 ? "/client/molfar-512.webp" : "/client/molfar-128.webp"
+  // the user's portrait (Settings > Molfar) comes first; it falls back to the engine's picture when it will not load
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const src = custom && failedUrl !== custom ? custom : builtIn
   const [failed, setFailed] = useState(false)
   const style = { width: `${props.size}px`, height: `${props.size}px` }
   if (failed)
     return (
       <span
         role="img"
-        aria-label="Molfar"
+        aria-label={name}
         style={{ ...style, fontSize: `${Math.round(props.size * 0.5)}px` }}
         className={`bg-brand text-brand-foreground ring-border flex shrink-0 items-center justify-center rounded-full font-semibold ring-1 select-none ${props.className ?? ""}`}
       >
-        M
+        {Array.from(name)[0]?.toUpperCase() ?? "M"}
       </span>
     )
   return (
     <img
       src={src}
-      alt="Molfar"
+      alt={name}
       width={props.size}
       height={props.size}
       draggable={false}
-      onError={() => setFailed(true)}
+      onError={() => (custom && src === custom ? setFailedUrl(custom) : setFailed(true))}
       className={cn("ring-border shrink-0 rounded-full object-cover ring-1", props.className)}
       style={style}
     />

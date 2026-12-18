@@ -1,5 +1,6 @@
 import type { Mentionable } from "./file-mentions.js"
 import type { StreamEvent } from "./streaming.js"
+import { nameIn } from "./agent-identity.js"
 
 // Engine HTTP client. Cookie-authenticated (same-origin); errors surface as
 // readable messages, never "[object Object]".
@@ -632,8 +633,8 @@ export function chatFileProblem(file: File): string | null {
   const ext = file.name.includes(".") ? (file.name.split(".").pop() ?? "").toLowerCase() : ""
   if (!CHAT_FILE_EXT.includes(ext))
     return ext === "pdf"
-      ? "Molfar cannot read a PDF yet: copy its text into the message"
-      : "Molfar reads pictures, text files (txt, md, json, csv, yaml, code) and Word documents (docx, odt)"
+      ? nameIn("Molfar cannot read a PDF yet: copy its text into the message")
+      : nameIn("Molfar reads pictures, text files (txt, md, json, csv, yaml, code) and Word documents (docx, odt)")
   if (file.size > CHAT_FILE_MAX) return "over the 10 MB limit"
   return null
 }

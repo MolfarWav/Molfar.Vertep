@@ -1,5 +1,5 @@
 # Engine shell client: screens, settings, languages, themes, app framing
-Verified at: molfar.vertep 32fc4f6 (the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a
+Verified at: molfar.vertep 32fc4f6 (the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a; the name, portrait and theme-menu lines at branch claude/agent-identity-662 (#662)
 
 ## What it does
 The shell is the signed-in browser page in `client/src`. It shows a tab strip (the Molfar agent page, app tabs, new-tab launch screens) and hosts each app in a sandboxed iframe. `Shell` mounts the Settings dialog, the update dialogs, the bug report and the install dialog; the launch screen mounts the Store. UI preferences (theme, language, tab strip, split size) live in the browser's localStorage through `prefs`, not on the server. The agent page is a separate app in `client-agent/` with no i18n folder.
@@ -33,7 +33,8 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - `client/public/app-bridge-host.js` `frameSrc`: builds an app's frame URL and storage snapshot; `pushTheme` tells frames about a theme change.
 - `client/public/app-bridge.js` `applyShellTheme`: the frame side of the theme handshake.
 - `client/public/sw.js` `CACHE`: offline cache keyed by engine version.
-- `src/themes.ts` `listShellThemes`: reads the workspace's `themes/*.json`.
+- `src/themes.ts` `listShellThemes`: reads the workspace's `themes/*.json`; `createShellTheme` writes a new one for `POST /v1/themes` (the account menu's "New theme from this one", which sends the colours read back by `shownColors` in `client/src/theme.ts`).
+- `client/src/agent-identity.ts` (and its copy `client-agent/src/agent-identity.ts`): the name and portrait the user gave the agent, kept in the `molfar-agent-identity` storage key. `nameIn` swaps the word "Molfar" (never "Molfar Vertep", "Molfar.Vertep", "MolfarWav") and runs inside `tr()` in `client/src/i18n/index.ts`, in `tipText` of both guide copies, and on the agent page at each literal that says Molfar. `client/src/agent-identity-settings.tsx` is the Settings block; `client/src/molfar-avatar.tsx` the shell's picture.
 
 ## Screens and settings panels
 - Settings tabs, in order: General, Backup, Storage, Sync, Connections and models, Speech, Images, Molfar, Memory, MCP servers, Developer; Server and Users only for admins (`SettingsBody`).
@@ -73,6 +74,9 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - Notice rules: `client/src/notice-rules.ts` and the two notice tests.
 
 ## Traps
+- A new shell string that says "Molfar" needs no change: `tr()` swaps the name. A new string on the agent page (English literals, no `tr`) must wrap it in `nameIn(...)`, or a renamed agent shows "Molfar" there (#662). The agent page reloads itself when the name changes, because those literals are written once; the portrait follows without a reload.
+- `tr("Molfar")` returns the chosen name. To show the default one, use `DEFAULT_AGENT_NAME` (the Settings placeholder does).
+- After a run ends the agent page tells the shell (`run-ended`), and the shell reads `GET /v1/themes` again, so a theme file changed by Assistant or Molfar repaints at once.
 - `client/src/store.tsx` is the app Store, not shared state.
 - No "app rail" exists in the code; the strip holds tabs of kind `agent`, `app` or `new`.
 - The settings tab `models` is redirected to `api` (`SettingsBody`).

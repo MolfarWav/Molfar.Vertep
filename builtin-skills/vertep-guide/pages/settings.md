@@ -12,6 +12,7 @@ Settings is the shell's own dialog, shared by all apps. Open it with the gear in
 - **Speech.** Text-to-speech: Edge voices and your own speech endpoints.
 - **Images.** Picture generation: image models and image servers.
 - **Molfar.** How Molfar behaves, across every app:
+  - "Name and portrait": what you call him and his picture;
   - his internet access in the sandbox;
   - "Auto-compact long sessions";
   - "Small-model mode";

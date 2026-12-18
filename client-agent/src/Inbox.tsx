@@ -10,6 +10,7 @@ import { GUIDE_PANEL_EVENT } from "./guide/events"
 import { MailboxTab, useFinishedCount } from "./MailboxTab"
 import { startMailboxPolling, useMailbox } from "./mailbox"
 import { useAgent } from "./store"
+import { nameIn } from "@/agent-identity"
 
 export function Inbox({ caption }: { caption?: string } = {}): ReactNode {
   const [open, setOpen] = useState(false)
@@ -60,7 +61,7 @@ export function Inbox({ caption }: { caption?: string } = {}): ReactNode {
           <DialogHeader>
             <DialogTitle>Inbox</DialogTitle>
             <DialogDescription>
-              What waits for you: memory entries and skills Molfar suggested for later, and chats that finished while you were in another one.
+              {nameIn("What waits for you: memory entries and skills Molfar suggested for later, and chats that finished while you were in another one.")}
             </DialogDescription>
           </DialogHeader>
           <MailboxTab onChanged={() => undefined} />

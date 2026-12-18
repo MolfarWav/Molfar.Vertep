@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { agentCommands, getSettings, memoryApi, setMemorySuggest, type AgentMemory, type AgentSkill, type AgentSkillDetail, type MemoryHit, type ScopeMemory, type UserCommand } from "./api"
 import { useAgent } from "./store"
 import { confirmAction } from "./confirm"
+import { nameIn } from "@/agent-identity"
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,47}$/
 const DESCRIPTION_MAX = 300
@@ -393,7 +394,7 @@ function SkillForm({ initial, scopes, onSaved, onCancel }: {
             {description.length}/{DESCRIPTION_MAX}
           </span>
         </span>
-        <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="One line: when Molfar should use this skill" disabled={busy} />
+        <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder={nameIn("One line: when Molfar should use this skill")} disabled={busy} />
       </label>
       <label className="grid gap-1 text-sm">
         Body
@@ -479,7 +480,7 @@ function SkillView({ skill, initialFile, scopes, onBack, onChanged, onImprove, o
               <PencilSimple /> {pureBuiltin ? "Customize" : "Edit"}
             </Button>
             <Button variant="outline" size="sm" onClick={() => onImprove(skill)}>
-              <Sparkle /> Improve with Molfar
+              <Sparkle /> {nameIn("Improve with Molfar")}
             </Button>
             {pureBuiltin ? null : overrides ? (
               <Button

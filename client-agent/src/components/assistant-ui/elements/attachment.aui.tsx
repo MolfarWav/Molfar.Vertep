@@ -30,6 +30,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { TooltipIconButton } from "@/components/assistant-ui/elements/tooltip-icon-button";
 import { useAttachmentSrc } from "@/hooks/use-attachment-src";
 import { cn } from "@/lib/utils";
+import { nameIn } from "@/agent-identity"
 
 type AttachmentPreviewProps = {
   src: string;
@@ -262,7 +263,7 @@ export const ComposerAddAttachment: FC = () => {
     <ComposerPrimitive.AddAttachment
       render={
         <TooltipIconButton
-          tooltip={running ? "Attachments can be added when Molfar finishes" : "Add Attachment"}
+          tooltip={running ? nameIn("Attachments can be added when Molfar finishes") : "Add Attachment"}
           disabled={running}
           side="bottom"
           variant="ghost"

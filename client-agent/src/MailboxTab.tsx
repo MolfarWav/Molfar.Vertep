@@ -10,6 +10,7 @@ import { mailboxApi, type MailItem } from "./api"
 import { useMailbox } from "./mailbox"
 import { otherChats } from "./parallel"
 import { useAgent } from "./store"
+import { nameIn } from "@/agent-identity"
 
 const FROM: Record<MailItem["from"], string> = {
   "after-run": "Suggested after a long task",
@@ -158,7 +159,7 @@ export function MailboxTab({ onChanged }: { onChanged: () => void }): ReactNode 
       <div className="text-muted-foreground grid justify-items-center gap-2 py-8 text-center text-sm" data-testid="mail-empty">
         <EnvelopeSimple size={28} aria-hidden />
         <p className="text-foreground font-medium">Nothing waiting</p>
-        <p className="max-w-sm">When Molfar has a memory or a skill to suggest, you press Later on a card, or a chat finishes while you are in another one, it waits here until you decide.</p>
+        <p className="max-w-sm">{nameIn("When Molfar has a memory or a skill to suggest, you press Later on a card, or a chat finishes while you are in another one, it waits here until you decide.")}</p>
         {note ? <p role="status" className="text-foreground">{note}</p> : null}
       </div>
     )

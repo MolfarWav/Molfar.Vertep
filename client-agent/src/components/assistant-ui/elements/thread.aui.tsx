@@ -64,6 +64,7 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from "react";
+import { nameIn } from "@/agent-identity"
 
 /**
  * Optional component overrides for the thread. `AssistantMessage` and
@@ -270,7 +271,7 @@ const ThreadWelcome: FC = () => {
       </h1>
       {project && title ? (
         <p className="text-muted-foreground mt-2 text-sm">
-          Working in <span className="text-foreground">{title}</span> · Molfar sees its instructions, memory and skills.
+          Working in <span className="text-foreground">{title}</span> · {nameIn("Molfar sees its instructions, memory and skills.")}
         </p>
       ) : null}
       <StarterCards project={project} />
@@ -461,7 +462,7 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
           >
             <ComposerProjectRow />
             <ComposerPrimitive.Input
-              placeholder={running ? "Add to what Molfar is doing…" : "Ask Molfar…"}
+              placeholder={running ? nameIn("Add to what Molfar is doing…") : nameIn("Ask Molfar…")}
               className="aui-composer-input caret-primary placeholder:text-muted-foreground/60 max-h-48 min-h-10 w-full resize-none bg-transparent px-2.5 py-1 text-base leading-6 outline-none"
               rows={1}
               autoFocus={autoFocus}
@@ -487,7 +488,7 @@ const SteerButton: FC = () => {
   const empty = useAuiState((s) => s.composer.isEmpty);
   return (
     <TooltipIconButton
-      tooltip={empty ? "Type a message to send it to Molfar now" : "Send to Molfar now"}
+      tooltip={empty ? nameIn("Type a message to send it to Molfar now") : nameIn("Send to Molfar now")}
       side="bottom"
       type="submit"
       variant="default"
@@ -500,7 +501,7 @@ const SteerButton: FC = () => {
         "aui-composer-steer bg-brand text-brand-foreground hover:bg-brand/90 size-8 rounded-full",
         empty && "bg-muted text-muted-foreground hover:bg-muted cursor-default",
       )}
-      aria-label="Send to Molfar now"
+      aria-label={nameIn("Send to Molfar now")}
     >
       <ArrowUp className="aui-composer-send-icon size-4" />
     </TooltipIconButton>
@@ -687,7 +688,7 @@ const AssistantMessage: FC = () => {
                   <span
                     data-slot="aui_assistant-message-indicator"
                     className="animate-pulse font-sans"
-                    aria-label="Molfar is working"
+                    aria-label={nameIn("Molfar is working")}
                   >
                     {"●"}
                   </span>
@@ -831,7 +832,7 @@ const UserMessage: FC = () => {
       </div>
       {unread ? (
         <p className="aui-user-message-unread text-muted-foreground col-start-2 text-end text-xs" role="status">
-          Molfar reads this after its current step. Stop ends the run now.
+          {nameIn("Molfar reads this after its current step. Stop ends the run now.")}
         </p>
       ) : null}
 

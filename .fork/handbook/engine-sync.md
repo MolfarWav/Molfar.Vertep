@@ -1,6 +1,6 @@
 # Sync between a user's devices
 
-Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one choice per chat)
+Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one choice per chat); the identity line at branch claude/agent-identity-662 (#662)
 
 ## What it does
 - Compares a user's workspace files by SHA-256 hash against one shared store: a Google Drive folder or a local folder.
@@ -96,6 +96,7 @@ Not synced:
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 
 ## Traps
+- The agent's name and portrait (`identity/`, #662) travel as ordinary workspace files. With the "media" switch off the portrait stays behind (`MEDIA` matches `.png`, `.webp`), the name still goes.
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.
 - "Newer" is approximate: the sync keeps no time per file, so a file here is compared with the time of the whole push.
