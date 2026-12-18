@@ -308,6 +308,9 @@ describe("kernel chrome client + agent session history", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/html");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'self'");
+    // Firefox drops an app frame's blob download unless the framing page allows blob: frames (#660)
+    expect(res.headers.get("content-security-policy")).toContain("frame-src 'self' blob:;");
+    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
     const html = await res.text();
     expect(html).toMatch(/molfar vertep/i);
     const asset = /href="(\/client\/assets\/[^"]+\.css)"/.exec(html)?.[1];

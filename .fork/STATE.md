@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Firefox app-frame downloads (2026-12-18, #660, branch `claude/firefox-frame-src`)
+- One header: the shell page's CSP (`serveClientFile` in `src/server/app.ts`) gets `frame-src 'self' blob:`. Assertion in `test/apps2.test.ts` ("serves the client shell with CSP"), handbook line in `engine-apps-bridge.md`, CHANGELOG Unreleased.
+- Checked: the three security and app test files give the same 81 pass / 9 fail as main (the nine are Windows symlink and file-mode tests); typecheck passes. NOT checked in Firefox (none here): the reporter's evidence, Mozilla bug 1862553 and the AWS note on `blob:` in `frame-src` agree with the fix. The agent page (`/agent`, same-origin frame) is covered by the same header.
+
 ## Name and portrait for the built-in agent, and themes with Assistant (2026-12-18, #662; branch `claude/agent-identity-662`, PR open)
 - Owner asked for all of #662 at once ("робимо 662, повністю"). Done: Settings > Molfar "Name and portrait" (name up to 24 characters, square portrait cropped to 256 px in the browser); stored in the workspace `identity/` (`src/agent-identity.ts`), refused to the agent (`AGENT_WRITE_DENYLIST`), routes `/v1/settings/agent-identity` and `/v1/settings/agent-avatar`, WS event `agent_identity_changed`.
 - The name: the three "You are Molfar" lines take it (`agent.ts`, `small-window.ts`, `quick.ts`) plus a one-line note that guide and skills still say Molfar; `{{agent}}` in persona.md is filled when the prompt is built (not `{{char}}`, that is Roleplay's macro). Shell: `tr()` swaps the word "Molfar" (never "Molfar Vertep", "MolfarWav") via `nameIn`; the agent page does it per literal and reloads itself on a rename.
