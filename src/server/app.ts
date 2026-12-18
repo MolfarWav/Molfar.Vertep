@@ -817,7 +817,11 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (full !== path.resolve(clientDir) && !full.startsWith(path.resolve(clientDir) + path.sep)) return c.body("bad path", 400);
     if (!fs.existsSync(full) || fs.statSync(full).isDirectory()) return c.body("not found", 404);
     const mime = extMimes[path.extname(full)] ?? "application/octet-stream";
-    c.header("content-security-policy", `default-src 'self'; connect-src ${pageConnectSrc(c.req.header("host"))}; img-src 'self' blob: data:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'`);
+    // frame-src: without it the policy falls back to default-src 'self', and Firefox checks a download
+    // started in an app frame (an <a download> on a blob: URL) against the framing page's policy, so every
+    // export in an app was dropped silently (#660). blob: adds no other source: the shell still frames only
+    // itself, and frame-ancestors 'none' stays.
+    c.header("content-security-policy", `default-src 'self'; frame-src 'self' blob:; connect-src ${pageConnectSrc(c.req.header("host"))}; img-src 'self' blob: data:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'`);
     // the bundle, its CSS and every font are content-named, so they cache
     // forever; index.html and the unhashed public/ files revalidate. Serving
     // the whole tree no-store re-downloaded the entire client on every load.

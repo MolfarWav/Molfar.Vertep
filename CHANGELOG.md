@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **Exports from apps work in Firefox again (#660).** Exporting a preset, lorebook, chat, card or backup from Roleplay (or any app) showed "done" and saved no file in Firefox, because the page that holds the app frame did not allow `blob:` frames. The shell page's policy now has `frame-src 'self' blob:`; Chrome and the shell's own Settings > Backup were not affected.
+
 ## 1.25.0 (2026-12-16)
 
 - **The @ list's search line and kind chips show only while the list is open (#651).** They sat in the Molfar message box all the time.
