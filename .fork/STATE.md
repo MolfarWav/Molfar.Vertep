@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Firefox app-frame downloads (2026-12-18, #660, branch `claude/firefox-frame-src`)
+- One header: the shell page's CSP (`serveClientFile` in `src/server/app.ts`) gets `frame-src 'self' blob:`. Assertion in `test/apps2.test.ts` ("serves the client shell with CSP"), handbook line in `engine-apps-bridge.md`, CHANGELOG Unreleased.
+- Checked: the three security and app test files give the same 81 pass / 9 fail as main (the nine are Windows symlink and file-mode tests); typecheck passes. NOT checked in Firefox (none here): the reporter's evidence, Mozilla bug 1862553 and the AWS note on `blob:` in `frame-src` agree with the fix. The agent page (`/agent`, same-origin frame) is covered by the same header.
+
 ## Roleplay 4.197.2 (2026-12-16, #650)
 - Released (Roleplay PR 280): a section window narrower than the phone breakpoint shows the list or the item, not both. No engine release. #650 closed.
 - Not checked: Chats in a narrow area, dragging by touch, a real-mouse snap to half (the browser run narrowed windows by their edge).
