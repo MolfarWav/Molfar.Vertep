@@ -1,4 +1,4 @@
-<!-- source: 964b1b8e8b98 -->
+<!-- source: 838d462b21f1 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
@@ -26,6 +26,12 @@ Aynı alanı birkaç dosyada tek adımda da değiştirebilir. Önce her dosya ko
 - Yöneticiysen, hesaplar ve sunucu ayarları konusunda yardım etmek. Bu tür her değişiklik senin onayını bekler.
 
 Değiştirmeden önce bakar, küçük adımlarla çalışır, işini kontrol eder ve neyin değiştiğini ve nasıl geri alınacağını anlatan kısa bir raporla bitirir. O çalışırken, yanıtının üstündeki satır hangi adımda olduğunu sade sözcüklerle söyler ("Reading a file", "Changing settings"), bitince adımları sayar ve başarısız olan bir adımın adını verir. Onun altında adım listesi açık kalır: okumalar ve aramalar tek bir "Looked around" satırında toplanır, akıl yürütmesi tek bir "Reasoning" satırında toplanır ve her değişiklik kendi diff'iyle ayrı bir adımdır. Listenin üstündeki "Steps / Master view" ham kayda geçer (her aracın kendi adı, argümanları ve ne kadar sürdüğü), denetçideki prompt'a bir bağlantıyla birlikte. Son seçimin tüm sohbetler için geçerli kalır.
+
+## Adı, resmi ve renklerin
+
+Ayarlar > Molfar'da "Name and portrait" bloğu ona başka bir ad vermene ve kendi resmini vermene izin verir. Ad uygulamanın her yerinde, bildirimlerde ve kılavuzda görünür ve o bu ada yanıt verir. "Use the default name" ve "Use the default picture" Molfar'ı geri getirir. Resim kare olacak şekilde kırpılır. Onları yalnızca sen değiştirebilirsin: o değiştiremez. Kalıcı talimatlarında, kendi adını söylemesi gereken yere `{{agent}}` yazabilirsin.
+
+Arayüzün renklerini değiştirmek için sağ üstteki menüyü aç ve Theme altındaki "New theme from this one"a bas. Şu an gördüğün renkleri `themes/<name>.json` dosyası olarak kaydeder ve ona geçer. Sonra Assistant'tan onları değiştirmesini iste: @ yaz, o dosyayı seç ve ne istediğini söyle, örneğin "vurgu rengini bordo'ya yaklaştır ve koyu renkleri biraz daha mavi yap". Değişikliği Apply'a basmadan önce görürsün. Assistant var olmayan bir renk adı kullanacaksa ya da metni okunması zor hale getirecekse, önce kendini düzeltir. Agent modu ayrıca "shell-theme" becerisiyle sıfırdan bir tema yapabilir.
 
 ## Önce ne sorar
 

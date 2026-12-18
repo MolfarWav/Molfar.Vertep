@@ -1,4 +1,4 @@
-<!-- source: 964b1b8e8b98 -->
+<!-- source: 838d462b21f1 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden, en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -26,6 +26,12 @@ Hij kan ook hetzelfde veld in meerdere bestanden in één stap wijzigen. Elk bes
 - Als je de beheerder bent, helpen met accounts en serverinstellingen. Elke zulke wijziging wacht op je goedkeuring.
 
 Hij kijkt voordat hij iets verandert, werkt in kleine stappen, controleert zijn werk en eindigt met een kort verslag van wat er veranderd is en hoe je het ongedaan maakt. Terwijl hij werkt, noemt de regel boven zijn antwoord in gewone woorden de stap waar hij mee bezig is ("Reading a file", "Changing settings"), telt de stappen als hij klaar is en noemt een stap die mislukte. Daaronder blijft de lijst met stappen open: lezen en zoeken worden samengevouwen tot één regel "Looked around", zijn redenering tot één regel "Reasoning", en elke wijziging is een eigen stap met de diff. "Steps / Master view" boven de lijst schakelt naar het ruwe logboek (de eigen naam van elke tool, de argumenten en hoe lang het duurde) met een link naar de prompt in de Inspector. Je laatste keuze geldt voor elke chat.
+
+## Zijn naam, zijn afbeelding en jouw kleuren
+
+In Instellingen > Molfar kun je in het blok "Name and portrait" hem een andere naam geven en je eigen afbeelding kiezen. De naam verschijnt door de hele app, in meldingen en in de gids, en hij luistert ernaar. "Use the default name" en "Use the default picture" brengen Molfar terug. De afbeelding wordt vierkant bijgesneden. Alleen jij kunt ze wijzigen: hij niet. In zijn vaste instructies kun je `{{agent}}` schrijven waar hij zijn eigen naam moet zeggen.
+
+Om de kleuren van de interface te wijzigen, open je het menu rechtsboven en druk je onder Theme op "New theme from this one". Dat slaat de kleuren die je nu ziet op als een bestand, `themes/<name>.json`, en schakelt erover. Vraag daarna aan Assistant om ze te wijzigen: typ @, kies dat bestand en zeg wat je wilt, bijvoorbeeld "maak het accent dichter bij maroon en de donkere kleuren een beetje blauwer". Je ziet de wijziging voordat je op Apply drukt. Als Assistant een kleurnaam zou gebruiken die niet bestaat, of de tekst moeilijk leesbaar zou maken, corrigeert het zichzelf eerst. De Agent-modus kan ook een thema vanaf niets maken, met de vaardigheid "shell-theme".
 
 ## Wat hij eerst vraagt
 

@@ -34,7 +34,8 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - `client/public/app-bridge.js` `applyShellTheme`: the frame side of the theme handshake.
 - `client/public/sw.js` `CACHE`: offline cache keyed by engine version.
 - `src/themes.ts` `listShellThemes`: reads the workspace's `themes/*.json`; `createShellTheme` writes a new one for `POST /v1/themes` (the account menu's "New theme from this one", which sends the colours read back by `shownColors` in `client/src/theme.ts`).
-- `client/src/agent-identity.ts` (and its copy `client-agent/src/agent-identity.ts`): the name and portrait the user gave the agent, kept in the `molfar-agent-identity` storage key. `nameIn` swaps the word "Molfar" (never "Molfar Vertep", "Molfar.Vertep", "MolfarWav") and runs inside `tr()` in `client/src/i18n/index.ts`, in `tipText` of both guide copies, and on the agent page at each literal that says Molfar. `client/src/agent-identity-settings.tsx` is the Settings block; `client/src/molfar-avatar.tsx` the shell's picture.
+- `client/src/agent-identity.ts` `nameIn`, `refreshAgentIdentity` (and its copy `client-agent/src/agent-identity.ts`): the name and portrait the user gave the agent, kept in the `molfar-agent-identity` storage key. `nameIn` swaps the word "Molfar" (never "Molfar Vertep", "Molfar.Vertep", "MolfarWav") and runs inside `tr` in `client/src/i18n/index.ts`, in `tipText` of both guide copies (`client/src/guide/guide.ts`, `client-agent/src/guide/guide.ts`), and on the agent page at each literal that says Molfar.
+- `client/src/agent-identity-settings.tsx` `AgentIdentitySection` is the Settings block; `client/src/molfar-avatar.tsx` `MolfarAvatar` the shell's picture.
 
 ## Screens and settings panels
 - Settings tabs, in order: General, Backup, Storage, Sync, Connections and models, Speech, Images, Molfar, Memory, MCP servers, Developer; Server and Users only for admins (`SettingsBody`).

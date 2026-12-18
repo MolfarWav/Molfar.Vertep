@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Mapa de Ajustes
 
 Ajustes es el diálogo propio del shell, compartido por todas las apps. Ábrelo con el engranaje en la barra superior, o en un teléfono desde el menú de cuenta arriba a la derecha. Esta página enumera cada sección para que sepas dónde mirar.
@@ -13,6 +13,7 @@ Ajustes es el diálogo propio del shell, compartido por todas las apps. Ábrelo 
 - **Voz.** Texto a voz: voces de Edge y tus propios endpoints de voz.
 - **Imágenes.** Generación de imágenes: modelos de imagen y servidores de imágenes.
 - **Molfar.** Cómo se comporta Molfar en todas las apps:
+  - «Nombre y retrato»: cómo lo llamas y su imagen;
   - su acceso a internet en el sandbox;
   - «Compactar automáticamente las sesiones largas»;
   - «Modo para modelos pequeños»;

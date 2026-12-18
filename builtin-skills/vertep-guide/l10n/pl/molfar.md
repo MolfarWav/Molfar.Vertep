@@ -1,4 +1,4 @@
-<!-- source: 964b1b8e8b98 -->
+<!-- source: 838d462b21f1 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -26,6 +26,12 @@ Potrafi też zmienić to samo pole w kilku plikach w jednym kroku. Najpierw spra
 - Jeśli jesteś administratorem, pomagać z kontami i ustawieniami serwera. Każda taka zmiana czeka na Twoją zgodę.
 
 Zanim coś zmieni, najpierw się przygląda, pracuje małymi krokami, sprawdza swoją pracę i kończy krótkim raportem: co się zmieniło i jak to cofnąć. Gdy pracuje, wiersz nad jego odpowiedzią prostymi słowami nazywa krok, na którym jest („Reading a file”, „Changing settings”), po zakończeniu liczy kroki i wskazuje krok, który się nie udał. Pod nim lista kroków zostaje otwarta: odczyty i wyszukiwania zwijają się w jeden wiersz „Looked around”, jego rozumowanie w jeden wiersz „Reasoning”, a każda zmiana to osobny krok z własnym diffem. „Steps / Master view” nad listą przełącza na surowy log (własna nazwa każdego narzędzia, jego argumenty i czas trwania) z linkiem do promptu w Inspectorze. Twój ostatni wybór obowiązuje we wszystkich czatach.
+
+## Jego imię, jego obraz i Twoje kolory
+
+W Ustawieniach > Molfar blok „Name and portrait” pozwala nazwać go inaczej i dać mu własny obraz. Imię pokazuje się w całej aplikacji, w powiadomieniach i w przewodniku, a on odpowiada na nie. „Use the default name” i „Use the default picture” przywracają Molfara. Obraz jest przycinany do kwadratu. Tylko Ty możesz je zmieniać: on nie może. W jego stałych instrukcjach możesz wpisać `{{agent}}` tam, gdzie ma powiedzieć własne imię.
+
+Aby zmienić kolory interfejsu, otwórz menu w prawym górnym rogu i naciśnij „New theme from this one” pod Theme. Zapisuje kolory, które teraz widzisz, jako plik `themes/<name>.json` i przełącza na niego. Potem poproś Assistant o ich zmianę: wpisz @, wybierz ten plik i powiedz, czego chcesz, na przykład „make the accent closer to maroon and the dark colours a little more blue”. Zmianę widzisz, zanim naciśniesz Apply. Jeśli Assistant użyłby nazwy koloru, która nie istnieje, albo sprawiłby, że tekst będzie trudny do czytania, najpierw sam się poprawia. Tryb Agent może też stworzyć motyw od zera, umiejętnością „shell-theme”.
 
 ## O co pyta najpierw
 

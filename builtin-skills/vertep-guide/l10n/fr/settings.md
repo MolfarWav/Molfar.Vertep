@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Plan des Paramètres
 
 Paramètres est la fenêtre propre au shell, partagée par toutes les apps. Ouvrez-la avec l’engrenage dans la barre supérieure, ou sur un téléphone depuis le menu du compte en haut à droite. Cette page liste chaque section pour que vous sachiez où chercher.
@@ -13,6 +13,7 @@ Paramètres est la fenêtre propre au shell, partagée par toutes les apps. Ouvr
 - **Voix.** Synthèse vocale : voix Edge et vos propres points de terminaison vocaux.
 - **Images.** Génération d’images : modèles d’image et serveurs d’images.
 - **Molfar.** Comment Molfar se comporte, dans toutes les apps :
+  - « Nom et portrait » : comment vous l’appelez et son image ;
   - son accès internet dans le bac à sable ;
   - « Compacter automatiquement les longues sessions » ;
   - « Mode petit modèle » ;

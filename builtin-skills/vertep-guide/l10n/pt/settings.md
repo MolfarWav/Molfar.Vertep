@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Mapa de Configurações
 
 Configurações é a caixa de diálogo do próprio shell, compartilhada por todos os apps. Abra com a engrenagem na barra superior, ou no celular pelo menu da conta no canto superior direito. Esta página lista cada seção para você saber onde procurar.
@@ -13,6 +13,7 @@ Configurações é a caixa de diálogo do próprio shell, compartilhada por todo
 - **Voz.** Texto em fala: vozes do Edge e seus próprios endpoints de voz.
 - **Imagens.** Geração de imagens: modelos de imagem e servidores de imagem.
 - **Molfar.** Como o Molfar se comporta em todos os apps:
+  - "Nome e retrato": como você o chama e a imagem dele;
   - o acesso à internet dele no sandbox;
   - "Compactar sessões longas automaticamente";
   - "Modo de modelo pequeno";

@@ -1,4 +1,4 @@
-<!-- source: 22aba5763097 -->
+<!-- source: ae883f9f0977 -->
 # Mappa delle Impostazioni
 
 Impostazioni è la finestra della shell stessa, condivisa da tutte le app. Aprila con l'ingranaggio nella barra superiore, o su un telefono dal menu account in alto a destra. Questa pagina elenca ogni sezione così sai dove guardare.
@@ -13,6 +13,7 @@ Impostazioni è la finestra della shell stessa, condivisa da tutte le app. April
 - **Voce.** Sintesi vocale: voci Edge e i tuoi endpoint vocali.
 - **Immagini.** Generazione di immagini: modelli di immagini e server di immagini.
 - **Molfar.** Come si comporta Molfar, in ogni app:
+  - "Nome e ritratto": come lo chiami e la sua immagine;
   - il suo accesso a internet nella sandbox;
   - "Compatta automaticamente le sessioni lunghe";
   - "Modalità modello piccolo";
