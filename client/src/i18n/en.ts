@@ -1007,6 +1007,7 @@ const en = {
   "Don't allow": "",
   "Allow": "",
   "Access to other apps": "",
+  "Also the pictures saved by {peer}.": "",
   "Reads your {peer} data": "",
   "Allowed": "",
   "Not allowed": "",

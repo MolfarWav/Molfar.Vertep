@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-18.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-19.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Peer pictures for app reads (2026-12-19, branch `claude/peer-assets-grant`, PR open, not merged)
+- Pass 1A of the card plan (Sergey's word "Почни з дозволу в рушії"; the plan is outside the repo). A `reads` entry may add `assets: true` (`parseReads` keeps only a literal `true`; an entry may ask for pictures only). The grant record keeps `assets`; `readState` treats a grant without it as "ask". `assetPeers` (reads.ts) feeds `assetVisibleTo`'s new `peers` argument in `GET /v1/assets/:id` only; the list route is unchanged. The peer's pictures count by the store's `apps` owner field, so pictures with no recorded owner stay hidden from peers.
+- Shell: `GET /v1/apps/:id/reads` returns `assets`; the consent prompt and the Home panel add "Also the pictures saved by {peer}." (14 locales). Handbook `engine-apps-bridge.md`, `engine-shell-client.md`, guide page `apps.md`, CHANGELOG Unreleased.
+- Checked: typecheck, full `bun run test` (1542 pass), `build:client`; lint adds one `noNonNullAssertion` in a test, same style as the file. NOT checked: the prompt in a real browser (one conditional text line in an existing dialog); Roleplay does not declare `assets` yet and Social does not ask for it yet (passes 1B and 1D).
 
 ## Firefox app-frame downloads (2026-12-18, #660, branch `claude/firefox-frame-src`)
 - One header: the shell page's CSP (`serveClientFile` in `src/server/app.ts`) gets `frame-src 'self' blob:`. Assertion in `test/apps2.test.ts` ("serves the client shell with CSP"), handbook line in `engine-apps-bridge.md`, CHANGELOG Unreleased.

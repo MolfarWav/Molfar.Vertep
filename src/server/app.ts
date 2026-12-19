@@ -12,7 +12,7 @@ import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcom
 import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
 import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
-import { forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
+import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
 import { UPDATE_STRATEGIES, applyWrites, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
 import { OFFICIAL_SOURCES, createCatalog, forkOf, isOfficialSource, normalizeGitUrl } from "../apps/store.js";
@@ -4604,7 +4604,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const grants = readGrants(p.appReads);
     const reads = (info.manifest.reads ?? []).map((d) => {
       const peer = readApp(p.apps, d.app);
-      return { app: d.app, name: peer?.manifest.name ?? d.app, installed: !!peer, paths: d.paths, why: d.why, state: readState(d, grants[id]?.[d.app]) };
+      return { app: d.app, name: peer?.manifest.name ?? d.app, installed: !!peer, paths: d.paths, assets: !!d.assets, why: d.why, state: readState(d, grants[id]?.[d.app]) };
     });
     return c.json({ reads });
   });
@@ -6633,8 +6633,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     });
   });
   app.get("/v1/assets/:id", (c) => {
-    const got = assets.getAsset(c.get("paths"), c.req.param("id"));
-    if (!got || !assets.assetVisibleTo(got.record, c.get("bridgeApp") ?? null)) return c.json({ error: "not found" }, 404);
+    const p = c.get("paths");
+    const viewer = c.get("bridgeApp") ?? null;
+    const got = assets.getAsset(p, c.req.param("id"));
+    // a peer's pictures only by id, under a read the user allowed with `assets`; the list above never shows them
+    const peers = got && viewer ? assetPeers(viewer.id, readApp(p.apps, viewer.id)?.manifest.reads, readGrants(p.appReads)) : [];
+    if (!got || !assets.assetVisibleTo(got.record, viewer, peers)) return c.json({ error: "not found" }, 404);
     // SECURITY (SPEC-v2 §S4): no sniffing; dangerous mimes never render inline on
     // the API origin (stored-XSS guard for the future client).
     const mime = got.record.mime.toLowerCase();

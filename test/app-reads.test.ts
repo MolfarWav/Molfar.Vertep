@@ -40,6 +40,13 @@ describe("the manifest's reads", () => {
     expect(parseReads(Array.from({ length: 9 }, (_, i) => ({ app: `a${i}`, paths: ["x.json"] }))).length).toBe(4);
   });
 
+  it("assets: only a literal true counts, and it may stand without paths", () => {
+    expect(parseReads([{ ...decl, assets: true }])).toEqual([{ ...decl, assets: true }]);
+    expect(parseReads([{ ...decl, assets: "yes" }])).toEqual([decl]);
+    expect(parseReads([{ app: "roleplay", paths: [], assets: true }])).toEqual([{ app: "roleplay", paths: [], why: "", assets: true }]);
+    expect(parseReads([{ app: "roleplay", paths: [], assets: 1 }])).toEqual([]);
+  });
+
   it("is part of the validated app manifest", () => {
     const m = validateAppManifest({ name: "Social", version: "1", kind: "app", reads: [decl, { app: "bad app", paths: ["a"] }] });
     expect(m?.reads).toEqual([decl]);

@@ -66,8 +66,8 @@ const peek = async () => (await (await get("/v1/apps/social/peek")).json()) as {
 
 describe("app reads: the shell's routes and the plugin", () => {
   it("asks first, reads after the user allows, stops when the user revokes", async () => {
-    const list = (await (await get("/v1/apps/social/reads")).json()) as { reads: { app: string; name: string; installed: boolean; state: string; paths: string[]; why: string }[] };
-    expect(list.reads).toEqual([{ app: "roleplay", name: "Roleplay", installed: true, paths: ["characters/*/card.json"], why: "Import characters", state: "ask" }]);
+    const list = (await (await get("/v1/apps/social/reads")).json()) as { reads: { app: string; name: string; installed: boolean; state: string; paths: string[]; assets: boolean; why: string }[] };
+    expect(list.reads).toEqual([{ app: "roleplay", name: "Roleplay", installed: true, paths: ["characters/*/card.json"], assets: false, why: "Import characters", state: "ask" }]);
     // nothing is readable before the user answers
     expect((await peek()).ok).toBe(false);
 
@@ -127,5 +127,70 @@ describe("app reads: the shell's routes and the plugin", () => {
     expect((await app.request("/v1/apps/social/reads", { headers: relayed })).status).not.toBe(200);
     expect((await app.request("/v1/apps/social/reads/roleplay", { method: "PUT", headers: relayed, body: JSON.stringify({ granted: true }) })).status).not.toBe(200);
     expect((await peek()).ok).toBe(false);
+  });
+});
+
+describe("app reads: the peer's pictures (`assets`)", () => {
+  const as = (appId: string) => ({ ...h(), "x-molfar-app": appId });
+  /** Roleplay stores a picture through the bridge, so the store records it as Roleplay's. */
+  const storePicture = async (): Promise<string> => {
+    const r = await app.request("/v1/assets?name=mavka-joy.png", { method: "PUT", headers: { ...as("roleplay"), "content-type": "image/png" }, body: new Uint8Array([137, 80, 78, 71, 1, 2, 3]) });
+    expect(r.status).toBe(200);
+    return ((await r.json()) as { id: string }).id;
+  };
+  const askForPictures = () => {
+    const mf = path.join(apps, "social", "manifest.json");
+    const m = JSON.parse(fs.readFileSync(mf, "utf8"));
+    m.reads[0].assets = true;
+    fs.writeFileSync(mf, JSON.stringify(m));
+    invalidatePluginCache();
+  };
+  const open = (id: string) => app.request(`/v1/assets/${id}`, { headers: as("social") });
+  const listed = async () => ((await (await app.request("/v1/assets", { headers: as("social") })).json()) as { assets: { id: string }[] }).assets.map((a) => a.id);
+  const state = async () => ((await (await get("/v1/apps/social/reads")).json()) as { reads: { state: string; assets: boolean }[] }).reads[0]!;
+
+  it("no grant: 404; grant: 200; revoked: 404; the list never shows them", async () => {
+    const id = await storePicture();
+    askForPictures();
+    expect(await state()).toMatchObject({ state: "ask", assets: true });
+    expect((await open(id)).status).toBe(404);
+
+    expect((await put("/v1/apps/social/reads/roleplay", { granted: true })).status).toBe(200);
+    const ok = await open(id);
+    expect(ok.status).toBe(200);
+    expect(ok.headers.get("content-type")).toBe("image/png");
+    expect([...new Uint8Array(await ok.arrayBuffer())]).toEqual([137, 80, 78, 71, 1, 2, 3]);
+    expect(await listed()).not.toContain(id);
+    // the files still follow the same grant
+    expect((await peek()).ok).toBe(true);
+
+    expect((await put("/v1/apps/social/reads/roleplay", { granted: false })).status).toBe(200);
+    expect((await open(id)).status).toBe(404);
+    expect(await listed()).not.toContain(id);
+    // Roleplay itself and the shell still see it
+    expect((await app.request(`/v1/assets/${id}`, { headers: as("roleplay") })).status).toBe(200);
+    expect((await get(`/v1/assets/${id}`)).status).toBe(200);
+  });
+
+  it("a grant given before the manifest asked for pictures does not cover them: the user is asked again", async () => {
+    const id = await storePicture();
+    expect((await put("/v1/apps/social/reads/roleplay", { granted: true })).status).toBe(200);
+    expect((await open(id)).status).toBe(404); // files only
+    askForPictures();
+    expect((await state()).state).toBe("ask");
+    expect((await open(id)).status).toBe(404);
+    expect((await peek()).ok).toBe(false); // the whole read waits for the new answer
+    await put("/v1/apps/social/reads/roleplay", { granted: true });
+    expect((await open(id)).status).toBe(200);
+  });
+
+  it("a granted files-only read, or a read of another app, opens nothing", async () => {
+    const id = await storePicture();
+    await put("/v1/apps/social/reads/roleplay", { granted: true });
+    expect((await open(id)).status).toBe(404);
+    // a third app with no read of roleplay
+    fs.mkdirSync(path.join(apps, "notes"), { recursive: true });
+    fs.writeFileSync(path.join(apps, "notes", "manifest.json"), JSON.stringify({ name: "Notes", version: "1", kind: "app" }));
+    expect((await app.request(`/v1/assets/${id}`, { headers: as("notes") })).status).toBe(404);
   });
 });

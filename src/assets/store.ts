@@ -38,10 +38,13 @@ export interface AssetRecord {
 
 /** May a request see this asset? The shell (`app` null) sees everything; an
  *  app sees what it stored, and the engine's shipped app also sees assets
- *  with no recorded owner (the ones it stored before owners existed). */
-export function assetVisibleTo(record: AssetRecord, app: { id: string; trusted: boolean } | null): boolean {
+ *  with no recorded owner (the ones it stored before owners existed).
+ *  `peers`: apps whose pictures this app may open by id (never for the list). */
+export function assetVisibleTo(record: AssetRecord, app: { id: string; trusted: boolean } | null, peers: string[] = []): boolean {
   if (!app) return true;
   if (record.apps?.includes(app.id)) return true;
+  // pictures another app stored, opened by id under a read the user allowed with `assets` (apps/reads.ts assetPeers)
+  if (peers.length && record.apps?.some((a) => peers.includes(a))) return true;
   return app.trusted && !record.apps?.length;
 }
 

@@ -1,5 +1,5 @@
 # Engine shell client: screens, settings, languages, themes, app framing
-Verified at: molfar.vertep 32fc4f6 (the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a; the name, portrait and theme-menu lines at branch claude/agent-identity-662 (#662)
+Verified at: molfar.vertep 32fc4f6 (the `assets` line of `AppReadsPanel` at branch claude/peer-assets-grant; the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a; the name, portrait and theme-menu lines at branch claude/agent-identity-662 (#662)
 
 ## What it does
 The shell is the signed-in browser page in `client/src`. It shows a tab strip (the Molfar agent page, app tabs, new-tab launch screens) and hosts each app in a sandboxed iframe. `Shell` mounts the Settings dialog, the update dialogs, the bug report and the install dialog; the launch screen mounts the Store. UI preferences (theme, language, tab strip, split size) live in the browser's localStorage through `prefs`, not on the server. The agent page is a separate app in `client-agent/` with no i18n folder.
@@ -24,7 +24,7 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - `client/src/App.tsx` `BuildBar`, `buildText`: the thin "Building… 1:23" line above an open app while a build runs, and the clock in the toolbar and phone-menu Rebuild; state from `client/src/build-state.ts` (`setAppBuild`, `useAppBuild`, `useBuildingApps`).
 - `client/src/settings.tsx` `DeveloperTab`: Settings > Developer; reads the same store plus `GET /v1/apps/:id/build` (#524).
 - `client/src/app-update.tsx` `useAppUpdate`: per-app update state behind `AppUpdateBanner`.
-- `client/src/app-reads.tsx` `AppReadsPanel`: the reads an app asked for, answered via `useAppReads`.
+- `client/src/app-reads.tsx` `AppReadsPanel`: the reads an app asked for, answered via `useAppReads`; it and `AppReadsPrompt` add a line about the peer's pictures when a read has `assets`.
 - `client/src/app-notices.tsx` `useAppNotices`: messages from apps shown as `AppToasts`, at most three at a time.
 - `client/src/notice-rules.ts` `shouldShowNotice`: when a system notice is allowed; `appNoticeMode` picks popup, system or none.
 - `client/src/bug-report.tsx` `BugReportDialog`: the report form and recent client errors.

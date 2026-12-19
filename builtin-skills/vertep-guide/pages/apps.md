@@ -23,7 +23,7 @@ After an app update the app builds again the next time you open it, but only the
 
 ## When an app wants to read another app
 
-An app may ask to read files of another app, for example Social reading your Roleplay characters. The first time you open such an app, a question appears: "Allow <app> to read your <other app> data?", with what it is for and the exact files. "Allow" or "Don't allow" is an answer; "Decide later" asks again next time. It is read only: the app cannot change or delete anything in the other app, and it sees only the files listed. You can change your answer any time: on the start page, open the app's details and look under "Access to other apps". If an update of the app asks for more files, you are asked again. Removing either app forgets the answer.
+An app may ask to read files of another app, for example Social reading your Roleplay characters. The first time you open such an app, a question appears: "Allow <app> to read your <other app> data?", with what it is for and the exact files. "Allow" or "Don't allow" is an answer; "Decide later" asks again next time. Some apps also ask for the pictures the other app saved (the question then says so), for example Social showing your Roleplay character art; such an app opens a picture it knows, it cannot browse the other app's pictures. It is read only: the app cannot change or delete anything in the other app, and it sees only the files listed. You can change your answer any time: on the start page, open the app's details and look under "Access to other apps". If an update of the app asks for more files, or for the pictures too, you are asked again. Removing either app forgets the answer.
 
 ## Messages from apps
 

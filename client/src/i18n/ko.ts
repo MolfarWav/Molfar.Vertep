@@ -1005,6 +1005,7 @@ const dict = {
   "Don't allow": "허용 안 함",
   "Allow": "허용",
   "Access to other apps": "다른 앱에 대한 접근",
+  "Also the pictures saved by {peer}.": "{peer}이(가) 저장한 이미지도 포함됩니다.",
   "Reads your {peer} data": "{peer} 데이터를 읽습니다",
   "Allowed": "허용됨",
   "Not allowed": "허용 안 됨",
