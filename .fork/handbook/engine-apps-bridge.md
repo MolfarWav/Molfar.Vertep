@@ -1,5 +1,5 @@
 # Apps: the shell bridge, read access between apps, app notifications
-Verified at: open-app `view` at branch claude/open-app-view; molfar.vertep 9b8c1fc (the storage line in Traps); the rewriter line in Traps at branch claude/engine-batch-460; the peer read pieces at ef211ae; the rest at: molfar.vertep 8310b23 (bridge limit line read at 0d2e559, the build route line at 2c6d4d0); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the missed-events line (#535) at branch claude/build-catchup-535
+Verified at: open-app `view` at branch claude/open-app-view; molfar.vertep 9b8c1fc (the storage line in Traps); the rewriter line in Traps at branch claude/engine-batch-460; the peer read pieces at ef211ae; the peer pictures lines (`assets`) at branch claude/peer-assets-grant; the rest at: molfar.vertep 8310b23 (bridge limit line read at 0d2e559, the build route line at 2c6d4d0); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the missed-events line (#535) at branch claude/build-catchup-535
 
 ## What it does
 An app runs in a sandboxed frame and calls the shell through `window.molfarShell` (also `chrysalisShell`). The shell's host script accepts a frame message only when its nonce matches the frame's record. Engine requests from a frame are relayed by the shell and checked twice, in the browser and on the server. An app may read declared files of another app only after the user allows it. Shell actions and notifications are for trusted (official) apps only.
@@ -20,6 +20,8 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 - `src/apps/reads.ts` `setGrant`: records one allow or deny.
 - `src/apps/reads.ts` `readState`: a decision counts only while it covers every path the manifest now asks for.
 - `src/apps/reads.ts` `peerMounts`: lists the peers a plugin may read, with their folder and patterns.
+- `src/apps/reads.ts` `assetPeers`: the peers whose pictures an app may open by id (a granted read with `assets: true`).
+- `src/assets/store.ts` `assetVisibleTo`: takes those peers as its third argument; only `GET /v1/assets/:id` passes them.
 - `src/apps/reads.ts` `patternMatches`: matches a relative path against a declared pattern.
 - `src/apps/manager.ts` `validateAppManifest`: calls `parseReads` when it reads a manifest.
 - `src/plugins/sandbox-worker.mjs` `peerSvc`: the plugin's `host.peer` (read, list, stat), with its own matcher.
@@ -35,8 +37,10 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
   - `GET /v1/apps/:id/reads`: each declared read with its state.
   - `PUT /v1/apps/:id/reads/:peer` with `{ granted: boolean }`: writes the decision and clears the plugin cache. 404 if the manifest does not ask for that peer.
   - Both return 403 when the request came through the bridge (`bridgeApp` is set).
+  - `GET /v1/assets/:id` from an app frame also serves a picture whose recorded owner (`apps` in the asset record) is a peer of `assetPeers`. `GET /v1/assets` (the list) never shows them, and the peer's unowned pictures stay hidden.
   - `DELETE /v1/apps/:id` calls `forgetGrants` and `forgetPeer`. `POST /v1/apps/:id/rename` calls `moveGrants`.
 - File: `credentials/<user>/app-reads.json`, written only by the functions in `src/apps/reads.ts`. It sits outside the workspace, so an app cannot write its own grant.
+- `assets: true` on a `reads` entry asks for the peer's pictures too; an entry may ask for pictures only (no paths, then `peerMounts` skips it). The grant record keeps `assets: true` when the question named them, and `readState` reads a decision without it as "ask", so a grant from before the manifest asked for pictures is asked again. A revoke (decided denied) closes files and pictures together.
 - Limits: 4 peer apps and 10 patterns per app, at most 6 segments per pattern. A whole read refuses a file over 2 MB; `read(app, path, { offset, maxBytes })` reads a file of any size in pieces of at most 2 MB (`readPiece`): each piece ends after its last line break (with none, before a character the window would split) and returns `{ text, next, size, mtimeMs, done }`, so the caller passes `next` back and sees the file change between pieces by `mtimeMs`. There is no write method.
 
 ## Flow

@@ -12,6 +12,8 @@ export interface AppRead {
   name: string
   installed: boolean
   paths: string[]
+  /** Also the pictures the peer stored (opened by id). */
+  assets: boolean
   why: string
   state: "granted" | "denied" | "ask"
 }
@@ -70,12 +72,17 @@ export function AppReadsPrompt(props: { appId: string; appName: string }) {
       <Dialog title={tr("Allow {app} to read your {peer} data?", { app: props.appName, peer: ask.name })} size="normal">
         <div className="flex flex-col gap-3 p-4 text-13 leading-5 text-ink">
           {ask.why ? <p>{ask.why}</p> : null}
-          <p className="text-ink-muted">{tr("{app} asks to read these files of {peer}:", { app: props.appName, peer: ask.name })}</p>
-          <div className="flex flex-col gap-1">
-            {ask.paths.map((p) => (
-              <code key={p} className={FILES}>{p}</code>
-            ))}
-          </div>
+          {ask.paths.length ? (
+            <>
+              <p className="text-ink-muted">{tr("{app} asks to read these files of {peer}:", { app: props.appName, peer: ask.name })}</p>
+              <div className="flex flex-col gap-1">
+                {ask.paths.map((p) => (
+                  <code key={p} className={FILES}>{p}</code>
+                ))}
+              </div>
+            </>
+          ) : null}
+          {ask.assets ? <p className="text-ink-muted">{tr("Also the pictures saved by {peer}.", { peer: ask.name })}</p> : null}
           <p className="text-12 text-ink-muted">
             {tr("Read only: {app} cannot change or delete anything in {peer}. You can change this any time on the app's page on Home.", { app: props.appName, peer: ask.name })}
           </p>
@@ -119,6 +126,7 @@ export function AppReadsPanel(props: { appId: string }) {
               <code key={p} className={FILES}>{p}</code>
             ))}
           </div>
+          {r.assets ? <p className="text-12 text-ink-muted">{tr("Also the pictures saved by {peer}.", { peer: r.name })}</p> : null}
           {!r.installed ? (
             <p className="text-12 text-ink-faint">{tr("{peer} is not installed, so there is nothing to read yet.", { peer: r.name })}</p>
           ) : (

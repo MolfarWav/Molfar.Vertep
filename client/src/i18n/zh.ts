@@ -1005,6 +1005,7 @@ const dict = {
   "Don't allow": "不允许",
   "Allow": "允许",
   "Access to other apps": "其他应用的访问权限",
+  "Also the pictures saved by {peer}.": "以及 {peer} 保存的图片。",
   "Reads your {peer} data": "读取你的 {peer} 数据",
   "Allowed": "已允许",
   "Not allowed": "未允许",

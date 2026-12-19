@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **An app can ask to see another app's pictures.** A `reads` entry in an app's manifest may add `"assets": true`; the question that asks you to allow the read then also names the other app's pictures. Once you allow it, the app can open a picture of the other app by its id (for example Social showing Roleplay's character art); it still cannot list or browse them. An answer given before an app asked for pictures does not cover them, so you are asked again, and "Stop allowing" closes the files and the pictures together.
+
 ## 1.26.0 (2026-12-18)
 
 - **Exports from apps work in Firefox again (#660).** Exporting a preset, lorebook, chat, card or backup from Roleplay (or any app) showed "done" and saved no file in Firefox, because the page that holds the app frame did not allow `blob:` frames. The shell page's policy now has `frame-src 'self' blob:`; Chrome and the shell's own Settings > Backup were not affected.

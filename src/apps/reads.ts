@@ -22,6 +22,8 @@ export interface AppRead {
   paths: string[];
   /** One sentence for the consent dialog: what the app does with it. */
   why: string;
+  /** Also the pictures that app stored (`GET /v1/assets/:id` only, never the list). Absent = files only. */
+  assets?: true;
 }
 
 export const MAX_READ_APPS = 4;
@@ -43,11 +45,17 @@ export function parseReads(raw: unknown): AppRead[] {
   const out: AppRead[] = [];
   for (const r of raw) {
     if (!r || typeof r !== "object") continue;
-    const { app, paths, why } = r as { app?: unknown; paths?: unknown; why?: unknown };
+    const { app, paths, why, assets } = r as { app?: unknown; paths?: unknown; why?: unknown; assets?: unknown };
     if (typeof app !== "string" || !APP_ID.test(app) || out.some((o) => o.app === app)) continue;
     const good = Array.isArray(paths) ? [...new Set(paths.filter(validPattern))].slice(0, MAX_READ_PATHS) : [];
-    if (!good.length) continue;
-    out.push({ app, paths: good, why: typeof why === "string" ? why.replace(/\s+/g, " ").trim().slice(0, 200) : "" });
+    // an entry may ask for pictures only; one that asks for neither is dropped
+    if (!good.length && assets !== true) continue;
+    out.push({
+      app,
+      paths: good,
+      why: typeof why === "string" ? why.replace(/\s+/g, " ").trim().slice(0, 200) : "",
+      ...(assets === true ? { assets: true as const } : {}),
+    });
     if (out.length >= MAX_READ_APPS) break;
   }
   return out;
@@ -90,6 +98,8 @@ export type ReadState = "granted" | "denied" | "ask";
 export interface GrantRecord {
   decided: "granted" | "denied";
   paths: string[];
+  /** The question shown also named the peer's pictures. Absent = it did not (every decision made before pictures existed). */
+  assets?: true;
   at: number;
 }
 /** appId -> peer app id -> the decision. */
@@ -105,7 +115,12 @@ export function readGrants(file: string): Grants {
       for (const [peer, rec] of Object.entries(peers as Record<string, unknown>)) {
         const r = rec as Partial<GrantRecord> | null;
         if (!APP_ID.test(peer) || !r || (r.decided !== "granted" && r.decided !== "denied") || !Array.isArray(r.paths)) continue;
-        (out[app] ??= {})[peer] = { decided: r.decided, paths: r.paths.filter(validPattern), at: typeof r.at === "number" ? r.at : 0 };
+        (out[app] ??= {})[peer] = {
+          decided: r.decided,
+          paths: r.paths.filter(validPattern),
+          ...(r.assets === true ? { assets: true as const } : {}),
+          at: typeof r.at === "number" ? r.at : 0,
+        };
       }
     }
     return out;
@@ -125,7 +140,7 @@ function writeGrants(file: string, grants: Grants): void {
  *  that asks for more is a new question. */
 export function setGrant(file: string, appId: string, decl: AppRead, granted: boolean, now = Date.now()): void {
   const grants = readGrants(file);
-  (grants[appId] ??= {})[decl.app] = { decided: granted ? "granted" : "denied", paths: [...decl.paths], at: now };
+  (grants[appId] ??= {})[decl.app] = { decided: granted ? "granted" : "denied", paths: [...decl.paths], ...(decl.assets ? { assets: true as const } : {}), at: now };
   writeGrants(file, grants);
 }
 
@@ -154,12 +169,20 @@ export function forgetPeer(file: string, peer: string): void {
   if (changed) writeGrants(file, grants);
 }
 
-/** The state of one declared read: a decision counts only while it covers every path the manifest asks for now. */
+/** The state of one declared read: a decision counts only while it covers every path the manifest asks for now, and
+ *  the pictures if it asks for them (a decision made without them is a new question). */
 export function readState(decl: AppRead, rec: GrantRecord | undefined): ReadState {
   if (!rec) return "ask";
-  const covers = decl.paths.every((p) => rec.paths.includes(p));
+  const covers = decl.paths.every((p) => rec.paths.includes(p)) && (!decl.assets || rec.assets === true);
   if (!covers) return "ask";
   return rec.decided;
+}
+
+/** The peers whose pictures `appId` may open: a granted read that asks for `assets`. Only `GET /v1/assets/:id` uses it. */
+export function assetPeers(appId: string, reads: AppRead[] | undefined, grants: Grants): string[] {
+  return (reads ?? [])
+    .filter((d) => d.assets && d.app !== appId && readState(d, grants[appId]?.[d.app]) === "granted")
+    .map((d) => d.app);
 }
 
 /** What a plugin of `appId` may read: the allowed peers that are installed, with their data folder and patterns. */
@@ -172,7 +195,7 @@ export interface PeerMount {
 export function peerMounts(appId: string, reads: AppRead[] | undefined, grants: Grants, appsDir: string): PeerMount[] {
   const out: PeerMount[] = [];
   for (const decl of reads ?? []) {
-    if (decl.app === appId || readState(decl, grants[appId]?.[decl.app]) !== "granted") continue;
+    if (decl.app === appId || !decl.paths.length || readState(decl, grants[appId]?.[decl.app]) !== "granted") continue;
     const root = path.join(appsDir, decl.app, "data");
     if (!fs.existsSync(path.join(appsDir, decl.app, "manifest.json"))) continue;
     out.push({ app: decl.app, root, allow: decl.paths });

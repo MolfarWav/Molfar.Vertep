@@ -1005,6 +1005,7 @@ const dict = {
   "Don't allow": "İzin verme",
   "Allow": "İzin ver",
   "Access to other apps": "Diğer uygulamalara erişim",
+  "Also the pictures saved by {peer}.": "{peer} tarafından kaydedilen resimler de dahil.",
   "Reads your {peer} data": "{peer} verilerinizi okur",
   "Allowed": "İzin verildi",
   "Not allowed": "İzin verilmedi",
