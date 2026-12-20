@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Apps
 
 Hoe je apps vindt, toevoegt, bijwerkt en verwijdert. Apps zijn de dingen die je echt gebruikt: Roleplay is de belangrijkste.
@@ -24,7 +24,7 @@ Na een app-update wordt de app de volgende keer dat je hem opent opnieuw gebouwd
 
 ## Wanneer een app een andere app wil lezen
 
-Een app mag vragen om bestanden van een andere app te lezen, bijvoorbeeld Social die je Roleplay-personages leest. De eerste keer dat je zo'n app opent, verschijnt een vraag: "<app> toestemming geven om je <other app>-gegevens te lezen?", met waarvoor het dient en de exacte bestanden. "Toestaan" of "Niet toestaan" zijn antwoorden; "Later beslissen" vraagt de volgende keer opnieuw. Het is alleen-lezen: de app kan niets in de andere app wijzigen of verwijderen en ziet alleen de genoemde bestanden. Je kunt je antwoord altijd wijzigen: open op de startpagina de details van de app en kijk onder "Toegang tot andere apps". Vraagt een update van de app om meer bestanden, dan wordt je opnieuw gevraagd. Het verwijderen van een van beide apps vergeet het antwoord.
+Een app mag vragen om bestanden van een andere app te lezen, bijvoorbeeld Social die je Roleplay-personages leest. De eerste keer dat je zo'n app opent, verschijnt een vraag: "<app> toestemming geven om je <other app>-gegevens te lezen?", met waarvoor het dient en de exacte bestanden. "Toestaan" of "Niet toestaan" zijn antwoorden; "Later beslissen" vraagt de volgende keer opnieuw. Sommige apps vragen ook om de afbeeldingen die de andere app heeft opgeslagen (de vraag zegt dat dan), bijvoorbeeld Social die de afbeeldingen van je Roleplay-personages toont; zo'n app opent een afbeelding die hij kent, hij kan niet door de afbeeldingen van de andere app bladeren. Het is alleen-lezen: de app kan niets in de andere app wijzigen of verwijderen en ziet alleen de genoemde bestanden. Je kunt je antwoord altijd wijzigen: open op de startpagina de details van de app en kijk onder "Toegang tot andere apps". Vraagt een update van de app om meer bestanden, of ook om de afbeeldingen, dan wordt je opnieuw gevraagd. Het verwijderen van een van beide apps vergeet het antwoord.
 
 ## Berichten van apps
 

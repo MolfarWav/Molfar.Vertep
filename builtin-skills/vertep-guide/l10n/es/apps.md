@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Apps
 
 Cómo buscar, añadir, actualizar y quitar apps. Las apps son lo que de verdad usas: Roleplay es la principal.
@@ -24,7 +24,7 @@ Tras actualizar una app, esta se compila de nuevo la próxima vez que la abras, 
 
 ## Cuando una app quiere leer otra app
 
-Una app puede pedir leer archivos de otra app, por ejemplo Social leyendo tus personajes de Roleplay. La primera vez que abres una app así, aparece una pregunta: «¿Permitir que <app> lea tus datos de <other app>?», con para qué sirve y los archivos exactos. «Permitir» o «No permitir» son respuestas; «Decidir más tarde» vuelve a preguntar la próxima vez. Es solo de lectura: la app no puede cambiar ni borrar nada de la otra app, y solo ve los archivos listados. Puedes cambiar tu respuesta cuando quieras: en la página de inicio, abre los detalles de la app y mira en «Acceso a otras apps». Si una actualización de la app pide más archivos, se te vuelve a preguntar. Quitar cualquiera de las dos apps olvida la respuesta.
+Una app puede pedir leer archivos de otra app, por ejemplo Social leyendo tus personajes de Roleplay. La primera vez que abres una app así, aparece una pregunta: «¿Permitir que <app> lea tus datos de <other app>?», con para qué sirve y los archivos exactos. «Permitir» o «No permitir» son respuestas; «Decidir más tarde» vuelve a preguntar la próxima vez. Algunas apps también piden las imágenes que guardó la otra app (la pregunta lo indica entonces), por ejemplo Social mostrando el arte de tus personajes de Roleplay; una app así abre una imagen que conoce, no puede explorar las imágenes de la otra app. Es solo de lectura: la app no puede cambiar ni borrar nada de la otra app, y solo ve los archivos listados. Puedes cambiar tu respuesta cuando quieras: en la página de inicio, abre los detalles de la app y mira en «Acceso a otras apps». Si una actualización de la app pide más archivos, o también las imágenes, se te vuelve a preguntar. Quitar cualquiera de las dos apps olvida la respuesta.
 
 ## Mensajes de las apps
 

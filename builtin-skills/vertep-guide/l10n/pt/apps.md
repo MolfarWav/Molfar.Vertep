@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Apps
 
 Como encontrar, adicionar, atualizar e remover apps. Apps são as coisas que você realmente usa: o Roleplay é o principal.
@@ -24,7 +24,7 @@ Depois de atualizar um app, ele é compilado de novo na próxima vez que você o
 
 ## Quando um app quer ler outro app
 
-Um app pode pedir para ler arquivos de outro app, por exemplo o Social lendo seus personagens do Roleplay. Na primeira vez que você abre um app assim, aparece uma pergunta: "Permitir que <app> leia seus dados de <other app>?", com para que serve e os arquivos exatos. "Permitir" ou "Não permitir" são respostas; "Decidir depois" pergunta de novo na próxima vez. É somente leitura: o app não pode mudar nem apagar nada no outro app, e vê apenas os arquivos listados. Você pode mudar sua resposta a qualquer momento: na página inicial, abra os detalhes do app e veja em "Acesso a outros apps". Se uma atualização do app pedir mais arquivos, você será perguntado de novo. Remover qualquer um dos dois apps esquece a resposta.
+Um app pode pedir para ler arquivos de outro app, por exemplo o Social lendo seus personagens do Roleplay. Na primeira vez que você abre um app assim, aparece uma pergunta: "Permitir que <app> leia seus dados de <other app>?", com para que serve e os arquivos exatos. "Permitir" ou "Não permitir" são respostas; "Decidir depois" pergunta de novo na próxima vez. Alguns apps também pedem as imagens que o outro app salvou (a pergunta diz isso nesse caso), por exemplo o Social mostrando a arte dos seus personagens do Roleplay; um app assim abre uma imagem que conhece, não pode navegar pelas imagens do outro app. É somente leitura: o app não pode mudar nem apagar nada no outro app, e vê apenas os arquivos listados. Você pode mudar sua resposta a qualquer momento: na página inicial, abra os detalhes do app e veja em "Acesso a outros apps". Se uma atualização do app pedir mais arquivos, ou também as imagens, você será perguntado de novo. Remover qualquer um dos dois apps esquece a resposta.
 
 ## Mensagens dos apps
 

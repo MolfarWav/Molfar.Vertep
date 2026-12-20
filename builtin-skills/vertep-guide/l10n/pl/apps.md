@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Aplikacje
 
 Jak znajdować, dodawać, aktualizować i usuwać aplikacje. Aplikacje to rzeczy, których faktycznie używasz: Roleplay jest tą główną.
@@ -24,7 +24,7 @@ Po aktualizacji aplikacji jest ona budowana ponownie przy następnym otwarciu, a
 
 ## Gdy aplikacja chce czytać inną aplikację
 
-Aplikacja może poprosić o odczyt plików innej aplikacji, na przykład Social czytający Twoje postacie z Roleplay. Za pierwszym otwarciem takiej aplikacji pojawia się pytanie: „Zezwolić aplikacji <app> na odczyt danych <other app>?”, z informacją, do czego to służy, i dokładnymi plikami. „Zezwól” lub „Nie zezwalaj” to odpowiedzi; „Zdecyduję później” pyta ponownie następnym razem. Dostęp jest tylko do odczytu: aplikacja nie może niczego zmienić ani usunąć w drugiej aplikacji i widzi tylko wymienione pliki. Odpowiedź możesz zmienić w dowolnym momencie: na stronie głównej otwórz szczegóły aplikacji i zajrzyj do „Dostęp do innych aplikacji”. Jeśli aktualizacja aplikacji prosi o więcej plików, zapytamy ponownie. Usunięcie którejkolwiek z aplikacji zapomina odpowiedź.
+Aplikacja może poprosić o odczyt plików innej aplikacji, na przykład Social czytający Twoje postacie z Roleplay. Za pierwszym otwarciem takiej aplikacji pojawia się pytanie: „Zezwolić aplikacji <app> na odczyt danych <other app>?”, z informacją, do czego to służy, i dokładnymi plikami. „Zezwól” lub „Nie zezwalaj” to odpowiedzi; „Zdecyduję później” pyta ponownie następnym razem. Niektóre aplikacje proszą też o obrazy zapisane przez drugą aplikację (pytanie wtedy o tym mówi), na przykład Social pokazujący grafiki Twoich postaci z Roleplay; taka aplikacja otwiera obraz, który zna, nie może przeglądać obrazów drugiej aplikacji. Dostęp jest tylko do odczytu: aplikacja nie może niczego zmienić ani usunąć w drugiej aplikacji i widzi tylko wymienione pliki. Odpowiedź możesz zmienić w dowolnym momencie: na stronie głównej otwórz szczegóły aplikacji i zajrzyj do „Dostęp do innych aplikacji”. Jeśli aktualizacja aplikacji prosi o więcej plików albo także o obrazy, zapytamy ponownie. Usunięcie którejkolwiek z aplikacji zapomina odpowiedź.
 
 ## Wiadomości z aplikacji
 

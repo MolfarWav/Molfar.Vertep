@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Uygulamalar
 
 Uygulamaları nasıl bulacağın, ekleyeceğin, güncelleyeceğin ve kaldıracağın. Uygulamalar gerçekten kullandığın şeylerdir: Bunlardan en önemlisi Roleplay'dir.
@@ -24,7 +24,7 @@ Bir uygulama güncellendikten sonra, bir sonraki açışında yeniden derlenir, 
 
 ## Bir uygulama başka bir uygulamayı okumak istediğinde
 
-Bir uygulama başka bir uygulamanın dosyalarını okumak için izin isteyebilir; örneğin Social'ın Roleplay karakterlerini okuması gibi. Böyle bir uygulamayı ilk kez açtığında bir soru çıkar: "<app> uygulamasının <other app> verilerinizi okumasına izin verilsin mi?" Soru, uygulamanın bunu neden istediğini ve tam dosyaları da gösterir. "İzin ver" veya "İzin verme" bir cevaptır; "Sonra karar ver" seçeneği bir dahaki sefere yeniden sorar. Salt okunurdur: uygulama diğer uygulamada hiçbir şeyi değiştiremez ya da silemez ve yalnızca listelenen dosyaları görür. Cevabını istediğin zaman değiştirebilirsin: başlangıç sayfasında uygulamanın ayrıntılarını aç ve "Diğer uygulamalara erişim" altına bak. Uygulamanın bir güncellemesi daha fazla dosya isterse yeniden sorulursun. İki uygulamadan birini kaldırmak cevabı unutturur.
+Bir uygulama başka bir uygulamanın dosyalarını okumak için izin isteyebilir; örneğin Social'ın Roleplay karakterlerini okuması gibi. Böyle bir uygulamayı ilk kez açtığında bir soru çıkar: "<app> uygulamasının <other app> verilerinizi okumasına izin verilsin mi?" Soru, uygulamanın bunu neden istediğini ve tam dosyaları da gösterir. "İzin ver" veya "İzin verme" bir cevaptır; "Sonra karar ver" seçeneği bir dahaki sefere yeniden sorar. Bazı uygulamalar diğer uygulamanın kaydettiği resimleri de ister (bu durumda soru bunu belirtir); örneğin Social'ın Roleplay karakterlerinin resimlerini göstermesi gibi. Böyle bir uygulama bildiği bir resmi açar, diğer uygulamanın resimlerine göz atamaz. Salt okunurdur: uygulama diğer uygulamada hiçbir şeyi değiştiremez ya da silemez ve yalnızca listelenen dosyaları görür. Cevabını istediğin zaman değiştirebilirsin: başlangıç sayfasında uygulamanın ayrıntılarını aç ve "Diğer uygulamalara erişim" altına bak. Uygulamanın bir güncellemesi daha fazla dosya ya da resimleri de isterse yeniden sorulursun. İki uygulamadan birini kaldırmak cevabı unutturur.
 
 ## Uygulamalardan mesajlar
 

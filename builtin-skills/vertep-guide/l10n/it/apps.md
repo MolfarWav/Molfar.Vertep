@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # App
 
 Come trovare, aggiungere, aggiornare e rimuovere le app. Le app sono ciò che usi davvero: Roleplay è quella principale.
@@ -24,7 +24,7 @@ Dopo l'aggiornamento di un'app, questa viene compilata di nuovo alla prossima ap
 
 ## Quando un'app vuole leggere un'altra app
 
-Un'app può chiedere di leggere i file di un'altra app, per esempio Social che legge i tuoi personaggi di Roleplay. La prima volta che apri una di queste app compare una domanda: "Consentire a <app> di leggere i tuoi dati di <other app>?", con a cosa serve e i file esatti. "Consenti" o "Non consentire" sono risposte; "Decidi più tardi" chiede di nuovo la volta successiva. È sola lettura: l'app non può cambiare né cancellare nulla nell'altra app, e vede solo i file elencati. Puoi cambiare la risposta in qualsiasi momento: nella pagina iniziale apri i dettagli dell'app e guarda sotto "Accesso ad altre app". Se un aggiornamento dell'app chiede più file, ti viene chiesto di nuovo. Rimuovere una delle due app cancella la risposta.
+Un'app può chiedere di leggere i file di un'altra app, per esempio Social che legge i tuoi personaggi di Roleplay. La prima volta che apri una di queste app compare una domanda: "Consentire a <app> di leggere i tuoi dati di <other app>?", con a cosa serve e i file esatti. "Consenti" o "Non consentire" sono risposte; "Decidi più tardi" chiede di nuovo la volta successiva. Alcune app chiedono anche le immagini salvate dall'altra app (in quel caso la domanda lo dice), per esempio Social che mostra le immagini dei tuoi personaggi di Roleplay; un'app così apre un'immagine che conosce, non può sfogliare le immagini dell'altra app. È sola lettura: l'app non può cambiare né cancellare nulla nell'altra app, e vede solo i file elencati. Puoi cambiare la risposta in qualsiasi momento: nella pagina iniziale apri i dettagli dell'app e guarda sotto "Accesso ad altre app". Se un aggiornamento dell'app chiede più file, o anche le immagini, ti viene chiesto di nuovo. Rimuovere una delle due app cancella la risposta.
 
 ## Messaggi dalle app
 
