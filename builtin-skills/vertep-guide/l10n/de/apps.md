@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Apps
 
 So findest, fügst, aktualisierst und entfernst du Apps. Apps sind das, was du tatsächlich nutzt: Roleplay ist die wichtigste.
@@ -24,7 +24,7 @@ Nach einem App-Update wird die App beim nächsten Öffnen neu gebaut, aber nur d
 
 ## Wenn eine App eine andere App lesen möchte
 
-Eine App darf Dateien einer anderen App lesen, zum Beispiel liest Social deine Roleplay-Charaktere. Beim ersten Öffnen einer solchen App erscheint eine Frage: „<app> Daten von <other app> lesen lassen?“, mit dem Zweck und den genauen Dateien. „Erlauben“ und „Nicht erlauben“ sind Antworten; „Später entscheiden“ fragt beim nächsten Mal erneut. Der Zugriff ist nur lesend: Die App kann in der anderen App nichts ändern oder löschen und sieht nur die aufgelisteten Dateien. Du kannst deine Antwort jederzeit ändern: Öffne auf der Startseite die Details der App und schau unter „Zugriff auf andere Apps“. Fragt ein Update der App nach mehr Dateien, wirst du erneut gefragt. Wird eine der beiden Apps entfernt, ist die Antwort vergessen.
+Eine App darf Dateien einer anderen App lesen, zum Beispiel liest Social deine Roleplay-Charaktere. Beim ersten Öffnen einer solchen App erscheint eine Frage: „<app> Daten von <other app> lesen lassen?“, mit dem Zweck und den genauen Dateien. „Erlauben“ und „Nicht erlauben“ sind Antworten; „Später entscheiden“ fragt beim nächsten Mal erneut. Manche Apps fragen auch nach den Bildern, die die andere App gespeichert hat (die Frage sagt das dann), zum Beispiel zeigt Social die Bilder deiner Roleplay-Charaktere; eine solche App öffnet ein Bild, das sie kennt, sie kann die Bilder der anderen App nicht durchsuchen. Der Zugriff ist nur lesend: Die App kann in der anderen App nichts ändern oder löschen und sieht nur die aufgelisteten Dateien. Du kannst deine Antwort jederzeit ändern: Öffne auf der Startseite die Details der App und schau unter „Zugriff auf andere Apps“. Fragt ein Update der App nach mehr Dateien oder auch nach den Bildern, wirst du erneut gefragt. Wird eine der beiden Apps entfernt, ist die Antwort vergessen.
 
 ## Nachrichten von Apps
 

@@ -7,7 +7,10 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.27.0 (2026-12-20)
+
 - **An app can ask to see another app's pictures.** A `reads` entry in an app's manifest may add `"assets": true`; the question that asks you to allow the read then also names the other app's pictures. Once you allow it, the app can open a picture of the other app by its id (for example Social showing Roleplay's character art); it still cannot list or browse them. An answer given before an app asked for pictures does not cover them, so you are asked again, and "Stop allowing" closes the files and the pictures together.
+- The list of built-in skill versions is rebuilt from the whole history again (70 versions of the guide; the last change had rebuilt it in a shallow clone, with only the newest two), so a workspace copy of an older guide counts as unedited and the new guide replaces it. The Apps guide page is translated into every language.
 
 ## 1.26.0 (2026-12-18)
 

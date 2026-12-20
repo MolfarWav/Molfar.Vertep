@@ -1,4 +1,4 @@
-<!-- source: 9d4c677df24e -->
+<!-- source: 27840eccb718 -->
 # Apps
 
 Comment trouver, ajouter, mettre à jour et supprimer des apps. Les apps sont ce que vous utilisez réellement : Roleplay est la principale.
@@ -24,7 +24,7 @@ Après la mise à jour d’une app, elle est recompilée à sa prochaine ouvertu
 
 ## Quand une app veut lire une autre app
 
-Une app peut demander à lire les fichiers d’une autre app, par exemple Social lisant vos personnages Roleplay. La première fois que vous ouvrez une telle app, une question apparaît : « Autoriser <app> à lire vos données <other app> ? », avec son usage et les fichiers exacts. « Autoriser » ou « Ne pas autoriser » sont des réponses ; « Décider plus tard » redemande la prochaine fois. L’accès est en lecture seule : l’app ne peut rien modifier ni supprimer dans l’autre app, et elle ne voit que les fichiers listés. Vous pouvez changer votre réponse à tout moment : sur la page d’accueil, ouvrez les détails de l’app et regardez sous « Accès aux autres apps ». Si une mise à jour de l’app demande plus de fichiers, on vous redemande. Supprimer l’une ou l’autre app efface la réponse.
+Une app peut demander à lire les fichiers d’une autre app, par exemple Social lisant vos personnages Roleplay. La première fois que vous ouvrez une telle app, une question apparaît : « Autoriser <app> à lire vos données <other app> ? », avec son usage et les fichiers exacts. « Autoriser » ou « Ne pas autoriser » sont des réponses ; « Décider plus tard » redemande la prochaine fois. Certaines apps demandent aussi les images que l’autre app a enregistrées (la question le précise alors), par exemple Social affichant les illustrations de vos personnages Roleplay ; une telle app ouvre une image qu’elle connaît, elle ne peut pas parcourir les images de l’autre app. L’accès est en lecture seule : l’app ne peut rien modifier ni supprimer dans l’autre app, et elle ne voit que les fichiers listés. Vous pouvez changer votre réponse à tout moment : sur la page d’accueil, ouvrez les détails de l’app et regardez sous « Accès aux autres apps ». Si une mise à jour de l’app demande plus de fichiers, ou aussi les images, on vous redemande. Supprimer l’une ou l’autre app efface la réponse.
 
 ## Messages des apps
 

@@ -110,6 +110,26 @@
     "a-trusted-plugin-may-ask-for-up-to": {
       "skip": "for app and plugin authors: the app contract, not a screen"
     },
+    "an-app-can-ask-to-see-another-app": {
+      "pages": [
+        "apps"
+      ],
+      "name": "An app reads another app's pictures",
+      "uk": [
+        "картинки",
+        "зображення",
+        "доступ",
+        "інший застосунок",
+        "дозвіл"
+      ],
+      "ru": [
+        "картинки",
+        "изображения",
+        "доступ",
+        "другое приложение",
+        "разрешение"
+      ]
+    },
     "an-app-can-hand-a-short-name-to": {
       "skip": "for app and plugin authors: the app contract, not a screen"
     },
@@ -377,6 +397,9 @@
         "автоматически",
         "источник"
       ]
+    },
+    "exports-from-apps-work-in-firefox-again": {
+      "skip": "a fix: no new screen or option"
     },
     "file-names-with-a-long-dash-or-cyrillic": {
       "skip": "a fix: no new screen or option"

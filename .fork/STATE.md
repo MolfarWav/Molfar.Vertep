@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Release 1.27.0 (2026-12-20, Sergey's word "Готуй 1.27.0")
+- Branch `claude/release-1.27.0` from main `8f46bb1` (after PRs 666 and 667): version, CHANGELOG, `.fork/release-notes/1.27.0.md`, `apps` guide page refreshed in all 13 locales (a subagent from the old translation plus the new English, stamped), feature marks and catalog (0 gaps), digests rebuilt from the whole history (vertep-guide 70; PR 666 had rebuilt them in a shallow clone, 2 left).
+- Checked: typecheck, `bun run test` 1542 pass 0 fail, `build:client`; handbook cross pages up to date, check-handbook 38 missing (already there, not this release's).
+- pi stays at 1.5.2: npm has 1.10.0 (2026-12-11); not upgraded in a release, it breaks its API in minor versions.
+- The tag is Sergey's to push after the merge (`git tag v1.27.0 origin/main && git push origin v1.27.0`).
+
 ## Roleplay 4.201.0 (2026-12-20, Sergey's ask: sprite behind the text on a phone, then a release)
 - Released (Roleplay PR 287, merge `7e8b751`): on a phone the sprite window's gear shows "Windows are" with In front and Behind the text plus Text backing; `reserve` shows in front on a phone (`phoneVisiblePlace`). The same version ships the wardrobe slots 2A and 2B (Roleplay PRs 285, 286, merged without a bump). No engine release needed for Roleplay.
 - Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser; the `sprites` guide page translations are stale.
