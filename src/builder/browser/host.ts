@@ -138,6 +138,8 @@ function ensureBus(): void {
 class BuilderFrame {
   private iframe: HTMLIFrameElement;
   private ready: Promise<void>;
+  /** Ends a start-up that is still pending; does nothing once the frame is ready or has failed. */
+  private failStart!: (e: Error) => void;
   private waiting = new Map<number, (out: Record<string, unknown>) => void>();
   private nextId = 0;
   private bytes = 0;
@@ -183,6 +185,16 @@ class BuilderFrame {
         rej(e);
       };
     });
+    this.failStart = readyFail;
+    // Nobody may be waiting for a frame that only warms up (`warm` can return before it builds), and a rejection
+    // without a handler lands on the shell page as a red error although nothing failed for the user. A build that
+    // needs the frame awaits `ready` itself and still gets the error. A frame that did not start is dropped, so
+    // the next build gets a new one instead of this one's old error.
+    this.ready.catch((e: Error) => {
+      if (this.dead) return;
+      console.warn(`[builder:${appId}] ${e.message}`);
+      this.dispose();
+    });
     this.onMessage = (e: MessageEvent) => {
       if (e.source !== this.iframe.contentWindow) return;
       const d = e.data as { __molfarBuilder?: number; t?: string; rid?: unknown; ops?: unknown; id?: unknown; output?: unknown; error?: unknown; text?: unknown; ms?: unknown; resumed?: unknown; name?: unknown };
@@ -212,6 +224,7 @@ class BuilderFrame {
     void (async () => {
       try {
         const [bytes] = await Promise.all([wasm(), loadedP]);
+        if (this.dead) return;
         const copy = bytes.slice(0);
         this.post({ t: "init", wasm: copy, prior }, [copy]);
         // the frame is up: esbuild now gets its own (longer) time to start, a phone compiles the wasm slowly
@@ -289,6 +302,8 @@ class BuilderFrame {
 
   dispose(): void {
     this.dead = true;
+    // stops the start-up timer too: a frame closed early must not report 30 seconds later that it never answered
+    this.failStart(new Error("the app builder was closed"));
     removeEventListener("message", this.onMessage);
     this.iframe.remove();
   }
@@ -701,6 +716,8 @@ class AppBuild {
       output = await frame.build(kind, changed, graph);
     } catch (e) {
       this.frame = null;
+      // the app was closed while its builder was starting: not a failed build
+      if (this.disposed) return;
       this.status({ phase: "error", message: String((e as Error).message) });
       this.report(`${kind} build stopped in the page: ${String((e as Error).message)}`);
       return;

@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **No more red "The app builder did not start" text when nothing failed.** The hidden builder frame that warms up for an open app could be slow to answer on a busy computer, or be closed before it answered; the shell then printed the error at the bottom of the page although the app worked. Such a frame is now dropped quietly (a line in the browser console) and the next edit starts a new one (#669). A build that really cannot start still shows its error.
+
 ## 1.27.0 (2026-12-20)
 
 - **An app can ask to see another app's pictures.** A `reads` entry in an app's manifest may add `"assets": true`; the question that asks you to allow the read then also names the other app's pictures. Once you allow it, the app can open a picture of the other app by its id (for example Social showing Roleplay's character art); it still cannot list or browse them. An answer given before an app asked for pictures does not cover them, so you are asked again, and "Stop allowing" closes the files and the pictures together.

@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Builder frame that only warms up (2026-12-22, #669, branch `claude/builder-warm-error`, not released)
+- `src/builder/browser/host.ts` `BuilderFrame`: a start-up failure always has a handler and drops the frame (console line), so the shell no longer prints it in red and the next build gets a new frame; `dispose` ends the start-up timer; an app closed while its builder starts is not reported as a failed build. A build that waits for the frame still ends in the error.
+- Checked: `test/builder-frame-start.test.ts` (3 of 4 fail without the fix), the six other builder test files, typecheck, `build:client`, four cases in Chrome on a throwaway engine. The full test run is left to CI (the owner's engine was running on the machine). NOT checked in Opera, where it was seen; why the frame was slow there is not known.
+
 ## Release 1.27.0 (2026-12-20, Sergey's word "Готуй 1.27.0")
 - Branch `claude/release-1.27.0` from main `8f46bb1` (after PRs 666 and 667): version, CHANGELOG, `.fork/release-notes/1.27.0.md`, `apps` guide page refreshed in all 13 locales (a subagent from the old translation plus the new English, stamped), feature marks and catalog (0 gaps), digests rebuilt from the whole history (vertep-guide 70; PR 666 had rebuilt them in a shallow clone, 2 left).
 - Checked: typecheck, `bun run test` 1542 pass 0 fail, `build:client`; handbook cross pages up to date, check-handbook 38 missing (already there, not this release's).
