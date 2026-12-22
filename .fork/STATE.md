@@ -10,7 +10,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## Release 1.27.1 and Roleplay 4.204.1 (2026-12-22, the owner's word: merge, a mini release of each)
-- Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run did not pass (15 min limit).
+- Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run got no runner from GitHub.
 - Roleplay: version and CHANGELOG for its PR 298 (New world shows on a desktop too, above Import), merged on 2026-12-21 without a bump. Not seen in a browser.
 - pi stays at 1.5.2 (npm has 1.11.0): not upgraded in a patch release.
 
