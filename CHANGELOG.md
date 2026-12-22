@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.27.1 (2026-12-22)
+
 - **No more red "The app builder did not start" text when nothing failed.** The hidden builder frame that warms up for an open app could be slow to answer on a busy computer, or be closed before it answered; the shell then printed the error at the bottom of the page although the app worked. Such a frame is now dropped quietly (a line in the browser console) and the next edit starts a new one (#669). A build that really cannot start still shows its error.
 
 ## 1.27.0 (2026-12-20)

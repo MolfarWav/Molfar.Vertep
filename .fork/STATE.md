@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-20.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-22.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -9,9 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Builder frame that only warms up (2026-12-22, #669, branch `claude/builder-warm-error`, not released)
+## Release 1.27.1 and Roleplay 4.204.1 (2026-12-22, the owner's word: merge, a mini release of each)
+- Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run did not pass (15 min limit).
+- Roleplay: version and CHANGELOG for its PR 298 (New world shows on a desktop too, above Import), merged on 2026-12-21 without a bump. Not seen in a browser.
+- pi stays at 1.5.2 (npm has 1.11.0): not upgraded in a patch release.
+
+## Builder frame that only warms up (2026-12-22, #669, PR 670, released in 1.27.1)
 - `src/builder/browser/host.ts` `BuilderFrame`: a start-up failure always has a handler and drops the frame (console line), so the shell no longer prints it in red and the next build gets a new frame; `dispose` ends the start-up timer; an app closed while its builder starts is not reported as a failed build. A build that waits for the frame still ends in the error.
-- Checked: `test/builder-frame-start.test.ts` (3 of 4 fail without the fix), the six other builder test files, typecheck, `build:client`, four cases in Chrome on a throwaway engine. The full test run is left to CI (the owner's engine was running on the machine). NOT checked in Opera, where it was seen; why the frame was slow there is not known.
+- Checked: `test/builder-frame-start.test.ts` (3 of 4 fail without the fix), the six other builder test files, typecheck, `build:client`, four cases in Chrome on a throwaway engine. The full test run passed in CI. NOT checked in Opera, where it was seen; why the frame was slow there is not known.
 
 ## Release 1.27.0 (2026-12-20, Sergey's word "Готуй 1.27.0")
 - Branch `claude/release-1.27.0` from main `8f46bb1` (after PRs 666 and 667): version, CHANGELOG, `.fork/release-notes/1.27.0.md`, `apps` guide page refreshed in all 13 locales (a subagent from the old translation plus the new English, stamped), feature marks and catalog (0 gaps), digests rebuilt from the whole history (vertep-guide 70; PR 666 had rebuilt them in a shallow clone, 2 left).

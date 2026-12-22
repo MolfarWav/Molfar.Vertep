@@ -482,6 +482,9 @@
         "режим"
       ]
     },
+    "no-more-red-the-app-builder-did-not": {
+      "skip": "a fix: no new screen or option"
+    },
     "pi-ai-and-pi-agent-core-1-2": {
       "skip": "internal: no change a user sees"
     },
@@ -663,6 +666,9 @@
         "упоминание",
         "список"
       ]
+    },
+    "the-list-of-built-in-skill-versions-is": {
+      "skip": "internal: no change a user sees"
     },
     "the-mailbox-number-no-longer-lags": {
       "skip": "a fix: no new screen or option"
