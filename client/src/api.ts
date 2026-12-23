@@ -1,4 +1,5 @@
 import { tr } from "./i18n/index"
+import { unwrapLateReply } from "./late-reply"
 import type { AppUpdate, StoreList } from "./types"
 // Molfar Vertep engine HTTP client for the launcher shell (auth, settings,
 // connections, apps). The agent chat lives in its own app (client-agent/).
@@ -215,7 +216,13 @@ export async function api<T = any>(method: string, p: string, body?: unknown): P
 }
 
 async function reply<T>(res: Response): Promise<T> {
-  const text = await res.text()
+  let text: string
+  try {
+    text = await res.text()
+  } catch {
+    // the engine stopped after its reply had started
+    throw new Error(tr("Connection lost. Is the Molfar Vertep server running?"))
+  }
   let json: any = null
   try {
     json = text ? JSON.parse(text) : null
@@ -224,11 +231,13 @@ async function reply<T>(res: Response): Promise<T> {
     // parse error's embedded snippet escape as an Error message
     json = null
   }
+  const late = unwrapLateReply(res, json)
+  json = late.json
   // error bodies come in two shapes: plain strings and {message} objects —
   // stringifying an object directly would surface as "[object Object]"
   const errBody = json?.error
-  const errMsg = typeof errBody === "string" ? errBody : (errBody?.message ?? (errBody ? JSON.stringify(errBody) : `HTTP ${res.status}`))
-  if (!res.ok) throw Object.assign(new Error(errMsg), { status: res.status, ...(typeof json?.code === "string" ? { code: json.code, vars: json.vars } : {}) })
+  const errMsg = typeof errBody === "string" ? errBody : (errBody?.message ?? (errBody ? JSON.stringify(errBody) : `HTTP ${late.status}`))
+  if (late.status < 200 || late.status > 299) throw Object.assign(new Error(errMsg), { status: late.status, ...(typeof json?.code === "string" ? { code: json.code, vars: json.vars } : {}) })
   return json as T
 }
 

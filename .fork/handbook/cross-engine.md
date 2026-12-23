@@ -183,6 +183,7 @@ Change X, touch Y:
 - `version` in `package.json`: the tag check in `release.yml`, CHANGELOG, release notes.
 - `DEFAULT_STORE_URL` (`src/config.ts`): add the old URL to `PAST_DEFAULT_STORE_URLS`.
 - `SNAPSHOT_FILES` (`src/self-update.ts`): both the engine update and `rollBack` depend on it.
+- The late reply's header or body shape (`src/server/late-reply.ts`): `client/src/late-reply.ts` reads it.
 - Tag format: the `v*` filter in `release.yml`, `MV_TARGET` in `Molfar-Vertep.bat`, `.fork/RELEASE.md`.
 
 Traps:

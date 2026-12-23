@@ -14,7 +14,7 @@
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import git from "isomorphic-git";
+import git, { type HttpClient } from "isomorphic-git";
 import http from "isomorphic-git/http/node";
 import diff3Merge from "diff3";
 import { readEnv } from "../env.js";
@@ -71,6 +71,9 @@ export function trustArgs(cwd: string): string[] {
   return ["-c", `safe.directory=${path.resolve(cwd).replace(/\\/g, "/")}`];
 }
 
+/** git was still running when its time was up. */
+class GitTimeout extends Error {}
+
 function runGit(args: string[], opts: { cwd?: string; timeoutMs?: number } = {}): Promise<string> {
   const program = systemGit();
   if (!program) return Promise.reject(new Error("git is not installed on this computer"));
@@ -81,7 +84,8 @@ function runGit(args: string[], opts: { cwd?: string; timeoutMs?: number } = {})
       opts.cwd ? [...trustArgs(opts.cwd), ...args] : args,
       { cwd: opts.cwd, env: GIT_ENV, timeout: opts.timeoutMs ?? 120_000, maxBuffer: 4 * 1024 * 1024 },
       (err, stdout, stderr) => {
-        if (err) reject(new Error(String(stderr).trim().slice(-300) || err.message));
+        if (err?.killed && err.signal) reject(new GitTimeout("git did not finish in time"));
+        else if (err) reject(new Error(String(stderr).trim().slice(-300) || err.message));
         else resolve(String(stdout));
       },
     );
@@ -241,27 +245,107 @@ export async function gcRepoIfChunky(cwd: string, threshold = 4000): Promise<boo
  *  whatever it names. */
 const NO_SYMLINKS = ["-c", "core.symlinks=false"];
 
+/** How long an app's download may take. */
+export interface CloneLimits {
+  /** the whole clone, however steadily it moves */
+  totalMs: number;
+  /** without data for this long, the connection counts as dead */
+  stallSeconds: number;
+}
+
+/** Freemarch, the largest app in the Store, is a 247 MB download (0.9.0,
+ *  2026-12-23) and still growing. 30 minutes carries it at 1.1 Mbit/s; the
+ *  2 minutes this used to be needed 16.5. A dead connection must not take that
+ *  long to say so, so silence keeps the old 2 minutes (HTTP only: git cannot
+ *  watch an SSH transfer). */
+export const CLONE_LIMITS: CloneLimits = { totalMs: 30 * 60_000, stallSeconds: 120 };
+/** A plugin is a few files: nobody waits half an hour for one. */
+export const PLUGIN_CLONE_LIMITS: CloneLimits = { totalMs: 120_000, stallSeconds: 60 };
+const STALL_BYTES_PER_SECOND = 1000;
+
+/** The same limits for a machine without git, whose HTTP client waits for
+ *  ever by itself. Throwing in the middle of the body ends the clone, so
+ *  nothing goes on writing into its folder; `onCut` hears why, because
+ *  isomorphic-git may report such a body as an empty answer instead. */
+function limitedHttp(limits: CloneLimits, onCut: (why: Error) => void): HttpClient {
+  const deadline = Date.now() + limits.totalMs;
+  const inTime = <T>(step: Promise<T>): Promise<T> => {
+    const left = deadline - Date.now();
+    const stall = limits.stallSeconds * 1000;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const late = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        const why = left <= stall ? new GitTimeout("the clone did not finish in time") : new Error("Operation too slow");
+        onCut(why);
+        reject(why);
+      }, Math.max(0, Math.min(left, stall)));
+    });
+    return Promise.race([step, late]).finally(() => clearTimeout(timer));
+  };
+  async function* watched(body: AsyncIterableIterator<Uint8Array>): AsyncIterableIterator<Uint8Array> {
+    const chunks = body[Symbol.asyncIterator]();
+    try {
+      for (;;) {
+        const next = await inTime(chunks.next());
+        if (next.done) return;
+        yield next.value;
+      }
+    } finally {
+      // closes the connection; not awaited, a dead one may never answer
+      void Promise.resolve(chunks.return?.()).catch(() => undefined);
+    }
+  }
+  return {
+    async request(req) {
+      const res = await inTime(http.request(req));
+      return res.body ? { ...res, body: watched(res.body) } : res;
+    },
+  };
+}
+
+/** What a cut-off download tells the user: git's own words for it are only
+ *  "Cloning into …". */
+function cloneError(e: Error, limits: CloneLimits): Error {
+  const span = (ms: number): string => (ms >= 60_000 ? `${Math.round(ms / 60_000)} minutes` : `${Math.round(ms / 1000)} seconds`);
+  if (e instanceof GitTimeout) return new Error(`the download did not finish in ${span(limits.totalMs)}. The connection may be too slow: try again on a faster one.`);
+  if (/Operation too slow/i.test(e.message)) return new Error(`the download stopped: almost no data came for ${span(limits.stallSeconds * 1000)}. Check the internet connection and try again.`);
+  return e;
+}
+
 /** Clone `url` into `dest` (must not exist) and return the checked-out
  *  commit. Depth 1: app histories are irrelevant, and a shallow clone can't
  *  be tricked into gigabytes of pack. Self-hosted dumb-HTTP servers can't do
  *  shallow; with git installed those fall back to a full clone. */
-export async function gitClone(url: string, dest: string, ref?: string): Promise<string> {
+export async function gitClone(url: string, dest: string, ref?: string, limits: CloneLimits = CLONE_LIMITS): Promise<string> {
   checkRemote(url, ref);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const branch = ref && ref !== "HEAD" ? ref : undefined;
   if (!systemGit()) {
     if (url.startsWith("git@")) throw needsSystemGit(url);
-    await git.clone({ fs, http, dir: dest, url, ref: branch, singleBranch: true, depth: 1 });
+    const cut: { why?: Error } = {};
+    try {
+      await git.clone({ fs, http: limitedHttp(limits, (why) => { cut.why ??= why; }), dir: dest, url, ref: branch, singleBranch: true, depth: 1 });
+    } catch (e) {
+      throw cloneError(cut.why ?? (e as Error), limits);
+    }
+    if (cut.why) throw cloneError(cut.why, limits);
     // isomorphic-git writes symlinks as links; drop them before anything reads the tree
     removeSymlinks(dest);
     return git.resolveRef({ fs, dir: dest, ref: "HEAD" });
   }
   const branchArgs = branch ? ["--branch", branch] : [];
+  const download = async (args: string[]): Promise<void> => {
+    try {
+      await runGit([...NO_SYMLINKS, "-c", `http.lowSpeedLimit=${STALL_BYTES_PER_SECOND}`, "-c", `http.lowSpeedTime=${limits.stallSeconds}`, "clone", ...args, ...branchArgs, "--", url, dest], { timeoutMs: limits.totalMs });
+    } catch (e) {
+      throw cloneError(e as Error, limits);
+    }
+  };
   try {
-    await runGit([...NO_SYMLINKS, "clone", "--depth", "1", "--single-branch", ...branchArgs, "--", url, dest]);
+    await download(["--depth", "1", "--single-branch"]);
   } catch (e) {
     if (!/dumb http|shallow/i.test(String((e as Error).message))) throw e;
-    await runGit([...NO_SYMLINKS, "clone", ...branchArgs, "--", url, dest]);
+    await download([]);
   }
   return (await runGit(["rev-parse", "HEAD"], { cwd: dest, timeoutMs: 15_000 })).trim();
 }

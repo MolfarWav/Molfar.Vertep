@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **Large apps install and update on a slow connection.** The engine stopped every app download after 2 minutes, so an app the size of Freemarch (247 MB) needed about 16 Mbit/s and ended in "clone failed: Cloning into...". A download may now take 30 minutes, enough for the same app at about 1.1 Mbit/s. A connection that goes silent is still given up on after 2 minutes (without git on the device, as on a phone, it used to hang for ever), and both cases say what happened in plain words. The page no longer loses the reply to a long download (Firefox drops a silent request after 5 minutes), and pressing Install again while an app is still downloading waits for that download instead of starting over in the same folder.
+
 ## 1.27.1 (2026-12-22)
 
 - **No more red "The app builder did not start" text when nothing failed.** The hidden builder frame that warms up for an open app could be slow to answer on a busy computer, or be closed before it answered; the shell then printed the error at the bottom of the page although the app worked. Such a frame is now dropped quietly (a line in the browser console) and the next edit starts a new one (#669). A build that really cannot start still shows its error.

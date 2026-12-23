@@ -98,6 +98,39 @@ const H = () => ({ authorization: `Bearer ${adminToken}`, "content-type": "appli
 const call = (pathName: string, init: Record<string, unknown> = {}) =>
   app.request(pathName, { headers: H(), ...init }) as Promise<Response>;
 
+describe("an app that is still downloading", () => {
+  it("is downloaded once however often it is asked for, and nothing else may use its folder", async () => {
+    let clones = 0;
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    // the first request of a clone waits, so the download is under way for as long as the test needs
+    const [serve] = server.listeners("request") as [(req: http.IncomingMessage, res: http.ServerResponse) => void];
+    server.removeAllListeners("request");
+    server.on("request", (req, res) => {
+      if (!req.url?.includes("/info/refs")) return serve(req, res);
+      clones++;
+      void held.then(() => serve(req, res));
+    });
+    const ask = (body: Record<string, unknown>) => call("/v1/apps/import", { method: "POST", body: JSON.stringify({ gitUrl: repoUrl, ...body }) });
+
+    const first = ask({});
+    while (!clones) await Bun.sleep(10);
+    const again = ask({});
+    expect((await ask({ confirm: "repo" })).status).toBe(409);
+    expect((await ask({ ref: "other" })).status).toBe(409);
+    expect(clones).toBe(1);
+    release();
+
+    const [a, b] = await Promise.all([first, again]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    const preview = (await a.json()) as { slug: string; head: string };
+    expect(await b.json()).toEqual(preview);
+    // both answers came from one clone, and the preview can be confirmed
+    const done = await ask({ confirm: preview.slug, head: preview.head });
+    expect(done.status).toBe(200);
+  }, 60_000);
+});
+
 describe("shareable plugins (git import, scoped to an app)", () => {
   const setupPluginRepo = async () => {
     const plug = path.join(repoDir, "plug");

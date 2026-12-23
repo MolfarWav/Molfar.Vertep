@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
+- `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
+- `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
+- Freemarch 0.9.0 is a 247 MB pack (measured 2026-12-23; about 210 MB earlier the same day).
+- Checked without the repo's packages: the new limit and late-reply tests, a real 85 s reply on the listener's 65 s idle timeout, a real clone of Freemarch through `gitClone`. The full suite, typecheck and lint: CI on the PR. NOT checked: a browser, a really slow connection, Windows.
+- Left: the install dialog only says "Inspecting…" for as long as the download takes. The agent's own `git clone` (`src/sandbox/network.ts` `CLONE_TIMEOUT_MS`) keeps its 5 minutes.
+
 ## Roleplay 4.205.0 (2026-12-24, the owner's word: release what is there)
 - Holds PR 301 (who is heard and who answers), 302 (World DM events fit the scene), 303 ("How they changed" corrects) and 304 (the Summary). Release PR 305, merged as `d40c9a31`. No engine release: the engine's Unreleased is empty.
 - Eight guide pages refreshed in 13 languages, only the paragraphs whose English changed (the English page a translation was made from is found in git by its `source` hash). Trap found on the way: a model translates interface labels too, though the app has them only in English and Ukrainian, so the labels were compared with `src/lib/i18n.ts` and put back.
