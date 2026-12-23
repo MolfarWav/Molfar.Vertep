@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Sprites: better faces, a view per place (2026-12-24, Roleplay branch `claude/sprite-faces-places`, 27a6b0a2, NOT merged, not released)
+- What: a new matcher (`readEmotion`), the Dashboard's mood as a second source, nearest faces so a set of twelve works, a view for the portrait beside a reply and for the windows (settings plus per chat), "Add a folder", a window that no longer blinks. Handbook: `roleplay-pictures-sprites.md`.
+- Measured on 180 replies written by another model: the half kept out of the tuning went from 20 to 44 right of 90; false alarms on 14 neutral texts from 11 to 0.
+- Checked: typecheck, the whole suite, a browser (dark, light, 390 px) with drawn sprites. NOT checked: a real Dashboard mood in the browser (tests only), a narrator card or a group in the browser, real art. The guide's sprites page changed, so its translations are stale.
+- Idea left open: show Social's character art in Roleplay by link, without copies (a granted read with `assets` can already open them).
+
 ## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
 - `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
 - `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
