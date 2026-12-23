@@ -9,13 +9,15 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 in Roleplay, #561 here; branches pushed, not merged, not released)
-- Owner's ask: go through the open issues and take what can be solved alone. Roleplay branch `claude/lorebook-fixes-641` (on 4.204.1, CHANGELOG Unreleased, no version bump), engine branch `claude/open-repo-issues-9b11f4`.
+## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
+- Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
 - #641: a lorebook Cooldown without Sticky starts at the firing (as in SillyTavern); a swipe of the same reply fires the entry again. Books that carry a Cooldown and no Sticky fire less often from now on. #642: regex keys ignore Case sensitive. #644: the hints for Max recursion, Context % and Overflow alert, and DATA-FORMATS, say what the code does. #649: `useComposer` also watches the message list, so the map button moves down when a group's bars load.
 - #561: `bun run test` is green on Windows (1542 pass, 6 skip, 0 fail). Skipped there: POSIX modes, starting a shell script as the program, sandbox git (the runtime's Node helper gets a path with the drive twice), and the symlink tests on an account without that right (`test/fixtures/can-symlink.ts`; never skipped off Windows). The per-test limit is 20 s: under `--parallel` Windows passed Bun's 5 s.
 - #455 was already shipped (engine 1.18.0): closed.
 - Checked: Roleplay typecheck, full suite in three parts (6217 pass; 2 `onImageError` tests failed in their part and pass alone), the new tests fail on the old code, browser at 390 px dark (a group chat: the old code opens the map on a tap at the turn-style button, the new one opens the turn style). Without symlink rights: simulated with a preload, 180 pass, 11 skip.
-- Not checked: a real phone, a real model, the laptop. The `lorebook-entries` guide translations are stale (refresh at the release).
+- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm are still stale from earlier releases (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
+- External models on 2026-12-23: the NanoGPT key answers 401 "Invalid session", Nous and Gemini have no credit, only OpenRouter free answered.
+- `test/rp-world-stage2.test.ts` in Roleplay does not load alone or under `--parallel` (needs a `location` another file sets).
 
 ## Release 1.27.1 and Roleplay 4.204.1 (2026-12-22, the owner's word: merge, a mini release of each)
 - Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run got no runner from GitHub.
