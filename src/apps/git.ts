@@ -265,15 +265,20 @@ const STALL_BYTES_PER_SECOND = 1000;
 
 /** The same limits for a machine without git, whose HTTP client waits for
  *  ever by itself. Throwing in the middle of the body ends the clone, so
- *  nothing goes on writing into its folder. */
-export function limitedHttp(limits: CloneLimits, client: HttpClient = http): HttpClient {
+ *  nothing goes on writing into its folder; `onCut` hears why, because
+ *  isomorphic-git may report such a body as an empty answer instead. */
+function limitedHttp(limits: CloneLimits, onCut: (why: Error) => void): HttpClient {
   const deadline = Date.now() + limits.totalMs;
   const inTime = <T>(step: Promise<T>): Promise<T> => {
     const left = deadline - Date.now();
     const stall = limits.stallSeconds * 1000;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(left <= stall ? new GitTimeout("the clone did not finish in time") : new Error("Operation too slow")), Math.max(0, Math.min(left, stall)));
+      timer = setTimeout(() => {
+        const why = left <= stall ? new GitTimeout("the clone did not finish in time") : new Error("Operation too slow");
+        onCut(why);
+        reject(why);
+      }, Math.max(0, Math.min(left, stall)));
     });
     return Promise.race([step, late]).finally(() => clearTimeout(timer));
   };
@@ -292,7 +297,7 @@ export function limitedHttp(limits: CloneLimits, client: HttpClient = http): Htt
   }
   return {
     async request(req) {
-      const res = await inTime(client.request(req));
+      const res = await inTime(http.request(req));
       return res.body ? { ...res, body: watched(res.body) } : res;
     },
   };
@@ -317,11 +322,13 @@ export async function gitClone(url: string, dest: string, ref?: string, limits: 
   const branch = ref && ref !== "HEAD" ? ref : undefined;
   if (!systemGit()) {
     if (url.startsWith("git@")) throw needsSystemGit(url);
+    const cut: { why?: Error } = {};
     try {
-      await git.clone({ fs, http: limitedHttp(limits), dir: dest, url, ref: branch, singleBranch: true, depth: 1 });
+      await git.clone({ fs, http: limitedHttp(limits, (why) => { cut.why ??= why; }), dir: dest, url, ref: branch, singleBranch: true, depth: 1 });
     } catch (e) {
-      throw cloneError(e as Error, limits);
+      throw cloneError(cut.why ?? (e as Error), limits);
     }
+    if (cut.why) throw cloneError(cut.why, limits);
     // isomorphic-git writes symlinks as links; drop them before anything reads the tree
     removeSymlinks(dest);
     return git.resolveRef({ fs, dir: dest, ref: "HEAD" });
