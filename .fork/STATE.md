@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-22.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-23.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Desktop checkout moved (2026-12-23, the owner's ask)
+- The desktop runs from `G:\ROLEPlay\Molfar-Vertep` now (was `E:\Claude\Chrysalis-Engine`); shortcut, `app-path.txt` and a profile link point there. Data compared by checksum, the engine (1.10.0) starts there on a copy of the data.
+- The old folder still holds the session worktrees and is not deleted: do not start the engine from it, its data is a stale copy.
 
 ## Release 1.27.1 and Roleplay 4.204.1 (2026-12-22, the owner's word: merge, a mini release of each)
 - Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run got no runner from GitHub.
