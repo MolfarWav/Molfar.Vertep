@@ -9,12 +9,52 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Longer app downloads (2026-12-23, Sergey's ask; branch `claude/install-time-limit`, PR open)
+## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
 - `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
 - `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
 - Freemarch 0.9.0 is a 247 MB pack (measured 2026-12-23; about 210 MB earlier the same day).
 - Checked without the repo's packages: the new limit and late-reply tests, a real 85 s reply on the listener's 65 s idle timeout, a real clone of Freemarch through `gitClone`. The full suite, typecheck and lint: CI on the PR. NOT checked: a browser, a really slow connection, Windows.
 - Left: the install dialog only says "Inspecting…" for as long as the download takes. The agent's own `git clone` (`src/sandbox/network.ts` `CLONE_TIMEOUT_MS`) keeps its 5 minutes.
+
+## Roleplay 4.205.0 (2026-12-24, the owner's word: release what is there)
+- Holds PR 301 (who is heard and who answers), 302 (World DM events fit the scene), 303 ("How they changed" corrects) and 304 (the Summary). Release PR 305, merged as `d40c9a31`. No engine release: the engine's Unreleased is empty.
+- Eight guide pages refreshed in 13 languages, only the paragraphs whose English changed (the English page a translation was made from is found in git by its `source` hash). Trap found on the way: a model translates interface labels too, though the app has them only in English and Ukrainian, so the labels were compared with `src/lib/i18n.ts` and put back.
+- Checked: typecheck, the whole suite in parts, the release build in a browser (the Summary: desktop, phone, a cast card). Not walked again in the release build: "Scene and story" and the group settings.
+- GitHub Support has a ticket from the owner (2026-12-24) to take both repositories out of the ProjectChrysalis fork network and keep issues and PRs. Nothing is agreed yet: before they start, make a full copy of both repositories with issues and PRs. Never press "Leave fork network" (it erases them).
+
+## Summary in place of the Personality lists (#678, 2026-12-23, Roleplay PR 304 MERGED, released in 4.205.0)
+- What: `molfar_profile.summary`, free prose at the bottom of Profile > Personality; chats get the lists or the Summary, never both. Handbook: `roleplay-personas-profile.md`. Screen plan and what differs from it: `.fork/handoff/profile-summary-678/UI-PLAN.md`.
+- Measured on made-up cards, three models, the real plugin code. Writing (3 texts per card and model): nothing lost, doubts kept in every text; two models added nothing, one adds 0 to 8 small claims per text on a card of a dozen words, so the user reviews every text and sees a warning when it grew over three times. Play (9 scenes each way, scored by a model): doubt shows 7.0 against 6.2 with the lists, true to the card 8.6 against 8.4, one-note 2.7 against 3.2. A small gain on a small sample, not a proof.
+- Not checked: a real large card in a long chat; how "How they changed" behaves with a Summary sent (it quotes the prose; replacing one item of a list does not apply). That is the next step in the agreed order, then #679: `.fork/handoff/profile-summary-678/GROWTH-SUMMARY-HANDOFF.md`.
+- For the user's workspace copies of the card skills: `.fork/handoff/profile-summary-678/workspace-agent-task.md`, after the release.
+
+## "How they changed" replaces instead of adding (2026-12-23, Roleplay PR 303 (`84d3830a`), released in 4.205.0; Summary #678, example dialogue #679)
+- Owner: the portrait mostly adds to the card instead of correcting it. Roleplay branch `claude/growth-replaces` (`49f510bd`, from main `72a11e4b`); this repo's branch of the same name holds only the handbook page and this section.
+- Causes found in code: the helper got the first 4000 characters of description + personality, so on a long card it never saw the personality; a quote with the persona's name did not match {{user}}; in a list line ("Flaws: a, b, c") only the whole line could be cut. All three fixed, plus a third kind of block, "only with" one person, that cuts nothing. Details: handbook `roleplay-forge-agents.md`.
+- Checked on three real models with a made-up long card: "changed" blocks that take the card's line out went from 5 of 11 to 34 of 34 with the final prompt (hand button); the ready agent 2.5.0 quoted the right line in 9 of 9. Tests: every file passes (26 failed under load in the full run, all pass alone; the generated-block test fails only on a CRLF checkout, passes on an LF copy). Browser: Memory tab and form, dark 1280 px and Daylight 390 px.
+- The browser run caught what the tests did not: a top-level name declared twice in `plugins/agents/plugin.js`. The engine's runtime refuses the whole file, Bun accepts it. `test/rp-plugin-names.test.ts` now guards every plugin.
+- NOT checked: a long real play, a group chat and a cast card with a real model, the "Most tokens" field of the Input card in a browser. The guide's `memory` page has changed text, its translations are stale.
+- Where the blocks came from in play: nearly all through the notice "The story may have changed ..." (Update portrait) and the Memory tab's button, one shared route (`/agents/growth/update`); the ready agent is not needed for the fix.
+- Roleplay's GitHub Actions have never run (0 runs; the repo is a fork, so they probably wait to be enabled once in the Actions tab): PR 303 had local checks only.
+- Plan of #678 (screen, data, states): `.fork/handoff/profile-summary-678/UI-PLAN.md`; code branch `claude/profile-summary` in the Roleplay repo.
+- Next in the agreed order: #678 (built, see the section above), then growth editing the Summary per story, then #679.
+
+## Roleplay: World DM events fit the scene (2026-12-23, Roleplay PR 302 MERGED, released in 4.205.0)
+- Owner's word: large turns land in quiet scenes and nobody acts where someone should. Design and where the code differs: `.fork/handoff/dm-scenes/DESIGN.md`; benches: `STATUS.md` there.
+- The Dashboard names one of 27 kinds of scene; each carries events up to a size. Code draws the size and the purpose, the DM writes. A big event in a quiet scene waits off stage. The story has a type with neighbours. The DM sees people of the cards who have been away. World DM sheet > "Scene and story": switch, two pickers, neighbours, log. On by default, old chats too.
+- Checked: typecheck; the suite in two halves (failures are only the known ones: two generated-block tests on CRLF, `openCard` and two `onImageError` by file order); three sensor models on the prompt with the kinds; a browser with a fake model: dark and Daylight at 1280 px, Daylight at 390 px in Ukrainian.
+- Found and fixed in that check: a neighbour tapped right after a new story type wiped the other neighbours.
+- The DM reads the card once before it plays (POST /world/read): type, neighbours, what the story is about, how it is told. Shown and editable in "Scene and story", sent to the DM and to the writing model. Results on real models: `STATUS.md`.
+- Fourteen story types and the user's own genres (`world/genres.json`). A type the player picks is asked for, not only a limit.
+- Not checked: a long game with a real model as the DM, the new blocks in Daylight; one test game stopped with a "Spread syntax" error that did not repeat. Guide translations of world-dm and dashboard are stale: refresh before the release.
+
+## Roleplay: who is heard and who answers (2026-12-23, Roleplay PR 301 MERGED as `72a11e4b`, released in 4.205.0)
+- Owner's word: build the first three of seven proposals for better play; combat is deferred, the other four are agreed in principle and not built.
+- 1. The player's stage direction and a regenerate's hint are the last thing the model reads (World, Direction and Agents add their text before it). A World event, a life event, a returning person, a rule's note and a secret's hint wait for a directed reply, three in a row at most.
+- 2. In a natural group whoever a reply addresses by name is picked more often on an empty send; "Members answer each other" (off by default, in new groups too, because each answer is one more model call) lets them answer at once, one or two replies. "Why this member" in Generation data. A member the player names answers even right after their own reply.
+- 3. Until the Dashboard has read a reply (three replies at most), the insert is built from the cards: the bond and the stated pairs (`startInsert`).
+- Checked: typecheck; the full suite before the last two small fixes (6283 pass, 4 fail: the recipes test on CRLF, `openCard` and two `onImageError` by file order), then the 27 files of the touched areas (539 pass); a real browser with the fake model (a chain of three replies that stops at two answers, the popup on desktop dark and at 390 px light, the group editor in Daylight).
+- Not checked: a real model on any of the three; the guide translations of characters, dashboard, direction and world-dm are stale.
 
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
 - Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
