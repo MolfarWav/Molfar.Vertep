@@ -11,6 +11,7 @@ import path from "node:path";
 import { discoverPlugins, invalidatePluginCache, runPluginHook, runPluginRoute } from "../src/plugins/runtime.js";
 import { PluginStoreService } from "../src/plugins/store.js";
 import { pageConnectSrc } from "../src/server/app.js";
+import { canSymlink } from "./fixtures/can-symlink.js";
 
 let dir: string;
 beforeEach(() => {
@@ -43,7 +44,7 @@ type GlobalsProbe = Record<string, string>;
 type Report = { checks: Record<string, Check | GlobalsProbe>; done?: boolean } & Record<string, unknown>;
 
 describe("hostile plugin with every permission", () => {
-  it("cannot escape the sandbox, the bridge, its fs, the store, or an empty network allowlist", async () => {
+  it.skipIf(!canSymlink)("cannot escape the sandbox, the bridge, its fs, the store, or an empty network allowlist", async () => {
     const appData = path.join(dir, "app-data");
     fs.mkdirSync(appData, { recursive: true });
     // traps a workspace shell might have planted: a read symlink to a host

@@ -21,6 +21,7 @@ import { bootstrapUserDir, userPaths } from "../src/paths.js";
 import { invalidatePluginCache } from "../src/plugins/runtime.js";
 import { adoptForkedApps, adoptFormerlyShipped, createCatalog, forkOf, isOfficialSource, parseCatalog } from "../src/apps/store.js";
 import { readBaseline, readInstallSource, readCodeTree, writeBaseline, writeInstallSource } from "../src/apps/update.js";
+import { canSymlink } from "./fixtures/can-symlink.js";
 
 const entry = (over: Record<string, unknown> = {}) => ({
   id: "roleplay",
@@ -250,7 +251,7 @@ describe("installing from the store", () => {
     expect(bad.status).toBe(400);
   }, 60_000);
 
-  it("exports an app as a zip with its data, and never follows a link out", async () => {
+  it.skipIf(!canSymlink)("exports an app as a zip with its data, and never follows a link out", async () => {
     const url = await publish("studio", { name: "Studio", version: "1.0.0", kind: "app" });
     const id = await importApp(url);
     const dir = path.join(userPaths(dataDir, "alice").apps, id);

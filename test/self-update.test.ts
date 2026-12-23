@@ -254,7 +254,8 @@ describe("installing a release", () => {
     fs.mkdirSync(path.join(inner, "resources"), { recursive: true });
     fs.writeFileSync(path.join(inner, exe), program(version), { mode: 0o755 });
     fs.writeFileSync(path.join(inner, "resources", "marker.txt"), version);
-    execFileSync("tar", ["-czf", path.join(served, name), "-C", staging, "Chrysalis-9.9.9-linux-x64"]);
+    // a bare archive name: the tar of Git Bash reads "C:\..." as a host called C
+    execFileSync("tar", ["-czf", name, "-C", staging, "Chrysalis-9.9.9-linux-x64"], { cwd: served });
     const body = fs.readFileSync(path.join(served, name));
     fs.rmSync(staging, { recursive: true, force: true });
     return { name, url: `${base}/${name}`, size: body.length, sha256: crypto.createHash("sha256").update(body).digest("hex") };
@@ -286,7 +287,8 @@ describe("installing a release", () => {
       .then((s) => ({ state: s, restarted: () => restarted }));
   };
 
-  it("takes a release that ships the program under its new name", async () => {
+  // The stand-in program is a shell script, which Windows cannot start: the tests that run it are skipped there.
+  it.skipIf(process.platform === "win32")("takes a release that ships the program under its new name", async () => {
     const { state } = await run(archiveOf("9.9.9", "Molfar-Vertep-9.9.9-linux-x64.tar.gz", "molfar-vertep"));
     expect(state.phase).toBe("restarting");
     expect(fs.readFileSync(path.join(dir, "molfar-vertep"), "utf8")).toContain("9.9.9");
@@ -294,7 +296,7 @@ describe("installing a release", () => {
     expect(fs.existsSync(path.join(dir, "chrysalis.old"))).toBe(true);
   }, 30_000);
 
-  it("swaps the program and its resources in, then restarts", async () => {
+  it.skipIf(process.platform === "win32")("swaps the program and its resources in, then restarts", async () => {
     const { state, restarted } = await run(archiveOf("9.9.9"));
     expect(state.phase).toBe("restarting");
     expect(restarted()).toBe(true);
@@ -320,7 +322,7 @@ describe("installing a release", () => {
     return { name, url: `${base}/${name}`, size: body.length, sha256: crypto.createHash("sha256").update(body).digest("hex") };
   };
 
-  it("unpacks the Windows zip itself, without tar", async () => {
+  it.skipIf(process.platform === "win32")("unpacks the Windows zip itself, without tar", async () => {
     const { state, restarted } = await run(zipOf("9.9.9"));
     expect(state.phase).toBe("restarting");
     expect(restarted()).toBe(true);
@@ -370,7 +372,7 @@ describe("installing a release", () => {
     expect(fs.readFileSync(path.join(dir, "chrysalis"), "utf8")).toContain("1.0.0");
   }, 30_000);
 
-  it("refuses a program that does not say it is the version promised", async () => {
+  it.skipIf(process.platform === "win32")("refuses a program that does not say it is the version promised", async () => {
     // a mislabelled archive: the release claims 9.9.9, the program says otherwise
     const { state } = await run(archiveOf("3.3.3"));
     expect(state.phase).toBe("failed");
