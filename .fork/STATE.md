@@ -9,6 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## "How they changed" replaces instead of adding (2026-12-23, NOT released, no PR yet; Summary #678, example dialogue #679)
+- Owner: the portrait mostly adds to the card instead of correcting it. Roleplay branch `claude/growth-replaces` (`49f510bd`, from main `72a11e4b`); this repo's branch of the same name holds only the handbook page and this section.
+- Causes found in code: the helper got the first 4000 characters of description + personality, so on a long card it never saw the personality; a quote with the persona's name did not match {{user}}; in a list line ("Flaws: a, b, c") only the whole line could be cut. All three fixed, plus a third kind of block, "only with" one person, that cuts nothing. Details: handbook `roleplay-forge-agents.md`.
+- Checked on three real models with a made-up long card: "changed" blocks that take the card's line out went from 5 of 11 to 34 of 34 with the final prompt (hand button); the ready agent 2.5.0 quoted the right line in 9 of 9. Tests: every file passes (26 failed under load in the full run, all pass alone; the generated-block test fails only on a CRLF checkout, passes on an LF copy). Browser: Memory tab and form, dark 1280 px and Daylight 390 px.
+- The browser run caught what the tests did not: a top-level name declared twice in `plugins/agents/plugin.js`. The engine's runtime refuses the whole file, Bun accepts it. `test/rp-plugin-names.test.ts` now guards every plugin.
+- NOT checked: a long real play, a group chat and a cast card with a real model, the "Most tokens" field of the Input card in a browser. The guide's `memory` page has changed text, its translations are stale.
+- Next in the agreed order: #678 (free Summary in place of the lists; the comparison is in the issue), then growth editing the Summary per story, then #679.
+
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
 - Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
 - #641: a lorebook Cooldown without Sticky starts at the firing (as in SillyTavern); a swipe of the same reply fires the entry again. Books that carry a Cooldown and no Sticky fire less often from now on. #642: regex keys ignore Case sensitive. #644: the hints for Max recursion, Context % and Overflow alert, and DATA-FORMATS, say what the code does. #649: `useComposer` also watches the message list, so the map button moves down when a group's bars load.
