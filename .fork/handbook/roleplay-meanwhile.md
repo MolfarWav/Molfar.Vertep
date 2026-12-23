@@ -1,5 +1,5 @@
 # Meanwhile: life off screen (the rules, the routes, one model call per pass; Litopys reads the events as facts)
-Verified at: molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449; the model row at molfar.vertep-roleplay branch claude/model-sources-509
+Verified at: molfar.vertep-roleplay 169f30b4 (branch claude/dm-scenes, after 4.204.2) for what a card says of an absent person (`cardLines`), read in code; molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449; the model row at molfar.vertep-roleplay branch claude/model-sources-509
 
 ## What it does
 - People who are not in the scene act while time passes, and what they did becomes knowledge (#449). M1a is the rules as pure exported functions; M1b adds the routes (`handleRoute`), one model call per due pass, a log, and the World sheet's card with the switch. M2a: Litopys reads the kept events as facts for each reply (below). The journal line (M2b), letters and Social are not built.
@@ -57,7 +57,7 @@ A stored journal line was NOT built (it would spoil secrets in a panel the playe
 
 ## Traps
 - A person in the scene is found through the Dashboard's `personIds` (name to registry id) first, then by name or alias in plain lower case; a name the Dashboard never resolved and the registry spells otherwise is missed.
-- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees only name and place.
+- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees the name and, for a person who is not the card's main character, up to 140 characters of what the card says of them (`cardLines`, a copy of the World's).
 - `inCombat` is never passed: a fight does not stop a pass yet.
 - An event's `where` may be free words; only an `l#` id is checked against the registry.
 - `reconcile` marks events `undone` and keeps them: the caller must retire their facts, then call `dropUndone`, or the facts outlive the swipe.

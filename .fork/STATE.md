@@ -9,6 +9,23 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Roleplay: World DM events fit the scene (2026-12-23, branch `claude/dm-scenes` in the Roleplay repo, PR open, not merged, not released)
+- Owner's word: large turns land in quiet scenes and nobody acts where someone should. Design and where the code differs: `.fork/handoff/dm-scenes/DESIGN.md`; benches: `STATUS.md` there.
+- The Dashboard names one of 27 kinds of scene; each carries events up to a size. Code draws the size and the purpose, the DM writes. A big event in a quiet scene waits off stage. The story has a type with neighbours. The DM sees people of the cards who have been away. World DM sheet > "Scene and story": switch, two pickers, neighbours, log. On by default, old chats too.
+- Checked: typecheck; the suite in two halves (failures are only the known ones: two generated-block tests on CRLF, `openCard` and two `onImageError` by file order); three sensor models on the prompt with the kinds; a browser with a fake model: dark and Daylight at 1280 px, Daylight at 390 px in Ukrainian.
+- Found and fixed in that check: a neighbour tapped right after a new story type wiped the other neighbours.
+- The DM reads the card once before it plays (POST /world/read): type, neighbours, what the story is about, how it is told. Shown and editable in "Scene and story", sent to the DM and to the writing model. Results on real models: `STATUS.md`.
+- Fourteen story types and the user's own genres (`world/genres.json`). A type the player picks is asked for, not only a limit.
+- Not checked: a long game with a real model as the DM, the new blocks in Daylight; one test game stopped with a "Spread syntax" error that did not repeat. Guide translations of world-dm and dashboard are stale: refresh before the release.
+
+## Roleplay: who is heard and who answers (2026-12-23, Roleplay PR 301 MERGED as `72a11e4b`, in the CHANGELOG's Unreleased, not released)
+- Owner's word: build the first three of seven proposals for better play; combat is deferred, the other four are agreed in principle and not built.
+- 1. The player's stage direction and a regenerate's hint are the last thing the model reads (World, Direction and Agents add their text before it). A World event, a life event, a returning person, a rule's note and a secret's hint wait for a directed reply, three in a row at most.
+- 2. In a natural group whoever a reply addresses by name is picked more often on an empty send; "Members answer each other" (off by default, in new groups too, because each answer is one more model call) lets them answer at once, one or two replies. "Why this member" in Generation data. A member the player names answers even right after their own reply.
+- 3. Until the Dashboard has read a reply (three replies at most), the insert is built from the cards: the bond and the stated pairs (`startInsert`).
+- Checked: typecheck; the full suite before the last two small fixes (6283 pass, 4 fail: the recipes test on CRLF, `openCard` and two `onImageError` by file order), then the 27 files of the touched areas (539 pass); a real browser with the fake model (a chain of three replies that stops at two answers, the popup on desktop dark and at 390 px light, the group editor in Daylight).
+- Not checked: a real model on any of the three; the guide translations of characters, dashboard, direction and world-dm are stale.
+
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
 - Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
 - #641: a lorebook Cooldown without Sticky starts at the firing (as in SillyTavern); a swipe of the same reply fires the entry again. Books that carry a Cooldown and no Sticky fire less often from now on. #642: regex keys ignore Case sensitive. #644: the hints for Max recursion, Context % and Overflow alert, and DATA-FORMATS, say what the code does. #649: `useComposer` also watches the message list, so the map button moves down when a group's bars load.
