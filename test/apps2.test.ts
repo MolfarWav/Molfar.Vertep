@@ -247,7 +247,7 @@ describe("home flow contract (SPEC-v2 §12.5)", () => {
     expect(JSON.stringify(await put.json())).not.toContain("sk-test-123");
     const onDisk = JSON.parse(fs.readFileSync(p.auth, "utf8")) as Record<string, { type: string; key: string }>;
     expect(onDisk.deepseek).toEqual({ type: "api_key", key: "sk-test-123" });
-    expect(fs.statSync(p.auth).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(fs.statSync(p.auth).mode & 0o777).toBe(0o600); // Windows has no POSIX modes
     const list2 = (await (await app.request("/v1/settings/providers", { headers: fh() })).json()) as { providers: { id: string; hasKey: boolean }[] };
     expect(list2.providers.find((x) => x.id === "deepseek")!.hasKey).toBe(true);
     // bad requests

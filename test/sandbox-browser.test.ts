@@ -12,6 +12,7 @@ import { defaultSandboxConfig } from "../src/sandbox/index.js";
 import { MAX_MOUNT_FILE, listWorkspaceFiles, sandboxPathAllowed, workspaceFs } from "../src/sandbox/workspace.js";
 import { sandboxAsset, wasmshAsset } from "../src/sandbox/assets.js";
 import type { EventBus } from "../src/server/ws.js";
+import { canSymlink } from "./fixtures/can-symlink.js";
 
 let tmp: string;
 let events: { username: string; type: string; payload: Record<string, unknown> }[];
@@ -125,7 +126,7 @@ describe("workspace file policy", () => {
     expect(fs.existsSync(path.join(tmp, "apps", "demo", "src", "new.ts"))).toBe(false);
   });
 
-  it("refuses to write through a symlink out of the workspace", () => {
+  it.skipIf(!canSymlink)("refuses to write through a symlink out of the workspace", () => {
     const outside = fs.mkdtempSync(path.join(os.tmpdir(), "sbx-out-"));
     try {
       fs.symlinkSync(outside, path.join(tmp, "link"));

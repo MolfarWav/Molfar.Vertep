@@ -58,7 +58,7 @@ describe("credential relocation (auth.json outside the workspace)", () => {
     expect(migrateCredentialsIntoDataRoot(dir, "alice")).toBe(true);
     expect(fs.existsSync(path.join(p.root, "auth.json"))).toBe(false);
     expect(fs.readFileSync(p.auth, "utf8")).toContain("sk-x");
-    expect((fs.statSync(p.auth).mode & 0o777)).toBe(0o600);
+    if (process.platform !== "win32") expect((fs.statSync(p.auth).mode & 0o777)).toBe(0o600); // Windows has no POSIX modes
     // idempotent
     expect(migrateCredentialsIntoDataRoot(dir, "alice")).toBe(false);
   });
@@ -83,7 +83,7 @@ describe("credential relocation (auth.json outside the workspace)", () => {
     expect(migrateMcpIntoDataRoot(dir, "alice")).toBe(true);
     expect(fs.existsSync(legacy)).toBe(false);
     expect(fs.readFileSync(p.mcp, "utf8")).toContain("dice");
-    expect(fs.statSync(p.mcp).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(fs.statSync(p.mcp).mode & 0o777).toBe(0o600);
     // idempotent
     expect(migrateMcpIntoDataRoot(dir, "alice")).toBe(false);
   });
@@ -104,7 +104,7 @@ describe("credential relocation (auth.json outside the workspace)", () => {
     expect(migrateConnectionsIntoDataRoot(dir, "alice")).toBe(true);
     expect(fs.existsSync(legacy)).toBe(false);
     expect(fs.readFileSync(p.connections, "utf8")).toContain("x.example");
-    expect(fs.statSync(p.connections).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(fs.statSync(p.connections).mode & 0o777).toBe(0o600);
     // idempotent
     expect(migrateConnectionsIntoDataRoot(dir, "alice")).toBe(false);
   });

@@ -18,8 +18,10 @@ export function serveRepo(tmp: string, files: Record<string, string>): { url: st
     fs.mkdirSync(path.dirname(path.join(work, rel)), { recursive: true });
     fs.writeFileSync(path.join(work, rel), body);
   }
-  fs.symlinkSync("/etc/passwd", path.join(work, "link"));
+  // the link goes straight into git's index: Windows may not let this account make one on disk
+  const target = execFileSync("git", ["hash-object", "-w", "--stdin"], { cwd: work, input: "/etc/passwd", encoding: "utf8" }).trim();
   sh(["add", "-A"], work);
+  sh(["update-index", "--add", "--cacheinfo", `120000,${target},link`], work);
   sh(["commit", "-qm", "first"], work);
   const head = sh(["rev-parse", "HEAD"], work).trim();
   const bare = `${work}.git`;

@@ -1,5 +1,5 @@
 # Pictures in Roleplay: portraits, sprites and outfits, backgrounds, scene pictures, voice
-Verified at: molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
+Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
 
 ## What it does
 - A card has one portrait (its avatar) and an optional set of sprites: small pictures per emotion, sorted by outfit and, for a Narrator card, by voice.

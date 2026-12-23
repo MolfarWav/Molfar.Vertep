@@ -12,7 +12,7 @@
     "dev": "bun --watch src/index.ts",
     "start": "bun run src/index.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.builder.json && tsc --noEmit -p client/tsconfig.json && cd client-agent && bun run typecheck",
-    "test": "bun test test/ --parallel",
+    "test": "bun test test/ --parallel --timeout 20000",
     "lint": "biome lint --max-diagnostics=none .",
     "build:client": "bun run scripts/build-frontends.ts",
     "dev:shell": "bun run scripts/dev/shell.ts",

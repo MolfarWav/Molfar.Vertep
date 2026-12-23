@@ -16,6 +16,7 @@ import { buildUserTools } from "../src/agent/tools.js";
 import { createSpeechEndpoint, updateSpeechEndpoint, speechEndpointKey, listSpeechEndpoints } from "../src/speech.js";
 import type { AppEnv } from "../src/server/app.js";
 import type { Hono } from "hono";
+import { canSymlink } from "./fixtures/can-symlink.js";
 
 let dir: string;
 beforeEach(() => {
@@ -143,7 +144,7 @@ describe("S2 API keys", () => {
     expect(() => safeResolve(p.root, "../../etc/passwd")).toThrow();
   });
 
-  it("agent file tools never follow symlinks out of the workspace (regression)", async () => {
+  it.skipIf(!canSymlink)("agent file tools never follow symlinks out of the workspace (regression)", async () => {
     const p = bootstrapUserDir(dir, "alice");
     const tools = buildUserTools("alice", p, { dataDir: p.root });
     const read = tools.find((t) => t.name === "read_file")!;
@@ -565,7 +566,7 @@ describe("S1 fs jail: symlink escapes (regression)", () => {
     return runPluginRoute(fresh, { method: "POST", path: "/x", query: {}, body }, deps());
   };
 
-  it("write through a DANGLING symlink outside the jail is refused (authorized_keys trick)", async () => {
+  it.skipIf(!canSymlink)("write through a DANGLING symlink outside the jail is refused (authorized_keys trick)", async () => {
     const { plugin, dataRoot } = setup();
     const outside = path.join(dir, "outside-pwn.txt");
     fs.symlinkSync(outside, path.join(dataRoot, "evil")); // target does not exist
@@ -575,7 +576,7 @@ describe("S1 fs jail: symlink escapes (regression)", () => {
     expect(fs.existsSync(outside)).toBe(false); // nothing created outside the jail
   }, 20_000);
 
-  it("write through an EXISTING symlink pointing outside the jail is refused", async () => {
+  it.skipIf(!canSymlink)("write through an EXISTING symlink pointing outside the jail is refused", async () => {
     const { plugin, dataRoot } = setup();
     const outside = path.join(dir, "outside-real.txt");
     fs.writeFileSync(outside, "secret");
@@ -644,7 +645,7 @@ function hostileApp(appsDir: string, id: string, files: Record<string, string>):
 }
 
 describe("S5 in-browser builder: one app in, one dist out", () => {
-  it("the file route answers for one app and refuses everything else", async () => {
+  it.skipIf(!canSymlink)("the file route answers for one app and refuses everything else", async () => {
     const { appFsOps } = await import("../src/builder/server.js");
     const appsDir = path.join(dir, "apps");
     const appDir = hostileApp(appsDir, "x", {
@@ -679,7 +680,7 @@ describe("S5 in-browser builder: one app in, one dist out", () => {
     expect(one({ op: "env", mode: "production" })).toEqual({ ok: true, env: { VITE_TITLE: "hello" } });
   });
 
-  it("a hostile app's imports, CSS and Tailwind directives reach nothing outside it", async () => {
+  it.skipIf(!canSymlink)("a hostile app's imports, CSS and Tailwind directives reach nothing outside it", async () => {
     const appsDir = path.join(dir, "apps");
     fs.writeFileSync(path.join(dir, "sentinel.txt"), "HOST_SECRET_913");
     fs.mkdirSync(path.join(dir, "outside-src"), { recursive: true });
@@ -787,7 +788,7 @@ describe("S5 in-browser builder: one app in, one dist out", () => {
     expect(html).toContain('href="./favicon.png"');
   }, { timeout: 60_000 });
 
-  it("build output cannot leave dist, name hidden files, or copy from outside the app", async () => {
+  it.skipIf(!canSymlink)("build output cannot leave dist, name hidden files, or copy from outside the app", async () => {
     const { checkOutput, writeOutput } = await import("../src/builder/server.js");
     const base = { ok: true, mode: "production", copies: [], errors: [], warnings: [] };
     for (const bad of ["../x.js", "/abs.js", ".hidden", "a/../../x", "assets/.molfar-build.json", "a\\b.js", "a//b.js", ""]) {
@@ -859,7 +860,7 @@ async function auditApp(dataDir: string) {
 }
 
 describe("A1 public app frames never follow links out of dist", () => {
-  it("a symlink in dist is not served to anyone, and every frame file carries the sandbox", async () => {
+  it.skipIf(!canSymlink)("a symlink in dist is not served to anyone, and every frame file carries the sandbox", async () => {
     const { app, p } = await auditApp(dir);
     const appDir = path.join(p.apps, "evil");
     fs.mkdirSync(path.join(appDir, "dist"), { recursive: true });
@@ -887,7 +888,7 @@ describe("A1 public app frames never follow links out of dist", () => {
     expect(svg.headers.get("content-security-policy") ?? "").not.toContain("allow-same-origin");
   });
 
-  it("app clones check symlinks out as plain files", async () => {
+  it.skipIf(!canSymlink)("app clones check symlinks out as plain files", async () => {
     const { gitClone, stripVcs } = await import("../src/apps/git.js");
     const { execFileSync } = await import("node:child_process");
     const repo = path.join(dir, "repo");
