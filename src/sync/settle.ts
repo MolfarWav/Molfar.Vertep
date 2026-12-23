@@ -1,16 +1,20 @@
 /**
  * What a pull asks the user about, and what it settles by itself (#609).
  *
- * Two rules on top of the three-way plan:
+ * Three rules on top of the three-way plan:
  * - A file an official app writes for its own bookkeeping (a counter, a stamp,
  *   a list it builds again) is never a question: the newer side wins.
  * - A Roleplay chat is one thing. Its World, Dashboard and memory files live in
  *   other folders, and half of them from each device would not fit together,
  *   so one choice covers all of them.
  *
+ * An app's code is one thing too (#682): app-code.ts says when it is split and
+ * which side wins without a question.
+ *
  * The lists name the official apps only: another app's file of the same name may
  * hold something the user wrote, and stays a question.
  */
+import { type CodeSides, splitCode } from "./app-code.js";
 import { type ConflictGroup, type Plan, areaOf, groupConflicts } from "./manifest.js";
 
 export type Choice = "mine" | "theirs";
@@ -70,17 +74,37 @@ export interface Sorted {
   groups: ConflictGroup[];
   /** collisions settled without a question, with the side that wins */
   settled: Record<string, Choice>;
+  /** apps whose code changed on both sides and needs no question: the side
+   *  whose code stays, whole */
+  code: { app: string; side: Choice; files: string[] }[];
 }
 
-/** `newer` says which side of a colliding file was written later. */
-export function sortPlan(plan: Plan, newer: (key: string) => Choice): Sorted {
+/** `newer` says which side of a colliding file was written later, `sides` what
+ *  the two devices hold of each app in `splitCode(plan)`. */
+export function sortPlan(plan: Plan, newer: (key: string) => Choice, sides: Record<string, CodeSides> = {}): Sorted {
   const up = new Set(plan.up);
   const down = new Set(plan.down);
   const collides = new Set(plan.conflicts);
   const settled: Record<string, Choice> = {};
   const chats = new Map<string, { key: string; upkeep: boolean }[]>();
   const rest: string[] = [];
+  const asked: ConflictGroup[] = [];
+  const code: Sorted["code"] = [];
+  const ofCode = new Set<string>();
+  for (const [app, files] of splitCode(plan)) {
+    for (const f of files) {
+      ofCode.add(f);
+      down.delete(f);
+    }
+    const s = Object.hasOwn(sides, app) ? sides[app]! : { mine: null, theirs: null };
+    if (s.choice) code.push({ app, side: s.choice, files });
+    else {
+      const id = `w/apps/${app}/code`;
+      asked.push({ id, app, label: "code", ...areaOf(id), files, versions: { mine: s.mine, theirs: s.theirs } });
+    }
+  }
   for (const key of [...plan.up, ...plan.down, ...plan.conflicts].sort()) {
+    if (ofCode.has(key)) continue;
     const c = chatOf(key);
     if (c) {
       const list = chats.get(c.chat) ?? [];
@@ -92,7 +116,6 @@ export function sortPlan(plan: Plan, newer: (key: string) => Choice): Sorted {
     }
   }
 
-  const asked: ConflictGroup[] = [];
   for (const [id, files] of chats) {
     const content = files.filter((f) => !f.upkeep);
     if (content.some((f) => collides.has(f.key))) {
@@ -111,5 +134,5 @@ export function sortPlan(plan: Plan, newer: (key: string) => Choice): Sorted {
   }
 
   const groups = [...asked, ...groupConflicts(rest)].sort((a, b) => (a.id < b.id ? -1 : 1));
-  return { down: [...down], groups, settled };
+  return { down: [...down], groups, settled, code };
 }
