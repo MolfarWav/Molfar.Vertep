@@ -18,7 +18,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## Summary in place of the Personality lists (#678, 2026-12-23, Roleplay PR 304 MERGED, released in 4.205.0)
 - What: `molfar_profile.summary`, free prose at the bottom of Profile > Personality; chats get the lists or the Summary, never both. Handbook: `roleplay-personas-profile.md`. Screen plan and what differs from it: `.fork/handoff/profile-summary-678/UI-PLAN.md`.
 - Measured on made-up cards, three models, the real plugin code. Writing (3 texts per card and model): nothing lost, doubts kept in every text; two models added nothing, one adds 0 to 8 small claims per text on a card of a dozen words, so the user reviews every text and sees a warning when it grew over three times. Play (9 scenes each way, scored by a model): doubt shows 7.0 against 6.2 with the lists, true to the card 8.6 against 8.4, one-note 2.7 against 3.2. A small gain on a small sample, not a proof.
-- Not checked: a real large card in a long chat; how "How they changed" behaves with a Summary sent (it quotes the prose; replacing one item of a list does not apply). That is the next step in the agreed order, then #679.
+- Not checked: a real large card in a long chat; how "How they changed" behaves with a Summary sent (it quotes the prose; replacing one item of a list does not apply). That is the next step in the agreed order, then #679: `.fork/handoff/profile-summary-678/GROWTH-SUMMARY-HANDOFF.md`.
 - For the user's workspace copies of the card skills: `.fork/handoff/profile-summary-678/workspace-agent-task.md`, after the release.
 
 ## "How they changed" replaces instead of adding (2026-12-23, Roleplay PR 303 (`84d3830a`), released in 4.205.0; Summary #678, example dialogue #679)
