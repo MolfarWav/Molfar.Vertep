@@ -16,7 +16,7 @@ import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrant
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
 import { UPDATE_STRATEGIES, applyWrites, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
 import { OFFICIAL_SOURCES, createCatalog, forkOf, isOfficialSource, normalizeGitUrl } from "../apps/store.js";
-import { gitClone, gitRemoteHead, isValidGitRef, isValidGitUrl, remoteManifest, stripVcs } from "../apps/git.js";
+import { gitClone, gitRemoteHead, PLUGIN_CLONE_LIMITS, isValidGitRef, isValidGitUrl, remoteManifest, stripVcs } from "../apps/git.js";
 import { BACKUP_MAX_BYTES, BACKUP_META_DIR, BackupError, buildBackup, extractBackup, locateBackup, type BackupMeta } from "../apps/backup.js";
 import { bootstrapUserDir } from "../paths.js";
 import type { UserService, UserRecord } from "../users.js";
@@ -83,6 +83,7 @@ import { decodeGitArgs, guardedGitHttp, initNetTokens, issueNetToken, netTokenUs
 import { SANDBOX_GIT_HOST } from "../sandbox/browser/prelude.js";
 import { GitCliError, runGitArgs } from "../agent/git-cli.js";
 import { log } from "../logger.js";
+import { lateReply } from "./late-reply.js";
 import type { EventBus } from "./ws.js";
 import { ensureLookWatcher, stopLookWatcher } from "./look-watch.js";
 import { assertPublicHost } from "../net-guard.js";
@@ -4399,7 +4400,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     }
     let head: string;
     try {
-      head = await gitClone(gitUrl, staging); // head BEFORE stripVcs drops .git
+      head = await gitClone(gitUrl, staging, undefined, PLUGIN_CLONE_LIMITS); // head BEFORE stripVcs drops .git
       stripVcs(staging);
       // sidecar so the confirm phase knows the head without a .git to ask
       // (rev-parse here would silently resolve to the PARENT workspace repo)
@@ -4954,10 +4955,61 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return c.json({ ok: true, id });
   };
 
+  /** Clone a repository into its staging folder and say what it holds. */
+  type StagedPreview = { status: 200 | 409 | 422 | 502; body: Record<string, unknown> };
+  const stageForPreview = async (from: { gitUrl: string; ref: string; slug: string; staging: string }): Promise<StagedPreview> => {
+    const { gitUrl, ref, slug, staging } = from;
+    try {
+      await clearDir(staging);
+    } catch (e) {
+      if (e instanceof FolderBusyError) return { status: 409, body: { error: e.message } };
+      throw e;
+    }
+    try {
+      const head = await gitClone(gitUrl, staging, ref);
+      stripVcs(staging);
+      // sidecar so the confirm phase knows the head without a .git to ask
+      fs.writeFileSync(path.join(staging, ".staged-head"), head + "\n", "utf8");
+      const staged = readStaged(staging);
+      if (!staged) return { status: 422, body: { error: "not a Molfar Vertep app (missing or invalid manifest.json)" } };
+      const unfit = contractProblem(staged.manifest);
+      if (unfit) {
+        await clearDir(staging).catch(() => undefined);
+        return { status: 409, body: { error: unfit } };
+      }
+      return {
+        status: 200,
+        body: {
+          staged: true, slug, head,
+          manifest: { name: staged.manifest.name, version: staged.manifest.version, author: staged.manifest.author ?? null },
+          plugins: previewPlugins(staging, staged.plugins),
+        },
+      };
+    } catch (e) {
+      await clearDir(staging).catch(() => undefined);
+      return { status: 502, body: { error: `clone failed: ${(e as Error).message}` } };
+    }
+  };
+  /** Downloads under way, by staging folder. */
+  const stagingRuns = new Map<string, { source: string; preview: Promise<StagedPreview> }>();
+  const stageOnce = (from: { gitUrl: string; ref: string; slug: string; staging: string }): Promise<StagedPreview> => {
+    const preview = stageForPreview(from).finally(() => stagingRuns.delete(from.staging));
+    stagingRuns.set(from.staging, { source: `${from.gitUrl} ${from.ref}`, preview });
+    return preview;
+  };
+  /** A route that downloads a repository answers late rather than never. */
+  const slowRoute = (c: Context<AppEnv>, work: Promise<Response>): Promise<Response> =>
+    lateReply(work, (e) => log.error(`[route error] ${c.req.method} ${c.req.path}: ${e instanceof Error ? e.message : String(e)}`));
+
   app.post("/v1/apps/import", async (c) => {
+    // an uploaded file is still being read while its route runs, so only a
+    // repository may be answered late
+    if (c.req.header("content-type")?.split(";")[0]?.trim() === "application/zip") return previewFileImport(c);
+    return slowRoute(c, importApp(c));
+  });
+  const importApp = async (c: Context<AppEnv>): Promise<Response> => {
     const u = c.get("user");
     const p = c.get("paths");
-    if (c.req.header("content-type")?.split(";")[0]?.trim() === "application/zip") return previewFileImport(c);
     const body = await c.req.json<{ gitUrl?: string; ref?: string; confirm?: string; head?: string; id?: string; file?: string; name?: string }>().catch(() => null) ?? ({} as never);
     if (typeof body.file === "string") return confirmFileImport(c, body.file, typeof body.name === "string" ? body.name : "");
     const gitUrl = typeof body.gitUrl === "string" ? body.gitUrl.trim() : "";
@@ -4984,56 +5036,30 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const slug = requestedId || (gitUrl.split(/[/:]/).pop() ?? "app").replace(/\.git$/, "").toLowerCase().replace(/[^a-z0-9-]/g, "") || "app";
     const staging = path.join(p.apps, ".staging", slug);
 
+    // The download can outlive the dialog that asked for it. Asking for the
+    // same repository again waits for the download already running; anything
+    // else would delete the folder it is writing to.
+    const running = stagingRuns.get(staging);
+    if (running) {
+      if (body.confirm || running.source !== `${gitUrl} ${ref}`) return c.json({ error: "an app is still being downloaded into this folder: wait until it finishes, then try again" }, 409);
+      const r = await running.preview;
+      return c.json(r.body, r.status);
+    }
     // a leftover an earlier import could not remove is cleared, retried, or moved aside
     sweepMovedAside(path.join(p.apps, ".staging"));
     if (!body.confirm) {
-      try {
-        await clearDir(staging);
-      } catch (e) {
-        if (e instanceof FolderBusyError) return c.json({ error: e.message }, 409);
-        throw e;
-      }
-      try {
-        const head = await gitClone(gitUrl, staging, ref);
-        stripVcs(staging);
-        // sidecar so the confirm phase knows the head without a .git to ask
-        fs.writeFileSync(path.join(staging, ".staged-head"), head + "\n", "utf8");
-        const staged = readStaged(staging);
-        if (!staged) return c.json({ error: "not a Molfar Vertep app (missing or invalid manifest.json)" }, 422);
-        const unfit = contractProblem(staged.manifest);
-        if (unfit) {
-          await clearDir(staging).catch(() => undefined);
-          return c.json({ error: unfit }, 409);
-        }
-        return c.json({
-          staged: true, slug, head,
-          manifest: { name: staged.manifest.name, version: staged.manifest.version, author: staged.manifest.author ?? null },
-          plugins: previewPlugins(staging, staged.plugins),
-        });
-      } catch (e) {
-        await clearDir(staging).catch(() => undefined);
-        return c.json({ error: `clone failed: ${(e as Error).message}` }, 502);
-      }
+      const r = await stageOnce({ gitUrl, ref, slug, staging });
+      return c.json(r.body, r.status);
     }
 
     // confirm: install the staged copy (or re-stage if the preview expired)
     let staged = fs.existsSync(staging) ? readStaged(staging) : null;
     let head: string | null = null;
     if (!staged) {
-      try {
-        await clearDir(staging);
-      } catch (e) {
-        if (e instanceof FolderBusyError) return c.json({ error: e.message }, 409);
-        throw e;
-      }
-      try {
-        head = await gitClone(gitUrl, staging, ref);
-        stripVcs(staging);
-        fs.writeFileSync(path.join(staging, ".staged-head"), head + "\n", "utf8");
-        staged = readStaged(staging);
-      } catch (e) {
-        return c.json({ error: `clone failed: ${(e as Error).message}` }, 502);
-      }
+      const r = await stageOnce({ gitUrl, ref, slug, staging });
+      if (r.status !== 200) return c.json(r.body, r.status);
+      head = String(r.body.head);
+      staged = readStaged(staging);
       if (!staged) return c.json({ error: "not a Molfar Vertep app (missing or invalid manifest.json)" }, 422);
       // the preview's staging was gone, so this is a FRESH clone: it must be
       // the same commit the user reviewed. Otherwise the permissions shown at
@@ -5093,7 +5119,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     await git.commitAll(p.root, u.username, `app(${id}): imported from ${gitUrl}`);
     bus.emit(u.username, "app_changed", { app: id });
     return c.json({ ok: true, id, head });
-  });
+  };
 
   /** Where an app's next version comes from: the repository this engine
    *  installed it from, or for an older import without that record, the
@@ -5329,11 +5355,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const key = `${c.get("user").username}/${id}`;
     if (updatingApps.has(key)) return c.json({ error: "this app is already being updated" }, 409);
     updatingApps.add(key);
-    try {
-      return await updateApp(c, id);
-    } finally {
-      updatingApps.delete(key);
-    }
+    return slowRoute(c, updateApp(c, id).finally(() => updatingApps.delete(key)));
   });
   const updateApp = async (c: Context<AppEnv>, id: string) => {
     const u = c.get("user");

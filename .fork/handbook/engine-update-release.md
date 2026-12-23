@@ -1,6 +1,6 @@
 # Install, update and release: the engine, the apps, the Store
 
-Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0
+Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit
 
 ## What it does
 - A downloaded engine program replaces itself from its release archive. A source checkout runs `Molfar-Vertep.bat`, which checks out the newest release tag, or the newest work branch with `dev`.
@@ -24,6 +24,8 @@ Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch cl
 - `src/apps/store.ts` `createCatalog`: fetches and caches the Store list (10 minutes, 1 MB cap).
 - `src/config.ts` `DEFAULT_STORE_URL`: the raw `apps.json` of the Store repository.
 - `src/apps/git.ts` `gitClone`: clones an app repository at a branch or tag.
+- `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone, 2 minutes of silence (HTTP only). Without git, `limitedHttp` applies them to isomorphic-git. Plugins: `PLUGIN_CLONE_LIMITS`.
+- `src/server/late-reply.ts` `lateReply`: starts the reply of an install or update after 20 seconds and keeps it alive; the real status comes in the body. `client/src/late-reply.ts` `unwrapLateReply` reads it.
 - `src/server/app.ts` `updateApp`: clones an app's new version into staging, checks it, applies it.
 - `src/server/app.ts` `runAppUpdateHooks`: runs each enabled plugin's `onAppUpdate`.
 - `src/plugins/runtime.ts` `PLUGIN_HOOKS`: lists the plugin hooks, including `onAppUpdate`.
@@ -45,7 +47,7 @@ Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch cl
 
 ## App install and update
 Install (`POST /v1/apps/import`, which clones with `gitClone`):
-1. The first request clones into `apps/.staging/<slug>` and reads `manifest.json`. A missing or invalid manifest gives 422. The response is a preview.
+1. The first request clones into `apps/.staging/<slug>` and reads `manifest.json`. A missing or invalid manifest gives 422. The response is a preview. While it downloads, `stagingRuns` (`src/server/app.ts`) lets a second preview of the same repository wait for the same clone; a confirm or another repository in that folder gets 409.
 2. A second request with `confirm` completes the install (not read in full).
 3. `contractProblem` (`src/server/app.ts`) refuses an app whose `engine` range `APP_API_VERSION` does not satisfy: 409 at the preview and again at the confirm, staging cleared. A zip import (`previewFileImport`, `confirmFileImport`) does the same (#318). An unreadable range counts as not satisfied.
 
@@ -91,6 +93,7 @@ Addons: Roleplay and Social bump their own version, CHANGELOG and merge in their
 - `version` in `package.json`: the tag check in `release.yml`, CHANGELOG, release notes.
 - `DEFAULT_STORE_URL` (`src/config.ts`): add the old URL to `PAST_DEFAULT_STORE_URLS`.
 - `SNAPSHOT_FILES` (`src/self-update.ts`): both the engine update and `rollBack` depend on it.
+- The late reply's header or body shape (`src/server/late-reply.ts`): `client/src/late-reply.ts` reads it.
 - Tag format: the `v*` filter in `release.yml`, `MV_TARGET` in `Molfar-Vertep.bat`, `.fork/RELEASE.md`.
 
 ## Traps
@@ -106,6 +109,7 @@ Addons: Roleplay and Social bump their own version, CHANGELOG and merge in their
 - Engine: `test/self-update.test.ts`, `test/rollback.test.ts`, `test/update-housekeeping.test.ts`.
 - Apps and Store: `test/app-update.test.ts`, `test/app-git.test.ts`, `test/app-store.test.ts`, `test/app-restore.test.ts`.
 - Distribution: `test/distribution.test.ts`.
+- Long downloads: `test/clone-limits.test.ts`, `test/late-reply.test.ts`.
 
 These files were checked for existence only; their contents were not read.
 

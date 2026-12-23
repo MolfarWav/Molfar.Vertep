@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Longer app downloads (2026-12-23, Sergey's ask; branch `claude/install-time-limit`, PR open)
+- `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
+- `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
+- Freemarch 0.9.0 is a 247 MB pack (measured 2026-12-23; about 210 MB earlier the same day).
+- Checked without the repo's packages: the new limit and late-reply tests, a real 85 s reply on the listener's 65 s idle timeout, a real clone of Freemarch through `gitClone`. The full suite, typecheck and lint: CI on the PR. NOT checked: a browser, a really slow connection, Windows.
+- Left: the install dialog only says "Inspecting…" for as long as the download takes. The agent's own `git clone` (`src/sandbox/network.ts` `CLONE_TIMEOUT_MS`) keeps its 5 minutes.
+
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
 - Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
 - #641: a lorebook Cooldown without Sticky starts at the firing (as in SillyTavern); a swipe of the same reply fires the entry again. Books that carry a Cooldown and no Sticky fire less often from now on. #642: regex keys ignore Case sensitive. #644: the hints for Max recursion, Context % and Overflow alert, and DATA-FORMATS, say what the code does. #649: `useComposer` also watches the message list, so the map button moves down when a group's bars load.
