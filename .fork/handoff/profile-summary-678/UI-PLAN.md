@@ -78,3 +78,10 @@ A made-up card on real models: does the doubt survive, does it invent. Browser: 
 
 ## Open for the owner
 The name. Working: "Summary" / «Опис характеру».
+
+## Built: what differs from this plan
+
+- "Chats get" sits in the Summary block's own header, not in the section's header; above the lists a line says that they are kept as notes and leads to the block.
+- With Personality switched off the section shows its usual "off" line; the block has no text of its own for it.
+- Added: a warning on a proposal more than three times longer than its sources (thin cards make a model invent), and the source line says when the card has no original text.
+- The version label with the original text is "Before Structure it"; the limit of 20 automatic versions no longer drops it.

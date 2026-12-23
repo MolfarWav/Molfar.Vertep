@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Summary in place of the Personality lists (#678, 2026-12-23, Roleplay branch `claude/profile-summary`, NOT merged, NOT released)
+- What: `molfar_profile.summary`, free prose at the bottom of Profile > Personality; chats get the lists or the Summary, never both. Handbook: `roleplay-personas-profile.md`. Screen plan and what differs from it: `.fork/handoff/profile-summary-678/UI-PLAN.md`.
+- Measured on made-up cards, three models, the real plugin code. Writing (3 texts per card and model): nothing lost, doubts kept in every text; two models added nothing, one adds 0 to 8 small claims per text on a card of a dozen words, so the user reviews every text and sees a warning when it grew over three times. Play (9 scenes each way, scored by a model): doubt shows 7.0 against 6.2 with the lists, true to the card 8.6 against 8.4, one-note 2.7 against 3.2. A small gain on a small sample, not a proof.
+- Not checked: a real large card in a long chat; how "How they changed" behaves with a Summary sent (it quotes the prose; replacing one item of a list does not apply). That is the next step in the agreed order, then #679.
+- For the user's workspace copies of the card skills: `.fork/handoff/profile-summary-678/workspace-agent-task.md`, after the release.
+
 ## "How they changed" replaces instead of adding (2026-12-23, merged to Roleplay main as PR 303 (`84d3830a`), NOT released on the owner's word; Summary #678, example dialogue #679)
 - Owner: the portrait mostly adds to the card instead of correcting it. Roleplay branch `claude/growth-replaces` (`49f510bd`, from main `72a11e4b`); this repo's branch of the same name holds only the handbook page and this section.
 - Causes found in code: the helper got the first 4000 characters of description + personality, so on a long card it never saw the personality; a quote with the persona's name did not match {{user}}; in a list line ("Flaws: a, b, c") only the whole line could be cut. All three fixed, plus a third kind of block, "only with" one person, that cuts nothing. Details: handbook `roleplay-forge-agents.md`.
@@ -18,7 +24,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Where the blocks came from in play: nearly all through the notice "The story may have changed ..." (Update portrait) and the Memory tab's button, one shared route (`/agents/growth/update`); the ready agent is not needed for the fix.
 - Roleplay's GitHub Actions have never run (0 runs; the repo is a fork, so they probably wait to be enabled once in the Actions tab): PR 303 had local checks only.
 - Plan of #678 (screen, data, states): `.fork/handoff/profile-summary-678/UI-PLAN.md`; code branch `claude/profile-summary` in the Roleplay repo.
-- Next in the agreed order: #678 (free Summary in place of the lists; the comparison is in the issue), then growth editing the Summary per story, then #679.
+- Next in the agreed order: #678 (built, see the section above), then growth editing the Summary per story, then #679.
 
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
 - Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
