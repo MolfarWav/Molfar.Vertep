@@ -1,5 +1,5 @@
 # Roleplay places map: the floating map of a chat's places
-Verified at: place ref rule at molfar.vertep-roleplay claude/place-ref-514 (2a590939); molfar.vertep-roleplay and molfar.vertep (engine part), branches `claude/map-levels-473` (levels and "Draw a map", #473 and #475, not merged: browser check 2026-11-20 with a faked image model), the older steps on `claude/map-454` (merged, Roleplay 4.140.0, engine 1.19.0)
+Verified at: the phone limit (#649) at molfar.vertep-roleplay branch claude/lorebook-fixes-641; place ref rule at molfar.vertep-roleplay claude/place-ref-514 (2a590939); molfar.vertep-roleplay and molfar.vertep (engine part), branches `claude/map-levels-473` (levels and "Draw a map", #473 and #475, not merged: browser check 2026-11-20 with a faked image model), the older steps on `claude/map-454` (merged, Roleplay 4.140.0, engine 1.19.0)
 
 ## What it does
 - A round chip over the chat opens a floating window with a board of the chat's World place records: painted icons, names, dashed roads between places the story moved between, the place the story is in marked.
@@ -55,7 +55,7 @@ Only when the player asks. "Draw a map" (#475) is one call on the image model of
 
 ## If you change X, also touch Y
 - The `placeMap` shape or limits: `cleanPlaceMap` and `cleanPlaceMapMeta` together, `docs/DATA-FORMATS.md`, `test/rp-place-map.test.ts`, the `rp-studio` meta case.
-- The sprite stage's phone limit (`useComposer`, `limitArea`, `stageArea` are exported for the map): `place-map.tsx` uses them.
+- The sprite stage's phone limit (`useComposer`, `limitArea`, `stageArea` are exported for the map): `place-map.tsx` uses them. `useComposer` watches the size of the message box and of the message list: a bar that loads late above the messages (a group's Direction bar) moves the list without touching the box, and the chip stood over the bars (#649).
 - The World record fields `size`, `inside`, `visits`, `background`: `layoutMap`, the node card.
 - A new kind in `PLACE_KINDS`: a picture set `<id>-1..4.webp` in the engine (`scripts/place-icons.json`, `scripts/place-icons.py`, `builtin-assets/place-icons/index.json`) and the kind list in the engine's `test/place-icons.test.ts`; without them the node keeps its emoji.
 - A new icon: the same four places above; the app needs no change, it reads the engine's list.

@@ -1,5 +1,5 @@
 # Lorebooks, regex scripts and macros
-Verified at: molfar.vertep-roleplay branch claude/batch-2026-12-06 (on a478656a, 4.181.0) for the group names, examples and brace lines (#518); molfar.vertep-roleplay c54eca7e (the Macros section, nested reader, #516); molfar.vertep-roleplay 4.147.0 (the Regex scripts storage line); earlier: molfar.vertep-roleplay 611d00a (the flags and cap lines); the rest at: molfar.vertep-roleplay efead2b (sections: Owners, Lorebook entry, The scan, secret entries); Owners, Traps also 4e0989b; the rest at 56bf594; scan step 14 (budget) at c603c31
+Verified at: molfar.vertep-roleplay branch claude/lorebook-fixes-641 (on 35850717, 4.204.1) for regex keys under case sensitivity and scan steps 2, 3 and 13 (#641, #642, #644); molfar.vertep-roleplay branch claude/batch-2026-12-06 (on a478656a, 4.181.0) for the group names, examples and brace lines (#518); molfar.vertep-roleplay c54eca7e (the Macros section, nested reader, #516); molfar.vertep-roleplay 4.147.0 (the Regex scripts storage line); earlier: molfar.vertep-roleplay 611d00a (the flags and cap lines); the rest at: molfar.vertep-roleplay efead2b (sections: Owners, Lorebook entry, The scan, secret entries); Owners, Traps also 4e0989b; the rest at 56bf594; scan step 14 (budget) at c603c31
 
 ## What it does
 Lorebook entries enter the prompt by keys, by constant status, or by a vector match over a threshold. One server function runs the scan, budget and placement. Regex scripts rewrite text on save, on edit, in the prompt, or only for display. Macros are expanded on the server. The browser shows why each entry fired and runs a keyword test through the same scanner.
@@ -32,7 +32,7 @@ Lorebook entries enter the prompt by keys, by constant status, or by a vector ma
 
 ## Lorebook entry
 Fields the scan reads (book shape in `docs/DATA-FORMATS.md`, "Lorebooks"):
-- `keys`, `secondaryKeys`, `selectiveLogic`, `keysRegex`. A key written as `/pattern/flags` is a pattern.
+- `keys`, `secondaryKeys`, `selectiveLogic`, `keysRegex`. A key written as `/pattern/flags` is a pattern. Regex keys are always case-blind: `keyMatchDirect` tries them before the case-sensitive check (#642).
 - `status`: `normal`, `constant` or `vectorized`. The `constant` boolean is a legacy mirror.
 - `content`, `enabled`, `order` (default 100), `position`, `depth`, `role`.
 - `probability`, `group`, `groupWeight`, `groupPrioritize`, `groupOverride`, `sticky`, `cooldown`, `delay`, `delayUntilRecursion`, `nonRecursable`, `preventFurtherRecursion`, `ignoreBudget`, `matchSources`, the character and trigger filters, and `secret` (`{knownBy, cover, reveal}`, #416).
@@ -40,8 +40,8 @@ Fields the scan reads (book shape in `docs/DATA-FORMATS.md`, "Lorebooks"):
 
 ## The scan, step by step
 1. Books in scope: those listed in `meta.lorebookIds`, plus `worldBookOf`. `readBoundBooks` reads only these. The app fills `meta.lorebookIds` before each send.
-2. Budget starts at the `wiBudgetChars` value. A book's `contextPercent` can raise it, and its `budgetCap` clamps it.
-3. Scan depth: `cfg.scanDepth`, else the largest book `scanDepth`, else 4. Recursion passes (`maxPasses`): `cfg.recursionDepth`, else the largest `maxRecursion`, else 3.
+2. Budget starts at the `wiBudgetChars` value. A book's `contextPercent` can raise it (above 25 only; a lower number does nothing), and its `budgetCap` clamps it. `overflowAlert` is kept for imported books and read by nothing.
+3. Scan depth: `cfg.scanDepth`, else the largest book `scanDepth`, else 4. Recursion passes (`maxPasses`): `cfg.recursionDepth`, else the largest `maxRecursion`, else 3 (0 counts as not set). The count includes the first pass.
 4. Scanned text: the last `scanDepth` messages that are not system and not hidden (`windowOf`). `includeNames` adds "Name: ". The pending user text and the author's note (when `includeInWIScan` is set) join in `assemble`.
 5. Entries sort by `order` per book. Disabled entries drop out. Each gets the id `bookId#uid`.
 6. `wiVectorHits`: with 4 or more vectors the threshold is the mean plus the larger of 2 standard deviations and 0.10, never below 0.25. A smaller pool uses 0.55. `thresholdMode: "fixed"` uses `scoreThreshold`. At most `topK` (default 10) per book.
@@ -51,7 +51,7 @@ Fields the scan reads (book shape in `docs/DATA-FORMATS.md`, "Lorebooks"):
 10. After each pass, `wiFilterInclusionGroups` keeps one winner per group.
 11. Recursion: text of newly fired entries joins the window, and the pass repeats up to `maxPasses`.
 12. `minActivations`: while too few entries fired, the window deepens, up to `minActivationsDepthMax`.
-13. `sticky` and `cooldown` state lives in `meta.wiTimed`. Dry runs leave it alone.
+13. `sticky` and `cooldown` state lives in `meta.wiTimed`. Dry runs leave it alone. A cooldown starts when the sticky time ends, or at the firing when the entry has no sticky (`fired: true` on the record, #641). A `fired` cooldown does not hold the same reply made again (`tick <= start`), and that remake keeps the first start: a send counts one message more than a swipe, because the pending text is staged. An entry with `latch` arms none.
 14. Budget: entries sort by strategy rank, then `order` descending. An entry that does not fit in the room left goes to `skipped` and costs nothing, so a shorter one after it can still fire (#397; it used to stop at the first overflow); `ignoreBudget` entries are always in and still spend.
 15. Placement: admitted entries sort by rank, then `order` ascending. `WI_POSITIONS` maps `position` to a result list; `at_depth` goes to `depth`.
 

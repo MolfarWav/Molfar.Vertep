@@ -318,7 +318,7 @@ Traps:
 
 Change X, touch Y:
 - The `placeMap` shape or limits: `cleanPlaceMap` and `cleanPlaceMapMeta` together, `docs/DATA-FORMATS.md`, `test/rp-place-map.test.ts`, the `rp-studio` meta case.
-- The sprite stage's phone limit (`useComposer`, `limitArea`, `stageArea` are exported for the map): `place-map.tsx` uses them.
+- The sprite stage's phone limit (`useComposer`, `limitArea`, `stageArea` are exported for the map): `place-map.tsx` uses them. `useComposer` watches the size of the message box and of the message list: a bar that loads late above the messages (a group's Direction bar) moves the list without touching the box, and the chip stood over the bars (#649).
 - The World record fields `size`, `inside`, `visits`, `background`: `layoutMap`, the node card.
 - A new kind in `PLACE_KINDS`: a picture set `<id>-1..4.webp` in the engine (`scripts/place-icons.json`, `scripts/place-icons.py`, `builtin-assets/place-icons/index.json`) and the kind list in the engine's `test/place-icons.test.ts`; without them the node keeps its emoji.
 - A new icon: the same four places above; the app needs no change, it reads the engine's list.
