@@ -14,7 +14,9 @@ When this file passes about 60 KB again, move the sections older than a week the
 - The Dashboard names one of 27 kinds of scene; each carries events up to a size. Code draws the size and the purpose, the DM writes. A big event in a quiet scene waits off stage. The story has a type with neighbours. The DM sees people of the cards who have been away. World DM sheet > "Scene and story": switch, two pickers, neighbours, log. On by default, old chats too.
 - Checked: typecheck; the suite in two halves (failures are only the known ones: two generated-block tests on CRLF, `openCard` and two `onImageError` by file order); three sensor models on the prompt with the kinds; a browser with a fake model: dark and Daylight at 1280 px, Daylight at 390 px in Ukrainian.
 - Found and fixed in that check: a neighbour tapped right after a new story type wiped the other neighbours.
-- Not checked: a real model as the DM under the new rules. Guide translations of world-dm and dashboard are stale: refresh before the release.
+- The DM reads the card once before it plays (POST /world/read): type, neighbours, what the story is about, how it is told. Shown and editable in "Scene and story", sent to the DM and to the writing model. Results on real models: `STATUS.md`.
+- Fourteen story types and the user's own genres (`world/genres.json`). A type the player picks is asked for, not only a limit.
+- Not checked: a long game with a real model as the DM, the new blocks in Daylight; one test game stopped with a "Spread syntax" error that did not repeat. Guide translations of world-dm and dashboard are stale: refresh before the release.
 
 ## Roleplay: who is heard and who answers (2026-12-23, Roleplay PR 301 MERGED as `72a11e4b`, in the CHANGELOG's Unreleased, not released)
 - Owner's word: build the first three of seven proposals for better play; combat is deferred, the other four are agreed in principle and not built.

@@ -102,3 +102,6 @@ what was sent, held or made smaller, and why.
 - People of the cards: a draw asks for one of them in half of the runs where somebody has been away for 10 replies.
 - Without the Dashboard the kind comes from the DM's rougher direction.
 - The card is a tile of the World DM sheet, "Scene and story"; the player also picks the neighbouring types there (up to four).
+- The type is not taken from the tags (owner, 2026-12-23: tags say little). The DM reads the card, the scenario and the greeting in one call of its own before the player's first message, and also writes what the story is about and how it is told. The player edits that text; the DM and the writing model both get it. The aim: one card, many stories.
+- The reading is timed by the app (15 seconds on an open greeting), not by the Dashboard's background tick, which waits 90 seconds and often comes after the first message.
+- The first wording asked what "would sound out of place"; models answered with bans ("no humour"), which would freeze a story sent with every reply. The prompt now asks only what the telling is like.
