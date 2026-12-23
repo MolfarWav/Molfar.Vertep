@@ -17,6 +17,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - NOT checked: a long real play, a group chat and a cast card with a real model, the "Most tokens" field of the Input card in a browser. The guide's `memory` page has changed text, its translations are stale.
 - Where the blocks came from in play: nearly all through the notice "The story may have changed ..." (Update portrait) and the Memory tab's button, one shared route (`/agents/growth/update`); the ready agent is not needed for the fix.
 - Roleplay's GitHub Actions have never run (0 runs; the repo is a fork, so they probably wait to be enabled once in the Actions tab): PR 303 had local checks only.
+- Plan of #678 (screen, data, states): `.fork/handoff/profile-summary-678/UI-PLAN.md`; code branch `claude/profile-summary` in the Roleplay repo.
 - Next in the agreed order: #678 (free Summary in place of the lists; the comparison is in the issue), then growth editing the Summary per story, then #679.
 
 ## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
