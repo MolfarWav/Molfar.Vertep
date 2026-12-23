@@ -229,7 +229,7 @@ Change X, touch Y:
 
 Traps:
 - A person in the scene is found through the Dashboard's `personIds` (name to registry id) first, then by name or alias in plain lower case; a name the Dashboard never resolved and the registry spells otherwise is missed.
-- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees only name and place.
+- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees the name and, for a person who is not the card's main character, up to 140 characters of what the card says of them (`cardLines`, a copy of the World's).
 - `inCombat` is never passed: a fight does not stop a pass yet.
 - An event's `where` may be free words; only an `l#` id is checked against the registry.
 - `reconcile` marks events `undone` and keeps them: the caller must retire their facts, then call `dropUndone`, or the facts outlive the swipe.
@@ -440,6 +440,7 @@ Traps:
 
 Change X, touch Y:
 - A new level: `LEVELS`, `HARD_LEVELS`, `FIGHT_LEVELS`, `THREAD_LEVELS`, `NEW_LEVELS`, `LEVEL_RULES`, `LIFE_BY_LEVEL`, the engine plugin's two level lists (`plugins/engine/plugin.js`, the feature flags and the Prompt board row), the client's `WorldLevel` (`src/lib/world.ts`, `src/lib/carries.ts`), `LEVEL_ICON`/`LEVEL_TONE` (`world-common.tsx`), the lists in `world-controls.tsx`, `world-profiles.tsx`, `world-start.tsx`, the `world.level.<id>` strings, the guide page `world-dm`, and the profile id lists in `test/rp-world.test.ts`.
+- A scene kind, a story type or a purpose: `SCENE_KINDS`, `STORY_TYPES`, `GIVES`, the sensor's `KIND_DIRECTION` and prompt, `src/lib/world.ts` (`WORLD_KIND_GROUPS`, `WORLD_NEAR`), the strings, and `docs/COUPLINGS.md`, "Scene kinds, story types and event sizes".
 - Clock sizes or front fields: `cleanFront`, `applyLevel`, `clockStage`, `docs/DATA-FORMATS.md`.
 - Dice bands or tilts: `DICE_BANDS`, `DICE_TILTS`, `diceOutcome`, `src/lib/world.ts`, `dice-log.tsx`.
 - Record kinds or fields: `KINDS`, `cleanEntity`, `applyReport`, `entryOf`, and `docs/COUPLINGS.md`, "World DM and Dashboard shared ids".
@@ -460,6 +461,9 @@ Traps:
 - The DM never reads a stored message raw (#520): `updateRoute` passes `unread` and `since` through `storyMsgs(storyView(...))`, and `tidyBook` takes an optional `view`. `storyView` deletes only what the chat's prompt-only regex scripts delete (no macros, no depth limits, no replacements), the same code as in `plugins/relations` and `plugins/litopys`; change one copy, change all three. `namedIn` (the cast) still reads raw text. A new place that feeds a message to a model must go through the view.
 - The set-up note is headed `[COMING NEXT`, never `[WORLD EVENT`: the shipped presets tell the model such a note happens in that reply (#606). The two stages are carried by code, not by the DM: `delivered` is judged only on the landing.
 - A test about hard events that does not set `settings.leadUp: "off"` gets the set-up note first.
+- A test about big events needs a scene that carries one: without a Dashboard kind and with few replies `capOf` answers medium. Set `settings.fit: false` or seed the kind and `signs`.
+- `signs` and `fitLog` are not core keys: a rollback leaves them, so the ladder may count a small event whose reply is gone.
+- Switched off (`fit: false`), a big event already in `later` stays in the file and is neither offered nor let go until the switch is on again.
 - A held hard event keeps `state.event` pending, and a pending event also keeps people from coming back (`planEntrance` waits while an event waits).
 
 - A secret thread can still leak where code cannot see it: the model may write it into a record (prompt rule only), and a thread event it does not mark is not counted. The run summary is dropped when a thread was added or finished, and the raw text of a bad DM reply is not kept for a chat with threads.
