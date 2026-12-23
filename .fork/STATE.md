@@ -9,7 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Roleplay: who is heard and who answers (2026-12-23, branch `claude/scene-links` in the Roleplay repo, NOT merged, no PR yet)
+## Roleplay: World DM events fit the scene (2026-12-23, branch `claude/dm-scenes` in the Roleplay repo, PR open, not merged, not released)
+- Owner's word: large turns land in quiet scenes and nobody acts where someone should. Design and where the code differs: `.fork/handoff/dm-scenes/DESIGN.md`; benches: `STATUS.md` there.
+- The Dashboard names one of 27 kinds of scene; each carries events up to a size. Code draws the size and the purpose, the DM writes. A big event in a quiet scene waits off stage. The story has a type with neighbours. The DM sees people of the cards who have been away. World DM sheet > "Scene and story": switch, two pickers, neighbours, log. On by default, old chats too.
+- Checked: typecheck; the suite in two halves (failures are only the known ones: two generated-block tests on CRLF, `openCard` and two `onImageError` by file order); three sensor models on the prompt with the kinds; a browser with a fake model: dark and Daylight at 1280 px, Daylight at 390 px in Ukrainian.
+- Found and fixed in that check: a neighbour tapped right after a new story type wiped the other neighbours.
+- Not checked: a real model as the DM under the new rules. Guide translations of world-dm and dashboard are stale: refresh before the release.
+
+## Roleplay: who is heard and who answers (2026-12-23, Roleplay PR 301 MERGED as `72a11e4b`, in the CHANGELOG's Unreleased, not released)
 - Owner's word: build the first three of seven proposals for better play; combat is deferred, the other four are agreed in principle and not built.
 - 1. The player's stage direction and a regenerate's hint are the last thing the model reads (World, Direction and Agents add their text before it). A World event, a life event, a returning person, a rule's note and a secret's hint wait for a directed reply, three in a row at most.
 - 2. In a natural group whoever a reply addresses by name is picked more often on an empty send; "Members answer each other" (off by default, in new groups too, because each answer is one more model call) lets them answer at once, one or two replies. "Why this member" in Generation data. A member the player names answers even right after their own reply.

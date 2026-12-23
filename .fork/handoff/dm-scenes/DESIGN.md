@@ -93,3 +93,12 @@ what was sent, held or made smaller, and why.
 ## Order
 1. Bench the 27 kinds on the three sensor models against the 8 directions of today. The sensor prompt changes only with the table next to it.
 2. Dashboard: the kind. 3. World: frame, gate, sizes, story type. 4. People of the card. 5. Panel. 6. Tests, docs, guide, browser.
+
+## Where the code differs from this design (2026-12-23)
+- The ladder and the first replies: neither holds a big event in a loud scene (hostile place, threat, chase, combat, disaster) or on Total chaos.
+- Blind sources (the die, a returning person) have a lower cap than the DM in a still scene: small, not medium.
+- A held big event is not offered on every run. The DM is asked once per scene that can carry it; after 40 replies it is let go.
+- A medium event too large for the scene is let go, only a big one waits. One sent against a draw of "none" is let go unless it is small.
+- People of the cards: a draw asks for one of them in half of the runs where somebody has been away for 10 replies.
+- Without the Dashboard the kind comes from the DM's rougher direction.
+- The card is a tile of the World DM sheet, "Scene and story"; the player also picks the neighbouring types there (up to four).

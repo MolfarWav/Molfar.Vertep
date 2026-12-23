@@ -1,15 +1,14 @@
 # Events that fit the scene: where it stands (2026-12-23)
 
-Roleplay branch `claude/dm-scenes` (from `claude/scene-links`), committed locally, not pushed.
+Roleplay branch `claude/dm-scenes`, pushed, PR open against `main`. Not merged, not released.
 
 Done: 27 scene kinds in the Dashboard sensor, sizes and purposes of events, a big event waiting off stage, the story type
 with its neighbours, people of the card for the DM, the "Scene and story" card, guide page, Help article `kb.world-fit`,
-DATA-FORMATS, CHANGELOG. World, Meanwhile and Dashboard tests and typecheck pass.
-Browser, dark 1280 px, fake model: a big event written in a "walk" scene was held, the log said why, its text was not on the page.
+DATA-FORMATS, COUPLINGS, CHANGELOG, handbook pages. Typecheck and the whole suite: only the known Windows failures.
+Browser, fake model: dark and Daylight at 1280 px, Daylight at 390 px in Ukrainian. A big event written in a "walk" scene was held,
+the log said why, its text was not on the page. Quick picks in a row are saved whole.
 
-Left:
-1. Browser: light theme, 390 px, Ukrainian, and the card after its last change (a pick shows at once; the switched-off state).
-2. The whole test suite, handbook pages, `.fork/STATE.md`, DESIGN.md brought in line with the code, push, PR.
+Left: play with a real model as the DM; refresh the guide translations before the release.
 Known: without the Dashboard the kind comes from the DM's rougher direction (added late; it was a real gap).
 
 ## Benches (finished 2026-12-23)
