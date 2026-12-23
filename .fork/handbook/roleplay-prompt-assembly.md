@@ -1,6 +1,6 @@
 # Prompt assembly for a Roleplay reply, and the prompt inspector
 
-Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340); inspector run modes at molfar.vertep branch claude/molfar-modes-627 (#627)
+Verified at: molfar.vertep-roleplay branch claude/scene-links (after 4.204.2) for the player's word being read last, read in code and by tests; molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340); inspector run modes at molfar.vertep branch claude/molfar-modes-627 (#627)
 
 ## What it does
 - The engine plugin's `assemble` builds a reply's messages from the preset, card, persona, lorebooks, regex, macros and history. It also returns `sources`, which records where each part came from.
@@ -21,8 +21,8 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 - roleplay: `plugins/engine/plugin.js` `cleanPromptBoard`: drops switch keys not in `PROMPT_BOARD_OFF_KEYS`.
 - roleplay: `plugins/litopys/plugin.js` `llmRequest`: Litopys inserts, placed by `withInsert` and `withTailInsert`.
 - roleplay: `plugins/relations/plugin.js` `llmRequest`: Dashboard inserts, placed by its own `withTailInsert`.
-- roleplay: `plugins/world/plugin.js` `llmRequest`: World DM, dice, pace, life; `withLast` joins them to the newest user message.
-- roleplay: `plugins/agents/plugin.js` `llmRequest`: agent hints; `withLastUser` joins them the same way.
+- roleplay: `plugins/world/plugin.js` `llmRequest`: World DM, dice, pace, life; `withLast` joins them to the newest user message, but before the player's own stage direction or regenerate hint.
+- roleplay: `plugins/agents/plugin.js` `llmRequest`: agent hints; `withLast` joins them the same way. The block "the player's word is read last" (`PLAYER_WORD`, `playerWordAt`, `withLast`) is the same text in `plugins/world`, `plugins/direction` and `plugins/agents` (plugins cannot import each other); `test/rp-player-word.test.ts` compares the copies.
 - roleplay: `src/lib/engine.ts` `promptPreview`: client call for the peek.
 - roleplay: `src/components/chat/prompt-peek-dialog.tsx` `PromptPeekDialog` (opened from the Request size popup with a `cache` prop, it marks where the provider's cache ends: `src/lib/cache-boundary.ts` `cacheBoundary`, `blockStates`, `partStates`; `src/components/chat/request-cache.tsx` is the popup's cache section); `src/components/chat/prompt-sources.tsx` `PromptSourcesPanel`, `MarkedPre` (part labels shown through `partLabel` of `src/lib/prompt-part-label.ts`: plugins send English labels, the table translates the known ones, #340); `src/lib/tokens.ts` `estimateTokens` (BPE count, peek only).
 - engine: `src/inspector.ts` `inspectRequest`: records a request with its sources and estimate; `listInspected`, `getInspected`, `clearInspected`.
@@ -40,7 +40,7 @@ Verified at: molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: 
 3. Chat history: visible turns minus those Litopys holds. Each turn gets regex, then macros, then a name prefix if the names setting asks. Depth injections are spliced in from the newest turn.
 4. Preset sections after the history marker, then post-history instructions.
 5. Squash of consecutive system messages if `studio.squashSystemMessages` is set. The assistant prefill goes last.
-6. Sibling hooks run after assembly, lower priority first. Inside the history Litopys swaps runs a speaker missed for one line (presence cut) and adds a line after each player message of a remote scene (#415). Litopys memory and story go after the leading system block; Litopys tail parts and Dashboard parts go just before the newest non-system message; World (also "World DM · secret hint", #545, reserve row "world secret"), Direction (lock and return notes) and agent text is appended to the newest user message.
+6. Sibling hooks run after assembly, lower priority first. Inside the history Litopys swaps runs a speaker missed for one line (presence cut) and adds a line after each player message of a remote scene (#415). Litopys memory and story go after the leading system block; Litopys tail parts and Dashboard parts go just before the newest non-system message; World (also "World DM · secret hint", #545, reserve row "world secret"), Direction (lock and return notes) and agent text is appended to the newest user message. When the player wrote a stage direction or a regenerate hint for this reply, all three put their text before it, so the player's word is the last thing the model reads; the engine passes no label for it, so it is found by the wording of the engine's own blocks.
 
 ## How other plugins add parts (the hook)
 - `llmRequest(ctx, host)` answers only for `ctx.key === "reply"` and returns a patch with `messages` and optionally `promptSources`.
