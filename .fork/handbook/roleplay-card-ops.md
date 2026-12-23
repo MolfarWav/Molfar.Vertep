@@ -1,6 +1,6 @@
 # Card operations: field reads and edits of a card, its lorebooks and its habits
 
-Verified at: roleplay branch claude/card-ops-631-633 (#631, #632, #633), engine branch claude/card-ops-631-633
+Verified at: roleplay branch claude/profile-summary (the Summary lines), by tests; the rest: roleplay branch claude/card-ops-631-633 (#631, #632, #633), engine branch claude/card-ops-631-633
 
 ## What it does
 - The built-in agent changes one thing on a card, a lorebook or a card's habits without reading or writing the whole file.
@@ -40,6 +40,7 @@ Never.
 5. `POST /card-ops/undo` (asked the same way) puts the fields back unless they changed again.
 
 ## If you change X, also touch Y
+- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats.
 - `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.

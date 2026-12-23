@@ -28,7 +28,8 @@ Verified at: molfar.vertep-roleplay branch claude/profile-summary (after 4.204.2
 - `plugins/profile/plugin.js` `cardTextFor`: which pieces of a long card a Fill empty call sends.
 - `src/lib/profile.ts` `normalizeProfile` and `compileProfile`: profile to text.
 - `src/lib/profile.ts` `summaryOn`, `summaryHolds`, `summaryWants`, `summarySource`, `summaryContext`, `summaryStale`, `setSummaryCover`, `acceptSummary`, `originalVersion`, `trimVersions`: the Summary, and the author's text in Versions it is written from.
-- `src/components/profile/profile-summary.tsx` `useProfileSummary` (request and draft), `SummaryBlock`, `Proposal`, `ListsAreNotes`; `profile-form.tsx` `PersonalityFields`, `HeldNote`.
+- `src/components/profile/profile-summary.tsx` `useProfileSummary` (request and draft), `SummaryBlock`, `Proposal`, `ListsAreNotes`.
+- `src/components/profile/profile-form.tsx` `PersonalityFields` (the lists, the notes line and the block), `HeldNote` (the line on a section the Summary covers).
 - `plugins/profile/plugin.js` `summaryRoute`, `summaryDraftRoute`, `summaryMessage`, `cleanSummaryText`, `proseCut`, `SUMMARY_SYSTEM`.
 - `src/lib/soul.ts` `SOUL_VERSION`: the Soul module the Dashboard uses.
 - `plugins/letters/plugin.js` `hasSouls`: reads `molfar_soul.characters`.
