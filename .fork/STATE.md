@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## UI audit and the first fixes in Roleplay (2026-12-24, the owner's ask; Roleplay PR 314, open, not released)
+- The audits of the three apps, the owner's decisions and how to continue: `docs/ui-audit/README.md` on branch `claude/ui-audit` of the private dev repository. Order: Roleplay first, one app at a time; the UI skills (one shared core, three thin app skills) come last.
+- PR 314 fixes the four places that lost work: Undo for deleted messages, soul edits in Save changes, a reset that keeps the user's things, a start-up clean-up that leaves branches and groups alone. It has CHANGELOG lines under Unreleased and no version bump: bump it before the merge, because a merge is already a release.
+- New versions of the marked screens are drawn, the owner's pick is pending: #703.
+- Checked: typecheck, the whole suite in parts, a browser with a fake model (dark 1280, the reset dialog in light, the notice at 390 px). Not checked: a real phone, a page closed during the ten seconds of Undo.
+- `rp-groups-section.test.ts` can fail when the suite is split so that a file which leaves `window` behind runs before it; main does the same.
+
 ## Roleplay 4.209.0: agreements, meetings, mood (#675 points 2 and 5, 2026-12-24)
 - What: "I will come tomorrow at eight" becomes a record; when the story clock gets there, the Dashboard's insert says whether the person comes, is late, calls it off or forgot (a roll made by code). Two absent people whom events put at one place may meet. An event can leave a person in a mood, and the reply knows why. PR 312, merge `48390c8d`. No engine release needed. #675 is done. Design, numbers and screen: `.fork/handoff/offscreen-675/AGREEMENTS.md`. Handbook: `roleplay-dashboard.md`, `roleplay-meanwhile.md`.
 - The owner's open question (who brings the person into the scene) went by the recommended option: the Dashboard, so it works with the World DM off.
