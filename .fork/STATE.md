@@ -4,10 +4,18 @@ Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-24
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
-This file is the short, current one (cut from 488 KB on 2026-11-14). Sections older than 2026-12-16 are in
+This file is the short, current one (cut from 488 KB on 2026-11-14). Sections older than 2026-12-17 are in
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Memory ideas (#694, 2026-12-24, the owner's word: merge and release; Roleplay 4.217.0)
+- Roleplay PR 323 MERGED (`446d3793`), released as 4.217.0. No engine change. CI has never run in the Roleplay repo, so the local suite was the gate; it passed on the merged commit.
+- Built, points 2, 3, 5, 6, 7: settled facts above the history; a fact that names the question it answers (`slot`) and takes the older answer's place; one word-for-word passage of the same chat; recollections that tell what their owner does not know are held back; "Only when asked" on a fact. How: handbook `roleplay-litopys.md`, "Memory ideas".
+- Point 4 (better word search) was measured on four long local chats and gave nothing beyond the error: taken out. Point 8 (check a reply against the facts) is left to #396: a model call a reply, and the same thing as Continuity watch.
+- Measured: uncached tokens a reply 3604 to 3313 on the local chats (all in the full record), 2132 to 846 on a made-up chat of 400 messages. With a real small model: facts above the history were used as often as at the end (12 of 12 each); slots came right in nine made-up chapters, none where nothing changed.
+- Checked: types, the whole suite in parts, an outside review of the diff (one real leak found and fixed), a browser (dark, light, 390 px).
+- NOT checked: a long real play with the new slots, a branch in the browser. The guide translations were made by a small model; only Ukrainian, Russian and German were read.
 
 ## Memory follows the story, and the rest of the Dashboard audit (#691, #692, #693, #706; 2026-12-24, the owner's word: merge and release; Roleplay 4.214.0)
 - Roleplay PR 320 MERGED (`9fa9ce87`), released as 4.214.0. It brought PR 319 (`claude/dashboard-706`) in. No engine release: the engine's main held only notes since 1.28.0. What changed: the 4.214.0 part of the Roleplay `CHANGELOG.md`. #691, #692 and #693 are closed; #706 stays open for what is not checked.
@@ -212,52 +220,6 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Themes: Assistant gets the theme format when a picked file is `themes/<id>.json` and its result is checked (keys, hex, text contrast 3:1) with one repair; `POST /v1/themes` and the account menu's "New theme from this one" (makes the file from the colours on screen, offers a draft that asks Assistant to recolour it); the shell rereads themes when a run ends.
 - Checked: new `test/agent-identity.test.ts` (21), i18n, guide, assistant and prompt tests pass; typecheck passes; browser run (dark, light, 390 px) with 24 checks incl. upload, rename, agent page, theme file written. The suite's known 9 Windows symlink/mode failures and `malicious-plugin` symlink test are the same on clean main.
 - Not checked: Firefox and Safari (canvas WebP encoding falls back to what the browser gives); a real model following the `{{agent}}` token or the theme hint; guide translations in `l10n/` are stale for `molfar` and `settings` (refresh before release with `bun scripts/guide-l10n.ts --stale`). Issue #662 stays open until a release ships it.
-
-## Roleplay 4.197.2 (2026-12-16, #650)
-- Released (Roleplay PR 280): a section window narrower than the phone breakpoint shows the list or the item, not both. No engine release. #650 closed.
-- Not checked: Chats in a narrow area, dragging by touch, a real-mouse snap to half (the browser run narrowed windows by their edge).
-
-## Release 1.25.0 (2026-12-16, Sergey's word "Зроби реліз рушія")
-- The tag run failed twice on the macOS x64 smoke job (no runner). Owner's choice: it is optional now, like arm64 (`build.yml` input `macos`, job `smoke-macos`); releases run no Mac at all. Neither macOS download of 1.25.0 was started on a Mac.
-- Branch `claude/release-1.25.0` from main `99cf916` (after PRs 640, 645, 646, 647, 648; PR 654, #626 MCP read access, merged in during CI and shipped too): version, CHANGELOG, `.fork/release-notes/1.25.0.md`, catalog rewritten for the release name, the 12 stale translations of `molfar` refreshed by hand (no ask-model keys in the cloud) and stamped, the handbook's Assistant line points at `src/agent/assistant.ts` and `assistant-tasks.ts` (check-handbook engine: 0 missing; Roleplay and Social anchors not checked, no clones).
-- Checked: typecheck, `build:client`, full suite (2 failed: the skill digests, rebuilt after, and one store test that passed on the rerun). Not checked: a browser run of the 1.25.0 features (Assistant budget panel, @ chips) and a real model on `file.edit@2`.
-- `builtin-skills/.digests.json` was rebuilt in shallow clones for 1.24.0 and by PR 654 (2 to 6 versions per skill instead of all): rebuilt here from the full history (vertep-guide 60). Trap: run `bun scripts/skill-digests.ts` only where `git rev-parse --is-shallow-repository` prints false (in the cloud: `git fetch --depth=5000 origin main` first). The new `external-apps` guide page was translated by hand into 13 locales.
-- Known: the @ list lists 12 per kind without a chip and 60 of one kind with it; a workspace with more cards reaches the rest by typing. pi stays at 1.5.2 (1.8.0 qualifies by the 7-day rule, not tried).
-
-## Two UI bugs: the @ list header and the narrow window (2026-12-16, #651 and #650; branches `claude/elated-cartwright-fdc9b0` here and `claude/lorebooks-narrow-window` in Roleplay; #651 has its PR, the Roleplay branch has none yet)
-- #651: the @ list's search line and chips showed under the composer all the time. assistant-ui renders a closed popover's plain children in place; `MentionsHeader` now returns null unless the popover is open. It belongs in engine 1.25.0 (release PR 655 was open without it).
-- #650: a Roleplay window narrower than 768 px (half a screen) shows the list or the item with a back row (`DesktopPanes` measures itself). Preset part tiles wrap, the persona preview shrinks. Roleplay CHANGELOG Unreleased, not released.
-- Checked: engine typecheck, client build, browser (1280 dark and light, 390); Roleplay typecheck, full suite 6058 pass with 3 known failures, browser at 1440x900 snapped to half (Lorebooks, Presets, Personas, Library, Game Master, settings and its search; light; Lorebooks at 390). Engine suite on Windows: 1470 pass, 31 fail (symlinks, file modes, self-update); no test imports the changed file.
-- Not checked: Regex and Chats in a narrow area, dragging by touch. The guide page `index` translations are stale (English served).
-
-## Access for external apps over MCP (2026-12-16, #626 first slice; MERGED: PR 654 and Roleplay PR 279, Roleplay 4.197.1; the engine part is Unreleased)
-- Owner picked: a client reads all cards of the account, cards and lorebooks, setup text for Claude Desktop and Claude Code.
-- Read only: `molfar-vertep mcp <grant file>` (stdio) asks the running engine at `POST /v1/inbound/mcp`; grants live beside the credentials; admin only; off by default. Handbook `engine-mcp-inbound.md`. No new network port. Roleplay 4.197.1 adds `GET /card-ops/catalogue`.
-- Checked: typecheck, `test/mcp-inbound.test.ts` (12, with a real stdio client), i18n, client build, browser (1280 dark, 390 light Ukrainian), the SDK client against a real Roleplay in a throwaway engine. `security` and `malicious-plugin` fail 9 on this Windows only at `symlink` (EPERM).
-- Not checked: Claude Desktop or Claude Code themselves, a downloaded build, macOS and Linux.
-- Left of #626: writes (needs its own review: preview and approval inside Vertep), a choice of single cards.
-
-## Assistant on more files, call budget, @ search (2026-12-16, owner's asks of 2026-12-15, branch `claude/assistant-more-files`, PR 646)
-- Owner's asks: @ list needs a search line and a type filter; a new chat forgot the model; Assistant should work with agents, lorebooks, chats, Chronicle records, presets, worlds; a max-calls control 1-2 (default), 2-3, 3-5, 5-7 beside Assistant in the mode menu.
-- `file.edit@2` (`FILE_EDIT_V2`, sent by the agent page; `@1` kept for old callers): up to 3 @files (`src/agent/assistant-files.ts`), chats read as transcripts and never written, a reply may be an answer (outcome `answered`), a long change goes in steps (`more`) inside the budget with one Apply. Budget: `assistantCalls` in the POST body, one of 2/3/5/7 (`callBudget`), else 2; assistant `maxGenerations` 7.
-- `findMentionables`: 9 kinds, 12 per kind without `?kind=` (before: the first 30 by name, so characters filled the list), 60 of one kind with it. Picker: the typed query as a search line, chips per kind (`FileMentions.tsx`).
-- Mode menu (`RunBar.tsx`): the budget panel opens to the right while Assistant is hovered or picked (under the list on a phone); Assistant's cost reads the budget.
-- Model carry-over (`store.ts`): inside a project, a new chat starts with the model and reasoning last picked in that project (`project:<id>` key). Outside a project the pick was already shared.
-- Checked: typecheck, full suite (one unrelated test failed once, passed on the rerun), `build:client`, biome adds no warnings, the mentions endpoint with seeded data of every kind (curl). Not checked: a browser (no Chromium in the session), a real model on `file.edit@2`.
-- #637 (confirmation card) closed on the owner's word: the card works with a real model; list ops and "Not sent" with a real model were not checked separately.
-
-## Roleplay 4.196.0: the new desktop and phone UI (2026-12-16, Roleplay PR #276, handbook #648)
-- Desktop sections are movable windows with a dock; the rail is Home plus four hubs; blocks are arranged by dragging (`ui/layout-grid.tsx`, `vertep.*` keys, this browser only); the phone chat menu is tiles with popups, a group chat there has one Present button.
-- Built on a Codex branch plus the owner's four rounds of screenshot remarks; `main` 4.195.1 was merged in with no conflicts. 6031 tests pass, 3 fail on a CRLF checkout or in suite order (as before). The Roleplay repo ran no CI for the PR.
-- Guide pages and their 13 translations follow the new screens; handbook pages for the shell and Direction are updated.
-- Not checked: the light theme, member drag by finger. Known: the map button covers Narrator on a phone (#649); the first load of the Backgrounds folder can take about 13 s on a heavy group chat.
-
-## The guide's feature catalog and audit (2026-12-16, #628, branch `claude/guide-catalog`, PR not merged)
-- Owner asked for a self-running sweep: which features the guide lacks, and a catalog Quick answer reads. Quick answer had only the guide pages' titles and headings.
-- `scripts/guide-audit.ts` (`src/guide-catalog.ts`, no model) parses CHANGELOG bullets since 1.10.3 and matches each to guide pages (rare words and quoted labels; hand marks in `builtin-skills/vertep-guide/features.json` win). `--write` builds `catalog.json` (feature -> pages, uk/ru terms); `quick.ts` adds feature names to each page's contents line and the terms to the word-match fallback. Word matching moved to `src/agent/word-match.ts`.
-- `.github/workflows/guide-audit.yml` keeps one "Guide gaps" issue (label `documentation`) open, rewritten or closed on each push to main. RELEASE.md step 2b. The `guide-writer` skill (`.claude/skills/`) closes gaps: en first, uk by hand, other locales via ask-model, stamped, one PR.
-- First pass: the one gap (#632, an app asks before Molfar changes its data) is now in `molfar.md` in all 13 locales (stamped). 0 gaps; 30 features in the catalog; no stale translations.
-- Not done: Roleplay's book has no features.json or catalog yet (`--dir`/`--changelog`); the 73 skip marks were made by hand on 2026-12-16 and are the main thing to review. Not checked: the workflow on GitHub (runs after merge), a real model on the contents with features.
 
 ## Where things stand (2026-12-09, read from GitHub and the manifests)
 - Engine: 1.22.2 released 2026-12-09 (the loop guard #596, mandatory thinking from the model lists #588); 1.22.1 released 2026-12-08 (sync conflict folders and #609, one choice per chat; the model-list fix; #588). pi 1.7.0 is now old enough to take (pinned 1.5.2; not taken in a patch). Roleplay: 4.193.0 prepared in a PR of branch `claude/card-relations-suggest` (#615 step 2, Suggest; section below; not merged); 4.192.0 merged 2026-12-09 (#615 step 1, PR 270, merge `4fe9708b`); 4.191.0 merged 2026-12-09 (#612, PR 269); 4.190.0 released 2026-12-09 (#566, the #588 tail; PR 268, merge `3bf3e669`; section below); 4.189.0 released 2026-12-08 (#606, section below); 4.188.0 released 2026-12-08 (#605, section below); 4.187.0 released 2026-12-07 (#576 sensor models, #573 closed; section below); 4.186.1 released 2026-12-07 (the portrait picker's thumbnails overlapped: the grid scrolled itself inside the dialog's flex column; PR 264); 4.186.0 released 2026-12-07 (stuck plans, facts oldest first, #600; section below); 4.185.0 released 2026-12-07 (#511, section below); 4.183.0 released 2026-12-06 (Try tab replay, #211, section below); 4.182.0 released 2026-12-06 (the batch section below); 4.181.0 released 2026-12-06 (Roleplay PR 256, merge `a478656a`: PR 254 Relations with World people, PR 255 a world by hand, the letter reader, the bench reading the cards; guide translations of the four pages refreshed). Social: 0.23.0. No open pull requests in the three repositories.
