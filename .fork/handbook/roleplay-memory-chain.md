@@ -1,6 +1,6 @@
 # Memory across chats: the chain, the archive, the Data Bank, snapshot books, and vectors
 
-Verified at: molfar.vertep-roleplay 91eec33; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the passage index v3 and door B's passage vectors (#539) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219)
+Verified at: molfar.vertep-roleplay 5daa5d61 (branch claude/dashboard-memory-693, on 4.212.0, not released) for what a branch and a deleted chat do to the layers (#693: If you change X); molfar.vertep-roleplay 91eec33; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the passage index v3 and door B's passage vectors (#539) at molfar.vertep-roleplay branch claude/recall-parts-539 (on 462cd9a7, PR 219)
 
 ## What it does
 
@@ -84,6 +84,7 @@ A Canvas link makes a chat continue an earlier chat of the same story. The link 
 - A snapshot book's shape: `bookChunks`, `chunkVisibleTo`, and DATA-FORMATS.
 - Who knows what: `bookKnowers` must expand group tokens as the groups do.
 - The archive rule: `ARCHIVE_BLOCKED` and `linkRoute` together.
+- A new store of a chat (`<folder>/<chat id>.json`): `CHAT_FILE_DIRS` in `plugins/engine/plugin.js`, or it outlives the chat; and `forkStory` there, or a branch starts without it (#693).
 
 ## Traps
 
