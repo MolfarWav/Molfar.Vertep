@@ -9,6 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Dice that fit the scene (2026-12-24, the user's ask; merged to Roleplay main as PR 307, NOT released: it waits under Unreleased in its CHANGELOG)
+- What: code rolls for an action by itself only in tense scenes (choice "When to roll"); the note says what a failure may cost here (scene, genre, pause); a guard against runs of failures; a dice button by the message box; one judge per reply; "The world breaks in" lives with the events and works with the check off; marks and the log say who rolled, why, what fell and what set the price. Handbook: `roleplay-world-dm.md`.
+- Changes for chats that already use the dice: the new default is "In tense scenes". A stored share of world intrusions stays silent while the dice are off, until one of the two is saved again.
+- Text compared on invented scenes: `.fork/handoff/dice-fit/RESULTS.md` (the subject is kept better, 44 firm votes to 23; the roll is felt no worse).
+- Checked: typecheck, lint, the whole suite in parts (the recall benches time out on a loaded laptop, two picture tests fail by file order, one by CRLF: known, not from this), a browser with a fake model: dark, light, 390 px, English and Ukrainian.
+- The browser tab crashed twice on a fully loaded laptop during one long walk; two shorter runs of the same step showed flat memory and no crash. Not explained.
+- NOT checked: a long real chat, a real phone, Sola's preset with the check off and the world on (its own line about [LIFE] sits inside its dice block, so only the note itself explains it). The guide's translations are to be refreshed before a release.
+
 ## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
 - `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
 - `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.

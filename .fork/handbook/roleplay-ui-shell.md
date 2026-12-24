@@ -87,7 +87,8 @@ All in src/components/chat/; `chat-view.tsx` mounts the screen.
 - `composer.tsx`: message input, `Composer`.
 - `convert-to-group-dialog.tsx`: chat to group.
 - `create-group-dialog.tsx`: create a group.
-- `dice-note.tsx`: dice mark.
+- `dice-note.tsx`: `RollMark`, the marks of a roll (dice: the action, heart: closeness, globe: the world), pressed for the reasons.
+- `dice-pick.tsx`: the dice button by the message box, its row in the "+" menu on a phone and the chip above the field.
 - `dice-toss.tsx`: `DiceToss`, the dice tumbling above the composer while a reply is written (#501); mounted in `chat-view.tsx` with `active={isStreaming}`, shown only where the chat shows its rolls (`diceShow`); `freshRolls` picks the rolls of the reply from the roll log (polled at 0.6, 1.6, 3.5 s after the stream starts).
 - `direction-chips.tsx`: stage directions as chips.
 - `effective-params.tsx`: temperature, output, reasoning.

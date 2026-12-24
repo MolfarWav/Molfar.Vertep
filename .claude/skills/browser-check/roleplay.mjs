@@ -80,10 +80,13 @@ export async function startChat(page, app, { model = "mock-model" } = {}) {
 /** The chat's switcher (Preset, Persona, Model, Agents) open on one tab. On a desktop it is the pill in the chat header (tabs in a
  *  popover); on a phone there is no pill: the same rows sit inside the chat's Menu, each row unfolding its list (#407). */
 export async function switchTab(page, app, tab) {
-  const pill = app.getByRole("button", { name: /^Switch context/ }).first()
+  const pill = app.getByRole("button", { name: /^(Switch context|Generation)/ }).first()
   if (await pill.isVisible().catch(() => false)) {
     await pill.click()
-    await app.getByRole("tab", { name: new RegExp(`^${tab}`) }).click()
+    const old = app.getByRole("tab", { name: new RegExp(`^${tab}`) })
+    await page.waitForTimeout(500)
+    if (await old.count()) await old.click()
+    else await app.locator("[role=dialog]").getByRole("button", { name: new RegExp(`^${tab}`) }).first().click()
   } else {
     await app.getByRole("button", { name: /^Menu$/ }).first().click()
     await page.waitForTimeout(400)
