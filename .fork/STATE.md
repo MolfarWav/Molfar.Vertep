@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Rumours go round groups and places (#564, 2026-12-24, Roleplay branch claude/rumour-circles, NOT merged: waits for the owner's word)
+- A carrier may tell a whole group or everybody at a place; the player overhears it when the story comes there. Code finds who belongs from the records' texts, because nobody fills `members`. No extra model call. Design and numbers: `handbook/roleplay-meanwhile.md`, "Rumours round groups and places".
+- NOT checked: a long real play. Release leftovers: the version, a What's new tip, the guide translations of `meanwhile`.
+
 ## Intimacy in the Profile, with its own Summary (2026-12-24, the owner's word: merge; Roleplay 4.213.0)
 - Roleplay PR 318 MERGED (`4aa82e59`), released as 4.213.0. The Sexuality section became Intimacy: Closeness (new: touch, affection, letting someone in, treasures, afterwards) and Sexuality, each with its own switch, both off by default, and one Summary for the two. Handbook: `roleplay-personas-profile.md`, "Intimacy".
 - The owner's decision: no check of the age in code; the sections are off by default and the prompt answers NONE under 18.
@@ -20,7 +24,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Audit: events were made and kept, but most never reached a prompt. Now a queue brings at most one piece of news into a reply, the sensor says whether the player learned it, and the player can pull it in, leave it or remove it. How it works and the numbers: `handbook/roleplay-meanwhile.md`, "News into the scene".
 - The card became a window: Tools, the Dashboard (a block the player may pin beside the chat), the DM sheet, the World page.
 - Not checked: a long real play (how often news comes over hundreds of replies). The measurement was made before 4.211.0 changed the Dashboard's prompt and was not repeated.
-- Next, agreed but not begun: rumours that go through groups of people, and a day's routine for people off screen.
+- Next, agreed but not begun: a day's routine for people off screen.
 
 ## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, the owner's word: merge and release; Roleplay 4.211.0, engine 1.28.0)
 - Roleplay PR 316 MERGED (`d1a587d9`), released as 4.211.0. Engine PR 705 with the release commit of 1.28.0 (also ships #682); the tag `v1.28.0` goes on its merge commit, pushed by the owner.
