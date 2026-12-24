@@ -162,6 +162,8 @@ Change X, touch Y:
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 
 Traps:
+- With the "media" switch off, an app's own pictures stay out of the code choice and can be of the other version.
+- A pull does not move the install baseline, so an app that got its code from a sync counts as edited until its next update here. This matters only when its code changes here again without an update.
 - The agent's name and portrait (`identity/`, #662) travel as ordinary workspace files. With the "media" switch off the portrait stays behind (`MEDIA` matches `.png`, `.webp`), the name still goes.
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.

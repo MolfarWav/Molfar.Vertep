@@ -1,5 +1,5 @@
 # Meanwhile: life off screen (the rules, the routes, one model call per pass; Litopys reads the events as facts)
-Verified at: molfar.vertep-roleplay 169f30b4 (branch claude/dm-scenes, after 4.204.2) for what a card says of an absent person (`cardLines`), read in code; molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449; the model row at molfar.vertep-roleplay branch claude/model-sources-509
+Verified at: molfar.vertep-roleplay branch claude/offscreen-675 (b88e4c42) for own plans, effects and who an absent person is (#675), read in code, by tests, in a browser with a fake model and by a bench of the plan step on three real models; molfar.vertep-roleplay 169f30b4 (branch claude/dm-scenes, after 4.204.2) for what a card says of an absent person (`cardLines`), read in code; molfar.vertep-roleplay c821567c (main, Roleplay 4.169.0); rumours, proof, news letters and the feed (#449 round 2) at molfar.vertep-roleplay branch claude/rumours-449; the model row at molfar.vertep-roleplay branch claude/model-sources-509
 
 ## What it does
 - People who are not in the scene act while time passes, and what they did becomes knowledge (#449). M1a is the rules as pure exported functions; M1b adds the routes (`handleRoute`), one model call per due pass, a log, and the World sheet's card with the switch. M2a: Litopys reads the kept events as facts for each reply (below). The journal line (M2b), letters and Social are not built.
@@ -20,6 +20,16 @@ Verified at: molfar.vertep-roleplay 169f30b4 (branch claude/dm-scenes, after 4.2
 - `plugins/meanwhile/plugin.js` `feedOf`, `writeFeed` (M4): the data file `<data>/meanwhile/feed.json` for Social, rewritten after a pass, a rollback and a config change.
 - `plugins/litopys/plugin.js` `meanwhileRumours`: a rumour's versions as facts `mr:<id>:<n>` for the carriers, and the suspicion a true version brings; laid by `withMeanwhile` with the events.
 - `src/lib/meanwhile.ts` `triggerMeanwhile`: the pass after a reply, called from `src/lib/store.ts` after the World DM run; the switch is remembered ten minutes so a chat with it off makes no plugin call. `src/components/world/world-meanwhile.tsx` `MeanwhileCard`: the card in the World sheet and the World section's Overview (mounted in `world-controls.tsx`).
+
+- `plugins/meanwhile/plugin.js` `rollPlan`, `leadPlan`, `planTask` (#675): one absent person with an open plan of their own a pass, never the same twice in a row when there is a choice; a roll of 100 (up to 50 the step works out, up to 75 it meets trouble, above that nothing); the line that asks the model to write it. The answer marks one event with `plan: true` and `next`; `buildEvents` turns that into `plan { who, id, outcome, got, next }`.
+- `plugins/meanwhile/plugin.js` `byPerson`, `tieWords`, `whereabouts`, `cardAbout`, `cardGoal` (#675): who an absent person is for the pass: a sentence of the card, what they want (their Dashboard plan, else the profile's goals), three closest ties, where an off-screen move left them until the scene shows them again.
+- `plugins/meanwhile/plugin.js` `effectsView` (#675): the effects with names and "counted" for the card, only under Everything.
+
+## Who counts the effects (#675)
+Meanwhile writes no other plugin's file. An event made while `effects` is on carries `applies: true`; each reader counts it once at the reading it does anyway and keeps the number of the last one (`mwSeen`) in its own rewindable state.
+- `plugins/world/plugin.js` `applyOffscreen`: `front_clock` moves the front one segment. `offscreenInput` tells the DM what happened, never a secret event; the DM itself updates the records of who moved or healed.
+- `plugins/relations/plugin.js` `applyOffscreenPairs`: `relation` as a pair event (closer +6, cooler -6, break -20), both sides, not a side set by hand. `applyOffscreenPlans`: the step, the clock of a long plan, a line in `agendaLog`.
+- `npc_moved` is read back by Meanwhile's own next pass (`whereabouts`).
 
 ## Data
 `meanwhile/config.json` and `meanwhile/state/<chatId>.json` (events, passes, log, usage); shapes in Roleplay `docs/DATA-FORMATS.md`, "Meanwhile". The pass reads `dashboard/state/<chatId>.json` (snapshots, `personIds`), `registry/<chatId>.json`, `world/state/<chatId>.json` (fronts, people and `regIds`) and the chat files.
@@ -57,7 +67,7 @@ A stored journal line was NOT built (it would spoil secrets in a panel the playe
 
 ## Traps
 - A person in the scene is found through the Dashboard's `personIds` (name to registry id) first, then by name or alias in plain lower case; a name the Dashboard never resolved and the registry spells otherwise is missed.
-- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees the name and, for a person who is not the card's main character, up to 140 characters of what the card says of them (`cardLines`, a copy of the World's).
+- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. For a person who is not the card's main character the pass gets up to 140 characters of what the card says of them (`cardLines`, a copy of the World's); for the main character the first full sentence (`cardAbout`), nothing when the card is a "Name: X" sheet.
 - `inCombat` is never passed: a fight does not stop a pass yet.
 - An event's `where` may be free words; only an `l#` id is checked against the registry.
 - `reconcile` marks events `undone` and keeps them: the caller must retire their facts, then call `dropUndone`, or the facts outlive the swipe.
@@ -65,7 +75,11 @@ A stored journal line was NOT built (it would spoil secrets in a panel the playe
 - The World DM's note about a person (`now`) stays as it was until the DM runs again, so a person can be replayed in the same moment. Giving each person their newest off-screen event too was tried on 2026-11-28 and did not lower replays (13% against 12.7% of about 240 events each), so it was left out.
 - The prompt offers no `item_moved`: it lists no things, so an item id could only be made up and the whole event was dropped. The code still accepts one.
 - An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before Roleplay 4.169.0 only `who`, which dropped "the herbalist sets his leg".
-- Nothing applies the effects yet: they are kept with the event and shown only under the Everything spoiler setting.
+- An event without `applies` (made before #675, or with "Events change the world" off) never counts, also when the switch is turned on later.
+- An event follows a reply, so the Dashboard's reading of that same reply does not know it: it counts one reading later. A chat with the World DM off never moves a front; one with the Dashboard off never has a pass at all.
+- A plan needs Own plans on in the Dashboard; with them off the switch says so and no roll is made.
+- A next step that names the player is not taken by the Dashboard: after a done step the sensor finds a new one, after trouble the old one stays.
+- `item_moved` has no reader (the prompt does not offer it either).
 - A pass needs Dashboard snapshots; a chat with the Dashboard off is never due (`no-dashboard`).
 
 - The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
@@ -73,8 +87,9 @@ A stored journal line was NOT built (it would spoil secrets in a panel the playe
 - `writeFeed` reads every chat's state file after each pass: fine for tens of chats, not built for thousands.
 
 ## Tests that guard it
-`test/rp-meanwhile.test.ts` (the checks, `dueReason`, rollback, state and config, the prompt and the reader, the fact and the spoiler view), `test/rp-meanwhile-routes.test.ts` (a pass end to end on a fake host: retry, log, cooldown, rollback, spoilers), `test/rp-meanwhile-client.test.ts` (the trigger, the cached switch, the card's lines, both languages), `test/rp-meanwhile-rumours.test.ts` (the rolls, the words, rollback, the view, a pass end to end), `test/rp-meanwhile-rumour-memory.test.ts` (rumours in a reply, the suspicion), `test/rp-meanwhile-letters.test.ts` (news, the letter, told, the feed).
+`test/rp-meanwhile.test.ts` (the checks, `dueReason`, rollback, state and config, the prompt and the reader, the fact and the spoiler view), `test/rp-meanwhile-routes.test.ts` (a pass end to end on a fake host: retry, log, cooldown, rollback, spoilers), `test/rp-meanwhile-client.test.ts` (the trigger, the cached switch, the card's lines, both languages), `test/rp-meanwhile-rumours.test.ts` (the rolls, the words, rollback, the view, a pass end to end), `test/rp-meanwhile-rumour-memory.test.ts` (rumours in a reply, the suspicion), `test/rp-meanwhile-letters.test.ts` (news, the letter, told, the feed), `test/rp-offscreen-effects.test.ts` (#675: the roll, the step, the counting in both readers, a swipe, old events, secrets, the two copies of `offscreenEvents`).
 
 ## Not verified
+- #675 in a long real play: how often a plan moves in practice, and whether the DM brings the news in well. The step itself was written in 12 of 12 calls (three models, English and Ukrainian, both outcomes).
 - The owner's own chats with the 2026-11-28 changes. `.fork/bench/meanwhile.ts` (engine repo) runs the real route over several passes on an invented story with real models. An older bench with five models on an invented world (22 calls, English and Ukrainian) is in the engine repo `.fork/handoff/meanwhile-449/bench/`: every answer parsed, 53 of 53 events passed the rules, no one in the scene or the player in `who`; one empty answer from a reasoning model.
 - The prompt's size: an estimate of about 4 characters a token, 544 to 558 tokens on the test input, not measured with the inspector.

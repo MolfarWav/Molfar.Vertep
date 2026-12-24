@@ -53,6 +53,7 @@ Traps:
 - (#598) On a narrator card every message's name is the card's, so "speaks" by message name never fires there; before #598 a `notHere` mark was permanent on such a chat while the sensor listed the person every turn, and `applySaid` dropped their lines as said by someone absent (`keptOut` row `absent`).
 - The sensor sees the previous people lines but never the previous thought.
 - A clock time the report does not state is marked approximate. The day count only moves forward.
+- `withPairChanges` hands back the base snapshot's own list when there are no edits: copy it before changing it in place (#675).
 - A new insert part without a row in `insertCeiling` overflows the window silently.
 - A user journal line always wins over a sensor line. No route writes user lines yet.
 
@@ -230,7 +231,7 @@ Change X, touch Y:
 
 Traps:
 - A person in the scene is found through the Dashboard's `personIds` (name to registry id) first, then by name or alias in plain lower case; a name the Dashboard never resolved and the registry spells otherwise is missed.
-- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. A card character's `goal` is empty (the Dashboard journal is not read yet), so the model sees the name and, for a person who is not the card's main character, up to 140 characters of what the card says of them (`cardLines`, a copy of the World's).
+- The per-card switch is `offCards` (card ids) in `meanwhile/config.json`, global to all chats; no card field was added. For a person who is not the card's main character the pass gets up to 140 characters of what the card says of them (`cardLines`, a copy of the World's); for the main character the first full sentence (`cardAbout`), nothing when the card is a "Name: X" sheet.
 - `inCombat` is never passed: a fight does not stop a pass yet.
 - An event's `where` may be free words; only an `l#` id is checked against the registry.
 - `reconcile` marks events `undone` and keeps them: the caller must retire their facts, then call `dropUndone`, or the facts outlive the swipe.
@@ -238,7 +239,11 @@ Traps:
 - The World DM's note about a person (`now`) stays as it was until the DM runs again, so a person can be replayed in the same moment. Giving each person their newest off-screen event too was tried on 2026-11-28 and did not lower replays (13% against 12.7% of about 240 events each), so it was left out.
 - The prompt offers no `item_moved`: it lists no things, so an item id could only be made up and the whole event was dropped. The code still accepts one.
 - An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before Roleplay 4.169.0 only `who`, which dropped "the herbalist sets his leg".
-- Nothing applies the effects yet: they are kept with the event and shown only under the Everything spoiler setting.
+- An event without `applies` (made before #675, or with "Events change the world" off) never counts, also when the switch is turned on later.
+- An event follows a reply, so the Dashboard's reading of that same reply does not know it: it counts one reading later. A chat with the World DM off never moves a front; one with the Dashboard off never has a pass at all.
+- A plan needs Own plans on in the Dashboard; with them off the switch says so and no roll is made.
+- A next step that names the player is not taken by the Dashboard: after a done step the sensor finds a new one, after trouble the old one stays.
+- `item_moved` has no reader (the prompt does not offer it either).
 - A pass needs Dashboard snapshots; a chat with the Dashboard off is never due (`no-dashboard`).
 
 - The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
@@ -284,6 +289,7 @@ Traps:
 - One person is one set of words (`personKey` in `card-relations.ts`, `personWords` in the relations plugin): "Yu Ji-eun" and "Ji-eun Yu" are one node, the first spelling met stands for them (`nameResolver`), and `{{user}}` is never a node. Remove writes `molfar_relations.hidden`; the tab hides those people and the seed skips every row of that card that names one. If a person "will not go away", look for another spelling of their words in `hidden`.
 - Suggest never sees a secret or disabled lorebook entry, on purpose: a starting pair built from a secret would give it away to the cast. If a proposal looks thin, a secret fact may be the reason.
 - Suggest's draft is not the Structure it draft: `relations-<id>.json` and `<id>.json` are separate files and separate routes, so one never replaces the other.
+- Examples go with every reply, so an invented past, a new named person or a secret in them becomes a fact of every story. The prompt forbids them, `crCleanScenes` marks a person the card does not name (`unknown`). Told only to copy the marks of the first message, one model of three used asterisks on a card without any: `crMarks` reads the marks by code and says them outright.
 - The proposal's names must be spelled as the graph has them: the plugin drops a pair whose name is not in the list the app sent, so a model that shortens "Prof. Venn" to "Venn" loses that pair.
 - A card's compiled text is overwritten on the next save after a hand edit, once the app has asked.
 - `chatPersona` must not call `chatUserName`: the comment in the engine says the recursion overflowed the stack.

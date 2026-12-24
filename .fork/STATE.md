@@ -9,6 +9,18 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Life off screen counts (#675, 2026-12-24, Roleplay branch `claude/offscreen-675`, NOT merged, no PR)
+- What: Meanwhile's events move fronts (World DM) and relations (Dashboard), each counted once and taken back by a swipe; a pass moves one step of one absent person's own plan by a roll; an absent person comes with who they are, what they want, their ties and where they went. Two switches in the Meanwhile card, the roll in the log, no extra model call. Handbook: `roleplay-meanwhile.md`. Design and what is left: `.fork/handoff/offscreen-675/DESIGN.md`.
+- Checked: typecheck, lint, the whole suite (6520 pass, 2 fail: the known generated-block and recipes tests on CRLF), the plan step on three real models (12 of 12), a browser with a fake model (dark 1280, dark and light 390 px in Ukrainian), and the files of that browser pass read by the World DM and the Dashboard: counted once, not twice.
+- NOT checked: a long real play, a group chat, a real phone.
+- Left of #675: agreements with a date (the owner decides who brings them into the scene) and meetings with mood.
+
+## Example dialogue: "Fill it" (#679, 2026-12-24, Roleplay branch `claude/example-dialogue-fill`, NOT merged, no PR)
+- What: a button in the card editor writes example scenes from the card; the user reads them and takes, adds, replaces or throws away. Handbook: `roleplay-personas-profile.md`. Screen plan: `.fork/handoff/example-dialogue-679/UI-PLAN.md`.
+- Checked: typecheck, tests, 92 scenes on three real models (no secret of the card given away), a browser with a fake model (dark 1280, light 390 px in Ukrainian).
+- NOT checked: the Replace button by a click, a cast or narrator card, a group, a real model through the app's own screen, a real phone.
+- Both branches start from 4.207.0 and both add an "Unreleased" part to the CHANGELOG: the second one to merge joins the two parts by hand. Each guide page is fresh in 13 languages.
+
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
 - Rule that came out of it: the updater compares the head commit of Roleplay's `main`, not the version, so **a merge is already a release**. Merge an app PR only together with its version bump. A branch that waited through a release has its CHANGELOG lines under the released version after a clean merge: move them to a new section by hand.
@@ -93,7 +105,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - #561: `bun run test` is green on Windows (1542 pass, 6 skip, 0 fail). Skipped there: POSIX modes, starting a shell script as the program, sandbox git (the runtime's Node helper gets a path with the drive twice), and the symlink tests on an account without that right (`test/fixtures/can-symlink.ts`; never skipped off Windows). The per-test limit is 20 s: under `--parallel` Windows passed Bun's 5 s.
 - #455 was already shipped (engine 1.18.0): closed.
 - Checked: Roleplay typecheck, full suite in three parts (6217 pass; 2 `onImageError` tests failed in their part and pass alone), the new tests fail on the old code, browser at 390 px dark (a group chat: the old code opens the map on a tap at the turn-style button, the new one opens the turn style). Without symlink rights: simulated with a preload, 180 pass, 11 skip.
-- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm are still stale from earlier releases (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
+- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm were stale then and are fresh since 4.207.0 (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
 - External models on 2026-12-23: the NanoGPT key answers 401 "Invalid session", Nous and Gemini have no credit, only OpenRouter free answered.
 - `test/rp-world-stage2.test.ts` in Roleplay does not load alone or under `--parallel` (needs a `location` another file sets).
 
@@ -114,7 +126,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 
 ## Roleplay 4.201.0 (2026-12-20, Sergey's ask: sprite behind the text on a phone, then a release)
 - Released (Roleplay PR 287, merge `7e8b751`): on a phone the sprite window's gear shows "Windows are" with In front and Behind the text plus Text backing; `reserve` shows in front on a phone (`phoneVisiblePlace`). The same version ships the wardrobe slots 2A and 2B (Roleplay PRs 285, 286, merged without a bump). No engine release needed for Roleplay.
-- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser; the `sprites` guide page translations are stale.
+- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser. The `sprites` translations were refreshed for 4.207.0.
 - Engine main still has PR 666 (peer pictures) Unreleased.
 
 ## Peer pictures for app reads (2026-12-19, MERGED as PR 666, in CHANGELOG Unreleased, not released)
