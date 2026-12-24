@@ -7,6 +7,7 @@ rebuild this file. The page named in each heading has the detail.
 ## From `roleplay-card-ops.md`
 
 Change X, touch Y:
+- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats.
 - `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
@@ -270,6 +271,7 @@ Traps:
 Change X, touch Y:
 - The persona frame text (`personaFrame`): the litopys `PERSONA_MEMORY_RULE` and the presets' own lines (docs/COUPLINGS.md, "The persona text carries a knowledge frame"). Run `test/rp-persona-frame.test.ts`.
 - The profile fields (`SHAPE`, `FIELDS`): the prompts, `src/lib/profile.ts`, and docs/DATA-FORMATS.md.
+- The Summary: docs/COUPLINGS.md, "The Summary stands in for the Profile's lists". After any edit of `src/lib/profile.ts` or `card-ops.ts` run `bun scripts/sync-card-ops.ts` (the studio-cards plugin carries a built copy).
 - `DEFAULT_POLISH`: `src/lib/seed.ts`. `test/rp-polish.test.ts` checks that the two are equal.
 - The talkativeness rule: the engine copy and `src/lib/talkativeness.ts`. `test/rp-talkativeness.test.ts` compares them.
 - The dice (`roll_dice`): do not feed it into the World DM check (docs/COUPLINGS.md, "Two kinds of dice").
@@ -278,6 +280,7 @@ Change X, touch Y:
 
 Traps:
 - The profile plugin never writes a card or a persona, and it never writes `molfar_soul`. Only the Soul tab writes the Soul.
+- With a Summary sent, a change in the lists reaches no chat, and "How they changed" has no list line to replace: it quotes a sentence of the prose and stands in its place in the chats of its story (roleplay-forge-agents.md, "A growth block in the Summary"). So a rewrite of the Summary sends those blocks back to the separate part until Memory > Find all finds their new sentences. The label "Before Structure it" is data: rename it and the Summary loses the author's text.
 - One person is one set of words (`personKey` in `card-relations.ts`, `personWords` in the relations plugin): "Yu Ji-eun" and "Ji-eun Yu" are one node, the first spelling met stands for them (`nameResolver`), and `{{user}}` is never a node. Remove writes `molfar_relations.hidden`; the tab hides those people and the seed skips every row of that card that names one. If a person "will not go away", look for another spelling of their words in `hidden`.
 - Suggest never sees a secret or disabled lorebook entry, on purpose: a starting pair built from a secret would give it away to the cast. If a proposal looks thin, a secret fact may be the reason.
 - Suggest's draft is not the Structure it draft: `relations-<id>.json` and `<id>.json` are separate files and separate routes, so one never replaces the other.
@@ -295,7 +298,7 @@ Traps:
 ## From `roleplay-pictures-sprites.md`
 
 Change X, touch Y:
-- Emotion list (`RULES`, `STANDARD_EXPRESSIONS`): the Cyrillic stems, `SYNONYMS` and `parseSpriteFile` in `src/lib/expressions.ts`, and the datalist in `sprite-batch-dialog.tsx`.
+- Emotion list (`RULES`, `STANDARD_EXPRESSIONS`): the Cyrillic stems, `MOOD_WORDS`, `NEAR`, `SYNONYMS` and `parseSpriteFile` in `src/lib/expressions.ts`, and the datalist in `sprite-batch-dialog.tsx`.
 - Window layout or who a window shows: `src/lib/sprite-stage.ts` and `StageMenu` in `expression-panel.tsx`, the guide page `.skills/guide/pages/sprites.md` and the help article `kb.sprite-windows`.
 - Sprite shape: `mergeSprites` in `src/lib/sprite-batch.ts`, `SpritesPanel`, and `keepStoredSpriteImages` in `plugins/engine/plugin.js`, which keeps stored images on save.
 - Picture modes: `IMAGE_PROMPT_MODES` in `plugins/engine/plugin.js` and `IMAGE_MODES` in `src/lib/image-gen.ts`.
@@ -443,12 +446,15 @@ Change X, touch Y:
 - A scene kind, a story type or a purpose: `SCENE_KINDS`, `STORY_TYPES`, `GIVES`, the sensor's `KIND_DIRECTION` and prompt, `src/lib/world.ts` (`WORLD_KIND_GROUPS`, `WORLD_NEAR`), the strings, and `docs/COUPLINGS.md`, "Scene kinds, story types and event sizes".
 - Clock sizes or front fields: `cleanFront`, `applyLevel`, `clockStage`, `docs/DATA-FORMATS.md`.
 - Dice bands or tilts: `DICE_BANDS`, `DICE_TILTS`, `diceOutcome`, `src/lib/world.ts`, `dice-log.tsx`.
+- A new scene kind: decide whether it is in `TENSE_KINDS`; its mood already sets the price. When the life die speaks: `diceOf` here and the `life` flag of `plugins/engine/plugin.js`. The note's length: the ceiling in both plugins (`test/rp-insert-ceiling.test.ts`). Texts of the note: compare old and new with `scripts/dice-bench.ts` before a release.
 - Record kinds or fields: `KINDS`, `cleanEntity`, `applyReport`, `entryOf`, and `docs/COUPLINGS.md`, "World DM and Dashboard shared ids".
 - Anything that must rewind on swipe: `CORE_KEYS`, `undoFrom`, and the coupling in `docs/COUPLINGS.md`, "World DM rollback follows the chat's line".
 - Deck size: `DECK_MIN`, `DECK_MAX`, `cleanDeck`, `DECK_SYSTEM`.
 
 Traps:
 - `DECK_MIN` (8) is a request in the deck prompt, not a limit: `deckRoute` keeps whatever the model returns (even one card) and only flags `short: true`, which the client shows as a warning with a "Build again" action (`DeckLine` in `src/components/world/world-start.tsx`, #388). No automatic retry: a rebuild is the user's press. On the Start tab "New deck" stays beside "N cards left" (before #388 it showed only when the deck was used up, so a short deck could not be rebuilt); Overview shows only the count.
+- What the story settled, everyday actions and "one step by the signs" are words to the model, not code: a weak model can miss them. Code keeps only when it rolls, the price, the guard and the player's word.
+- A roll with `price: "big"` once let the model bring back pursuers the story had shaken off; the text ties the price to where the danger stands now. Do not shorten that line.
 - The roll_dice tool in `plugins/tools/plugin.js` uses Math.random and is not logged by World. World's dice are seeded per chat, message and swipe.
 - `llmRequest` marks the event sent before the reply exists. A reply that never lands is caught later by `eventLost`.
 - In code mode the model's tick ops are dropped silently.

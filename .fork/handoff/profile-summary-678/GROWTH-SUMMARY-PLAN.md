@@ -1,7 +1,7 @@
 # "How they changed" edits the Summary per story: the approved plan
 
 Approved by the owner on 2026-12-24 as a whole. Release not discussed. Starting point and the behaviour of 4.205.0: `GROWTH-SUMMARY-HANDOFF.md`.
-Code: Roleplay branch `claude/growth-summary`, from main `d40c9a31`.
+Code: Roleplay branch `claude/growth-summary`, from main `d40c9a31`; released in 4.207.0.
 
 ## Decisions
 1. **In place.** A "changed" block that quotes a sentence of the Summary, while the Summary is what chats get, stands where that sentence stood.
