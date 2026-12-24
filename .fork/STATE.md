@@ -10,7 +10,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## The rest of the Dashboard's prompt audit (#706, 2026-12-24, in a branch)
-- Roleplay branch `claude/dashboard-706` (holds main 4.212.0), no pull request yet: it waits for the owner's word. The owner decided that a pair stated by a card is believed until the story turns it.
+- Roleplay PR 319, branch `claude/dashboard-706` (holds main 4.212.0): open, the merge waits for the owner's word. The owner decided that a pair stated by a card is believed until the story turns it.
 - What: a card's pair against the sensor, locks on a garment and the place, a check of clothes and presence every few turns, the exact insert kept beside its reply, one guide to the app's notes for the presets.
 - Checked: by tests and in a real engine with a fake model. Not checked: a browser, real models, a real bill; these stay open in #706.
 - Handbook: `roleplay-dashboard.md`, "The rest of the audit".
