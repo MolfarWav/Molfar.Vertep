@@ -59,6 +59,9 @@ Traps:
 - `withPairChanges` hands back the base snapshot's own list when there are no edits: copy it before changing it in place (#675).
 - A new insert part without a row in `insertCeiling` overflows the window silently.
 - A user journal line always wins over a sensor line. No route writes user lines yet.
+- (#693) A field that comes from messages and carries no message key, turn or `at` cannot be cut at a branch message: it leaks the later story into the branch. Cut every new one in `forkStory`.
+- (#693) `dashTextSig` and `dashHeadSig` in the engine are copies of `textSig` and `headSig` here. A difference throws away every reading after an old edit.
+- (#693) An answer is dropped (`skipped: "moved"`) when its message was edited or swiped while the sensor read, or a later message was read first. The next reply or the catch-up reads it; the paid call is lost.
 
 
 ## From `roleplay-direction.md`
@@ -210,6 +213,12 @@ Traps:
 - What leaves the prompt must be told by a chapter (#690). The engine writes where the history began (`litopys/prompt-cut/<chat>.json`) and `buildInsert` takes every chapter that starts before it (`chaptersBeforeCut` with `gone`), a scene the cut falls inside and an outdated chapter too. Without the engine's record it takes only whole scenes. Anything new that drops history messages must move that count, as the "last N messages" filter does now.
 - The engine keeps copies of `sceneEnds`, `coveredCount`, `skipRanges` (`litSceneEnds`, `litSkipRanges`): change both.
 - Impersonate goes through `impersonateInsert`: backstory and record only, by what the player's character knows, no insert file, no count.
+- (#691) A long scene is cut into whole parts of `maxMessages` from its start, so an old record's borders and the parts' borders differ. `workList` goes by the messages no usable chapter tells, not by scenes: a rule that looks only at "the first free run" or "after the last chapter" leaves messages untold for good, and the facts of the rewritten chapter are gone by then.
+- (#691) `userKeeps` is the list of what an edit may not take away (`origin` user or dashboard, `edited`, `kept`, a pin that is not the worker's own). A new way for the user to say yes to a fact must set one of them.
+- (#691) `failureOf` reads a provider's words: a filter's refusal may carry a 403 and the word "credits". A filter counts against the scene, a lost connection never does, a time-out has its own longer count. The list `refused` has no limit on purpose: an entry dropped from it is asked again for ever.
+- (#691) `dropGone` runs only when `wholeChat` says every message is on disk (`transcript.count`, the parts): in the middle of a sync a missing message only looks deleted.
+- (#692) `sameFact` prefers a fact too many to a lost one: any swapped word is news. `isNearCopy` (Consolidate) is looser: a synonym is no change.
+- (#693) A carried note or lie (`src: "inherit"`) moves into the record unless a chat of the chain moved it (`movedBefore`) or holds that fact. A pinned note does not move while the Dashboard's block is on.
 
 
 ## From `roleplay-lorebooks-regex-macros.md`
@@ -261,6 +270,7 @@ Traps:
 - The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
 - A rumour about a Litopys fact names the fact by id (`f12`): a fact the worker later supersedes keeps the rumour pointing at the old id (its suspicion then lands nowhere).
 - `writeFeed` reads every chat's state file after each pass: fine for tens of chats, not built for thousands.
+- (#693, Roleplay 4.214.0) A branch gets a copy of `meanwhile/state` cut at the branch message (`forkStory` in `plugins/engine/plugin.js`); `writeFeed` keeps one item of an event that a chat and its branch both hold.
 
 
 ## From `roleplay-memory-chain.md`
@@ -273,6 +283,7 @@ Change X, touch Y:
 - A snapshot book's shape: `bookChunks`, `chunkVisibleTo`, and DATA-FORMATS.
 - Who knows what: `bookKnowers` must expand group tokens as the groups do.
 - The archive rule: `ARCHIVE_BLOCKED` and `linkRoute` together.
+- A new store of a chat (`<folder>/<chat id>.json`): `CHAT_FILE_DIRS` in `plugins/engine/plugin.js`, or it outlives the chat; and `forkStory` there, or a branch starts without it (#693).
 
 Traps:
 - DATA-FORMATS says a chat-scoped file reaches "up to 3 links back". The code walks up to 40 (`CHAIN_WALK_MAX`, `RECALL_CHAIN_MAX`), and COUPLINGS says 40. Treat the DATA-FORMATS line as stale.
