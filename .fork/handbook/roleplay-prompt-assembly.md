@@ -1,6 +1,6 @@
 # Prompt assembly for a Roleplay reply, and the prompt inspector
 
-Verified at: molfar.vertep-roleplay fb625840 (branch claude/dm-scenes, after 4.204.2) for the World's story line (`storyInsert`, the "world story" row of `hookInsertTable`); molfar.vertep-roleplay branch claude/scene-links (after 4.204.2) for the player's word being read last, read in code and by tests; molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340); inspector run modes at molfar.vertep branch claude/molfar-modes-627 (#627)
+Verified at: molfar.vertep-roleplay 973a163 (4.209.1; the history cut, `litopysFitCut`, #690); molfar.vertep-roleplay fb625840 (branch claude/dm-scenes, after 4.204.2) for the World's story line (`storyInsert`, the "world story" row of `hookInsertTable`); molfar.vertep-roleplay branch claude/scene-links (after 4.204.2) for the player's word being read last, read in code and by tests; molfar.vertep-roleplay branch claude/secret-threads-545 (d8d67bd4: the World DM secret hint part #545); molfar.vertep-roleplay efead2b (Order, step 6); the rest at 4.127.0 (branch claude/cache-keepalive-112), molfar.vertep 4004846 + cache branch; part labels at molfar.vertep-roleplay 6883a41c (4.170.0, #340); inspector run modes at molfar.vertep branch claude/molfar-modes-627 (#627)
 
 ## What it does
 - The engine plugin's `assemble` builds a reply's messages from the preset, card, persona, lorebooks, regex, macros and history. It also returns `sources`, which records where each part came from.
@@ -52,7 +52,7 @@ Verified at: molfar.vertep-roleplay fb625840 (branch claude/dm-scenes, after 4.2
 - Window: the model's context (`presetMaxCtx`). Reply reserve: the preset's max-output setting, else 1024.
 - Hook reserve: the ceilings of sibling inserts, from settings, not measured sizes.
 - History budget: window minus reply minus hook reserve minus 64 tokens.
-- History cut: first the messages Litopys holds as chapters (`litopysFitCut`), then the oldest turns while over budget, keeping one. Reported as "over the context budget". If it still does not fit, `tooSmall` is returned.
+- History cut: first the messages Litopys holds as chapters (`litopysFitCut`: as many as the window needs, on to the end of that scene unless it takes more than half of what fits, #690), then the oldest turns while over budget, keeping one. Reported as "over the context budget". If it still does not fit, `tooSmall` is returned.
 - Lorebook: its own budget in characters, a quarter of (window minus reply) in tokens times 4. `contextPercent` and `budgetCap` rescale it. Entries claim it by `order`, higher first. `ignoreBudget` entries are always in but still spend. The first normal entry that does not fit, and every later one, is skipped with reason "budget".
 - Preset sections are never cut by budget; only switches and conditions drop them.
 
