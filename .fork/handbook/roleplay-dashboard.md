@@ -61,7 +61,7 @@ Verified at: molfar.vertep-roleplay 5daa5d61 (merged in 9fa9ce87, 4.214.0) for #
 - `src/components/dashboard/use-dashboard.ts` `useDashboard`: the UI's calls, among them `/dashboard/update` with `op: send`.
 - `src/components/dashboard/dash-journal.tsx` `JournalBox`: the journal panel of one character; mounted in `dash-wide.tsx` and, since #511, in the phone sheet's Notes tab (`dash-phone.tsx`).
 - `src/lib/chat-voices.ts` `useLoadChatVoices`: loads a chat's voice colours.
-- `plugins/engine/plugin.js` `forkStory`, `smallEdit`, `resignDash`, `trimDash`, `chatDelete`, `CHAT_FILE_DIRS` (#693): the engine copies this state into a branch, signs it anew after a mended typing error, leaves `trimmed` when old history is deleted, and removes every file of a deleted chat.
+- `plugins/engine/plugin.js` `forkStory`, `smallEdit`, `resignDash`, `trimDash`, `chatDelete`, `CHAT_FILE_DIRS` (#693): the engine copies this state into a branch, signs it anew after a mended typing error, leaves `trimmed` when old history is deleted, and removes every file of a deleted chat. `chatLeftovers` (4.216.0) finds what chats deleted before 4.214.0 left, by the same `CHAT_FILE_DIRS`; Settings > Data removes it (`GET`/`DELETE /leftovers`).
 - `plugins/relations/plugin.js` `activeSaid`, `applySaid`, `carryTrimmed`, `seedOf` (#693): the Said list with room for the new, and a chat that goes on from its own deleted part; `planUpdate` with `asked`: the answer belongs to the message it was asked about.
 
 ## Data
