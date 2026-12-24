@@ -410,6 +410,9 @@
     "help-a-tip-and-the-molfar-guide-page": {
       "skip": "docs"
     },
+    "large-apps-install-and-update-on-a-slow": {
+      "skip": "a fix: no new screen or option"
+    },
     "molfar-no-longer-goes-in-circles-until-you": {
       "pages": [
         "molfar"
