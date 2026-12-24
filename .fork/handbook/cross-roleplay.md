@@ -23,6 +23,24 @@ Traps:
 - An engine before 1.24.0 sets no `req.from`, so the route writes without a card there.
 
 
+## From `roleplay-creator.md`
+
+Change X, touch Y:
+- The prompt pack: run `bun scripts/sync-creator.ts`; a test fails until then.
+- A new input of the card call: `cardFrom` in `draft.ts`, or going back will not notice it changed.
+- A new field of the draft: `newDraft` and `readDraftText` (a kept copy from before has no such field).
+- A new part of the card step: `PartId` in `creator-card.tsx`, and `cardMark` if the example dialogue depends on it.
+- The steps or a button's name: the guide page `characters`, section "From an idea".
+
+Traps:
+- A write to the browser's storage costs the size of the app's whole storage (`engine-apps-bridge.md`, Traps). The draft is written 0.8 s after the last change and when the page or the window closes; not on every key.
+- The app frame has an opaque origin, so there is no IndexedDB. The draft holds at most 6 versions a concept, and above 150 000 characters the card before a rewrite is not stored.
+- The state lives outside the component: closing the window does not stop a call. Only Stop, Discard and starting a new one do.
+- A result moves the user to the next step only if they are still on the step they pressed the button on.
+- `asEditable` moves the reply's notes into the Profile and empties `notes`; without that a saved edit would get them twice.
+- A static render in a test reads the store's initial state: put the draft there (`test/rp-creator-client.test.ts`).
+
+
 ## From `roleplay-dashboard.md`
 
 Change X, touch Y:

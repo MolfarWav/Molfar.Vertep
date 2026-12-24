@@ -9,6 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## New character wizard, part 1 (#629; branch claude/creator-draft-and-review in Roleplay, NOT merged: waits for the owner's word)
+- Owner chose variant A for the character wizard, the persona wizard and the Personas screen, and agreed to the prompt changes except "the world goes on without the player" (the Dashboard does that). Order of parts and the decisions: #629, comment of 2026-12-24. Plan: `.fork/handoff/creator-629/UI-PLAN.md`. "A persona for one story" is not decided and not built.
+- Built: three steps, a draft kept in the browser, free Back, the card edited before Save, Save and start chat. The prompt is unchanged. Handbook: `roleplay-creator.md`.
+- Next: 2. new card fields and the prompt; 3. the persona on the same shell; 4. the Personas screen.
+- Checked: types, the whole suite in parts (7135 pass, 0 fail; the recall bench apart, it passes alone), a browser with a fake model: dark 1440 and 900 px, light 1280 px and 390 px in Ukrainian, dark 390 px; Back, rewrite, closing during a call, reload, Discard, both Saves.
+- NOT checked: a real model and a long real card in the form; two tabs with the wizard open at once (the last one to write wins). The Profile form's fields are 32 px high on a phone, as in the editor: left as it is.
+- At release: the version, a What's new tip in `guide-tips.ts` (`since` = that version), the guide translations of `characters`.
+
 ## "How they changed": a matter that changes again (2026-12-24, the owner's word: merge and release; Roleplay 4.220.0)
 - Roleplay PR 326 MERGED (`2794e504`), released as 4.220.0. No engine change.
 - Owner's question: she leaves a toxic partner, dates another, is engaged; does the block follow? It did when each proposal was accepted before the next. Two gaps: proposals that waited together stayed side by side, and an update the model called "something new" stood beside the old block. Owner's condition: "something new" stays and is not turned into replacing.
