@@ -1,5 +1,5 @@
 # Import: character cards, chats, lorebooks, and a whole library from another app
-Verified at: the JanitorAI part at the claude/janitor-import branches of both repos (2026-12-24); molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
+Verified at: the JanitorAI part at engine 1.29.0 and Roleplay 4.224.0; molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
 
 ## What it does
 - A character card (PNG, charx or JSON) is read in the browser and posted in batches of 25 to the studio-import plugin, which writes `characters/<id>/card.json` with any embedded lorebook, regex scripts and pictures.
