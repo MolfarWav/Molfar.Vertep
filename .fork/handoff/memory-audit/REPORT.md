@@ -6,7 +6,7 @@ Audited: Roleplay `82735ea` (4.207.0). Read only, no app code changed. Live reco
 How to read the proof column: **live** = seen in the real records; **stand** = a script ran the real plugin code on made-up
 data; **code** = read only. "Default" says whether a new install with default settings can meet it.
 
-Issues: #689 (A), #690 (B), #691 (C), #692 (D), #693 (E), #694 (what to borrow).
+Issues: #689 (A, fixed in Roleplay 4.209.1), #690 (B, fixed in Roleplay 4.209.1), #691 (C), #692 (D), #693 (E), #694 (what to borrow).
 
 ## Verdict
 The core works. In the 77 live chats every message that left the prompt is held by a chapter (0 lost, 0 scenes waiting,
