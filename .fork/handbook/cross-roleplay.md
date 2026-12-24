@@ -270,7 +270,7 @@ Traps:
 - The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
 - A rumour about a Litopys fact names the fact by id (`f12`): a fact the worker later supersedes keeps the rumour pointing at the old id (its suspicion then lands nowhere).
 - `writeFeed` reads every chat's state file after each pass: fine for tens of chats, not built for thousands.
-- (#693, branch claude/dashboard-memory-693, not released) A branch gets a copy of `meanwhile/state` cut at the branch message (`forkStory` in `plugins/engine/plugin.js`); `writeFeed` keeps one item of an event that a chat and its branch both hold.
+- (#693, Roleplay 4.214.0) A branch gets a copy of `meanwhile/state` cut at the branch message (`forkStory` in `plugins/engine/plugin.js`); `writeFeed` keeps one item of an event that a chat and its branch both hold.
 
 
 ## From `roleplay-memory-chain.md`
