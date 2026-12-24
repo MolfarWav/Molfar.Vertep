@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Rumours go round groups and places (#564, 2026-12-24, the owner's word: merge and release; Roleplay 4.218.0)
+- Roleplay PR 322 MERGED (`bd488088`), released as 4.218.0. A carrier may tell a whole group or everybody at a place; the player overhears it when the story comes there. Code finds who belongs from the records' texts, because `members` is almost never filled. No extra model call. Design and numbers: `handbook/roleplay-meanwhile.md`, "Rumours round groups and places".
+- Checked: types, the whole suite on the merged code (the two known failures of a Windows checkout), a browser with a fake model (dark, light, 390 px), three real models on an invented story.
+- NOT checked: a long real play. Belonging is read from texts, so somebody who only once lived at a place may count as its people. The guide translations were drafted by a small model; only their new paragraphs were read.
+
 ## Memory ideas (#694, 2026-12-24, the owner's word: merge and release; Roleplay 4.217.0)
 - Roleplay PR 323 MERGED (`446d3793`), released as 4.217.0. No engine change. CI has never run in the Roleplay repo, so the local suite was the gate; it passed on the merged commit.
 - Built, points 2, 3, 5, 6, 7: settled facts above the history; a fact that names the question it answers (`slot`) and takes the older answer's place; one word-for-word passage of the same chat; recollections that tell what their owner does not know are held back; "Only when asked" on a fact. How: handbook `roleplay-litopys.md`, "Memory ideas".
@@ -37,7 +42,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Audit: events were made and kept, but most never reached a prompt. Now a queue brings at most one piece of news into a reply, the sensor says whether the player learned it, and the player can pull it in, leave it or remove it. How it works and the numbers: `handbook/roleplay-meanwhile.md`, "News into the scene".
 - The card became a window: Tools, the Dashboard (a block the player may pin beside the chat), the DM sheet, the World page.
 - Not checked: a long real play (how often news comes over hundreds of replies). The measurement was made before 4.211.0 changed the Dashboard's prompt and was not repeated.
-- Next, agreed but not begun: rumours that go through groups of people, and a day's routine for people off screen.
+- Next, agreed but not begun: a day's routine for people off screen.
 
 ## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, the owner's word: merge and release; Roleplay 4.211.0, engine 1.28.0)
 - Roleplay PR 316 MERGED (`d1a587d9`), released as 4.211.0. Engine PR 705 with the release commit of 1.28.0 (also ships #682); the tag `v1.28.0` goes on its merge commit, pushed by the owner.
