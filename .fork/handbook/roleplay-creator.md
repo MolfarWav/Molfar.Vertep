@@ -1,6 +1,6 @@
 # The Creator: a new character made with a model
 
-Verified at: roleplay branch claude/creator-draft-and-review (on 230f8b9, 4.225.0)
+Verified at: roleplay b51b313 (4.226.0)
 
 ## What it does
 - "New character" offers five ways: From an idea, From my notes, From a picture (a model writes), Write it myself, Import a card.
