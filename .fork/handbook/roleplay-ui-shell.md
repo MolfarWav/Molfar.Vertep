@@ -1,5 +1,5 @@
 # Roleplay UI: shell, sections, navigation, themes, shared pieces, languages
-Verified at: molfar.vertep-roleplay 86c5c459 (4.215.0, #703) for the Characters, card editor and Lorebooks tops (Owners); molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: What it does, Owners, Sections, chat panels, Shared UI, If you change X, Traps, Tests); the rest: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74); the one-pane narrow window (#650: Owners, Traps) at molfar.vertep-roleplay 43d412c6 (branch claude/lorebooks-narrow-window)
+Verified at: molfar.vertep-roleplay 5e1b77a (branch claude/audit-roleplay-2) for the chat header menus, the message menu, the Settings sections and search, the new chat picker; molfar.vertep-roleplay 86c5c459 (4.215.0, #703) for the Characters, card editor and Lorebooks tops (Owners); molfar.vertep-roleplay 82c34251 (branch claude/redesign-windows, 4.196.0; sections: What it does, Owners, Sections, chat panels, Shared UI, If you change X, Traps, Tests); the rest: molfar.vertep-roleplay branch claude/model-sources-509 (on 5c0e7d59) for the #509 lines; molfar.vertep-roleplay 0f759ef3 for the chat notices line (branch claude/growth-cue-450); molfar.vertep-roleplay 56bf594; the Settings switch `showPlaceMap` and the `placeMap.*` strings at molfar.vertep-roleplay c0e95cb (branch claude/map-454); the Backstage lines (#448: What it does, Owners, If you change X) at molfar.vertep-roleplay 1885bc5; the DM link lines (#183: Owners, Sections, If you change X, Traps, Tests) at molfar.vertep-roleplay branch claude/dm-rail-link-183 (on 1375e09); the carries lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the `dice-toss.tsx` line (#501) at molfar.vertep-roleplay 234f1599 (Roleplay 4.154.0); i18n at molfar.vertep-roleplay 6883a41c (4.170.0); the phone drawer, Go to and Canvas title lines (#511) at molfar.vertep-roleplay branch claude/phone-511 (on 45e84d74); the one-pane narrow window (#650: Owners, Traps) at molfar.vertep-roleplay 43d412c6 (branch claude/lorebooks-narrow-window)
 
 ## What it does
 - The shell (`src/components/shell/app-shell.tsx`) draws an icon rail (desktop) or tab bar (phone), one page (`view`), and open sections (`drawer` on top, `drawerParents` under it). On desktop each open section is a movable window; on a phone, over a chat, a full-screen dialog.
@@ -71,7 +71,7 @@ All in src/components/chat/; `chat-view.tsx` mounts the screen.
 - `archived-banner.tsx`: archived-chat band.
 - `attachment-gallery.tsx`: attachment thumbnails.
 - `avatar-menu.tsx`: portrait menu.
-- `backstage-menu.tsx`: the Backstage button in the chat header and the phone menu block (`BackstageButton`, `BackstagePhoneBlock`, `useBackstageRows`); each row opens a section drawer on this chat's object.
+- `backstage-menu.tsx`: the rows of "Set up" (it was Backstage, then Editors) in the chat header and the phone menu block (`BackstageButton`, `BackstagePhoneBlock`, `useBackstageRows`); each row opens a section drawer on this chat's object.
 - `carries-panel.tsx`: What this chat carries: one row and switch per part (habits, portrait, persona and world memory, recollections, backstory, Litopys, Dashboard, Said, World DM, note).
 - `carries-growth.tsx`: the Growth blocks in this chat rows.
 - `changes-button.tsx` `ChangesButton`: the button with a number under the newest reply and its popup of changes (`lib/dash-changes.ts` `sinceChanges`, `noticedThisTurn`). `dashboard/dash-live-line.tsx` shows a line only while updating, failed or stale, and keeps a pinned log at its end when a state lands.
@@ -107,7 +107,10 @@ All in src/components/chat/; `chat-view.tsx` mounts the screen.
 - `leak-note.tsx`: secret-knowledge note.
 - `manage-chats-dialog.tsx`: manage chats.
 - `message-row.tsx`: one message, `MessageRow`.
-- `new-chat-step.tsx`: step before a chat starts.
+- `new-chat-step.tsx`: step before a chat starts: the player's name while the persona is still "You" (`src/lib/new-chat.ts`), everything optional in one fold. "New chat" on Chats opens `src/components/chats/new-chat-picker.tsx`; its tiles are `character-picker.tsx`, shared with New group.
+- `chat-header-title.tsx`: the title (opens rename), the "2 of 3" chip, the rename and delete dialogs. Header groups keep their old ids (`chat.story-tools` is Story, `chat.backstage` is Set up); pins of removed doubles move through `src/lib/header-pins.ts`. The model that will answer: `src/lib/reply-model.ts` `replyRef` (the chosen one, else the first offered; helpers have no such fallback).
+- `message-menu.tsx`: the More menu of a message, a dropdown or a bottom sheet; the groups come from `src/lib/message-actions.ts`.
+- `author-note.tsx`: the note window; the three steps over depth, role and frequency: `src/lib/author-note.ts`. `group-empty.tsx`: a group chat without messages.
 - `opening-hint.tsx`: greeting hint, continued stories.
 - `pending-reply.tsx`: reply before its first word.
 - `pov-menu.tsx`: continue from one view.
@@ -132,7 +135,7 @@ Dashboard: `src/components/dashboard/dash-mount.tsx` (`DashStripMount`, `DashPho
 Backstage (#448): `src/lib/backstage-targets.ts` (`backstageTargets`, pure, which rows a chat gets), `src/lib/backstage-tone.ts` (`BACKSTAGE_SURFACE`, a fill mixed from `--popover` and `--primary`, so themes follow), `src/components/shell/backstage-chip.tsx` (`BackstageChip`). `SectionDrawer` gives a drawer of a `backstage` section the surface and the chip; the Dashboard settings sheet does the same. Characters, Groups and Personas are `playbill`, so their drawers keep the Stage tone even when the curtain opens a card.
 
 ## Settings tabs and Library tabs
-- Roleplay settings, `src/components/views/settings-view.tsx` (`SECTIONS`, `navItems`): appearance, chat, streaming, themes, prose, custom-css, card-tasks, helper-models (`settings/helper-models-section.tsx`, read-only: every helper's model and its source, #509), studio-import, data, guide.
+- Roleplay settings, `src/components/views/settings-view.tsx` with the sections, their groups and the search words in `src/lib/settings-index.ts` (`SETTINGS_SECTIONS`, `CONTROL_SECTIONS`, `searchSettings`): appearance, chat, streaming, themes, prose, custom-css, studio-import, data, guide. A new setting goes into that table with words in English and Ukrainian, or the search does not find it. Models are chosen only in `src/components/settings/models-hub.tsx`; the old section ids `card-tasks` and `helper-models` open it (`setSettingsSection`).
 - Library, `src/components/library/litopys-view.tsx` (`ModeSwitch`): overview, ledger.
 - Library Ledger, `src/components/library/ledger.tsx` (`TAB_IDS`): chapters, facts, turns, proposals, habits, activity, settings.
 - Dashboard, `src/components/dashboard/dash-tabs.tsx` (`DashTabId`): person, here, quests, notes, history.
@@ -238,6 +241,9 @@ docs/UI-CATALOG.md (lines 1 to 80 read): status "not built", building waits. Sta
 - On desktop a persisted section view becomes a drawer over Home; `drawer` is not persisted.
 - Settings nav mixes hard-coded English labels with translated ones.
 - `ThemeApplier`'s doc comment sits above `PROSE_FONTS`, not the component.
+
+- Chats are never deleted at start-up any more. A chat without a line of the player's is "not started" (`src/lib/chat-list.ts` `isNotStarted`); the engine plugin reports `hasUser: true` for a chat it cannot read, so that such a chat is not offered for deletion.
+- `test/ui-no-literals.test.ts` fails on hard-written English in the listed chat files; add a file to its list once it is translated.
 
 ## Tests that guard it
 `test/rp-i18n.test.ts`, `test/rp-dm-rail-link.test.ts`, `test/rp-shell-view.test.ts`, `test/rp-windows.test.ts`, `test/rp-layout-history.test.ts`, `test/ui-mobile-tab-bar.test.tsx`, `test/rp-themes.test.ts`, `test/rp-legible-fill.test.ts`, `test/rp-chat-header-tint.test.ts`, `test/ui-sheet-width.test.ts`, `test/ui-fold.test.tsx`, `test/ui-section.test.tsx`, `test/ui-setting-row.test.tsx`, `test/type-scale.test.ts`. No test imports `app-shell`, `use-back-close` or `inbox`.
