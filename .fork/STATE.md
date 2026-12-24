@@ -9,12 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## New character wizard, part 1 (#629; branch claude/creator-draft-and-review in Roleplay, NOT merged: waits for the owner's word)
-- Owner chose variant A for the character wizard, the persona wizard and the Personas screen, and agreed to the prompt changes except "the world goes on without the player" (the Dashboard does that). Order of parts and the decisions: #629, comment of 2026-12-24. Plan: `.fork/handoff/creator-629/UI-PLAN.md`. "A persona for one story" is not decided and not built.
-- Built: three steps, a draft kept in the browser, free Back, the card edited before Save, Save and start chat. The prompt is unchanged. Handbook: `roleplay-creator.md`.
-- Next: 2. new card fields and the prompt; 3. the persona on the same shell; 4. the Personas screen.
-- Checked: types, the whole suite in parts (7135 pass, 0 fail; the recall bench apart, it passes alone), a browser with a fake model: dark 1440 and 900 px, light 1280 px and 390 px in Ukrainian, dark 390 px; Back, rewrite, closing during a call, reload, Discard, both Saves.
-- NOT checked: a real model and a long real card in the form; two tabs with the wizard open at once (the last one to write wins). The Profile form's fields are 32 px high on a phone, as in the editor: left as it is.
+## New character wizard (#629; branch claude/creator-draft-and-review in Roleplay, NOT merged: waits for the owner's word)
+- Owner chose variant A for the character wizard, the persona wizard and the Personas screen, and agreed to the prompt changes except "the world goes on without the player" (the Dashboard does that). "A persona for one story" is not decided and not built. On 2026-12-25 the owner sent the first build back: it did not look like the approved mock-up. It was rebuilt from the mock-up. Plan and the differences left on purpose: `.fork/handoff/creator-629/UI-PLAN.md`; handbook: `roleplay-creator.md`.
+- Built: starting from an idea, notes or a picture; the card in nine parts, each with redo and a lock; checks without a model; the start of the Soul (`begun`, `docs/SOUL.md`) and both directions of Relations; a draft kept in the browser; Save and start chat.
+- Next: the first message as a call of its own; the persona on the same shell; the Personas screen.
+- Checked on top of Roleplay 4.225.0: types, the whole suite in parts (7187 pass, 0 fail, and the recall bench alone, 5 pass), a browser with a fake model: dark 1440, light 1440 in Ukrainian, 1024x720, 390 px dark and light; redo, version before, locks, lorebook, portrait from a file, second opening, both Saves; notes and picture.
+- NOT checked: a real model; a real look at a picture (the reply was a stub in the browser); two tabs with the wizard open at once (the last one to write wins). The Profile form's fields are 32 px high on a phone, as in the editor: left as it is.
 - At release: the version, a What's new tip in `guide-tips.ts` (`since` = that version), the guide translations of `characters`.
 
 ## "How they changed": a matter that changes again (2026-12-24, the owner's word: merge and release; Roleplay 4.220.0)

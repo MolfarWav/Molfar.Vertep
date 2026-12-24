@@ -1,4 +1,21 @@
-# New character wizard, part 1 (#629): the draft, free Back, a card you can edit, start a chat
+# New character wizard (#629)
+
+**2026-12-25, the owner: "the mock-up looked quite different from the test screenshots, compare them yourself, you left the script".** The first build followed the text below, not the approved picture. The mock-up is the plan; the section "As the mock-up has it" replaces "The screens" wherever they differ, and what was "Left for part 2" is built.
+
+## As the mock-up has it (built)
+1. **Start.** A strip for the unfinished one; three tiles with a model (idea, notes, picture), two without, each with its price.
+2. **Head.** Icon and name, the step line in the middle, close. On a phone: back, the step's name, "Step 2 of 3 · 1 call so far", three bars.
+3. **Idea.** The text on the left (idea, notes with a file, or the picture and its words), on the right Keep exactly, A wish, Models.
+4. **Concepts.** The idea and the kept facts in one line, three cards side by side with a face, an arc chip, "At war with themself" and "First scene", Another and Choose; the questions side by side; size, language and closeness in one row.
+5. **Card.** Left the nine parts with a colour, a line of what is inside and a tick, a plus or a lock. In the middle one part with Keep as is and Redo only this part. On the right the portrait, name, chips and Checked for you. On a phone the list with the same marks, a part opens over it.
+
+On purpose not as in the mock-up: Language is a text field, a kept fact has an × to let it go, phone chips are 40 px high, the phone button carries the price, and three checks were added (the Summary, an older dialogue, a taken name).
+
+---
+
+# The first text plan
+
+Part 1: the draft, free Back, a card you can edit, start a chat.
 
 Read from Roleplay `1927403` (4.222.0). Code branch: `claude/creator-draft-and-review`.
 
@@ -44,5 +61,5 @@ every write costs the size of the app's whole storage, so it is written 0.8 s af
 the stored copy when the draft passes 150 000 characters.
 The ids of the card and its lorebook are reserved in the draft, so saving twice writes the same two records.
 
-## Left for part 2
-Relations and Soul from "who are you to them", Summary at once, the first message out of the JSON, redo of one part with a wish, locks, own notes as a source, a picture, a second opening, a portrait.
+## Left
+The first message out of the JSON (its own call), then the persona on the same shell and the Personas screen.
