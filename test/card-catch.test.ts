@@ -54,6 +54,24 @@ describe("the import address", () => {
     expect(catcher.state("ann").caught).toMatchObject({ seq: 2, messages: [{ role: "system", content: "Second" }] });
   });
 
+  it("lets a page on another site ask first, send, and read even a refusal", async () => {
+    catcher = new CardCatcher(fakeTunnel().open);
+    catcher.start("ann");
+    await tick();
+    const { url, key } = catcher.state("ann");
+    const asked = await fetch(url!, {
+      method: "OPTIONS",
+      headers: { origin: "https://chat.example", "access-control-request-method": "POST", "access-control-request-headers": "authorization,content-type" },
+    });
+    expect(asked.status).toBe(204);
+    expect(asked.headers.get("access-control-allow-headers")).toBe("authorization,content-type");
+    expect(asked.headers.get("access-control-allow-methods")).toContain("POST");
+    for (const res of [asked, await send(url!, key!), await send(url!, key!, { stream: true, messages: MESSAGES }), await send(url!, "wrong")]) {
+      expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    }
+    expect(catcher.state("ann").caught?.seq).toBe(2);
+  });
+
   it("keeps out a wrong key, another path and a body that is no chat", async () => {
     catcher = new CardCatcher(fakeTunnel().open);
     catcher.start("ann");

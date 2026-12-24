@@ -1,9 +1,10 @@
 /**
  * A one-purpose inbox for a character sent by a chat site that lets its users set "a proxy" (JanitorAI).
  *
- * The site's server sends the chat prompt to the address and key the user typed into its settings. Here that
- * address is a tiny listener of its own on this computer, published through a Cloudflare quick tunnel while
- * the import window is open. The engine itself is never behind that tunnel: the listener knows one path, one
+ * The prompt goes to the address and key the user typed into the site's settings. The site has two ways to
+ * send it: from its server, or from the chat page in the user's browser (then every answer needs CORS headers,
+ * and the browser asks with OPTIONS first). Here that address is a tiny listener of its own on this computer,
+ * published through a Cloudflare quick tunnel while the import window is open. The engine itself is never behind that tunnel: the listener knows one path, one
  * random key, and answers with a fixed sentence instead of a model. What arrives stays in memory, for the
  * user who opened the window, until the window closes or the time is up.
  *
@@ -154,9 +155,30 @@ function reply(stream: boolean): Response {
   });
 }
 
-/** What the published address answers: one path, one key, no way further in. */
+/**
+ * What the published address answers: one path, one key, no way further in. Any page may read the answer
+ * (the site has several domains); the key is what keeps others out, and no cookie is involved.
+ */
 export async function answerCatch(req: Request, key: string, onPrompt: (messages: CaughtMessage[]) => void): Promise<Response> {
-  if (new URL(req.url).pathname !== "/v1/chat/completions" || req.method !== "POST") return refuse(404, "Nothing here.");
+  const res = await answer(req, key, onPrompt);
+  res.headers.set("access-control-allow-origin", "*");
+  return res;
+}
+
+async function answer(req: Request, key: string, onPrompt: (messages: CaughtMessage[]) => void): Promise<Response> {
+  if (new URL(req.url).pathname !== "/v1/chat/completions") return refuse(404, "Nothing here.");
+  if (req.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        "access-control-allow-methods": "POST, OPTIONS",
+        // named one by one: "*" does not cover authorization
+        "access-control-allow-headers": req.headers.get("access-control-request-headers") ?? "authorization, content-type",
+        "access-control-max-age": "600",
+      },
+    });
+  }
+  if (req.method !== "POST") return refuse(404, "Nothing here.");
   const auth = req.headers.get("authorization") ?? "";
   if (!sameKey(auth.replace(/^Bearer\s+/i, "").trim(), key)) {
     return refuse(401, "This key is not the current one. Copy the key from the import window in Molfar Vertep.");
@@ -197,11 +219,16 @@ export class CardCatcher {
       hostname: "127.0.0.1",
       port: 0,
       maxRequestBodySize: BODY_CAP,
-      fetch: (req) =>
-        answerCatch(req, key, (messages) => {
+      fetch: async (req) => {
+        const res = await answerCatch(req, key, (messages) => {
           state.caught = { seq: (state.caught?.seq ?? 0) + 1, at: Date.now(), messages };
           log.info(`[card-catch] ${user}: a character arrived (${messages.length} messages)`);
-        }),
+        });
+        // who asked and how it ended, never what was sent: the only trace when a site cannot get through
+        const from = req.headers.get("origin") ?? "no origin";
+        log.info(`[card-catch] ${user}: ${req.method} ${new URL(req.url).pathname.slice(0, 80)} from ${from.slice(0, 80)}, ${res.status}`);
+        return res;
+      },
       error: () => refuse(500, "Molfar Vertep could not read this request."),
     });
     let tunnel: TunnelHandle | null;

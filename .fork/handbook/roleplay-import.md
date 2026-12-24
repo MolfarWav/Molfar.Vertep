@@ -54,7 +54,7 @@ Dropped or left out:
 ## A character from JanitorAI
 1. `importAnyCardLink` answers `janitor` for a janitorai.com or jani.com link; the menu item opens the same window without a link.
 2. POST `/card-catch`: the engine starts a listener on a random local port with one path (`/v1/chat/completions`) and one random key, and `cloudflared` publishes it (`openQuickTunnel`). No program found: `no-tunnel`, and the window shows how to install it; the engine never downloads it.
-3. The user pastes address, key and model into JanitorAI's API settings and sends a message. The site's server posts the prompt; the listener stores it in memory and answers with a fixed sentence.
+3. The user pastes address, key and model into JanitorAI's API settings and sends a message. The site sends the prompt from its server or from the chat page in the user's browser (it has both ways; the listener answers OPTIONS and sends CORS headers for the second). On 2026-12-24 the chat page's `connect-src` blocked a tunnel address, so the browser way may not work at all; the engine log names each request's method, origin and status. The listener stores it in memory and answers with a fixed sentence.
 4. The window polls GET `/card-catch` every 1.5 s, `readJanitorPrompt` sorts labelled blocks into fields (unknown text stays in the description), the user corrects, `importCardFiles` writes it.
 5. Closing the window sends DELETE; otherwise the address closes after 30 minutes.
 

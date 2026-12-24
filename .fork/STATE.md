@@ -12,7 +12,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## Import from JanitorAI, a prototype (2026-12-24, branches `claude/janitor-import` here and in Roleplay, not merged)
 - The site sends the character to Vertep through its own proxy setting. Engine: `src/card-catch.ts` (a listener of its own behind a cloudflared quick tunnel, one key, 30 minutes). Roleplay: `src/lib/janitor-card.ts`, `src/components/character/janitor-import.tsx`. Details and the reasons: handbook `roleplay-import.md`.
 - Owner's decision (2026-12-24): only characters whose author allows proxies; hidden ones with proxies off are not worked around.
-- Checked with a stand-in for cloudflared and invented prompts: engine tests, Roleplay tests, a browser walk-through. NOT checked: the real cloudflared, a real JanitorAI account and prompt.
+- Checked with a stand-in for cloudflared and invented prompts: engine tests, Roleplay tests, a browser walk-through. The real cloudflared works (address in 6 s, a cross-site browser request goes through). First try with a real account: the site said "Failed to fetch", no prompt arrived, one request got a 404 (sender unknown). The listener now answers CORS and logs who asks; the second try is pending. NOT checked: a real prompt's layout.
 
 ## CI: the git error between tests (2026-12-24, branch claude/ci-unhandled-git, NOT merged: waits for the owner's word)
 - `statusRows` in `src/git.ts` started `readBlob` and then read the file in the same `Promise.all`: with the folder gone (a test's cleanup) the file read threw at once and the blob's own error had nobody to catch it. "0 fail" and still exit 1; in the engine it would end in `fatalExit`.
