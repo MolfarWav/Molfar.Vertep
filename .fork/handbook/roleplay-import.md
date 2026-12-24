@@ -1,5 +1,5 @@
 # Import: character cards, chats, lorebooks, and a whole library from another app
-Verified at: molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
+Verified at: the JanitorAI part at the claude/janitor-import branches of both repos (2026-12-24); molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
 
 ## What it does
 - A character card (PNG, charx or JSON) is read in the browser and posted in batches of 25 to the studio-import plugin, which writes `characters/<id>/card.json` with any embedded lorebook, regex scripts and pictures.
@@ -22,6 +22,9 @@ Verified at: molfar.vertep-roleplay 586f601 plus the zip-sprites change; the mem
 - `src/lib/backup-assets.ts` `importBackupFile`: the browser side of Backup zip: puts the zip's pictures back, takes the sprite folders out, cuts the zip into parts and posts them one by one.
 - `src/lib/backup-assets.ts` `splitLibrary`: drops what the plugin does not read (media, and the unread folders of a SillyTavern user backup, #519), orders cards, then the other files by kind, then chats (with sidecars), and packs parts of `PART_BUDGET` (18 MB).
 - `src/lib/backup-assets.ts` `extractSprites`: `characters/<Name>/<emotion>.<img>` into the asset store; the plugin gets `body.sprites`.
+- `src/lib/janitor-card.ts` `readJanitorPrompt`, `restoreUser`, `janitorCard`: a JanitorAI chat prompt back into a card.
+- `src/components/character/janitor-import.tsx` `JanitorImportDialog`: the window (address, waiting, check, import).
+- engine `src/card-catch.ts` `CardCatcher`, `answerCatch`: the temporary public address; routes `/v1/apps/<app>/card-catch`.
 - `src/lib/import-progress.ts` `beginImport`: job store, units, steps and cancel.
 - `src/components/shell/import-progress-card.tsx` `ImportProgressCard`: the card on screen.
 
@@ -47,6 +50,20 @@ Dropped or left out:
 - Cards with no name ("card skipped").
 - Emotion pictures over the caps, counted in a note.
 - Lorebook outlet positions. They are not modelled and land after the character block.
+
+## A character from JanitorAI
+1. `importAnyCardLink` answers `janitor` for a janitorai.com or jani.com link; the menu item opens the same window without a link.
+2. POST `/card-catch`: the engine starts a listener on a random local port with one path (`/v1/chat/completions`) and one random key, and `cloudflared` publishes it (`openQuickTunnel`). No program found: `no-tunnel`, and the window shows how to install it; the engine never downloads it.
+3. The user pastes address, key and model into JanitorAI's API settings and sends a message. The site's server posts the prompt; the listener stores it in memory and answers with a fixed sentence.
+4. The window polls GET `/card-catch` every 1.5 s, `readJanitorPrompt` sorts labelled blocks into fields (unknown text stays in the description), the user corrects, `importCardFiles` writes it.
+5. Closing the window sends DELETE; otherwise the address closes after 30 minutes.
+
+Why this way (checked 2026-12-24 on the site's public pages and scripts):
+- The site's Content-Security-Policy lists the hosts a page may contact, and a local address is refused, so the browser cannot hand the prompt over and a public address is needed.
+- The site's terms forbid scripts that use the site, and say that an API proxy in one's own settings is allowed. So no bookmarklet, no reading of its pages, no sign-in from our side.
+- A character with proxies off (`allow_proxy`) cannot arrive, on purpose: the author's choice holds.
+
+Not verified: a real character from the site. The layout of its prompt is assumed; `test/rp-janitor-card.test.ts` uses invented samples.
 
 ## A whole library
 1. `handleRoute` re-roots each zip entry at its first folder that matches `COLLECTION_DIRS`. Root files (card.json, settings.json, personas.json, library.json, meta.json) keep their names. `.charx` entries are skipped.

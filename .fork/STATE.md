@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Import from JanitorAI, a prototype (2026-12-24, branches `claude/janitor-import` here and in Roleplay, not merged)
+- The site sends the character to Vertep through its own proxy setting. Engine: `src/card-catch.ts` (a listener of its own behind a cloudflared quick tunnel, one key, 30 minutes). Roleplay: `src/lib/janitor-card.ts`, `src/components/character/janitor-import.tsx`. Details and the reasons: handbook `roleplay-import.md`.
+- Owner's decision (2026-12-24): only characters whose author allows proxies; hidden ones with proxies off are not worked around.
+- Checked with a stand-in for cloudflared and invented prompts: engine tests, Roleplay tests, a browser walk-through. NOT checked: the real cloudflared, a real JanitorAI account and prompt.
+
 ## CI: the git error between tests (2026-12-24, branch claude/ci-unhandled-git, NOT merged: waits for the owner's word)
 - `statusRows` in `src/git.ts` started `readBlob` and then read the file in the same `Promise.all`: with the folder gone (a test's cleanup) the file read threw at once and the blob's own error had nobody to catch it. "0 fail" and still exit 1; in the engine it would end in `fatalExit`.
 - Not the reason for most red runs on `main`: those have every required job green and the two optional macOS jobs cancelled ("not acquired by Runner"), which paints the whole run red. Left as it is; the owner decides.
