@@ -9,12 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Memory ideas (#694, 2026-12-24; Roleplay branch `claude/memory-ideas-694`, NOT merged, not released)
+## Memory ideas (#694, 2026-12-24, the owner's word: merge and release; Roleplay 4.217.0)
+- Roleplay PR 323 MERGED (`446d3793`), released as 4.217.0. No engine change. CI has never run in the Roleplay repo, so the local suite was the gate; it passed on the merged commit.
 - Built, points 2, 3, 5, 6, 7: settled facts above the history; a fact that names the question it answers (`slot`) and takes the older answer's place; one word-for-word passage of the same chat; recollections that tell what their owner does not know are held back; "Only when asked" on a fact. How: handbook `roleplay-litopys.md`, "Memory ideas".
 - Point 4 (better word search) was measured on four long local chats and gave nothing beyond the error: taken out. Point 8 (check a reply against the facts) is left to #396: a model call a reply, and the same thing as Continuity watch.
 - Measured: uncached tokens a reply 3604 to 3313 on the local chats (all in the full record), 2132 to 846 on a made-up chat of 400 messages. With a real small model: facts above the history were used as often as at the end (12 of 12 each); slots came right in nine made-up chapters, none where nothing changed.
 - Checked: types, the whole suite in parts, an outside review of the diff (one real leak found and fixed), a browser (dark, light, 390 px).
-- NOT checked: a long real play with the new slots, a branch in the browser, the guide translations (stale until the release).
+- NOT checked: a long real play with the new slots, a branch in the browser. The guide translations were made by a small model; only Ukrainian, Russian and German were read.
 
 ## Memory follows the story, and the rest of the Dashboard audit (#691, #692, #693, #706; 2026-12-24, the owner's word: merge and release; Roleplay 4.214.0)
 - Roleplay PR 320 MERGED (`9fa9ce87`), released as 4.214.0. It brought PR 319 (`claude/dashboard-706`) in. No engine release: the engine's main held only notes since 1.28.0. What changed: the 4.214.0 part of the Roleplay `CHANGELOG.md`. #691, #692 and #693 are closed; #706 stays open for what is not checked.
