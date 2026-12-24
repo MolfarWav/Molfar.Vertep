@@ -53,6 +53,8 @@ Traps:
 - (#598) On a narrator card every message's name is the card's, so "speaks" by message name never fires there; before #598 a `notHere` mark was permanent on such a chat while the sensor listed the person every turn, and `applySaid` dropped their lines as said by someone absent (`keptOut` row `absent`).
 - The sensor sees the previous people lines but never the previous thought.
 - A clock time the report does not state is marked approximate. The day count only moves forward.
+- Sensor models put an agreement moved to another time into both `new` and `over`: `applyAgreements` keeps the record and its roll then. They also read "noon" as late morning, so the rule says 12:00.
+- The line for "it is time" must say that the person comes in this reply. "Is there or arrives now" made the reply model write only the waiting (#675 bench).
 - `withPairChanges` hands back the base snapshot's own list when there are no edits: copy it before changing it in place (#675).
 - A new insert part without a row in `insertCeiling` overflows the window silently.
 - A user journal line always wins over a sensor line. No route writes user lines yet.
@@ -241,6 +243,7 @@ Traps:
 - An effect that changes a person (`npc_moved`, `injury_healed`) takes someone in `who` or `witnesses`; before Roleplay 4.169.0 only `who`, which dropped "the herbalist sets his leg".
 - An event without `applies` (made before #675, or with "Events change the world" off) never counts, also when the switch is turned on later.
 - An event follows a reply, so the Dashboard's reading of that same reply does not know it: it counts one reading later. A chat with the World DM off never moves a front; one with the Dashboard off never has a pass at all.
+- A meeting needs two events that put both people at the same registry place (`l#`): a place in free words never makes a pair. A pass that may write only one event and has a plan's step to write rolls no meeting.
 - A plan needs Own plans on in the Dashboard; with them off the switch says so and no roll is made.
 - A next step that names the player is not taken by the Dashboard: after a done step the sensor finds a new one, after trouble the old one stays.
 - `item_moved` has no reader (the prompt does not offer it either).

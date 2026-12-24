@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Roleplay 4.209.0: agreements, meetings, mood (#675 points 2 and 5, 2026-12-24)
+- What: "I will come tomorrow at eight" becomes a record; when the story clock gets there, the Dashboard's insert says whether the person comes, is late, calls it off or forgot (a roll made by code). Two absent people whom events put at one place may meet. An event can leave a person in a mood, and the reply knows why. PR 312, merge `48390c8d`. No engine release needed. #675 is done. Design, numbers and screen: `.fork/handoff/offscreen-675/AGREEMENTS.md`. Handbook: `roleplay-dashboard.md`, `roleplay-meanwhile.md`.
+- The owner's open question (who brings the person into the scene) went by the recommended option: the Dashboard, so it works with the World DM off.
+- Works only while Meanwhile is on, and not in the sensor's fast mode.
+- Checked: typecheck, lint, the whole suite in two halves (6555 pass, 6 fail: the known five on a Windows checkout, and the couplings pointers test that ran out of 5 s under load and passes alone), the sensor, the meeting and the reply on real models with invented people, a browser with a fake model (dark 1280, light 390 px in Ukrainian; the whole way from the player's words to the closed record).
+- NOT checked: a long real play, a group chat, a real phone.
+
 ## Roleplay 4.208.0 (2026-12-24, the owner's word: release both)
 - Ships "Fill it" for the example dialogue (#679) and life off screen that counts (#675, points 1, 3 and 4) through one release branch, PR 311, merge `5e260a68`. Both sections are below. No engine release needed.
 - Checked on the combined code: typecheck; the whole suite in two halves (3314 and 3202 pass, 6 fail: the known five, and the setup of `rp-book-stubs` that ran out of 5 s under load and passes alone, 15 tests); a browser with a fake model on the release build (off screen at 1280 dark and 390 px light in Ukrainian; example dialogue with Use these, Replace, Undo, Save; both What's new tips).
@@ -19,12 +26,18 @@ When this file passes about 60 KB again, move the sections older than a week the
 - What: Meanwhile's events move fronts (World DM) and relations (Dashboard), each counted once and taken back by a swipe; a pass moves one step of one absent person's own plan by a roll; an absent person comes with who they are, what they want, their ties and where they went. Two switches in the Meanwhile card, the roll in the log, no extra model call. Handbook: `roleplay-meanwhile.md`. Design and what is left: `.fork/handoff/offscreen-675/DESIGN.md`.
 - Checked: typecheck, lint, the whole suite (6520 pass, 2 fail: the known generated-block and recipes tests on CRLF), the plan step on three real models (12 of 12), a browser with a fake model (dark 1280, dark and light 390 px in Ukrainian), and the files of that browser pass read by the World DM and the Dashboard: counted once, not twice.
 - NOT checked: a long real play, a group chat, a real phone.
-- Left of #675 (it stays open): agreements with a date, put off by the owner until after this release (who brings them into the scene is still to be decided), and meetings with mood.
+- Agreements, meetings and mood came next, in 4.209.0 (the section above).
 
 ## Example dialogue: "Fill it" (#679, 2026-12-24, released in Roleplay 4.208.0)
 - What: a button in the card editor writes example scenes from the card; the user reads them and takes, adds, replaces or throws away. Handbook: `roleplay-personas-profile.md`. Screen plan: `.fork/handoff/example-dialogue-679/UI-PLAN.md`.
 - Checked: typecheck, tests, 92 scenes on three real models (no secret of the card given away), a browser with a fake model (dark 1280, light 390 px in Ukrainian).
 - NOT checked: a cast or narrator card, a group, a real model through the app's own screen, a real phone.
+
+## Release 1.27.2 (2026-12-24, Sergey's word: update the engine to 1.27.2 with PR 677 only)
+- Holds PR 677 (longer app downloads) and nothing else users would see: the app code sync (#682, PR 688) was already on `main` and stays in CHANGELOG "Unreleased" for the next release.
+- Made from the merge of PR 677 (`ad00f44f`), not from the tip of `main`. The release commit is `e6ffa076` and the tag `v1.27.2` goes on THAT commit. The release PR brings it into `main`, which `release.yml` asks for.
+- `main` says 1.27.2 in `package.json` although it also holds #682; the next release bumps it as usual.
+- Checked: full CI on `ad00f44f`. NOT checked: a browser, a phone, a really slow connection. The guide audit has one gap, #682, for the next release.
 
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
@@ -57,7 +70,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Merging to Roleplay `main` already offers the change to users: the updater compares the head commit, not the version. Merge a feature together with its release bump.
 - NOT checked: a long real chat, a real phone, Sola's preset with the check off and the world on (its own line about [LIFE] sits inside its dice block, so only the note itself explains it).
 
-## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
+## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; released in 1.27.2)
 - `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
 - `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
 - Freemarch 0.9.0 is a 247 MB pack (measured 2026-12-23; about 210 MB earlier the same day).
