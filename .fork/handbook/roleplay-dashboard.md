@@ -106,7 +106,15 @@ Verified at: molfar.vertep-roleplay d1a587d9 (main, Roleplay 4.211.0) for what t
 - Roles after the hooks (#702): the engine plugin sends `shape` with the request (`mode`, `last`: how the newest turn reads inside a one-message history, `user`: the player's new line). `shapeRoles` in `plugins/agents/plugin.js`, the last hook, merges the roles once more and puts the notes before the newest turn. `turnOf` reads `shape.user` where the label is missing.
 - The lock (#701): `lockedNames` reads Direction's `lock.ids`; while it holds, `present` is the locked members.
 - Engine: `markStableHistory` (`src/model-cache.ts`) marks the end of the last reply for a Claude model's cache, so notes beside the newest turn do not cost the whole history.
-- Not done: locks on a garment or the place, a full check of clothes and presence every few turns, the insert kept beside its reply, one guide to the notes for all presets, a card's pair against the sensor's first word (the sensor wins today; the owner's decision).
+- What was left goes on in the next section (#706).
+
+### The rest of the audit (#706, Roleplay branch `claude/dashboard-706`, not merged when this was written)
+- A card's pair is believed (the owner's decision): `seedCardPairs` runs before the sensor's report; an edge with `stated: true` keeps the card's role and ties (`fromCard`, `mergeEdge`, `applyEdges`), only its warmth follows. `PAIR_TURNS` (alliance, kiss, betrayal, broke_up, reconciled), a break off screen, or the player's own other ties end it (`turnCardPair`); a family tie stays (`turned`). `cardPairLines` shows the sensor what stands.
+- Locks: `item.lock` (notes op `item-lock`; `applyLedger`, `settleSlots`, `lockBars`) and `state.placeLock` (`POST /dashboard/clock` with `place`, `placeLock`). `lockedItemsIn` finds a garment locked on the very reply that is swiped. The Agents plugin's `applyDashWrites` refuses both.
+- The scene check: `sceneCheckOf`, `sceneCheckText`, on the turns of the Thread check: silent people and the clothing sentences since the last check. No block when there is nothing to ask; not in fast mode.
+- The kept insert: `dashboard/sent/<chatId>.json` (`rememberSent`, `claimSent`, `sentRoute`), shown in a reply's Generation data (`src/components/chat/sent-notes.tsx`).
+- The guide to the notes: `NOTES_GUIDE` and `notesGuide` in `plugins/engine/plugin.js`, the macro `{{vertep.guide}}`; `test/rp-notes-guide.test.ts` fails for a note it does not name.
+- Not checked: a browser; the sensor prompt on real models; what the cache mark saves on a real bill.
 
 ## If you change X, also touch Y
 - Anything the reply model reads: `test/rp-prompt-golden.test.ts` holds whole prompts in `test/golden-prompts/`. Update with `UPDATE_GOLDEN=1` and read the difference.
