@@ -3,7 +3,7 @@ import { Button } from "./ui/button"
 import { Icon } from "./ui/icon"
 import { tr } from "./i18n/index"
 
-export type ConflictGroup = { id: string; app: string | null; label: string; title?: string; appName?: string; section: string; kind: string; files: string[]; parts?: string[] }
+export type ConflictGroup = { id: string; app: string | null; label: string; title?: string; appName?: string; section: string; kind: string; files: string[]; parts?: string[]; versions?: { mine: string | null; theirs: string | null } }
 export type Choice = "mine" | "theirs"
 
 /** The order folders are listed in inside a section. */
@@ -83,8 +83,12 @@ const partNames = (parts: string[]) => [...parts].sort((a, b) => KINDS.indexOf(a
 export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; settled: number; onResolve: (res: Record<string, Choice>) => void; onCancel: () => void; busy: boolean }) {
   const sections = sectionsOf(props.conflicts)
   const [choices, setChoices] = useState<Record<string, Choice>>({})
-  // folders start closed; a single one has nothing to hide behind
-  const [open, setOpen] = useState<Record<string, boolean>>(() => (sections.length === 1 && sections[0]!.folders.length === 1 ? { [sections[0]!.folders[0]!.key]: true } : {}))
+  // folders start closed; a single one has nothing to hide behind, and an app's
+  // code shows the two versions the answer depends on
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    const folders = sections.flatMap((s) => s.folders)
+    return Object.fromEntries(folders.filter((f) => folders.length === 1 || f.groups.some((g) => g.versions)).map((f) => [f.key, true]))
+  })
   const left = props.conflicts.filter((g) => !choices[g.id]).length
   const choose = (groups: ConflictGroup[], c: Choice) => setChoices((cur) => ({ ...cur, ...Object.fromEntries(groups.map((g) => [g.id, c])) }))
   const nameOf = (g: ConflictGroup) => (g.id === "secrets.enc" ? tr("API keys and MCP settings") : g.title || g.label)
@@ -137,7 +141,8 @@ export function ConflictPanel(props: { conflicts: ConflictGroup[]; rev: number; 
                       <div key={g.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-line py-2 last:border-b-0 min-w-0">
                         <div className="flex flex-col gap-0.5 min-w-0 flex-1 basis-24">
                           <span className="text-13 text-ink break-words">{nameOf(g)}</span>
-                          {g.id !== "secrets.enc" && nameOf(g) !== g.label && <span className="text-12 text-ink-faint break-all">{g.label}</span>}
+                          {g.id !== "secrets.enc" && !g.versions && nameOf(g) !== g.label && <span className="text-12 text-ink-faint break-all">{g.label}</span>}
+                          {g.versions && <span className="text-12 text-ink-muted break-words">{tr("Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.", { mine: g.versions.mine ?? "?", theirs: g.versions.theirs ?? "?" })}</span>}
                           {g.parts && <span className="text-12 text-ink-muted break-words">{tr("Also covers: {list}", { list: partNames(g.parts) })}</span>}
                         </div>
                         <div className="ml-auto"><Pick value={choices[g.id]} onPick={(c) => choose([g], c)} of={nameOf(g)} /></div>

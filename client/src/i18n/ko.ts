@@ -1041,6 +1041,7 @@ const dict = {
   "Left to choose: {n}": "남은 선택: {n}",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "앱이 스스로 쓰는 내부 파일은 목록에 없습니다: {n}개. 더 새로운 버전이 적용됩니다.",
   "Also covers: {list}": "함께 적용: {list}",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "이 기기의 버전: {mine}. 동기화된 버전: {theirs}. 선택은 앱 코드 전체에 적용됩니다.",
   "1 day": "1일",
   "{n} days": "{n}일",
   "Reads cards and lorebooks": "카드와 lorebook을 읽습니다",

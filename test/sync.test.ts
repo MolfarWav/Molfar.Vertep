@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { bootstrapUserDir, type UserPaths } from "../src/paths.js";
-import { readInstallSource, writeInstallSource } from "../src/apps/update.js";
+import { readCodeTree, readInstallSource, writeBaseline, writeInstallSource } from "../src/apps/update.js";
 import { check, push, pull, ConflictError, encodeBlob, decodeBlob } from "../src/sync/engine.js";
 import { FolderStore } from "../src/sync/store.js";
 import { plan, groupConflicts, syncPathOk, areaSummary, appDataKey, DEFAULT_SCOPE, SECRETS_PATH } from "../src/sync/manifest.js";
@@ -397,6 +397,128 @@ describe("what is not asked (#609)", () => {
     expect(r.settled).toBe(1);
     expect(read(a, snaps)).toBe('"phone"');
     expect(read(a, world)).toBe('"phone"');
+  });
+});
+
+describe("an app's code is one thing (#682)", () => {
+  const app = "apps/roleplay/";
+  const GIT = "https://github.com/MolfarWav/Molfar.Vertep-Roleplay";
+  /** Install or update the app to `version`, as the engine does: the code, the
+   *  baseline and the source. `touched` files are the ones a release changed. */
+  function install(d: Device, version: string, touched: string[]): void {
+    put(d, `${app}manifest.json`, JSON.stringify({ name: "Roleplay", version, kind: "web" }));
+    for (const f of touched) put(d, app + f, version);
+    writeBaseline(d.p.appUpstream, "roleplay", version, readCodeTree(path.join(d.p.root, "apps", "roleplay")));
+    writeInstallSource(d.p.appUpstream, "roleplay", { git: GIT, ref: "HEAD" });
+  }
+  const dict = "src/i18n.ts";
+  const screen = "src/screen.tsx";
+  const guide = ".skills/guide/pages/world.md";
+  const old = "src/old.ts";
+  const code = (d: Device) => [dict, screen, guide].map((f) => (has(d, app + f) ? read(d, app + f) : null));
+
+  /** Both had 1.0.0. The phone went to 1.1.0 and pushed; the desktop went to 1.2.0, which also changed the screen. */
+  async function twoVersions(): Promise<void> {
+    install(a, "1.0.0", [dict, screen, guide, old]);
+    put(a, `${app}data/chats/c1.jsonl`, "hello\n");
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    install(b, "1.1.0", [dict, guide]);
+    put(b, `${app}data/chats/c1.jsonl`, "phone\n");
+    await push(ctx(b));
+    fs.rmSync(path.join(a.p.root, app, old));
+    install(a, "1.2.0", [dict, screen]);
+  }
+
+  it("two untouched versions: the newer one stays whole here, without a question", async () => {
+    await twoVersions();
+    const seen = await check(ctx(a));
+    expect(seen.conflicts).toEqual([]);
+    expect(seen.pull.files).toBe(1);
+    const r = await pull(ctx(a), {});
+    expect(r.code).toEqual([{ app: "roleplay", name: "Roleplay", side: "mine", version: "1.2.0" }]);
+    expect(r.settled).toBe(0);
+    expect(r.apps).toEqual([]);
+    // the guide page only the phone's release changed is not mixed in
+    expect(code(a)).toEqual(["1.2.0", "1.2.0", "1.0.0"]);
+    expect(read(a, `${app}data/chats/c1.jsonl`)).toBe("phone\n");
+    // and it goes on whole to the phone
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    expect(code(b)).toEqual(["1.2.0", "1.2.0", "1.0.0"]);
+    expect(has(b, app + old)).toBe(false);
+  });
+
+  it("two untouched versions: the newer one comes whole from the sync", async () => {
+    install(a, "1.0.0", [dict, screen, guide, old]);
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    fs.rmSync(path.join(b.p.root, app, old));
+    install(b, "1.10.0", [dict]);
+    await push(ctx(b));
+    install(a, "1.9.0", [dict, screen]);
+    const r = await pull(ctx(a), {});
+    expect(r.code).toEqual([{ app: "roleplay", name: "Roleplay", side: "theirs", version: "1.10.0" }]);
+    expect(r.apps).toEqual(["roleplay"]);
+    expect(code(a)).toEqual(["1.10.0", "1.0.0", "1.0.0"]);
+    expect(has(a, app + old)).toBe(false);
+    expect((await check(ctx(a))).push.files).toBe(0);
+  });
+
+  for (const [who, edit] of [
+    ["here", () => put(a, app + screen, "my own screen")],
+    ["with a file added here", () => put(a, `${app}src/mine.ts`, "mine")],
+  ] as const) {
+    it(`code edited by hand is asked about once, with both versions (${who})`, async () => {
+      await twoVersions();
+      edit();
+      const seen = await check(ctx(a));
+      expect(seen.conflicts).toHaveLength(1);
+      expect(seen.conflicts[0]).toMatchObject({ id: "w/apps/roleplay/code", section: "app:roleplay", kind: "code", title: "Roleplay", versions: { mine: "1.2.0", theirs: "1.1.0" } });
+      await expect(pull(ctx(a), {})).rejects.toBeInstanceOf(ConflictError);
+      const r = await pull(ctx(a), { all: "theirs" });
+      // whole again: what only this device changed goes back too, with a copy kept
+      expect(code(a)).toEqual(["1.1.0", "1.0.0", "1.1.0"]);
+      expect(read(a, app + old)).toBe("1.0.0");
+      expect(has(a, `${app}src/mine.ts`)).toBe(false);
+      expect(fs.existsSync(path.join(r.savedTo!, app, dict))).toBe(true);
+    });
+  }
+
+  it("code edited on the other device is asked about, and mine stays whole", async () => {
+    install(a, "1.0.0", [dict, screen, guide]);
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    install(b, "1.1.0", [dict]);
+    put(b, app + guide, "phone's own page");
+    await push(ctx(b));
+    install(a, "1.2.0", [dict]);
+    expect((await check(ctx(a))).conflicts.map((g) => g.id)).toEqual(["w/apps/roleplay/code"]);
+    const r = await pull(ctx(a), { all: "mine" });
+    expect(code(a)).toEqual(["1.2.0", "1.0.0", "1.0.0"]);
+    expect(fs.readFileSync(path.join(r.savedTo!, "synced", app, guide), "utf8")).toBe("phone's own page");
+  });
+
+  it("a push from an engine that does not say its code is untouched is asked about", async () => {
+    await twoVersions();
+    const store = new FolderStore(storeDir);
+    const rev = ((await store.readHead()) as { rev: number }).rev;
+    const m = (await store.readManifest(rev)) as { apps: Record<string, { intact?: boolean }> };
+    expect(m.apps.roleplay!.intact).toBe(true);
+    delete m.apps.roleplay!.intact;
+    await store.writeManifest(rev, m as never);
+    expect((await check(ctx(a))).conflicts[0]!.versions).toEqual({ mine: "1.2.0", theirs: "1.1.0" });
+  });
+
+  it("code changed on the other device alone is simply taken", async () => {
+    install(a, "1.0.0", [dict, screen, guide]);
+    await push(ctx(a));
+    await pull(ctx(b), {});
+    install(b, "1.1.0", [dict]);
+    await push(ctx(b));
+    const r = await pull(ctx(a), {});
+    expect(r.code).toEqual([]);
+    expect(code(a)).toEqual(["1.1.0", "1.0.0", "1.0.0"]);
   });
 });
 

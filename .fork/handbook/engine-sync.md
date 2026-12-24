@@ -1,6 +1,6 @@
 # Sync between a user's devices
 
-Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one choice per chat); the identity line at branch claude/agent-identity-662 (#662)
+Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one choice per chat); the identity line at branch claude/agent-identity-662 (#662); an app's code as one thing at branch claude/sync-app-code (#682)
 
 ## What it does
 - Compares a user's workspace files by SHA-256 hash against one shared store: a Google Drive folder or a local folder.
@@ -15,6 +15,7 @@ Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one c
 - `src/sync/manifest.ts` `syncPathOk`: checks each path of a remote manifest; one bad path refuses the pull.
 - `src/sync/settle.ts` `sortPlan`: turns the plan into what is asked, what is settled without a question and what is just applied.
 - `src/sync/settle.ts` `SERVICE`, `isService`: bookkeeping files of the official apps (`roleplay`, `social`); `CHAT_CONTENT`, `CHAT_UPKEEP`, `chatOf`: which files belong to a Roleplay chat.
+- `src/sync/app-code.ts` `splitCode`, `codeSides`, `codeIntact`: an app's code as one thing (#682): which apps changed on both sides, their two versions, and whether the copy here equals its install baseline.
 - `src/sync/engine.ts` `newerSide`: the file's mtime here against the `pushedAt` of the sync.
 - `src/sync/manifest.ts` `groupConflicts`: merges a chat's files (`x.jsonl`, `x.meta.json`, and every file in `x.parts/`, where Roleplay keeps a long chat's older messages, #537) into one choice.
 - `src/sync/engine.ts` `check`: computes what a push and a pull would do, with no writes.
@@ -67,6 +68,8 @@ Not synced:
 ## Conflicts and deletions
 - A conflict is a path changed on both sides to different content. Pull needs `mine` or `theirs` per group, or one `all` choice.
 - A Roleplay chat is one group (id `w/apps/roleplay/data/chats/<id>`) when any of its content files collides. The group holds every file of the chat that differs, also one changed on one side only: the chosen side takes all of them. `parts` names the folders besides the chat that the choice covers.
+- An app's code (`codeAppOf`: the manifest, everything outside `outsideCode`, the shipped `.skills`; not `.memory`) is one thing (#682). Changed on one side only, it is applied as it is. Changed on both, even in different files, every code file that differs goes with one side. No question when both copies equal their install baselines, come from the same repository and have different versions: the newer version wins (`PullResult.code`, no backup copy). Otherwise one group `w/apps/<id>/code` with `versions`.
+- The pusher says its copy is untouched with `apps[<id>].intact` in the sync manifest. It is checked again only when the push changes that app's code; an engine before #682 drops the flag, which leads to the question.
 - Chat upkeep (World snapshots and dice, traces, run logs, recall index) never asks. Colliding alone, it follows the side that changed the chat's content; with no such side, the newer one.
 - Bookkeeping (`SERVICE`) never asks: the newer side wins. `all` does not apply to it.
 - `mine`: the local file stays and the base moves to the remote, so the next push sends it. The remote version is copied to `data/backups/sync-conflicts/<user>-<timestamp>/synced/`; a blob that fails its check is skipped.
@@ -96,6 +99,8 @@ Not synced:
 - What a pull changes for open apps: the pull callback in `src/server/app.ts`.
 
 ## Traps
+- With the "media" switch off, an app's own pictures stay out of the code choice and can be of the other version.
+- A pull does not move the install baseline, so an app that got its code from a sync counts as edited until its next update here. This matters only when its code changes here again without an update.
 - The agent's name and portrait (`identity/`, #662) travel as ordinary workspace files. With the "media" switch off the portrait stays behind (`MEDIA` matches `.png`, `.webp`), the name still goes.
 - `BUILTIN_CLIENT` in `src/sync/drive.ts` holds a client id and secret in the code, while the design doc says the client is empty until registered. Review this; the value is not copied here.
 - The design doc lists three private files; `PLAIN_PRIVATE` has four. Code wins.
@@ -109,7 +114,7 @@ Not synced:
 - Sync is manual; an idle device stays stale.
 
 ## Tests that guard it
-- `test/sync.test.ts`: the three-way plan, two-device push and pull, keep mine, what is not asked and one choice per chat (#609), replace, keys and scope, crafted manifests, bad blobs, the Drive store through a fake Drive, and the area summary.
+- `test/sync.test.ts`: the three-way plan, two-device push and pull, keep mine, what is not asked and one choice per chat (#609), an app's code whole (#682), replace, keys and scope, crafted manifests, bad blobs, the Drive store through a fake Drive, and the area summary.
 - `test/sync-routes.test.ts`: push and pull through the routes with a conflict group, the admin folder rule and passphrase minimum, and the public Google callback.
 
 ## Not verified

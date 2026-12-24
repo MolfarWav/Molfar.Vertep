@@ -19,8 +19,9 @@ import { applyFile, bundleHash, conflictsDir, diskPath, keepCopy, readSecretBund
 import {
   type ConflictGroup, type FileEntry, type Files, type SyncHead, type SyncManifest,
   SECRETS_PATH, SYNC_FORMAT, SYNC_KIND, SYNC_PRODUCT, SyncError,
-  appDataKey, checkHead, checkManifest, inScope, plan, pushedFiles,
+  type Plan, appDataKey, checkHead, checkManifest, inScope, plan, pushedFiles,
 } from "./manifest.js";
+import { type CodeSides, codeAppOf, codeIntact, codeSides, splitCode, versionOf } from "./app-code.js";
 import { type Choice, sortPlan } from "./settle.js";
 import { type SyncState, readCache, readState, writeCache, writeState } from "./state.js";
 import type { SyncStore } from "./store.js";
@@ -131,6 +132,21 @@ function newerSide(where: Record<string, string>, pushedAt: string): (key: strin
   };
 }
 
+/** What both sides hold of each app whose code changed on both. The other
+ *  side's version is in its manifest, a small file read from the store. */
+async function sidesOf(ctx: SyncContext, pl: Plan, local: Files, m: SyncManifest | null): Promise<Record<string, CodeSides>> {
+  const out: Record<string, CodeSides> = {};
+  for (const app of splitCode(pl).keys()) {
+    const e = m?.files[`w/apps/${app}/manifest.json`];
+    let theirs: string | null = null;
+    try {
+      if (e) theirs = versionOf(decodeBlob(await ctx.store.getBlob(e.h), e).toString("utf8"));
+    } catch { /* unreadable: the user is asked, and a pull that takes it says why it stops */ }
+    out[app] = await codeSides(ctx.paths, app, local, theirs, m?.apps[app]);
+  }
+  return out;
+}
+
 // ---------- check ----------
 
 export interface CheckResult {
@@ -151,8 +167,8 @@ export async function check(ctx: SyncContext): Promise<CheckResult> {
   const remote = compareRemote(manifest);
   const base = state.base?.files ?? {};
   const p = plan(local, base, remote, state.scope);
-  const sorted = sortPlan(p, newerSide(s.where, manifest?.pushedAt ?? ""));
-  const incoming = [...sorted.down, ...Object.keys(sorted.settled).filter((k) => sorted.settled[k] === "theirs")];
+  const sorted = sortPlan(p, newerSide(s.where, manifest?.pushedAt ?? ""), await sidesOf(ctx, p, local, manifest));
+  const incoming = [...sorted.down, ...sorted.code.flatMap((g) => (g.side === "theirs" ? g.files : [])), ...Object.keys(sorted.settled).filter((k) => sorted.settled[k] === "theirs")];
   return {
     remote: head ? { rev: head.rev, device: head.device.name, pushedAt: head.pushedAt } : null,
     behind: !!head && head.rev !== state.base?.rev,
@@ -201,6 +217,8 @@ function titled(p: UserPaths, groups: ConflictGroup[]): ConflictGroup[] {
     return apps.get(id)!;
   };
   return groups.map((g) => {
+    // its files have names of their own that say nothing about the whole
+    if (g.versions && g.app) return { ...g, title: appName(g.app), appName: appName(g.app) };
     // a chat's name is in its .meta.json; other files of the chat have names of
     // their own (its world book), so the thing's own files are asked first
     let title = "";
@@ -314,7 +332,7 @@ export async function push(ctx: SyncContext, opts: { replaceKeys?: boolean; repl
   const next: SyncManifest = {
     format: SYNC_FORMAT, kind: SYNC_KIND, product: SYNC_PRODUCT,
     rev, parent: head?.rev ?? 0, engine: ctx.engine, pushedAt: now, device,
-    files, apps: appSources(ctx.paths, files, manifest),
+    files, apps: await appSources(ctx.paths, files, manifest, new Set(pl.up.map(codeAppOf))),
     ...(files[SECRETS_PATH] && secretsPlain ? { secretsPlain } : {}),
   };
   await ctx.store.writeManifest(rev, next);
@@ -350,8 +368,10 @@ function inScopeOnly(f: Files, scope: SyncState["scope"]): Record<string, FileEn
 }
 
 /** Where each synced app was installed from, as this device recorded it;
- *  an app this device has no record for keeps what the store said. */
-function appSources(p: UserPaths, files: Record<string, FileEntry>, prev: SyncManifest | null): SyncManifest["apps"] {
+ *  an app this device has no record for keeps what the store said. Whether
+ *  the code is untouched is looked at again only for the apps in `changed`:
+ *  other code is still the code of the push before. */
+async function appSources(p: UserPaths, files: Record<string, FileEntry>, prev: SyncManifest | null, changed: Set<string | null>): Promise<SyncManifest["apps"]> {
   const ids = new Set<string>();
   for (const k of Object.keys(files)) {
     const id = /^w\/apps\/([^/]+)\/manifest\.json$/.exec(k)?.[1];
@@ -360,7 +380,8 @@ function appSources(p: UserPaths, files: Record<string, FileEntry>, prev: SyncMa
   const out: SyncManifest["apps"] = {};
   for (const id of ids) {
     const src = readInstallSource(p.appUpstream, id);
-    if (src) out[id] = { git: src.git, ref: src.ref };
+    const intact = changed.has(id) ? await codeIntact(p, id, files) : prev?.apps[id]?.intact === true;
+    if (src) out[id] = { git: src.git, ref: src.ref, ...(intact ? { intact: true as const } : {}) };
     else if (prev?.apps[id]) out[id] = prev.apps[id]!;
   }
   return out;
@@ -384,6 +405,9 @@ export interface PullResult {
   kept: number;
   /** collisions settled without a question */
   settled: number;
+  /** apps whose code had changed on both sides and stayed whole without a
+   *  question: the version kept, from the side it was newer on */
+  code: { app: string; name: string; side: Choice; version: string }[];
   /** where the versions not kept were saved, when there were any */
   savedTo: string | null;
   keys: boolean;
@@ -413,7 +437,8 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
   if (opts.rev !== undefined && opts.rev !== head.rev) throw new SyncError("the sync changed since you looked: check again", 409);
   const remote = compareRemote(manifest);
   const pl = plan(local, state.base?.files ?? {}, remote, state.scope);
-  const sorted = sortPlan(pl, newerSide(s.where, manifest.pushedAt));
+  const sides = await sidesOf(ctx, pl, local, manifest);
+  const sorted = sortPlan(pl, newerSide(s.where, manifest.pushedAt), sides);
   const groups = titled(ctx.paths, sorted.groups);
   const settled = Object.keys(sorted.settled).length;
   const choiceOf = (g: ConflictGroup): Choice | undefined => opts.resolutions?.[g.id] ?? opts.all;
@@ -436,6 +461,10 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
   };
   for (const g of groups) for (const k of g.files) decide(k, choiceOf(g)!);
   for (const [k, side] of Object.entries(sorted.settled)) decide(k, side);
+  // neither side was edited, so the older version is not worth a copy: it can
+  // be installed again
+  for (const g of sorted.code) if (g.side === "theirs") for (const k of g.files) take.add(k);
+  const code = sorted.code.map((g) => ({ app: g.app, name: nameIn(ctx.paths, `w/apps/${g.app}/manifest.json`) || g.app, side: g.side, version: sides[g.app]![g.side] ?? "" }));
   const kept = passedOver.size;
 
   // the keys first: a wrong passphrase stops the pull before anything changes
@@ -543,7 +572,7 @@ export async function pull(ctx: SyncContext, opts: { rev?: number; resolutions?:
     ctx.progress?.({ phase: "finish", done: order.length, total: order.length, bytes });
     // nobody chose anything: there is no copy to point the user to
     const savedTo = groups.length ? backups : null;
-    return { rev: head.rev, applied, kept, settled, savedTo, keys: !!keys, apps: [...apps].sort(), dataChanged, moved, device: head.device.name };
+    return { rev: head.rev, applied, kept, settled, code, savedTo, keys: !!keys, apps: [...apps].sort(), dataChanged, moved, device: head.device.name };
   } finally {
     fs.rmSync(staging, { recursive: true, force: true });
   }

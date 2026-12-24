@@ -1041,6 +1041,7 @@ const dict = {
   "Left to choose: {n}": "Nog te kiezen: {n}",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "Servicebestanden die de apps zelf schrijven staan niet in de lijst: {n}. De nieuwste versie wint.",
   "Also covers: {list}": "Omvat ook: {list}",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "Versie op dit apparaat: {mine}. Gesynchroniseerd: {theirs}. De keuze geldt voor alle code van de app.",
   "1 day": "1 dag",
   "{n} days": "{n} dagen",
   "Reads cards and lorebooks": "Leest kaarten en lorebooks",
