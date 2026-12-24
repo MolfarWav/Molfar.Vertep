@@ -27,7 +27,7 @@ import type { UserPaths } from "./paths.js";
 import type { InstanceConfig } from "./config.js";
 import { ImageError, type ImageAspect, endpointGenerate, endpointPromptStyle, imageEndpoint, listEndpointOptions, type EndpointOptions, listEndpointModels, listImageEndpoints, geminiGenerate, geminiImageModels, mapCatalogError, nanoGptGenerate, nanoGptImageModels, providerError, readImageFavorites, type ImageFavorite, type ListedImageModel } from "./images.js";
 import { acceptsServiceTier, blockFor, blockValues, mergeParams, readModelParams, type AppliedParams } from "./model-params.js";
-import { isClaudeModel, longCacheSupported, readCacheModes, writeCacheMode, type CacheMode } from "./model-cache.js";
+import { isClaudeModel, longCacheSupported, markStableHistory, readCacheModes, writeCacheMode, type CacheMode } from "./model-cache.js";
 import { CacheKeepalive, type KeepaliveStatus } from "./cache-keepalive.js";
 import { FileModelsStore } from "./model-list-store.js";
 
@@ -1803,6 +1803,7 @@ export class UserModelService {
       const upstream = upstreamStreamError();
       const stream = this.models.streamSimple(streamModel, context, {
         onProviderStreamEvent: upstream.watch,
+        onPayload: markStableHistory,
         ...(reasoningLevel && reasoningLevel !== "off" ? { reasoning: reasoningLevel } : {}),
         ...(req.thinkingBudget && req.thinkingBudget > 0 && reasoningLevel && reasoningLevel !== "off"
           ? ({ thinkingBudgets: { [BUDGET_KEY[reasoningLevel ?? ""] ?? "medium"]: req.thinkingBudget } } as never)
@@ -1880,6 +1881,7 @@ export class UserModelService {
     const upstream = upstreamStreamError();
     const stream = this.models.streamSimple(streamModel, context, {
       onProviderStreamEvent: upstream.watch,
+      onPayload: markStableHistory,
       ...(req.signal ? ({ signal: req.signal } as never) : {}),
       sessionId,
       ...cacheOpts,

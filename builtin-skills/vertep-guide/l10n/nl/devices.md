@@ -1,4 +1,4 @@
-<!-- source: a4cc9e6957bf -->
+<!-- source: bffb37226cc7 -->
 # Apparaten, sync en back-ups
 
 Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen tussen apparaten meeneemt, het als een app installeert en naar een nieuwe computer verhuist.
@@ -18,6 +18,7 @@ In Instellingen, Server, laat "Andere apparaten in mijn netwerk toestaan" een te
 - Je kiest wat er meegaat: apps en hun gegevens, Molfars chats en projecten, afbeeldingen, geluid en video, en API-sleutels met MCP-instellingen. Sleutels reizen alleen mee als je ze inschakelt, vergrendeld met een wachtwoordzin die je op elk apparaat typt.
 - Als hetzelfde op beide apparaten is gewijzigd, kies je welke versie je behoudt. De lijst is gesorteerd op app (Roleplay, Sociaal, Molfar en de eigen instellingen van de engine), en daaronder in gesloten mappen: Chats, Presets, Lorebooks, World enzovoort. "Mijn" of "Gesynchroniseerd" op een map beantwoordt alles erin; open een map om ze één voor één te beantwoorden. "Mijn behouden" en "De gesynchroniseerde nemen" bovenaan beantwoorden alles in één keer. De versie die je niet behoudt, wordt 30 dagen bewaard.
 - Een Roleplay-chat is één keuze. De World, het Dashboard en het geheugen gaan ermee mee, en de regel onder de chat zegt welke daarvan de keuze dekt. Zo eindig je nooit met de berichten van het ene apparaat en de World van het andere.
+- De code van een app blijft altijd heel. Heb je een app op twee apparaten naar verschillende versies bijgewerkt, dan blijft zonder vraag de nieuwste. Is de code op een van beide met de hand bewerkt, dan is er één vraag onder "App-code", en die noemt beide versies. Werk hiervoor Molfar Vertep op elk apparaat bij: heeft het andere apparaat vanaf een oudere engine geüpload, dan krijg je de vraag ook; neem dan de nieuwere versie.
 - Bestanden die Roleplay en Sociaal voor zichzelf schrijven (tellers, timers, lijsten die ze opnieuw opbouwen) worden niet gevraagd. De nieuwere versie wint, en de lijst zegt hoeveel er zo zijn beslecht.
 - Er is ook een "Map"-optie voor een gesynchroniseerde map (Syncthing, Google Drive voor desktop) of een USB-stick.
 

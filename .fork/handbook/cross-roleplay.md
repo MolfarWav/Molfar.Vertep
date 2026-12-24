@@ -26,6 +26,7 @@ Traps:
 ## From `roleplay-dashboard.md`
 
 Change X, touch Y:
+- Anything the reply model reads: `test/rp-prompt-golden.test.ts` holds whole prompts in `test/golden-prompts/`. Update with `UPDATE_GOLDEN=1` and read the difference.
 - Sensor output shape: the default sensor prompt parts, `applySensor` and the apply functions that read each field, `docs/DATA-FORMATS.md` "Dashboard state", `test/rp-dash-journal.test.ts`.
 - Journal fields or caps: `keepJournalLines`, `journalPreviousLines`, `journalBlock`, prompt board key `plugin:journal` in `llmRequest`, the journal row in `docs/COUPLINGS.md`.
 - The pair vocabulary (a rung or a tie type): `src/lib/pair-ties.js`, `bun scripts/sync-pair-ties.ts`, Social's `plugins/life/plugin.js` by hand (`docs/COUPLINGS.md`, pair vocabulary), the Relations UI strings `dash.pair.rung.*` and `dash.pair.tie.*`, `test/rp-pair-ties.test.ts`.
@@ -38,7 +39,7 @@ Change X, touch Y:
 
 Traps:
 - A new constellation: `CONSTELLATIONS` (first match wins), `BOND_WORDS`, UI `CONSTELLATION_STATS`, `dash.const.*`/`dash.constLine.*`, `test/rp-dashboard.test.ts`. `cfg.bond.inject` switches the line off. UI labels (`tierIndex`) have four steps, the prompt eight.
-- A non-JSON answer is not retried. Only a rate-limit error is.
+- A non-JSON answer is not retried on Roleplay 4.209.1 and older, only a rate-limit error is. With #700 an unreadable answer is asked for once more.
 - A character missing from `present` for one turn used to lose their `Wearing:` ids in the next sensor input, and came back with duplicate garments (#409). The ids of absent characters are listed now; do not cut that line to save tokens.
 - The guards in `applyLedger` (`goneWhere`, `speaksOf`, `sameKindOfGarment`) read English item texts only. An item text in another language passes through as before.
 - An item that is not in `see` stays for ever, and a removal no sentence describes is never reported (#410).
@@ -202,6 +203,13 @@ Traps:
 - `factRecency` (#50) ranks a fact up for having been sent in earlier prompts (`markUsed`). It does nothing while the whole record fits the budget; under a tight budget it keeps the facts that were repeated most (#488).
 - Before #488 a merged sentence over 300 characters was cut and stored mid-word; `looksCut` finds them and a pass can rewrite them (not every pass does).
 - Retirement wording is fragile with a small build model: the 4.145.0 rule (retire a plan a later fact shows done) made it retire things people did or said; the prompt now asks for a rewrite in the past tense and keeps retire for pure duplicates and facts proven false (replay numbers in the Roleplay CHANGELOG).
+
+- Anything that changes a fact's words must also say from which message they hold (`addPlaces`), or the prompt calls the old story the present one. Five play models answered 31 of 50 questions with the outdated fact when an old note stood last, 5 of 50 in the right order (2026-12-24, made-up records). `src` stays the place it was first told: `stillSeen` and the Library read its chapter.
+- A branch (`forkFrom`) leaves a merge with later parts behind and takes the parts back; it can restore reworded text only from an accepted proposal that is still in the list (the oldest settled ones are dropped) and has `undo`.
+
+- What leaves the prompt must be told by a chapter (#690). The engine writes where the history began (`litopys/prompt-cut/<chat>.json`) and `buildInsert` takes every chapter that starts before it (`chaptersBeforeCut` with `gone`), a scene the cut falls inside and an outdated chapter too. Without the engine's record it takes only whole scenes. Anything new that drops history messages must move that count, as the "last N messages" filter does now.
+- The engine keeps copies of `sceneEnds`, `coveredCount`, `skipRanges` (`litSceneEnds`, `litSkipRanges`): change both.
+- Impersonate goes through `impersonateInsert`: backstory and record only, by what the player's character knows, no insert file, no count.
 
 
 ## From `roleplay-lorebooks-regex-macros.md`

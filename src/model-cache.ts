@@ -77,3 +77,45 @@ export function longCacheSupported(model: CacheModelShape): boolean {
 export function isClaudeModel(model: CacheModelShape): boolean {
   return model.api === "anthropic-messages" || /(^|\/)anthropic[/.]|(^|\/)claude-/i.test(model.id);
 }
+
+type Marked = { cache_control?: unknown };
+const MARKS_MAX = 4;
+
+/**
+ * One more cache mark, after the last finished reply of the history (#702).
+ *
+ * Claude caches a request up to the blocks marked with `cache_control`, and pi-ai marks the system prompt, the tools and the last
+ * message. What an app adds beside the newest turn (a scene note, memory) changes with every turn and stands before that last
+ * message, so the next request shares nothing with the marked text and the whole history is written anew. The end of the last reply
+ * is the longest part two requests in a row have in common. pi-ai's own mark is copied, so its lifetime is kept; with no mark there,
+ * with the provider's four marks spent, or with no reply followed by a user turn, the payload stays as it is (undefined).
+ */
+export function markStableHistory(payload: unknown): unknown {
+  const body = payload as { system?: unknown; tools?: unknown; messages?: unknown } | null;
+  if (!body || typeof body !== "object" || !Array.isArray(body.messages)) return undefined;
+  const messages = body.messages as { role?: unknown; content?: unknown }[];
+  const marks: unknown[] = [];
+  const look = (list: unknown): void => {
+    if (Array.isArray(list)) for (const b of list as Marked[]) if (b && typeof b === "object" && b.cache_control) marks.push(b.cache_control);
+  };
+  look(body.system);
+  look(body.tools);
+  for (const m of messages) look(m?.content);
+  if (!marks.length || marks.length >= MARKS_MAX) return undefined;
+  let at = messages.length - 1;
+  while (at >= 0 && messages[at]?.role !== "user") at--;
+  while (at >= 0 && messages[at]?.role !== "assistant") at--;
+  if (at < 0) return undefined;
+  const content = messages[at]!.content;
+  const mark = marks[marks.length - 1];
+  let next: unknown[];
+  if (typeof content === "string") {
+    if (!content.trim()) return undefined;
+    next = [{ type: "text", text: content, cache_control: mark }];
+  } else if (Array.isArray(content)) {
+    const i = (content as { type?: unknown; text?: unknown }[]).findLastIndex((b) => b?.type === "text" && typeof b.text === "string" && !!b.text.trim());
+    if (i < 0 || (content[i] as Marked).cache_control) return undefined;
+    next = content.map((b, j) => (j === i ? { ...(b as object), cache_control: mark } : b));
+  } else return undefined;
+  return { ...body, messages: messages.map((m, j) => (j === at ? { ...m, content: next } : m)) };
+}

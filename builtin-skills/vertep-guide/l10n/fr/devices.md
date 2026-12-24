@@ -1,4 +1,4 @@
-<!-- source: a4cc9e6957bf -->
+<!-- source: bffb37226cc7 -->
 # Appareils, synchronisation et sauvegardes
 
 Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l’installer comme une app et déménager vers un nouvel ordinateur.
@@ -18,6 +18,7 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 - Vous choisissez ce qui circule : les apps et leurs données, les chats et projets de Molfar, les images, le son et la vidéo, ainsi que les clés API et les paramètres MCP. Les clés ne circulent que si vous les activez, verrouillées par une phrase secrète que vous saisissez sur chaque appareil.
 - Si la même chose a changé sur les deux appareils, vous choisissez la version à garder. La liste est triée par app (Roleplay, Social, Molfar et les propres paramètres du moteur), et sous chacune en dossiers fermés : Chats, Presets, Lorebooks, World et ainsi de suite. « La mienne » ou « Synchronisée » sur un dossier répond pour tout ce qu’il contient ; ouvrez un dossier pour répondre une par une. « Garder la mienne » et « Prendre la synchronisée » en haut répondent à tout d’un coup. La version que vous ne gardez pas est conservée pendant 30 jours.
 - Un chat Roleplay est un seul choix. Son World, son Dashboard et sa mémoire l’accompagnent, et la ligne sous le chat indique lesquels le choix couvre. Ainsi vous ne vous retrouvez jamais avec les messages d’un appareil et le World de l’autre.
+- Le code d’une app reste toujours entier. Si vous avez mis une app à jour vers des versions différentes sur deux appareils, la plus récente est gardée sans question. Si son code a été modifié à la main sur l’un d’eux, il y a une seule question sous « Code de l'application », et elle nomme les deux versions. Pour cela, mettez Molfar Vertep à jour sur chaque appareil : si l’autre appareil a envoyé ses données avec un moteur plus ancien, la question apparaît aussi ; prenez alors la version la plus récente.
 - Les fichiers que Roleplay et Social écrivent pour eux-mêmes (compteurs, minuteurs, listes qu’ils reconstruisent) ne sont pas demandés. La version la plus récente l’emporte, et la liste indique combien ont été réglés ainsi.
 - Il existe aussi une option « Dossier » pour un dossier synchronisé (Syncthing, Google Drive pour ordinateur) ou une clé USB.
 

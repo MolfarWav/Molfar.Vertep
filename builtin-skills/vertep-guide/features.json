@@ -413,6 +413,26 @@
     "large-apps-install-and-update-on-a-slow": {
       "skip": "a fix: no new screen or option"
     },
+    "an-app-s-hook-is-told-what-the": {
+      "skip": "internal: no change a user sees"
+    },
+    "claude-keeps-the-chat-history-in-its-cache": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-sync-no-longer-mixes-two-versions-of": {
+      "pages": [
+        "devices"
+      ],
+      "name": "App code in a sync",
+      "uk": [
+        "код застосунку",
+        "синхронізація"
+      ],
+      "ru": [
+        "код приложения",
+        "синхронизация"
+      ]
+    },
     "molfar-no-longer-goes-in-circles-until-you": {
       "pages": [
         "molfar"
