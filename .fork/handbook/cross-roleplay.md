@@ -7,7 +7,7 @@ rebuild this file. The page named in each heading has the detail.
 ## From `roleplay-card-ops.md`
 
 Change X, touch Y:
-- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats.
+- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats. `profile.intimacy` and `intimacy: "sent"` or `"kept"` do the same for the Intimacy Summary.
 - `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
@@ -307,6 +307,7 @@ Change X, touch Y:
 - The Soul fields: docs/SOUL.md, `src/lib/soul.ts`, `hasSouls` in letters, and the relations plugin.
 
 Traps:
+- `INTIMACY_SYSTEM`: the age rule is its first line and is said again at the end of the message. With it only in the prompt a small model described a fifteen-year-old's hugs instead of answering NONE. Asking what a character does "when two of these pull apart" made models invent reasons and behaviour; the prompt now asks to put both side by side.
 - The profile plugin never writes a card or a persona, and it never writes `molfar_soul`. Only the Soul tab writes the Soul.
 - With a Summary sent, a change in the lists reaches no chat, and "How they changed" has no list line to replace: it quotes a sentence of the prose and stands in its place in the chats of its story (roleplay-forge-agents.md, "A growth block in the Summary"). So a rewrite of the Summary sends those blocks back to the separate part until Memory > Find all finds their new sentences. The label "Before Structure it" is data: rename it and the Summary loses the author's text.
 - One person is one set of words (`personKey` in `card-relations.ts`, `personWords` in the relations plugin): "Yu Ji-eun" and "Ji-eun Yu" are one node, the first spelling met stands for them (`nameResolver`), and `{{user}}` is never a node. Remove writes `molfar_relations.hidden`; the tab hides those people and the seed skips every row of that card that names one. If a person "will not go away", look for another spelling of their words in `hidden`.
