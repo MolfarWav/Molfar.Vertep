@@ -9,14 +9,27 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## A story changes the Summary itself (#678, 2026-12-24, Roleplay PR 306, open, not released)
+## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
+- Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
+- Rule that came out of it: the updater compares the head commit of Roleplay's `main`, not the version, so **a merge is already a release**. Merge an app PR only together with its version bump. A branch that waited through a release has its CHANGELOG lines under the released version after a clean merge: move them to a new section by hand.
+- Checked on the combined code: typecheck, the whole suite (6471 pass, the known 5 fail), the timing tests alone (32 pass), a browser with a fake model on one card with both (dark 1280, light 390 px), the prompt read back from the engine.
+- The suite runs in about 75 s on the laptop as two halves at once plus the five timing files alone; one after another it took ten minutes.
+- Guide translations: characters, memory and sprites are fresh in all 13 languages (new sentences only, read by eye, not by native speakers).
+
+## A story changes the Summary itself (#678, 2026-12-24, Roleplay PR 306, released in 4.207.0)
 - What: on a card that sends the Summary, an accepted "Updates the card" block of "How they changed" stands where the sentence it replaced stood, only in the chats where it acts. The card and other stories keep the old sentence. "Only with", something new and sentences not found stay in the separate part. Handbook: `roleplay-forge-agents.md`, "A growth block in the Summary". Plan, numbers and what differs: `.fork/handoff/profile-summary-678/GROWTH-SUMMARY-PLAN.md`.
 - Screens: Memory > How they changed ("Summary in this story", the proposal in its paragraph, "In the Summary" / "Separate part", "Find all"), one line under the Summary in the Profile tab.
 - Measured, made-up cards, three play models, 60 replies each way: in place against the separate part is a tie (the change shows 8.96 against 9.04, the old behaviour comes back 0.88 against 0.76 out of 10). The gain is one text without a contradiction that the player can read, not better play.
 - Checked: tests, typecheck, lint, a browser (dark 1280, light and Ukrainian 390 px, fake model), and the prompts of two stories of one card read back from the engine.
 - NOT checked: a real large card in a long chat, a group chat with a real model, the "Character growth" agent in a chat with a real model.
 - Known, left as is: a sentence over 500 characters is not replaced; World DM, Direction, Letters, Litopys and the engine's macros read the card's own words.
-- Next: the owner's word on PR 306. The updater offers the head of Roleplay's `main`, so its merge already reaches users; merge it together with a version bump. Then #679 (example dialogue).
+- #678 is done with this. Next by the plan: #679 (example dialogue).
+
+## Sprites: better faces, a view per place (2026-12-24, Roleplay PR 308, released in 4.207.0)
+- What: a new matcher (`readEmotion`), the Dashboard's mood as a second source, nearest faces so a set of twelve works, a view for the portrait beside a reply and for the windows (settings plus per chat), "Add a folder", a window that no longer blinks. Handbook: `roleplay-pictures-sprites.md`.
+- Measured on 180 replies written by another model: the half kept out of the tuning went from 20 to 44 right of 90; false alarms on 14 neutral texts from 11 to 0.
+- Checked: typecheck, the whole suite, a browser (dark, light, 390 px) with drawn sprites. NOT checked: a real Dashboard mood in the browser (tests only), a narrator card or a group in the browser, real art.
+- Idea left open: show Social's character art in Roleplay by link, without copies (a granted read with `assets` can already open them).
 
 ## Dice that fit the scene (2026-12-24, the user's ask; released as Roleplay 4.206.0)
 - What: code rolls for an action by itself only in tense scenes (choice "When to roll"); the note says what a failure may cost here (scene, genre, pause); a guard against runs of failures; a dice button by the message box; one judge per reply; "The world breaks in" lives with the events and works with the check off; marks and the log say who rolled, why, what fell and what set the price. Handbook: `roleplay-world-dm.md`.

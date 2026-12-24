@@ -1,5 +1,5 @@
 # Pictures in Roleplay: portraits, sprites and outfits, backgrounds, scene pictures, voice
-Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
+Verified at: Sprites, outfits, views and sprite windows at molfar.vertep-roleplay 27a6b0a2 (branch claude/sprite-faces-places, released in 4.207.0); the rest at `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
 
 ## What it does
 - A card has one portrait (its avatar) and an optional set of sprites: small pictures per emotion, sorted by outfit and, for a Narrator card, by voice.
@@ -14,7 +14,11 @@ Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); 
 - `src/components/portraits/portrait-dialogs.tsx` `CardPortraitDialog`: the single-card portrait dialog; `usePortraitModel`: the Draw with pick (localStorage), shared with the persona's dialog `src/components/persona/persona-image-dialog.tsx` (#268). Their set-it-up buttons call `openExtensionsAt('image-gen', setView)` (`src/lib/extensions-tab.ts`), which the Extensions view (`src/components/views/extensions-view.tsx` `ExtensionsView`) takes on mount or hears by event.
 - `src/components/portraits/image-model-select.tsx` `ImageModelSelect`: the "Draw with" picker.
 - `src/lib/expressions.ts` `STANDARD_EXPRESSIONS`: the emotion list the editor and batch dialog offer.
-- `src/lib/expressions.ts` `parseSpriteFile`: reads emotion, voice and copy number from a file name.
+- `src/lib/expressions.ts` `readEmotion`: the emotions of a text, best first, with an optional Dashboard mood. `resolveExpressionSprite`: the face for them, `NEAR` for a set that lacks it.
+- `src/lib/expressions.ts` `placeView`, `pickView`: which view (portrait, bust, full) a place shows.
+- `src/lib/sprite-moods.ts` `useSpriteMoods`: the moods the Dashboard read, kept per reply (memory only).
+- `src/lib/dropped-files.ts` `filesOfDrop`: the files of a dropped folder, with their paths.
+- `src/lib/expressions.ts` `parseSpriteFile`: reads emotion, voice and copy number from a file name; `parseSpritePath` also reads the folders (view, outfit).
 - `src/lib/expressions.ts` `resolveSprite`: picks a sprite from matched labels, within one outfit.
 - `src/lib/sprite-pick.ts` `pickSprite`: the sprite a reply shows. `pickSpriteFor`: the sprite of one known speaker, which `pickSprite` and the windows end in.
 - `src/lib/sprite-stage.ts`: the pure parts of the sprite windows: `stageMembers` (who can be shown), `contributions` (a member's last line), `speakerOf`, `sceneKeys`, `assignSlots`, `resolveWindows`, `arrange`, `loadLayout` / `saveLayout`, `outfitsFor`.
@@ -40,13 +44,14 @@ Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); 
 ## Sprites and outfits
 - A card keeps sprites in `expressions`: name, URL, optional `character` and `outfit`. Two sprites share a slot when character, outfit and name match, ignoring case (`spriteKey`).
 - A dropped image is stored at full quality with transparency. The card keeps only the URL (`storeSprite`).
-- The expression list is the 30 labels in `RULES` plus "neutral". Other names are accepted.
+- The expression list is the labels in `RULES` plus "neutral". Other names are accepted; the batch dialog marks only those the app can never reach (`isKnownEmotion`).
 - The batch dialog reads each file name: a trailing copy number is dropped, a voice name is matched as words, and the emotion is matched to the list or its synonyms. The user sets character and outfit per group, then picks a clash mode: replace, keep both, or skip (`planBatch`).
 - Choosing a sprite for a reply (`pickSprite`), only when expression sprites are on:
   1. For a Narrator card with voices, `lastSpeaker` finds the voice that speaks last, and its sprites are used. Otherwise the card's sprites are used.
-  2. Labels come from keyword rules over that voice's lines, or the whole reply if none match. Rules are English, with Ukrainian and Russian stems.
+  2. Labels come from keyword rules over that voice's lines, or the whole reply if none match. Rules are English, with Ukrainian and Russian stems. `readEmotion` weighs the hits: a later sentence over an earlier one, narration over speech; a denied word and the user's own ("your smile") do not count. The mood the Dashboard read for this very reply (`moodFor`: same swipe, same length) adds to the score and decides when the text is silent. No model is called.
   3. The outfit is the chat's choice for that speaker, else the card's outfit, else "default", else the first (`pickOutfit`).
-  4. `resolveSprite` takes the first matched label the character has. Failing that: default expression, then neutral, then the first sprite.
+  4. Inside the outfit, the view of the place: a chat's `spriteViews["#avatar"]` or `["#window"]`, else the settings `spriteAvatarView` / `spriteWindowView`, else portrait beside the text and bust in the windows. A character's own key in `spriteViews` (the switch on a window) wins in the windows only. A missing view falls to the closest (`NEAR_VIEWS`).
+  5. `resolveExpressionSprite` takes the first matched label the character has, by name, synonym or its nearest faces. Failing that: default expression, then neutral or calm, then joy, then the first sprite.
 
 ## Sprite windows (#456)
 - A window shows one character. `stageMembers` lists who can be shown: a group's members that own sprites, a Narrator card's voices that own sprites (plus the card itself when it has shared sprites), or the one card. Keys: `m:<card id>`, `v:<voice>`, `c:<card id>`.
@@ -55,6 +60,7 @@ Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); 
 - The scene is the Dashboard's `present` names when they match members (`sameName`: equal, or a first word equal to the other name), else the members who spoke in the last 6 assistant messages, else everyone.
 - The layout (`StageLayout`: windows with position, height, folded, transparent; `hideEmpty`; `slots`) is in `localStorage` under `rp.stage.<chat id>`, per browser. A chat with none starts from the old single window's keys (`expr-panel-pos`, `expr-panel-height`, `expr-panel-minimized`).
 - `arrange` and `addWindow` place windows inside the chat column (`[data-chat-id]`), from an estimated sprite width of 0.6 of the height.
+- A window keeps the last loaded picture of the same character (`shown`, `held`) until the next one has loaded, or when it never does; an asset picture first fails in the app frame and is then swapped for a blob by the bridge.
 - A transparent window is `pointer-events: none` except its buttons; it is moved by its grip.
 - `StageLayout.place`: `front` (windows over the chat text, as before), `behind` (each window is two boxes: the picture at `z-[5]`, under the chat log's `z-10`, and a copy at `z-30` whose picture is invisible and which carries the buttons; the grip moves it) or `reserve` (the chat log gets `margin-bottom: var(--stage-reserve)`, set by `ExpressionPanel` on `[data-chat-id]` to the tallest shown window plus 8 px, at most 60% of the chat; the windows are anchored to the strip's bottom, `anchorBottom`, and move sideways only). In `behind`, `ExpressionPanel` sets `data-stage-behind` and `--stage-scrim` (percent, `StageLayout.scrim`, default 55) on `[data-chat-id]`; `globals.css` gives `.look-stage .ls-col` a page-colour backing (`color-mix` with `--background`) of that strength, as wide as the text (`fit-content`). `StageLayout.visible` (35 to 100, default 100) is the share of each picture that shows from the top: the window is `overflow-hidden` and `h` is the visible height, the picture is drawn `h * 100 / visible` tall; `arrange` widens its width estimate by the same factor. A phone ignores `visible`; of `place` it keeps `front` and `behind` and shows `reserve` in front (`phoneVisiblePlace` in `sprite-stage.ts`; the phone's gear menu offers only front and behind, Roleplay 4.201.0). The row preset takes a smaller window height in a strip (`rowHeight` of `arrange`). `stageArea` lays windows out across the message column (`[data-chat-log]`), not the Dashboard strip beside it.
 - A phone shows window 1 and a strip of chips (`CastStrip`); a tap pins that character in the window until tapped again (not saved). While the places map is open on a phone (`usePlaceMapOpen`, `roleplay-places-map.md`) the stage returns nothing, as it does while a draft is typed; `stageArea`, `limitArea` and `useComposer` are exported for the map.
@@ -79,7 +85,7 @@ Verified at: `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); 
 Text to speech has three modes: None, browser voices, or the engine's speech endpoint (`speakText`). Before reading, code blocks and asterisk actions are dropped. With `onlyQuotes` on, only quoted speech is read. `voiceFor` swaps in a character's own voice provider and voice when the card sets one. Settings live in `src/components/extensions/tts-tab.tsx`.
 
 ## If you change X, also touch Y
-- Emotion list (`RULES`, `STANDARD_EXPRESSIONS`): the Cyrillic stems, `SYNONYMS` and `parseSpriteFile` in `src/lib/expressions.ts`, and the datalist in `sprite-batch-dialog.tsx`.
+- Emotion list (`RULES`, `STANDARD_EXPRESSIONS`): the Cyrillic stems, `MOOD_WORDS`, `NEAR`, `SYNONYMS` and `parseSpriteFile` in `src/lib/expressions.ts`, and the datalist in `sprite-batch-dialog.tsx`.
 - Window layout or who a window shows: `src/lib/sprite-stage.ts` and `StageMenu` in `expression-panel.tsx`, the guide page `.skills/guide/pages/sprites.md` and the help article `kb.sprite-windows`.
 - Sprite shape: `mergeSprites` in `src/lib/sprite-batch.ts`, `SpritesPanel`, and `keepStoredSpriteImages` in `plugins/engine/plugin.js`, which keeps stored images on save.
 - Picture modes: `IMAGE_PROMPT_MODES` in `plugins/engine/plugin.js` and `IMAGE_MODES` in `src/lib/image-gen.ts`.
@@ -98,7 +104,7 @@ Text to speech has three modes: None, browser voices, or the engine's speech end
 - No image model gives a 503 with a plain message (`generateImage`).
 
 ## Tests that guard it
-test/rp-expressions.test.ts, test/rp-sprite-sets.test.ts, test/rp-sprite-stage.test.ts, test/rp-portrait-prompt.test.ts, test/rp-dash-portraits.test.tsx, test/rp-autobg-draw.test.ts, test/rp-world-backgrounds.test.ts, test/rp-image-style.test.ts, test/rp-image-error.test.ts, test/rp-message-image.test.ts, test/rp-dialogue-voices.test.ts, test/rp-tools.test.ts. (File names only; I did not open them.)
+test/rp-expressions.test.ts, test/rp-sprite-emotions.test.ts, test/rp-sprite-views.test.ts, test/rp-sprite-sets.test.ts, test/rp-sprite-stage.test.ts, test/rp-portrait-prompt.test.ts, test/rp-dash-portraits.test.tsx, test/rp-autobg-draw.test.ts, test/rp-world-backgrounds.test.ts, test/rp-image-style.test.ts, test/rp-image-error.test.ts, test/rp-message-image.test.ts, test/rp-dialogue-voices.test.ts, test/rp-tools.test.ts. (File names only; I did not open them.)
 
 ## Not verified
 - Sprite windows were run in a browser only with drawn test sprites and a group seeded by hand: no real art, no real Dashboard scene, no streaming reply over several windows, no touch device.
