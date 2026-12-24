@@ -192,6 +192,7 @@ Change X, touch Y:
 - Consolidate's rules: `CONSOLIDATE_PROMPT`, `CONSOLIDATE_FOLD`, `foldable` and the two code guards must agree (a merged or rewritten text over `CONSOLIDATE_TEXT_MAX` is dropped in `parseConsolidateReply`; a merge not shorter than its parts is skipped in `addConsolidateProposals`); the hint `lit.set.autoConsolidateHint` and the guide page `litopys` name the trigger.
 
 Traps:
+- "(before that: ...)" behind a fact shows the old one's text: only when everyone who knows the new fact knew the old, and never to somebody who only suspects the new one (#694).
 - A failed model call names its reason through `badReply`: a reply that filled its limit (`*_MAX_TOKENS`) says it was cut, and how much was thinking (#588). A new Library call gets its limit as a constant and uses it.
 - A worker `update` of an ordinary fact is never silent: it is a `rewrite` proposal, and the worker made almost none before #580 (one in 19 chapters in a long real chat). Before the outcome check nothing in its prompt told it to close a plan, so a done plan stayed `plan`. A closure keeps `toType: "event"`; a new way to apply a rewrite must call `applyClosure` and store `undo.type`, or a closed plan stays listed as open.
 - `witnessed` returns true for a chapter with no `cast`; an old chapter without one is visible to every character.
@@ -200,7 +201,7 @@ Traps:
 - `budgetModeOf`: a stored `budget` with no `budgetMode` is read as fixed.
 - `recallChain` and the link loop in `buildBackstory` both walk the links and must stay in step.
 - `recordLitFired` does nothing unless the reply had a trace, a far part or passages.
-- `verbatimFor` needs three or more word stems in the scan window; a chat with no link gets no passages.
+- `verbatimFor` needs three or more word stems in the scan window; a chat with no link gets none from it (a passage of the same chat comes from `ownPassageFor`, #694).
 - The passage index refreshes on the tick only when `cfg.verbatim === true`.
 - A chunk never crosses a closed part (`chatOrigin(m).n`), so a reply reads one part; the chat store's part layout and `chatOrigin` must stay as they are.
 - `factRecency` (#50) ranks a fact up for having been sent in earlier prompts (`markUsed`). It does nothing while the whole record fits the budget; under a tight budget it keeps the facts that were repeated most (#488).

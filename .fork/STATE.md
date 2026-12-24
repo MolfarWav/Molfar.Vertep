@@ -9,10 +9,19 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Import from JanitorAI, a prototype (2026-12-24, branches `claude/janitor-import` here and in Roleplay, not merged)
+## Import from JanitorAI, a prototype (2026-12-24, branches `claude/janitor-import` here and in Roleplay, PRs open, not merged)
 - The site sends the character to Vertep through its own proxy setting. Engine: `src/card-catch.ts` (a listener of its own on 127.0.0.1, one key, 30 minutes; a cloudflared quick tunnel only for other devices). Roleplay: `src/lib/janitor-card.ts`, `src/components/character/janitor-import.tsx`. Details and the reasons: handbook `roleplay-import.md`.
 - Owner's decision (2026-12-24): only characters whose author allows proxies; hidden ones with proxies off are not worked around.
 - Checked on a real account (2026-12-24): three characters arrived, one hidden, and all were saved in the app; the third with its own lorebook, 9 entries over five messages of one chat. The user's browser sends the prompt, so 127.0.0.1 works without cloudflared. Lorebook entries come in `<context>` of the user's line, only the woken ones; they go into the card's own book. NOT checked: example dialogue, other browsers (a signed-out chat page blocked the address by its CSP), a picture and suggested keywords on a real card (both work in the walk-through), the full test suites after the last changes.
+
+## "How they changed": a matter that changes again (2026-12-24, the owner's word: merge and release; Roleplay 4.220.0)
+- Roleplay PR 326 MERGED (`2794e504`), released as 4.220.0. No engine change.
+- Owner's question: she leaves a toxic partner, dates another, is engaged; does the block follow? It did when each proposal was accepted before the next. Two gaps: proposals that waited together stayed side by side, and an update the model called "something new" stood beside the old block. Owner's condition: "something new" stays and is not turned into replacing.
+- Built: the target is decided at accept; "Replaces a block…" and "Keep both" in a proposal; the model checks written blocks too. Handbook: `roleplay-forge-agents.md`.
+- Three real models, made-up story, an older block that was itself "something new": the new partner was linked to it in 9 of 9 runs (4 of 9 before). A new skill never touched that block (up to 9 runs, a few lost to rate limits).
+- Checked: types, the whole suite in four parts without `rp-recall-mrr-bench` (7066 pass, 1 failure: `openCard`, a known file-order one that passes alone), a browser with a fake model (dark 1280 px, Daylight 390 px in Ukrainian).
+- NOT checked: a long real play, a group chat or a cast card with a real model. The guide's new paragraph was drafted by a small model and corrected by hand in 12 languages; no native speaker read it.
+- Known: going back to an older text keeps the newer title.
 
 ## CI: the git error between tests (2026-12-24, branch claude/ci-unhandled-git, NOT merged: waits for the owner's word)
 - `statusRows` in `src/git.ts` started `readBlob` and then read the file in the same `Promise.all`: with the folder gone (a test's cleanup) the file read threw at once and the blob's own error had nobody to catch it. "0 fail" and still exit 1; in the engine it would end in `fatalExit`.
