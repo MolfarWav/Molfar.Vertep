@@ -9,6 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## New character wizard (#629, 2026-12-25, the owner's word: merge and release; Roleplay 4.226.0)
+- Roleplay PR 331 MERGED (`b51b313`), released as 4.226.0 with one What's new tip and the guide page in all languages. No engine change.
+- Owner chose variant A for the character wizard, the persona wizard and the Personas screen, and agreed to the prompt changes except "the world goes on without the player" (the Dashboard does that). "A persona for one story" is not decided and not built. On 2026-12-25 the owner sent the first build back: it did not look like the approved mock-up. It was rebuilt from the mock-up. Plan and the differences left on purpose: `.fork/handoff/creator-629/UI-PLAN.md`; handbook: `roleplay-creator.md`.
+- Built: starting from an idea, notes or a picture; the card in nine parts, each with redo and a lock; checks without a model; the start of the Soul (`begun`, `docs/SOUL.md`) and both directions of Relations; a draft kept in the browser; Save and start chat.
+- Next: the first message as a call of its own; the persona on the same shell; the Personas screen.
+- Checked on top of Roleplay 4.225.0: types, the whole suite in parts (7187 pass, 0 fail, and the recall bench alone, 5 pass), a browser with a fake model: dark 1440, light 1440 in Ukrainian, 1024x720, 390 px dark and light; redo, version before, locks, lorebook, portrait from a file, second opening, both Saves; notes and picture.
+- NOT checked: a real model; a real look at a picture (the reply was a stub in the browser); two tabs with the wizard open at once (the last one to write wins). The Profile form's fields are 32 px high on a phone, as in the editor: left as it is.
+
 ## Import from JanitorAI (2026-12-24, the owner's word: release both; engine 1.29.0, Roleplay 4.224.0)
 - Engine PR 719 MERGED (`93559682`), tag `v1.29.0`, published 2026-12-24 with all six downloads. Then Roleplay PR 329 MERGED (`376d6a0f`), released as 4.224.0. The window needs the engine's route, so an older engine is told to update.
 - `scripts/smoke.ts` read a late answer (`x-late-reply`, an install over 20 seconds) as a failed install: macOS x64 failed on it once and passed after the fix.

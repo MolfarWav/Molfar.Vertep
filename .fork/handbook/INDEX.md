@@ -23,6 +23,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Letters from characters, Roleplay's inbox, the engine mailbox (two different things) | `roleplay-letters-mailbox.md` |
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
 | Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |
+| A new character made with a model: the wizard, its draft, parts and prompts | `roleplay-creator.md` |
 | External apps reading cards over MCP: grants, the stdio bridge | `engine-mcp-inbound.md` |
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
