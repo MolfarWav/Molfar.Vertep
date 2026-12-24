@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Memory audit of Roleplay (2026-12-24, no app code changed)
+- Report: `.fork/handoff/memory-audit/REPORT.md` (what is broken, what is right, what to borrow, order of work). Issues: #689 (old facts shown as the newest, first in line), #690 (story lost at the window's edge in "fit" mode), #691 (edits, a refused scene), #692 (duplicate guard, merges), #693 (Dashboard memory), #694 (ideas).
+- Checked: the real plugin code on made-up chats, and 77 real records read only (0 lost messages in "scenes" mode). NOT checked: a browser, live model calls inside the app, a real group chat, sync, Data Bank in depth.
+- The effect of the fact order was measured on one small model only: that day NanoGPT answered 401 "Invalid session", and Nous, Gemini and the free OpenRouter models did not serve either.
+
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
 - Rule that came out of it: the updater compares the head commit of Roleplay's `main`, not the version, so **a merge is already a release**. Merge an app PR only together with its version bump. A branch that waited through a release has its CHANGELOG lines under the released version after a clean merge: move them to a new section by hand.
