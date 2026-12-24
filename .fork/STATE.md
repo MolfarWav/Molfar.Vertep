@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Release 1.27.2 (2026-12-24, Sergey's word: update the engine to 1.27.2 with PR 677 only)
+- Holds PR 677 (longer app downloads) and nothing else users would see: the app code sync (#682, PR 688) was already on `main` and stays in CHANGELOG "Unreleased" for the next release.
+- Made from the merge of PR 677 (`ad00f44f`), not from the tip of `main`. The release commit is `e6ffa076` and the tag `v1.27.2` goes on THAT commit. The release PR brings it into `main`, which `release.yml` asks for.
+- `main` says 1.27.2 in `package.json` although it also holds #682; the next release bumps it as usual.
+- Checked: full CI on `ad00f44f`. NOT checked: a browser, a phone, a really slow connection. The guide audit has one gap, #682, for the next release.
+
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
 - Rule that came out of it: the updater compares the head commit of Roleplay's `main`, not the version, so **a merge is already a release**. Merge an app PR only together with its version bump. A branch that waited through a release has its CHANGELOG lines under the released version after a clean merge: move them to a new section by hand.
@@ -40,7 +46,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Merging to Roleplay `main` already offers the change to users: the updater compares the head commit, not the version. Merge a feature together with its release bump.
 - NOT checked: a long real chat, a real phone, Sola's preset with the check off and the world on (its own line about [LIFE] sits inside its dice block, so only the note itself explains it).
 
-## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; in CHANGELOG Unreleased, not released)
+## Longer app downloads (2026-12-23, Sergey's ask; PR 677, merged on 2026-12-24 by Sergey's word; released in 1.27.2)
 - `src/apps/git.ts` `CLONE_LIMITS`: 30 minutes for a whole clone (was 2), 2 minutes of silence (git's `http.lowSpeedLimit`/`lowSpeedTime`, HTTP only). Without a git program (Android) `limitedHttp` applies the same two to isomorphic-git, which had no limit at all: a dead connection hung for ever. A plugin import keeps 2 minutes (`PLUGIN_CLONE_LIMITS`).
 - `src/server/late-reply.ts` and `client/src/late-reply.ts`: import and update answer after 20 s with a space every 20 s and the real status in the body, so no browser or proxy drops a silent request. `stagingRuns` in `src/server/app.ts`: a second preview of the same repository joins the running download, and nothing else may use its folder.
 - Freemarch 0.9.0 is a 247 MB pack (measured 2026-12-23; about 210 MB earlier the same day).
