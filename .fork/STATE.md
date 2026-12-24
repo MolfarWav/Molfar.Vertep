@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Intimacy in the Profile, with its own Summary (2026-12-24, the owner's word: merge; Roleplay 4.213.0)
+- Roleplay PR 318 MERGED (`4aa82e59`), released as 4.213.0. The Sexuality section became Intimacy: Closeness (new: touch, affection, letting someone in, treasures, afterwards) and Sexuality, each with its own switch, both off by default, and one Summary for the two. Handbook: `roleplay-personas-profile.md`, "Intimacy".
+- The owner's decision: no check of the age in code; the sections are off by default and the prompt answers NONE under 18.
+- Checked: types, the suite in three parts (what fails is line endings, load and the known two of a Windows checkout; all pass alone), a browser with a fake model (dark 1280, light 390 px, Ukrainian), three real models on made-up cards. A hug: without the section the character answers about the quarrel; with the fields or the Summary she plays the touch as written. An ordinary shop scene did not drift. Fields against Summary: no clear difference in single replies.
+- NOT checked: a long real chat, explicit scenes, How they changed on this Summary with a real model.
+- For the owner to give to the built-in agent: `.fork/handoff/profile-intimacy/workspace-agent-task.md` for the workspace copy of the card skill.
+
 ## Meanwhile: news reaches the player (2026-12-24, the owner's word: merge and release; Roleplay 4.212.0)
 - Audit: events were made and kept, but most never reached a prompt. Now a queue brings at most one piece of news into a reply, the sensor says whether the player learned it, and the player can pull it in, leave it or remove it. How it works and the numbers: `handbook/roleplay-meanwhile.md`, "News into the scene".
 - The card became a window: Tools, the Dashboard (a block the player may pin beside the chat), the DM sheet, the World page.
