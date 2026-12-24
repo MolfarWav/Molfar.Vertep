@@ -9,10 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Meanwhile: news reaches the player (2026-12-24, Roleplay branch claude/meanwhile-audit, NOT merged: waits for the owner's word)
+## Meanwhile: news reaches the player (2026-12-24, the owner's word: merge and release; Roleplay 4.212.0)
 - Audit: events were made and kept, but most never reached a prompt. Now a queue brings at most one piece of news into a reply, the sensor says whether the player learned it, and the player can pull it in, leave it or remove it. How it works and the numbers: `handbook/roleplay-meanwhile.md`, "News into the scene".
 - The card became a window: Tools, the Dashboard (a block the player may pin beside the chat), the DM sheet, the World page.
-- With the release: bump the version, add the What's new tip `new.meanwhile-news` (its text is in the Roleplay PR), refresh the guide translations of `meanwhile` and `dashboard`.
+- Not checked: a long real play (how often news comes over hundreds of replies). The measurement was made before 4.211.0 changed the Dashboard's prompt and was not repeated.
 - Next, agreed but not begun: rumours that go through groups of people, and a day's routine for people off screen.
 
 ## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, the owner's word: merge and release; Roleplay 4.211.0, engine 1.28.0)
