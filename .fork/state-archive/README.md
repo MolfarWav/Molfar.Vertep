@@ -7,6 +7,7 @@ had reached 488 KB). One file per period, newest first inside each. Nothing here
 
 | File | Covers |
 | --- | --- |
+| `2026-12-16.md` | 2026-12-16: Roleplay 4.196.0 to 4.197.2, engine 1.25.0, #650 and #651, MCP access (#626), Assistant on more files, the guide's feature catalog (#628) |
 | `2026-12-07-to-12-08.md` | 2026-12-07 to 2026-12-08: the three sensor models checked live, #576 and #573, World DM events (#605, #606), #598, the phone gaps (#511), sync conflicts sorted into folders |
 | `2026-12-14-to-12-15.md` | 2026-12-14 to 2026-12-15: Quick answer as the reference desk (#621), engine 1.24.0, card operations (#622, #623, #631 to #633), Assistant mode (#627), the agent page redesign, run modes |
 | `2026-12-09-to-12-11.md` | 2026-12-09 to 2026-12-11: Relations in the card editor (#612, #615), engine 1.22.2 (#596, #588, #566), places on the card graph, a changed picture in a hot update |
