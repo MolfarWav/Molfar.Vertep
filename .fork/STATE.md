@@ -126,6 +126,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Cause seen in a real workspace: Roleplay 4.205.0 here, 4.204.2 pushed from a phone, "take the synced one" for all: 28 older code files over the newer ones, the Profile tab crashed.
 - `src/sync/app-code.ts`: code changed on both sides goes whole. Two untouched installs: the newer version, no question. Otherwise one "App code" question with both versions. The push says `apps[id].intact`; a push from an older engine leads to the question.
 - The guide page `devices` changed: its 13 translations are stale until the release refresh.
+- Checked: typecheck, client build, full tests (1548 pass; three symlink tests fail on Windows the same way on main; one `security.test.ts` test timed out under load and passes alone), and a real browser with two devices on one folder store: the question, both answers' result on disk, the no-question case, dark, light, 390 px, English and Ukrainian. NOT checked: Google Drive as the store, a real phone.
 
 ## Firefox app-frame downloads (2026-12-18, #660, branch `claude/firefox-frame-src`)
 - One header: the shell page's CSP (`serveClientFile` in `src/server/app.ts`) gets `frame-src 'self' blob:`. Assertion in `test/apps2.test.ts` ("serves the client shell with CSP"), handbook line in `engine-apps-bridge.md`, CHANGELOG Unreleased.
