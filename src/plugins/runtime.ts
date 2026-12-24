@@ -535,7 +535,9 @@ export async function applyLlmRequestHooks(
     try {
       const own = sanitizePromptSources(patch.promptSources);
       const name = plugin.manifest.name || plugin.id;
-      const rest = uncovered(hookInsertions(out, next), own?.parts ?? []).map((text) => ({ kind: "plugin" as const, label: name, text }));
+      // text the hook only moved or joined to a neighbour (roles merged once more, #702) was in the request before: no insertion
+      const had = (applied.messages ? out.messages ?? [] : []).map((m) => ({ kind: "plugin" as const, label: name, text: typeof m.content === "string" ? m.content : "" }));
+      const rest = uncovered(hookInsertions(out, next), [...(own?.parts ?? []), ...had]).map((text) => ({ kind: "plugin" as const, label: name, text }));
       sources = mergePromptSources(mergePromptSources(sources, own), rest.length ? { parts: rest, omitted: [], vars: [] } : null);
     } catch {
       /* labels never break a generation */
