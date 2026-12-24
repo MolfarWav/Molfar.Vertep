@@ -54,6 +54,11 @@ export function outsideCode(rel: string): boolean {
  *  must never follow one out of the app. */
 export function readCodeTree(dir: string): Tree {
   const out: Tree = new Map();
+  walkCode(dir, (rel, abs) => out.set(rel, fs.readFileSync(abs)));
+  return out;
+}
+
+function walkCode(dir: string, each: (rel: string, abs: string) => void): void {
   const walk = (abs: string, rel: string): void => {
     let entries: fs.Dirent[];
     try {
@@ -66,11 +71,10 @@ export function readCodeTree(dir: string): Tree {
       if (outsideCode(childRel)) continue;
       const full = path.join(abs, e.name);
       if (e.isDirectory()) walk(full, childRel);
-      else if (e.isFile()) out.set(childRel, fs.readFileSync(full));
+      else if (e.isFile()) each(childRel, full);
     }
   };
   walk(dir, "");
-  return out;
 }
 
 const BASELINE_META = ".baseline.json";
@@ -78,6 +82,21 @@ const BASELINE_META = ".baseline.json";
 function baselinePath(upstreamRoot: string, appId: string): string {
   if (!/^[a-z0-9][a-z0-9_-]*$/i.test(appId)) throw new Error(`invalid app id: ${appId}`);
   return path.join(upstreamRoot, appId);
+}
+
+/** The baseline's version and its code files on disk, without reading them
+ *  all into memory. */
+export function baselineFiles(upstreamRoot: string, appId: string): { version: string; files: Map<string, string> } | null {
+  const dir = baselinePath(upstreamRoot, appId);
+  try {
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, BASELINE_META), "utf8")) as { version?: unknown };
+    if (typeof meta.version !== "string") return null;
+    const files = new Map<string, string>();
+    walkCode(path.join(dir, "tree"), (rel, abs) => files.set(rel, abs));
+    return { version: meta.version, files };
+  } catch {
+    return null;
+  }
 }
 
 export function readBaseline(upstreamRoot: string, appId: string): { version: string; files: Tree } | null {

@@ -1041,6 +1041,7 @@ const dict = {
   "Left to choose: {n}": "Seçilecek kalan: {n}",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "Uygulamaların kendi yazdığı hizmet dosyaları listede yok: {n}. Daha yeni sürüm geçerli olur.",
   "Also covers: {list}": "Şunları da kapsar: {list}",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "Bu cihazdaki sürüm: {mine}. Eşitlenen: {theirs}. Seçim, uygulamanın tüm kodu için geçerlidir.",
   "1 day": "1 gün",
   "{n} days": "{n} gün",
   "Reads cards and lorebooks": "Kartları ve lorebook'ları okur",

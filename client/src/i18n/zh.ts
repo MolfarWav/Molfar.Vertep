@@ -1041,6 +1041,7 @@ const dict = {
   "Left to choose: {n}": "待选择：{n}",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "应用自行写入的内部文件未列出：{n} 个。以较新的版本为准。",
   "Also covers: {list}": "同时包含：{list}",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "此设备上的版本：{mine}。已同步的版本：{theirs}。你的选择适用于应用的全部代码。",
   "1 day": "1 天",
   "{n} days": "{n} 天",
   "Reads cards and lorebooks": "读取角色卡和 lorebook",

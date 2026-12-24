@@ -1041,6 +1041,7 @@ const dict = {
   "Left to choose: {n}": "未選択: {n}",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "アプリが自動で書き込む内部ファイルは一覧に表示しません（{n} 件）。新しい方が使われます。",
   "Also covers: {list}": "あわせて対象: {list}",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "このデバイスのバージョン: {mine}。同期済み: {theirs}。選択はアプリのコード全体に適用されます。",
   "1 day": "1日",
   "{n} days": "{n}日",
   "Reads cards and lorebooks": "カードとlorebookを読み取ります",

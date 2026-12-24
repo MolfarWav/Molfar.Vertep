@@ -1043,6 +1043,7 @@ const en = {
   "Left to choose: {n}": "",
   "Service files the apps write by themselves are not listed: {n}. The newer version wins.": "",
   "Also covers: {list}": "",
+  "Version on this device: {mine}. Synced: {theirs}. All of the app's code goes with your choice.": "",
   "1 day": "",
   "{n} days": "",
   "Reads cards and lorebooks": "",

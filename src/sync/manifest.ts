@@ -22,6 +22,8 @@ export interface FileEntry {
 export interface AppSource {
   git: string;
   ref: string;
+  /** the code pushed is exactly the installed version, nothing edited */
+  intact?: true;
 }
 
 export interface SyncManifest {
@@ -123,7 +125,7 @@ export function checkManifest(raw: unknown): SyncManifest {
   const apps: Record<string, AppSource> = {};
   for (const [id, a] of Object.entries(m.apps && typeof m.apps === "object" ? m.apps : {})) {
     const v = a as Partial<AppSource> | null;
-    if (/^[a-z0-9][a-z0-9_-]*$/i.test(id) && v && typeof v.git === "string" && typeof v.ref === "string") apps[id] = { git: v.git.slice(0, 500), ref: v.ref.slice(0, 200) };
+    if (/^[a-z0-9][a-z0-9_-]*$/i.test(id) && v && typeof v.git === "string" && typeof v.ref === "string") apps[id] = { git: v.git.slice(0, 500), ref: v.ref.slice(0, 200), ...(v.intact === true ? { intact: true as const } : {}) };
   }
   const dev = (m.device ?? {}) as Partial<SyncManifest["device"]>;
   return {
@@ -221,6 +223,8 @@ export interface ConflictGroup {
   files: string[];
   /** a chat's group: the folders besides the chat itself that its choice covers */
   parts?: string[];
+  /** an app's code: its version on each side, null when it cannot be read */
+  versions?: { mine: string | null; theirs: string | null };
 }
 
 /** The first folder under an app's `data/` to the folder the user sees. A name

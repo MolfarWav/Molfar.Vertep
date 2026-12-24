@@ -7,6 +7,7 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **A sync no longer mixes two versions of an app (#682).** App code was compared file by file like data, so a pull between two devices with different Roleplay versions could leave new screens over an old dictionary ("The profile could not be shown. Cannot read properties of undefined (reading 'replace')") and plugins of two versions. An app's code now goes whole: when both devices hold untouched installs, the newer version is kept without a question; when one was edited by hand, Settings > Sync asks once under "App code" and names both versions. A push now records whether each app's code is untouched, so until the other device has this engine too, you get the question.
 - **Large apps install and update on a slow connection.** The engine stopped every app download after 2 minutes, so an app the size of Freemarch (247 MB) needed about 16 Mbit/s and ended in "clone failed: Cloning into...". A download may now take 30 minutes, enough for the same app at about 1.1 Mbit/s. A connection that goes silent is still given up on after 2 minutes (without git on the device, as on a phone, it used to hang for ever), and both cases say what happened in plain words. The page no longer loses the reply to a long download (Firefox drops a silent request after 5 minutes), and pressing Install again while an app is still downloading waits for that download instead of starting over in the same folder.
 
 ## 1.27.1 (2026-12-22)

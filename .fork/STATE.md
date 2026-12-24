@@ -122,6 +122,12 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Shell: `GET /v1/apps/:id/reads` returns `assets`; the consent prompt and the Home panel add "Also the pictures saved by {peer}." (14 locales). Handbook `engine-apps-bridge.md`, `engine-shell-client.md`, guide page `apps.md`, CHANGELOG Unreleased.
 - Checked: typecheck, full `bun run test` (1542 pass), `build:client`; lint adds one `noNonNullAssertion` in a test, same style as the file. NOT checked: the prompt in a real browser (one conditional text line in an existing dialog); Roleplay does not declare `assets` yet and Social does not ask for it yet (passes 1B and 1D).
 
+## A sync keeps an app's code whole (2026-12-24, #682, branch `claude/sync-app-code`)
+- Cause seen in a real workspace: Roleplay 4.205.0 here, 4.204.2 pushed from a phone, "take the synced one" for all: 28 older code files over the newer ones, the Profile tab crashed.
+- `src/sync/app-code.ts`: code changed on both sides goes whole. Two untouched installs: the newer version, no question. Otherwise one "App code" question with both versions. The push says `apps[id].intact`; a push from an older engine leads to the question.
+- The guide page `devices` changed: its 13 translations are stale until the release refresh.
+- Checked: typecheck, client build, full tests (1548 pass; three symlink tests fail on Windows the same way on main; one `security.test.ts` test timed out under load and passes alone), and a real browser with two devices on one folder store: the question, both answers' result on disk, the no-question case, dark, light, 390 px, English and Ukrainian. NOT checked: Google Drive as the store, a real phone.
+
 ## Firefox app-frame downloads (2026-12-18, #660, branch `claude/firefox-frame-src`)
 - One header: the shell page's CSP (`serveClientFile` in `src/server/app.ts`) gets `frame-src 'self' blob:`. Assertion in `test/apps2.test.ts` ("serves the client shell with CSP"), handbook line in `engine-apps-bridge.md`, CHANGELOG Unreleased.
 - Checked: the three security and app test files give the same 81 pass / 9 fail as main (the nine are Windows symlink and file-mode tests); typecheck passes. NOT checked in Firefox (none here): the reporter's evidence, Mozilla bug 1862553 and the AWS note on `blob:` in `frame-src` agree with the fix. The agent page (`/agent`, same-origin frame) is covered by the same header.

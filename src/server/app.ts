@@ -3710,6 +3710,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
           }
           await git.commitAll(p.root, u.username, `sync: pulled from ${r.device || "another device"}`).catch(() => null);
           log.info(`[sync] ${u.username}: pulled rev ${r.rev} from ${r.device} (${r.applied} applied, ${r.kept} kept, ${r.settled} settled without a question)`);
+          for (const a of r.code) log.info(`[sync] ${u.username}: ${a.app} had other code on both devices, kept ${a.version} (${a.side === "mine" ? "this device's" : "the synced one"})`);
           if (r.moved.length) log.info(`[sync] ${u.username}: files by area: ${areaSummary(r.moved)}`);
           if (config.apps.packageDownloads && r.apps.length) {
             void installMissingPackages(p.apps, (id, res) => {
