@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { discoverPlugins, invalidatePluginCache, runPluginHook, runPluginRoute, runPluginTool, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, sanitizeTurn, SCAN_VEC_MAX, syncSchedules, stopSchedules, type LoadedPlugin } from "../src/plugins/runtime.js";
+import { discoverPlugins, invalidatePluginCache, runPluginHook, runPluginRoute, runPluginTool, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, sanitizeTurn, SCAN_VEC_MAX, USER_TEXT_MAX, syncSchedules, stopSchedules, type LoadedPlugin } from "../src/plugins/runtime.js";
 import { log } from "../src/logger.js";
 import { PluginStoreService } from "../src/plugins/store.js";
 
@@ -857,6 +857,14 @@ export function uiPanel(ctx) {
     expect(sanitizeTurn({ op: "send", swipe: Number.NaN, speakerId: "aria" })).toEqual({ op: "send", speakerId: "aria" });
     expect(sanitizeTurn({ op: "send", contextTokens: 32768 })).toEqual({ op: "send", contextTokens: 32768 });
     expect(sanitizeTurn({ op: "send", scanModel: "nomic-embed-text-v1.5" })).toEqual({ op: "send", scanModel: "nomic-embed-text-v1.5" });
+  });
+
+  it("sanitizeTurn keeps the player's line longer than the other labels, and cuts it", () => {
+    const line = "I open the gate. ".repeat(40);
+    expect(sanitizeTurn({ op: "send", userText: line })).toEqual({ op: "send", userText: line });
+    expect(sanitizeTurn({ userText: "a".repeat(USER_TEXT_MAX + 1) })?.userText).toHaveLength(USER_TEXT_MAX);
+    expect(sanitizeTurn({ speakerName: "a".repeat(300) })?.speakerName).toHaveLength(200);
+    expect(sanitizeTurn({ userText: ["x"] })).toBeNull();
   });
 
   it("sanitizeTurn passes the scan vector only as a bounded list of finite numbers", () => {

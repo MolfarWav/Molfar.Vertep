@@ -438,13 +438,16 @@ const LLM_PATCH_FIELDS = [
  *  hooks only: it never reaches the model. Who speaks and what kind of
  *  generation it is (send, next, swipe, continue, impersonate), as plain
  *  labels: known keys, strings cut to 200 chars, finite numbers; anything
- *  else is dropped. `contextTokens` is the context window the prompt was
+ *  else is dropped. `userText` is the player's own line of this turn, cut to
+ *  USER_TEXT_MAX: after macros, presets and merges a hook cannot tell it from
+ *  the other user messages of the request. `contextTokens` is the context window the prompt was
  *  budgeted against, so a hook can size what it adds. `scanModel` names the embeddings model that made `scanVec`, so a
  *  hook compares it only with vectors of the same model. `scanVec` is the one list allowed: the embedding of the
  *  scan window (the pending line and the last messages), so a memory hook can
  *  rank by meaning without paying for a second embedding call. At most
  *  SCAN_VEC_MAX finite numbers, or it is dropped whole. */
-const TURN_KEYS = ["op", "chatId", "speakerId", "speakerName", "targetId", "swipe", "contextTokens", "scanModel"] as const;
+const TURN_KEYS = ["op", "chatId", "speakerId", "speakerName", "targetId", "swipe", "contextTokens", "scanModel", "userText"] as const;
+export const USER_TEXT_MAX = 2000;
 export const SCAN_VEC_MAX = 4096;
 export type TurnLabels = Record<string, string | number | number[]>;
 export function sanitizeTurn(raw: unknown): TurnLabels | null {
@@ -452,7 +455,7 @@ export function sanitizeTurn(raw: unknown): TurnLabels | null {
   const out: TurnLabels = {};
   for (const key of TURN_KEYS) {
     const v = (raw as Record<string, unknown>)[key];
-    if (typeof v === "string") out[key] = v.slice(0, 200);
+    if (typeof v === "string") out[key] = v.slice(0, key === "userText" ? USER_TEXT_MAX : 200);
     else if (typeof v === "number" && Number.isFinite(v)) out[key] = v;
   }
   const vec = (raw as Record<string, unknown>).scanVec;
