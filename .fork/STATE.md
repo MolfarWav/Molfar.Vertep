@@ -10,11 +10,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, branches pushed, NO PR yet)
-- What: an audit of what the Dashboard puts into the prompt, six issues, one step for each. Roleplay branches `claude/dashboard-honest-insert`, `-clock`, `-who`, `-sensor`, `-pairs`, `-size` stand on each other; the last one holds everything and main 4.209.1. Engine branch `claude/dashboard-turn-text`: the label `userText` reaches the hooks. The app works without it (a fallback), so the order of the releases does not matter.
+- What: an audit of what the Dashboard puts into the prompt, six issues, one step for each. Roleplay branches `claude/dashboard-honest-insert`, `-clock`, `-who`, `-sensor`, `-pairs`, `-size` stand on each other; the last one holds everything and main 4.209.1. Engine branch `claude/dashboard-turn-text`: the label `userText` reaches the hooks, and a Claude model keeps the chat history in its cache (#702). The app works without it (a fallback), so the order of the releases does not matter.
 - Handbook: `roleplay-dashboard.md`, "The prompt audit".
-- Checked: typecheck, the whole suite in parts; what fails is `rp-agent-growth` (#396, on and off on main too) and files that share a process.
+- Checked: the whole engine suite; Roleplay typecheck and suite in parts; eight chats over HTTP in a real engine with a fake model (plain, strict, single, Anthropic payload; this engine and main), which found one more bug, fixed. In the suite, what fails is `rp-agent-growth` (#396, on and off on main too) and files that share a process.
 - NOT checked: a browser, a real model (the sensor's prompt changed: sleeping people, a lasting condition), a real long chat.
-- Open for the owner: whether a pair written in a card holds against the sensor's first word. Left in the engine: merging roles after the hooks, a cache mark before the tail inserts (#702).
+- Open for the owner: whether a pair written in a card holds against the sensor's first word. Ideas left: locks on a garment and the place, a full check every few turns, the insert kept beside its reply.
 
 ## Roleplay 4.209.0: agreements, meetings, mood (#675 points 2 and 5, 2026-12-24)
 - What: "I will come tomorrow at eight" becomes a record; when the story clock gets there, the Dashboard's insert says whether the person comes, is late, calls it off or forgot (a roll made by code). Two absent people whom events put at one place may meet. An event can leave a person in a mood, and the reply knows why. PR 312, merge `48390c8d`. No engine release needed. #675 is done. Design, numbers and screen: `.fork/handoff/offscreen-675/AGREEMENTS.md`. Handbook: `roleplay-dashboard.md`, `roleplay-meanwhile.md`.
