@@ -17,6 +17,14 @@ When this file passes about 60 KB again, move the sections older than a week the
 - NOT checked: a real model; a real look at a picture (the reply was a stub in the browser); two tabs with the wizard open at once (the last one to write wins). The Profile form's fields are 32 px high on a phone, as in the editor: left as it is.
 - At release: the version, a What's new tip in `guide-tips.ts` (`since` = that version), the guide translations of `characters`.
 
+## Import from JanitorAI (2026-12-24, the owner's word: release both; engine 1.29.0, Roleplay 4.224.0)
+- Engine PR 719 MERGED (`93559682`), tag `v1.29.0`, published 2026-12-24 with all six downloads. Then Roleplay PR 329 MERGED (`376d6a0f`), released as 4.224.0. The window needs the engine's route, so an older engine is told to update.
+- `scripts/smoke.ts` read a late answer (`x-late-reply`, an install over 20 seconds) as a failed install: macOS x64 failed on it once and passed after the fix.
+- `bun scripts/skill-digests.ts` took about 25 minutes on the laptop (one git call per file and version of the guide): start it in the background, early in a release.
+- The site sends the character to Vertep through its own proxy setting. Engine: `src/card-catch.ts` (a listener of its own on 127.0.0.1, one key, 30 minutes; a cloudflared quick tunnel only for other devices). Roleplay: `src/lib/janitor-card.ts`, `src/components/character/janitor-import.tsx`. Details and the reasons: handbook `roleplay-import.md`.
+- Owner's decision (2026-12-24): only characters whose author allows proxies; hidden ones with proxies off are not worked around.
+- Checked on a real account (2026-12-24): three characters arrived, one hidden, and all were saved in the app; the third with its own lorebook, 9 entries over five messages of one chat. The user's browser sends the prompt, so 127.0.0.1 works without cloudflared. Lorebook entries come in `<context>` of the user's line, only the woken ones; they go into the card's own book. The titles and keywords came after that import; they were checked on the same nine entries, not in a new one. Full suites run in parts on Windows: no new failures. NOT checked: example dialogue, other browsers (a signed-out chat page blocked the address by its CSP), a picture on a real card, what Molfar makes of a real book with a real model.
+
 ## "How they changed": a matter that changes again (2026-12-24, the owner's word: merge and release; Roleplay 4.220.0)
 - Roleplay PR 326 MERGED (`2794e504`), released as 4.220.0. No engine change.
 - Owner's question: she leaves a toxic partner, dates another, is engaged; does the block follow? It did when each proposal was accepted before the next. Two gaps: proposals that waited together stayed side by side, and an update the model called "something new" stood beside the old block. Owner's condition: "something new" stays and is not turned into replacing.

@@ -29,6 +29,9 @@
     "a-damaged-users-json-no-longer-makes-the": {
       "skip": "a fix: no new screen or option"
     },
+    "a-folder-deleted-while-its-history-is-being": {
+      "skip": "a fix: no new screen or option"
+    },
     "a-model-newer-than-the-built-in-catalog": {
       "skip": "a fix: no new screen or option"
     },
@@ -107,8 +110,25 @@
     "a-send-may-take-up-to-30-s": {
       "skip": "a fix: no new screen or option"
     },
+    "a-sync-no-longer-mixes-two-versions-of": {
+      "pages": [
+        "devices"
+      ],
+      "name": "App code in a sync",
+      "uk": [
+        "код застосунку",
+        "синхронізація"
+      ],
+      "ru": [
+        "код приложения",
+        "синхронизация"
+      ]
+    },
     "a-trusted-plugin-may-ask-for-up-to": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-address-for-characters-sent-from-janitorai": {
+      "skip": "an app's window: its own guide (Roleplay, characters)"
     },
     "an-app-can-ask-to-see-another-app": {
       "pages": [
@@ -156,6 +176,9 @@
         "данные приложения",
         "карточка"
       ]
+    },
+    "an-app-s-hook-is-told-what-the": {
+      "skip": "internal: no change a user sees"
     },
     "an-app-update-keeps-the-app-s-build": {
       "pages": [
@@ -337,6 +360,9 @@
         "время жизни кэша"
       ]
     },
+    "claude-keeps-the-chat-history-in-its-cache": {
+      "skip": "a fix: no new screen or option"
+    },
     "colour-themes-are-easier-to-start-and-safer": {
       "pages": [
         "molfar"
@@ -412,26 +438,6 @@
     },
     "large-apps-install-and-update-on-a-slow": {
       "skip": "a fix: no new screen or option"
-    },
-    "an-app-s-hook-is-told-what-the": {
-      "skip": "internal: no change a user sees"
-    },
-    "claude-keeps-the-chat-history-in-its-cache": {
-      "skip": "a fix: no new screen or option"
-    },
-    "a-sync-no-longer-mixes-two-versions-of": {
-      "pages": [
-        "devices"
-      ],
-      "name": "App code in a sync",
-      "uk": [
-        "код застосунку",
-        "синхронізація"
-      ],
-      "ru": [
-        "код приложения",
-        "синхронизация"
-      ]
     },
     "molfar-no-longer-goes-in-circles-until-you": {
       "pages": [
@@ -715,6 +721,9 @@
     },
     "the-repository-stops-tracking-agents-a-local-copy": {
       "skip": "internal: no change a user sees"
+    },
+    "the-start-check-of-a-build-no-longer": {
+      "skip": "for developers"
     },
     "updates-dialog-apps-with-no-update-source": {
       "pages": [
