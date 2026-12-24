@@ -9,6 +9,30 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Roleplay 4.209.0: agreements, meetings, mood (#675 points 2 and 5, 2026-12-24)
+- What: "I will come tomorrow at eight" becomes a record; when the story clock gets there, the Dashboard's insert says whether the person comes, is late, calls it off or forgot (a roll made by code). Two absent people whom events put at one place may meet. An event can leave a person in a mood, and the reply knows why. PR 312, merge `48390c8d`. No engine release needed. #675 is done. Design, numbers and screen: `.fork/handoff/offscreen-675/AGREEMENTS.md`. Handbook: `roleplay-dashboard.md`, `roleplay-meanwhile.md`.
+- The owner's open question (who brings the person into the scene) went by the recommended option: the Dashboard, so it works with the World DM off.
+- Works only while Meanwhile is on, and not in the sensor's fast mode.
+- Checked: typecheck, lint, the whole suite in two halves (6555 pass, 6 fail: the known five on a Windows checkout, and the couplings pointers test that ran out of 5 s under load and passes alone), the sensor, the meeting and the reply on real models with invented people, a browser with a fake model (dark 1280, light 390 px in Ukrainian; the whole way from the player's words to the closed record).
+- NOT checked: a long real play, a group chat, a real phone.
+
+## Roleplay 4.208.0 (2026-12-24, the owner's word: release both)
+- Ships "Fill it" for the example dialogue (#679) and life off screen that counts (#675, points 1, 3 and 4) through one release branch, PR 311, merge `5e260a68`. Both sections are below. No engine release needed.
+- Checked on the combined code: typecheck; the whole suite in two halves (3314 and 3202 pass, 6 fail: the known five, and the setup of `rp-book-stubs` that ran out of 5 s under load and passes alone, 15 tests); a browser with a fake model on the release build (off screen at 1280 dark and 390 px light in Ukrainian; example dialogue with Use these, Replace, Undo, Save; both What's new tips).
+- Trap: `ls test/*.test.ts` leaves out the 49 `.test.tsx` files. Take the list from `git ls-files` and compare the count with the last run. A "(unnamed)" failure is a file's setup: its tests did not run at all.
+- The heavy benches make one half of the suite take five minutes when they fall together: run it in the background. The first build of the app in the browser takes about 70 s.
+
+## Life off screen counts (#675, 2026-12-24, released in Roleplay 4.208.0)
+- What: Meanwhile's events move fronts (World DM) and relations (Dashboard), each counted once and taken back by a swipe; a pass moves one step of one absent person's own plan by a roll; an absent person comes with who they are, what they want, their ties and where they went. Two switches in the Meanwhile card, the roll in the log, no extra model call. Handbook: `roleplay-meanwhile.md`. Design and what is left: `.fork/handoff/offscreen-675/DESIGN.md`.
+- Checked: typecheck, lint, the whole suite (6520 pass, 2 fail: the known generated-block and recipes tests on CRLF), the plan step on three real models (12 of 12), a browser with a fake model (dark 1280, dark and light 390 px in Ukrainian), and the files of that browser pass read by the World DM and the Dashboard: counted once, not twice.
+- NOT checked: a long real play, a group chat, a real phone.
+- Agreements, meetings and mood came next, in 4.209.0 (the section above).
+
+## Example dialogue: "Fill it" (#679, 2026-12-24, released in Roleplay 4.208.0)
+- What: a button in the card editor writes example scenes from the card; the user reads them and takes, adds, replaces or throws away. Handbook: `roleplay-personas-profile.md`. Screen plan: `.fork/handoff/example-dialogue-679/UI-PLAN.md`.
+- Checked: typecheck, tests, 92 scenes on three real models (no secret of the card given away), a browser with a fake model (dark 1280, light 390 px in Ukrainian).
+- NOT checked: a cast or narrator card, a group, a real model through the app's own screen, a real phone.
+
 ## Release 1.27.2 (2026-12-24, Sergey's word: update the engine to 1.27.2 with PR 677 only)
 - Holds PR 677 (longer app downloads) and nothing else users would see: the app code sync (#682, PR 688) was already on `main` and stays in CHANGELOG "Unreleased" for the next release.
 - Made from the merge of PR 677 (`ad00f44f`), not from the tip of `main`. The release commit is `e6ffa076` and the tag `v1.27.2` goes on THAT commit. The release PR brings it into `main`, which `release.yml` asks for.
@@ -99,7 +123,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 - #561: `bun run test` is green on Windows (1542 pass, 6 skip, 0 fail). Skipped there: POSIX modes, starting a shell script as the program, sandbox git (the runtime's Node helper gets a path with the drive twice), and the symlink tests on an account without that right (`test/fixtures/can-symlink.ts`; never skipped off Windows). The per-test limit is 20 s: under `--parallel` Windows passed Bun's 5 s.
 - #455 was already shipped (engine 1.18.0): closed.
 - Checked: Roleplay typecheck, full suite in three parts (6217 pass; 2 `onImageError` tests failed in their part and pass alone), the new tests fail on the old code, browser at 390 px dark (a group chat: the old code opens the map on a tap at the turn-style button, the new one opens the turn style). Without symlink rights: simulated with a preload, 180 pass, 11 skip.
-- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm are still stale from earlier releases (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
+- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm were stale then and are fresh since 4.207.0 (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
 - External models on 2026-12-23: the NanoGPT key answers 401 "Invalid session", Nous and Gemini have no credit, only OpenRouter free answered.
 - `test/rp-world-stage2.test.ts` in Roleplay does not load alone or under `--parallel` (needs a `location` another file sets).
 
@@ -120,7 +144,7 @@ When this file passes about 60 KB again, move the sections older than a week the
 
 ## Roleplay 4.201.0 (2026-12-20, Sergey's ask: sprite behind the text on a phone, then a release)
 - Released (Roleplay PR 287, merge `7e8b751`): on a phone the sprite window's gear shows "Windows are" with In front and Behind the text plus Text backing; `reserve` shows in front on a phone (`phoneVisiblePlace`). The same version ships the wardrobe slots 2A and 2B (Roleplay PRs 285, 286, merged without a bump). No engine release needed for Roleplay.
-- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser; the `sprites` guide page translations are stale.
+- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser. The `sprites` translations were refreshed for 4.207.0.
 - Engine main still has PR 666 (peer pictures) Unreleased.
 
 ## Peer pictures for app reads (2026-12-19, MERGED as PR 666, in CHANGELOG Unreleased, not released)
