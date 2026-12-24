@@ -92,7 +92,11 @@ memory, a real group chat, two devices in sync.
   every reply. Between two neighbouring turns inside one scene 100% of its lines were the same (one knowledge state replayed two messages apart).
 - **Wrong order of facts.** Ten made-up records, each with a newer fact and an old Dashboard note that contradicts it, and a question about the present. One small
   model, one run each, no examples. Today's order (the old note last): 9 of 10 answers wrong. The right order: 0 of 10 wrong. The model does what the header says, so the
-  header is not the fault, the order is. A small test with direct contradictions; the external models were not reachable that day, so it was not repeated on play models.
+  header is not the fault, the order is. A small test with direct contradictions.
+- **The same on five play models** (later that day, the same ten records, one run each). Outdated answers, today's order against the right one: 8 and 1, 5 and 2, 4 and 0,
+  6 and 1, 8 and 1; together 31 of 50 and 5 of 50. Four of the five misses in the right order are
+  one question (does Bram know who Ilse is), so its wording is the likely cause.
+- The empty answers of the free models earlier that day were partly the measuring script's fault (it left the input open and the call waited for it), so they say nothing about those models.
 
 ## What to borrow
 Sources were opened by a research pass; numbers are the authors' own and none was measured on long roleplay in Ukrainian. Ideas already in the app are left out.

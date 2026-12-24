@@ -12,7 +12,8 @@ When this file passes about 60 KB again, move the sections older than a week the
 ## Memory audit of Roleplay (2026-12-24, no app code changed)
 - Report: `.fork/handoff/memory-audit/REPORT.md` (what is broken, what is right, what to borrow, order of work). Issues: #689 (old facts shown as the newest, first in line), #690 (story lost at the window's edge in "fit" mode), #691 (edits, a refused scene), #692 (duplicate guard, merges), #693 (Dashboard memory), #694 (ideas).
 - Checked: the real plugin code on made-up chats, and 77 real records read only (0 lost messages in "scenes" mode). NOT checked: a browser, live model calls inside the app, a real group chat, sync, Data Bank in depth.
-- The effect of the fact order was measured on one small model only: that day NanoGPT answered 401 "Invalid session", and Nous, Gemini and the free OpenRouter models did not serve either.
+- The effect of the fact order on five play models (NanoGPT, made-up records): 31 of 50 answers used the outdated fact in the old order, 5 of 50 in the right one.
+- #689 is fixed on the Roleplay branch `claude/memory-order-689` (not merged, no version bump: a merge is a release). It adds the memory test without a model (`test/rp-memory-story.test.ts`, first item of #694). A dry run on the 77 real records, read only: facts with no place 197 to 3, merges before their newest part 62 to 0, no text changed. NOT checked: the app in a browser (no screen changed), a long real chat after the migration. Before the release: the guide page `litopys` has one new sentence to translate.
 
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
