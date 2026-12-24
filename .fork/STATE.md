@@ -9,17 +9,22 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Life off screen counts (#675, 2026-12-24, Roleplay branch `claude/offscreen-675`, NOT merged, no PR)
+## Roleplay 4.208.0 (2026-12-24, the owner's word: release both)
+- Ships "Fill it" for the example dialogue (#679) and life off screen that counts (#675, points 1, 3 and 4) through one release branch, PR 311, merge `5e260a68`. Both sections are below. No engine release needed.
+- Checked on the combined code: typecheck; the whole suite in two halves (3314 and 3202 pass, 6 fail: the known five, and the setup of `rp-book-stubs` that ran out of 5 s under load and passes alone, 15 tests); a browser with a fake model on the release build (off screen at 1280 dark and 390 px light in Ukrainian; example dialogue with Use these, Replace, Undo, Save; both What's new tips).
+- Trap: `ls test/*.test.ts` leaves out the 49 `.test.tsx` files. Take the list from `git ls-files` and compare the count with the last run. A "(unnamed)" failure is a file's setup: its tests did not run at all.
+- The heavy benches make one half of the suite take five minutes when they fall together: run it in the background. The first build of the app in the browser takes about 70 s.
+
+## Life off screen counts (#675, 2026-12-24, released in Roleplay 4.208.0)
 - What: Meanwhile's events move fronts (World DM) and relations (Dashboard), each counted once and taken back by a swipe; a pass moves one step of one absent person's own plan by a roll; an absent person comes with who they are, what they want, their ties and where they went. Two switches in the Meanwhile card, the roll in the log, no extra model call. Handbook: `roleplay-meanwhile.md`. Design and what is left: `.fork/handoff/offscreen-675/DESIGN.md`.
 - Checked: typecheck, lint, the whole suite (6520 pass, 2 fail: the known generated-block and recipes tests on CRLF), the plan step on three real models (12 of 12), a browser with a fake model (dark 1280, dark and light 390 px in Ukrainian), and the files of that browser pass read by the World DM and the Dashboard: counted once, not twice.
 - NOT checked: a long real play, a group chat, a real phone.
-- Left of #675: agreements with a date (the owner decides who brings them into the scene) and meetings with mood.
+- Left of #675 (it stays open): agreements with a date, put off by the owner until after this release (who brings them into the scene is still to be decided), and meetings with mood.
 
-## Example dialogue: "Fill it" (#679, 2026-12-24, Roleplay branch `claude/example-dialogue-fill`, NOT merged, no PR)
+## Example dialogue: "Fill it" (#679, 2026-12-24, released in Roleplay 4.208.0)
 - What: a button in the card editor writes example scenes from the card; the user reads them and takes, adds, replaces or throws away. Handbook: `roleplay-personas-profile.md`. Screen plan: `.fork/handoff/example-dialogue-679/UI-PLAN.md`.
 - Checked: typecheck, tests, 92 scenes on three real models (no secret of the card given away), a browser with a fake model (dark 1280, light 390 px in Ukrainian).
-- NOT checked: the Replace button by a click, a cast or narrator card, a group, a real model through the app's own screen, a real phone.
-- Both branches start from 4.207.0 and both add an "Unreleased" part to the CHANGELOG: the second one to merge joins the two parts by hand. Each guide page is fresh in 13 languages.
+- NOT checked: a cast or narrator card, a group, a real model through the app's own screen, a real phone.
 
 ## Roleplay 4.207.0 (2026-12-24, the owner's word: merge both and release)
 - Ships PR 306 (a story changes the Summary) and PR 308 (sprites) through one release branch, PR 310, so users were offered one update. Both sections are below.
