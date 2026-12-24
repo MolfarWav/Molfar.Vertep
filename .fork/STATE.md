@@ -10,7 +10,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
 ## Memory follows the story (#691, #692, #693, 2026-12-24, NOT merged: waits for the owner's word)
-- Roleplay branches, one on top of the other, all on 4.212.0: `claude/litopys-facts-692`, `claude/litopys-edits-691`, `claude/dashboard-memory-693`. No PR yet. What changed: the "Unreleased" part of the Roleplay `CHANGELOG.md`.
+- Roleplay branches, one on top of the other, all on 4.212.0: `claude/litopys-facts-692`, `claude/litopys-edits-691`, `claude/dashboard-memory-693`. Roleplay PR 320 (open) holds all three. What changed: the "Unreleased" part of the Roleplay `CHANGELOG.md`.
 - Each issue has tests that fail on main. Two independent reviews of the diff; what they found is fixed and has tests. Simulated chats (12 of 300 messages with random edits, deletions, hides and swipes) leave no message untold and make at most 2 calls a step.
 - NOT checked: a browser (the refused-scene block is new on the page), a live model, a long real chat after the update.
 - The owner's to decide: how much of an old message may change before the Dashboard reads anew (now: up to three words by a letter or two); whether to clear, once, the files that chats deleted earlier left behind (they stay now).
