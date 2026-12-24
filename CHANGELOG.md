@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **A folder deleted while its history is being saved no longer stops the engine.** When a workspace folder went away at the very moment the engine compared its files with git, one of two reads was left with nobody to catch its error, and such an error closes the engine. The file is now read first. The same error made the tests on GitHub fail now and then with every test green. File `src/git.ts`, test in `test/git.test.ts`.
+
 ## 1.28.0 (2026-12-24)
 
 - **A sync no longer mixes two versions of an app (#682).** App code was compared file by file like data, so a pull between two devices with different Roleplay versions could leave new screens over an old dictionary ("The profile could not be shown. Cannot read properties of undefined (reading 'replace')") and plugins of two versions. An app's code now goes whole: when both devices hold untouched installs, the newer version is kept without a question; when one was edited by hand, Settings > Sync asks once under "App code" and names both versions. A push now records whether each app's code is untouched, so until the other device has this engine too, you get the question.

@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## CI: the git error between tests (2026-12-24, branch claude/ci-unhandled-git, NOT merged: waits for the owner's word)
+- `statusRows` in `src/git.ts` started `readBlob` and then read the file in the same `Promise.all`: with the folder gone (a test's cleanup) the file read threw at once and the blob's own error had nobody to catch it. "0 fail" and still exit 1; in the engine it would end in `fatalExit`.
+- Not the reason for most red runs on `main`: those have every required job green and the two optional macOS jobs cancelled ("not acquired by Runner"), which paints the whole run red. Left as it is; the owner decides.
+
 ## Rumours go round groups and places (#564, 2026-12-24, the owner's word: merge and release; Roleplay 4.218.0)
 - Roleplay PR 322 MERGED (`bd488088`), released as 4.218.0. A carrier may tell a whole group or everybody at a place; the player overhears it when the story comes there. Code finds who belongs from the records' texts, because `members` is almost never filled. No extra model call. Design and numbers: `handbook/roleplay-meanwhile.md`, "Rumours round groups and places".
 - Checked: types, the whole suite on the merged code (the two known failures of a Windows checkout), a browser with a fake model (dark, light, 390 px), three real models on an invented story.
