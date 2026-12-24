@@ -53,17 +53,17 @@ Dropped or left out:
 
 ## A character from JanitorAI
 1. `importAnyCardLink` answers `janitor` for a janitorai.com or jani.com link; the menu item opens the same window without a link.
-2. POST `/card-catch`: the engine starts a listener on a random local port with one path (`/v1/chat/completions`) and one random key, and `cloudflared` publishes it (`openQuickTunnel`). No program found: `no-tunnel`, and the window shows how to install it; the engine never downloads it.
+2. POST `/card-catch` `{local}`: the engine starts a listener on a random local port with one path (`/v1/chat/completions`) and one random key. The window sends `local: true` when its own address is a loopback one: the site's page posts straight to `127.0.0.1`. Otherwise, or when the user asks for an internet address, `cloudflared` publishes the listener (`openQuickTunnel`). No program found: `no-tunnel`, and the window shows how to install it; the engine never downloads it.
 3. The user pastes address, key and model into JanitorAI's API settings and sends a message. The site sends the prompt from its server or from the chat page in the user's browser (it has both ways; the listener answers OPTIONS and sends CORS headers for the second). On 2026-12-24 a real signed-in chat sent it the browser way, OPTIONS then POST from `https://janitorai.com`. A signed-out chat page opened that day refused a tunnel address by its `connect-src`; why the two differ is not known, so "Failed to fetch" with nothing in the engine log means the page blocked it. The log names each request's method, origin and status. The listener stores it in memory and answers with a fixed sentence.
-4. The window polls GET `/card-catch` every 1.5 s, `readJanitorPrompt` sorts labelled blocks into fields (unknown text stays in the description), the user corrects, `importCardFiles` writes it.
+4. The window polls GET `/card-catch` every 1.5 s, `readJanitorPrompt` sorts labelled blocks into fields (unknown text stays in the description), the user corrects, `importCardFiles` writes it. Lorebook entries stand in `<context>` before the user's line, only those the chat woke up, with no keywords and no marks between them: `groupLore` guesses the borders (a paragraph of 400 characters or more is an entry, shorter neighbours join), the user can move them, and they become the card's `character_book`, always on. The window keeps polling while the draft is open: another message in the same chat adds its new entries (`addLore`).
 5. Closing the window sends DELETE; otherwise the address closes after 30 minutes.
 
 Why this way (checked 2026-12-24 on the site's public pages and scripts):
-- The site's Content-Security-Policy lists the hosts a page may contact, and a local address is refused, so the browser cannot hand the prompt over and a public address is needed.
+- A signed-in chat reached both a tunnel address and `http://127.0.0.1` on 2026-12-24, so the local way is the default; the tunnel stays for a phone or another computer and for a page whose Content-Security-Policy refuses (a signed-out one did).
 - The site's terms forbid scripts that use the site, and say that an API proxy in one's own settings is allowed. So no bookmarklet, no reading of its pages, no sign-in from our side.
 - A character with proxies off (`allow_proxy`) cannot arrive, on purpose: the author's choice holds.
 
-Not verified: a real character from the site. The layout of its prompt is assumed; `test/rp-janitor-card.test.ts` uses invented samples.
+Seen on three real characters (2026-12-24), one of them hidden with proxies allowed; `test/rp-janitor-card.test.ts` copies the layout with invented text. Not seen: example dialogue.
 
 ## A whole library
 1. `handleRoute` re-roots each zip entry at its first folder that matches `COLLECTION_DIRS`. Root files (card.json, settings.json, personas.json, library.json, meta.json) keep their names. `.charx` entries are skipped.

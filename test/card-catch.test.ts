@@ -99,6 +99,22 @@ describe("the import address", () => {
     await expect(send(url!, key!)).rejects.toThrow();
   });
 
+  it("opens on this computer without a tunnel, and changes to one on request", async () => {
+    const t = fakeTunnel();
+    let opened = 0;
+    catcher = new CardCatcher((port) => { opened++; return t.open(port); });
+    const { status, url, key, local } = catcher.start("ann", true);
+    expect([status, local, opened]).toEqual(["waiting", true, 0]);
+    expect(url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/v1\/chat\/completions$/);
+    expect((await send(url!, key!)).status).toBe(200);
+    expect(catcher.start("ann", true).key).toBe(key!);
+    const asked = await fetch(url!, { method: "OPTIONS", headers: { "access-control-request-private-network": "true" } });
+    expect(asked.headers.get("access-control-allow-private-network")).toBe("true");
+    const other = catcher.start("ann");
+    expect([other.key === key, other.local, other.caught, opened]).toEqual([false, undefined, undefined, 1]);
+    await expect(send(url!, key!)).rejects.toThrow();
+  });
+
   it("closes by itself when the time is up", async () => {
     const t = fakeTunnel();
     catcher = new CardCatcher(t.open, 40);

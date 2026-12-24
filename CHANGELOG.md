@@ -7,7 +7,7 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
-- **An address for characters sent from JanitorAI.** Roleplay's new window "From JanitorAI" asks the engine for a temporary public address that a chat site can use as "your model". The address belongs to a listener of its own with one path and one random key, never to the engine; it goes through the `cloudflared` program if that is installed, and closes with the window or after 30 minutes. Admin only, official apps only; what arrives stays in memory.
+- **An address for characters sent from JanitorAI.** Roleplay's new window "From JanitorAI" asks the engine for a temporary address that a chat site can use as "your model". The address belongs to a listener of its own with one path and one random key, never to the engine. It works on this computer only, or, on request, on the internet through the `cloudflared` program if that is installed, and closes with the window or after 30 minutes. Admin only, official apps only; what arrives stays in memory.
 
 - **A folder deleted while its history is being saved no longer stops the engine.** When a workspace folder went away at the very moment the engine compared its files with git, one of two reads was left with nobody to catch its error, and such an error closes the engine. The file is now read first. The same error made the tests on GitHub fail now and then with every test green. File `src/git.ts`, test in `test/git.test.ts`.
 

@@ -6305,7 +6305,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     return null;
   };
   app.get("/v1/apps/:appId/card-catch", (c) => mayCatch(c) ?? c.json(cardCatcher.state(c.get("user").username)));
-  app.post("/v1/apps/:appId/card-catch", (c) => mayCatch(c) ?? c.json(cardCatcher.start(c.get("user").username)));
+  app.post("/v1/apps/:appId/card-catch", async (c) => {
+    const no = mayCatch(c);
+    if (no) return no;
+    const body = (await c.req.json().catch(() => null)) as { local?: unknown } | null;
+    return c.json(cardCatcher.start(c.get("user").username, body?.local === true));
+  });
   app.delete("/v1/apps/:appId/card-catch", (c) => {
     const no = mayCatch(c);
     if (no) return no;

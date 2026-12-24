@@ -4,7 +4,8 @@
  * The prompt goes to the address and key the user typed into the site's settings. The site has two ways to
  * send it: from its server, or from the chat page in the user's browser (then every answer needs CORS headers,
  * and the browser asks with OPTIONS first). Here that address is a tiny listener of its own on this computer,
- * published through a Cloudflare quick tunnel while the import window is open. The engine itself is never behind that tunnel: the listener knows one path, one
+ * open while the import window is. A browser on the same computer reaches it directly; for one elsewhere it is
+ * published through a Cloudflare quick tunnel. The engine itself is never behind that tunnel: the listener knows one path, one
  * random key, and answers with a fixed sentence instead of a model. What arrives stays in memory, for the
  * user who opened the window, until the window closes or the time is up.
  *
@@ -31,6 +32,8 @@ export interface CaughtMessage {
 export interface CatchState {
   /** off: no window; no-tunnel: the tunnel program is not on this computer. */
   status: "off" | "starting" | "waiting" | "no-tunnel" | "failed";
+  /** The address works on this computer only, with no tunnel. */
+  local?: true;
   url?: string;
   key?: string;
   expiresAt?: number;
@@ -175,6 +178,8 @@ async function answer(req: Request, key: string, onPrompt: (messages: CaughtMess
         // named one by one: "*" does not cover authorization
         "access-control-allow-headers": req.headers.get("access-control-request-headers") ?? "authorization, content-type",
         "access-control-max-age": "600",
+        // some browsers ask apart before a public page may reach this computer
+        ...(req.headers.get("access-control-request-private-network") ? { "access-control-allow-private-network": "true" } : {}),
       },
     });
   }
@@ -208,10 +213,10 @@ export class CardCatcher {
     return this.sessions.get(user)?.state ?? { status: "off" };
   }
 
-  /** Opens the window, or returns the one already open (a second click, a reloaded page). */
-  start(user: string): CatchState {
+  /** Opens the window, or returns the one already open (a second click, a reloaded page). `local`: no tunnel. */
+  start(user: string, local = false): CatchState {
     const now = this.sessions.get(user);
-    if (now && (now.state.status === "starting" || now.state.status === "waiting")) return now.state;
+    if (now && !!now.state.local === local && (now.state.status === "starting" || now.state.status === "waiting")) return now.state;
     this.stop(user);
     const key = `mv-${randomBytes(24).toString("base64url")}`;
     const state: CatchState = { status: "starting", key, expiresAt: Date.now() + this.lifeMs };
@@ -231,19 +236,27 @@ export class CardCatcher {
       },
       error: () => refuse(500, "Molfar Vertep could not read this request."),
     });
+    const timer = setTimeout(() => this.stop(user), this.lifeMs);
+    timer.unref?.();
+    if (local) {
+      Object.assign(state, { status: "waiting", local: true, url: `http://127.0.0.1:${server.port}/v1/chat/completions` });
+      this.sessions.set(user, { state, server, tunnel: null, timer });
+      log.info(`[card-catch] ${user}: the import address is open on this computer`);
+      return state;
+    }
     let tunnel: TunnelHandle | null;
     try {
       tunnel = this.openTunnel(server.port ?? 0);
     } catch (e) {
+      clearTimeout(timer);
       void server.stop(true);
       return { status: "failed", error: `The tunnel program did not start: ${(e as Error).message}` };
     }
     if (!tunnel) {
+      clearTimeout(timer);
       void server.stop(true);
       return { status: "no-tunnel" };
     }
-    const timer = setTimeout(() => this.stop(user), this.lifeMs);
-    timer.unref?.();
     const session: Session = { state, server, tunnel, timer };
     this.sessions.set(user, session);
     void this.follow(user, session, tunnel);
