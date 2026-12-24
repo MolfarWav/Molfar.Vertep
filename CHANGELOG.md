@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.28.0 (2026-12-24)
+
 - **A sync no longer mixes two versions of an app (#682).** App code was compared file by file like data, so a pull between two devices with different Roleplay versions could leave new screens over an old dictionary ("The profile could not be shown. Cannot read properties of undefined (reading 'replace')") and plugins of two versions. An app's code now goes whole: when both devices hold untouched installs, the newer version is kept without a question; when one was edited by hand, Settings > Sync asks once under "App code" and names both versions. A push now records whether each app's code is untouched, so until the other device has this engine too, you get the question.
 - **An app's hook is told what the player wrote (#699).** The request label `userText` (up to 2,000 characters) reaches `llmRequest` hooks, so the Dashboard no longer has to guess the player's line among the parts of a preset.
 - **Claude keeps the chat history in its cache (#702).** Notes an app adds beside the newest turn change every time and stood before the only cache mark, so the whole history was paid for as new on each reply. The end of the last reply is marked too now. For Claude at Anthropic and through OpenRouter; other providers are sent what they were.

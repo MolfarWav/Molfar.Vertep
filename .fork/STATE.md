@@ -9,8 +9,9 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, PRs open, not merged)
-- What: an audit of what the Dashboard puts into the prompt, six issues, one step for each. Roleplay branches `claude/dashboard-honest-insert`, `-clock`, `-who`, `-sensor`, `-pairs`, `-size` stand on each other; the last one holds everything and main 4.210.0. Engine branch `claude/dashboard-turn-text`: the label `userText` reaches the hooks, and a Claude model keeps the chat history in its cache (#702). The app works without it (a fallback), so the order of the releases does not matter.
+## The Dashboard's prompt, checked and fixed (#697 to #702, 2026-12-24, the owner's word: merge and release; Roleplay 4.211.0, engine 1.28.0)
+- Roleplay PR 316 MERGED (`d1a587d9`), released as 4.211.0. Engine PR 705 with the release commit of 1.28.0 (also ships #682); the tag `v1.28.0` goes on its merge commit, pushed by the owner.
+- What: an audit of what the Dashboard puts into the prompt, six issues, one step for each. Roleplay branches `claude/dashboard-honest-insert`, `-clock`, `-who`, `-sensor`, `-pairs`, `-size` stand on each other; the last one holds everything and main 4.210.0 (merged now). Engine branch `claude/dashboard-turn-text`: the label `userText` reaches the hooks, and a Claude model keeps the chat history in its cache (#702). The app works without it (a fallback), so the order of the releases does not matter.
 - Handbook: `roleplay-dashboard.md`, "The prompt audit".
 - Checked: the whole engine suite; Roleplay typecheck and suite in parts; eight chats over HTTP in a real engine with a fake model (plain, strict, single, Anthropic payload; this engine and main), which found one more bug, fixed. In the suite, what fails is files that share a process (they pass alone).
 - NOT checked: a browser, a real model (the sensor's prompt changed: sleeping people, a lasting condition), a real long chat.

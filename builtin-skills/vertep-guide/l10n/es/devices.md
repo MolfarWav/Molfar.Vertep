@@ -1,4 +1,4 @@
-<!-- source: a4cc9e6957bf -->
+<!-- source: bffb37226cc7 -->
 # Dispositivos, sincronización y copias de seguridad
 
 Cómo usar Molfar Vertep en un teléfono, llevar tus historias entre dispositivos, instalarla como una app y mudarte a un ordenador nuevo.
@@ -18,6 +18,7 @@ En Ajustes, Servidor, «Permitir otros dispositivos de mi red» deja que un tel�
 - Tú eliges qué viaja: apps y sus datos, los chats y proyectos de Molfar, imágenes, sonido y vídeo, y claves de API con ajustes de MCP. Las claves viajan solo si las activas, protegidas con una frase de contraseña que escribes en cada dispositivo.
 - Si lo mismo cambió en ambos dispositivos, eliges qué versión conservar. La lista está ordenada por app (Roleplay, Social, Molfar y los propios ajustes del motor), y bajo cada una en carpetas cerradas: Chats, Presets, Lorebooks, Mundo y demás. «Mía» o «Sincronizada» en una carpeta responde por todo lo que hay en ella; abre una carpeta para responder una por una. «Conservar la mía» y «Tomar la sincronizada» arriba responden por todo a la vez. La versión que no conservas se guarda durante 30 días.
 - Un chat de Roleplay es una sola elección. Su Mundo, Dashboard y memoria van con él, y la línea bajo el chat dice cuáles de ellos cubre la elección. Así nunca acabas con los mensajes de un dispositivo y el Mundo del otro.
+- El código de una app siempre va entero. Si actualizaste una app a versiones distintas en dos dispositivos, se conserva la más nueva sin preguntar. Si su código se editó a mano en uno de ellos, hay una sola pregunta en «Código de la app», y nombra ambas versiones. Para esto, actualiza Molfar Vertep en todos los dispositivos: si el otro subió los datos con un motor más antiguo, también verás la pregunta; elige entonces la versión más nueva.
 - Los archivos que Roleplay y Social escriben por su cuenta (contadores, temporizadores, listas que vuelven a construir) no se preguntan. Gana la versión más nueva, y la lista dice cuántos se resolvieron así.
 - También hay una opción «Carpeta» para una carpeta sincronizada (Syncthing, Google Drive para escritorio) o una memoria USB.
 
