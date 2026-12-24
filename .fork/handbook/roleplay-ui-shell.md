@@ -72,7 +72,7 @@ All in src/components/chat/; `chat-view.tsx` mounts the screen.
 - `backstage-menu.tsx`: the Backstage button in the chat header and the phone menu block (`BackstageButton`, `BackstagePhoneBlock`, `useBackstageRows`); each row opens a section drawer on this chat's object.
 - `carries-panel.tsx`: What this chat carries: one row and switch per part (habits, portrait, persona and world memory, recollections, backstory, Litopys, Dashboard, Said, World DM, note).
 - `carries-growth.tsx`: the Growth blocks in this chat rows.
-- `changes-note.tsx`: "what changed" line.
+- `changes-button.tsx` `ChangesButton`: the button with a number under the newest reply and its popup of changes (`lib/dash-changes.ts` `sinceChanges`, `noticedThisTurn`). `dashboard/dash-live-line.tsx` shows a line only while updating, failed or stale, and keeps a pinned log at its end when a state lands.
 - `chat-css-sheet.tsx`: per-chat CSS examples.
 - `chat-details.tsx`: context ring, details button.
 - `chat-filters.tsx`: persona and character selects.
