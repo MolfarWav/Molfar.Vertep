@@ -25,6 +25,7 @@ import { renameAppDir } from "./apps/manager.js";
 import { gcRepoIfChunky } from "./apps/git.js";
 import { adoptForkedApps, adoptFormerlyShipped } from "./apps/store.js";
 import { buildApp } from "./server/app.js";
+import { CardCatcher } from "./card-catch.js";
 import { EventBus } from "./server/ws.js";
 import { engineUrls, Listener, selfUrl } from "./server/listen.js";
 import { ServerSettings } from "./server/settings.js";
@@ -845,6 +846,7 @@ async function start(homeDir: string, dataDir: string, loaded: LoadedConfig): Pr
     },
     applyRuntime: (next) => Object.assign(sandbox.config, sandboxConfigOf(next)),
   });
+  const cardCatcher = new CardCatcher();
   // declared before the app so an installed update can stop serving first
   let stopping = false;
   const stopServing = async () => {
@@ -852,6 +854,7 @@ async function start(homeDir: string, dataDir: string, loaded: LoadedConfig): Pr
     // stop plugin schedules + look watchers so nothing fires mid-teardown
     stopSchedules();
     stopLookWatchers();
+    cardCatcher.stopAll();
     bus.dispose();
     releaseLock(dataDir, instance);
     await listener?.stop();
@@ -863,7 +866,7 @@ async function start(homeDir: string, dataDir: string, loaded: LoadedConfig): Pr
     await stopServing();
     runReplacement({ dataDir });
   };
-  const app = buildApp({ users, sessions, config, dataDir, bus, sandbox, instance, setupToken, settings, restart });
+  const app = buildApp({ users, sessions, config, dataDir, bus, sandbox, instance, setupToken, settings, restart, cardCatcher });
   bus.attach(users, sessions);
 
   listener = new Listener({ homeDir, bus, handle: (req, peerAddress) => app.fetch(req, { peerAddress }) });

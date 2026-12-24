@@ -96,6 +96,7 @@ import type { FsOp } from "../builder/fs.js";
 import { parseGuideState } from "../guide-state.js";
 import { listGuideBooks, readGuidePage } from "../guide-pages.js";
 import { clearDir, FolderBusyError, sweepMovedAside } from "../clear-dir.js";
+import { CardCatcher } from "../card-catch.js";
 
 export interface AppEnv {
   /** peerAddress: the connecting peer, injected by the server entry. Proxied
@@ -108,6 +109,8 @@ export interface AppEnv {
 }
 
 export interface AppDeps {
+  /** The import address for chat sites (card-catch.ts); the server entry closes it on shutdown. */
+  cardCatcher?: CardCatcher;
   users: UserService;
   sessions: SessionService;
   config: InstanceConfig;
@@ -6289,6 +6292,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     } catch (e) {
       return c.json({ error: `image fetch failed: ${(e as Error).message}` }, 502);
     }
+  });
+
+  // ---------- a character sent by a chat site (card-catch.ts) ----------
+  // Opens a public address for a while, so: official apps only, and an admin
+  // (it starts a program on the machine the engine runs on).
+  const cardCatcher = deps.cardCatcher ?? new CardCatcher();
+  const mayCatch = (c: Context<AppEnv>): Response | null => {
+    if (c.get("user").role !== "admin") return c.json({ error: "Only the admin of this Molfar Vertep can open an import address." }, 403);
+    const from = c.get("bridgeApp");
+    if (from && !from.trusted) return c.json({ error: "Only an official app can open an import address." }, 403);
+    return null;
+  };
+  app.get("/v1/apps/:appId/card-catch", (c) => mayCatch(c) ?? c.json(cardCatcher.state(c.get("user").username)));
+  app.post("/v1/apps/:appId/card-catch", async (c) => {
+    const no = mayCatch(c);
+    if (no) return no;
+    const body = (await c.req.json().catch(() => null)) as { local?: unknown } | null;
+    return c.json(cardCatcher.start(c.get("user").username, body?.local === true));
+  });
+  app.delete("/v1/apps/:appId/card-catch", (c) => {
+    const no = mayCatch(c);
+    if (no) return no;
+    cardCatcher.stop(c.get("user").username);
+    return c.json({ status: "off" });
   });
 
   // Same gate as the image proxy, for files too big to pass through a plugin
