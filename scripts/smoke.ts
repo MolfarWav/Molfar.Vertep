@@ -89,7 +89,13 @@ try {
 
   const importApp = (body: Record<string, unknown>) =>
     fetch(`${base}/v1/apps/import`, { method: "POST", headers: json, body: JSON.stringify({ gitUrl: roleplay.repository, ...(roleplay.ref ? { ref: roleplay.ref } : {}), id: roleplay.id, ...body }) })
-      .then(async (r) => ({ status: r.status, body: (await r.json()) as { head?: string; slug?: string; id?: string; error?: string } }));
+      .then(async (r) => {
+        type Answer = { head?: string; slug?: string; id?: string; error?: string };
+        const body = (await r.json()) as unknown;
+        // on a slow machine the engine answers late and wraps the answer (src/server/late-reply.ts)
+        if (r.headers.get("x-late-reply")) return body as { status: number; body: Answer };
+        return { status: r.status, body: body as Answer };
+      });
   const preview = await importApp({});
   check(preview.body.head && preview.body.slug, `the Store app previews (${preview.status} ${preview.body.error ?? ""})`);
   const installed = await importApp({ confirm: preview.body.slug, head: preview.body.head });
