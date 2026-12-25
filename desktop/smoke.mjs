@@ -69,8 +69,16 @@ try {
   await page.goto(`${base}/`);
   await page.getByText("smoke").first().waitFor({ timeout: 30_000 });
   check(true, "signed in, the shell is on screen");
-  await page.getByRole("button", { name: /smoke/ }).first().click();
-  await page.getByText("Sync devices").first().waitFor({ timeout: 10_000 });
+  // the first-run tour covers the page as soon as it is ready, sooner or later
+  await page.locator("[data-guide-overlay]").first().waitFor({ timeout: 10_000 }).catch(() => {});
+  await until("the account menu", async () => {
+    if (await page.getByText("Sync devices").first().isVisible()) return true;
+    const tour = page.locator("[data-guide-overlay]").getByRole("button", { name: "Skip" }).first();
+    if (await tour.isVisible()) await tour.click({ timeout: 2000 });
+    else await page.getByRole("button", { name: /smoke/ }).first().click({ timeout: 2000 });
+    await sleep(500);
+    return page.getByText("Sync devices").first().isVisible();
+  }, 30_000);
   check((await page.getByText("Install app").count()) === 0, "the account menu does not offer to install what is installed");
   await page.keyboard.press("Escape");
 
