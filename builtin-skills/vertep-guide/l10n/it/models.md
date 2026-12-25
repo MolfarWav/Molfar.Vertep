@@ -1,4 +1,4 @@
-<!-- source: e3b9d578d56d -->
+<!-- source: 23b1f72aca32 -->
 # Modelli e connessioni
 
 Molfar e le tue app hanno bisogno di un modello AI per rispondere. Questa pagina spiega come collegarne uno, scegliere quali modelli mostrare e impostare immagini e voce. Tutto vive in Impostazioni.
@@ -29,6 +29,10 @@ Le impostazioni di un modello includono la sua finestra di contesto, i token di 
 ## Modello di visione
 
 Le app inviano immagini a questo modello, ad esempio per descrivere un personaggio da un ritratto. "Auto" prende il modello più economico che sa leggere le immagini. Se nessuno dei tuoi può farlo, aggiungi una connessione che ne abbia uno.
+
+Lo usa anche Molfar, quando guarda un file immagine o uno che hai allegato mentre il suo modello non vede. Se hai lasciato "Auto" e il suo modello non vede, chiede prima di inviare l'immagine a un modello che non hai scelto (a meno che i controlli dei costi siano disattivati).
+
+La maggior parte dei provider dice da sé quali modelli vedono. Se il tuo non lo fa (spesso un server locale), modifica la connessione, passa i suoi modelli a "Lista manuale" e spunta "vede le immagini" accanto al modello.
 
 ## Immagini
 

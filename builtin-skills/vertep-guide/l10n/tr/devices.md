@@ -1,4 +1,4 @@
-<!-- source: a4cc9e6957bf -->
+<!-- source: bffb37226cc7 -->
 # Cihazlar, eşitleme ve yedekler
 
 Molfar Vertep'i telefonda nasıl kullanacağın, hikayelerini cihazlar arasında nasıl taşıyacağın, onu bir uygulama gibi nasıl kuracağın ve yeni bir bilgisayara nasıl taşıyacağın.
@@ -18,6 +18,7 @@ Hesap menüsünde "Cihazları eşitle" veya Ayarlar, Eşitleme. Her cihazda bir 
 - Nelerin taşınacağını sen seçersin: uygulamalar ve verileri, Molfar'ın sohbetleri ve projeleri, resimler, ses ve video ve MCP ayarlarıyla birlikte API anahtarları. Anahtarlar yalnızca, her cihazda yazdığın bir parolayla kilitlenmiş olarak açarsan taşınır.
 - Aynı şey her iki cihazda da değiştiyse, hangi sürümü tutacağını seçersin. Liste uygulamaya göre sıralanır (Rol Yapma, Sosyal, Molfar ve motorun kendi ayarları) ve her birinin altında kapalı klasörlere ayrılır: Sohbetler, Hazır Ayarlar, Lorebook'lar, Dünya ve benzeri. Bir klasördeki "Benimki" veya "Eşitlenen", içindeki her şeye cevap verir; tek tek cevaplamak için bir klasör aç. En üstteki "Benimkini tut" ve "Eşitleneni al" her şeye birden cevap verir. Tutmadığın sürüm 30 gün boyunca saklanır.
 - Bir Rol Yapma sohbeti tek bir seçimdir. Dünyası, Panosu ve belleği onunla birlikte gider ve sohbetin altındaki satır seçimin bunlardan hangilerini kapsadığını söyler. Böylece asla bir cihazdan mesajlarla diğerinden Dünya ile kalmazsın.
+- Bir uygulamanın kodu her zaman bütün kalır. Bir uygulamayı iki cihazda farklı sürümlere güncellediysen, sormadan yeni olan tutulur. Kodu cihazlardan birinde elle düzenlendiyse, "Uygulama kodu" altında tek bir soru çıkar ve iki sürümü de adlandırır. Bunun için Molfar Vertep'i her cihazda güncelle: diğer cihaz eski bir motordan gönderdiyse soruyu yine görürsün; o zaman yeni sürümü al.
 - Rol Yapma ve Sosyal'in kendileri için yazdığı dosyalar (sayaçlar, zamanlayıcılar, yeniden oluşturdukları listeler) sorulmaz. Daha yeni sürüm kazanır ve liste kaç tanesinin bu şekilde çözüldüğünü söyler.
 - Eşitlenen bir klasör (Syncthing, masaüstü için Google Drive) veya bir USB bellek için bir "Klasör" seçeneği de vardır.
 

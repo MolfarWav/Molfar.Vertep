@@ -2141,6 +2141,7 @@ function EditConnection(props: { connection: EngineConnection; onDone: () => voi
       contextWindow: m.contextWindow ? String(m.contextWindow) : "",
       maxTokens: m.maxTokens ? String(m.maxTokens) : "",
       reasoning: m.reasoning === true,
+      vision: m.vision === true,
     })),
   )
 
@@ -2154,6 +2155,7 @@ function EditConnection(props: { connection: EngineConnection; onDone: () => voi
             ...(m.contextWindow.trim() && Number(m.contextWindow) > 0 ? { contextWindow: Number(m.contextWindow) } : {}),
             ...(m.maxTokens.trim() && Number(m.maxTokens) > 0 ? { maxTokens: Number(m.maxTokens) } : {}),
             ...(m.reasoning ? { reasoning: true } : {}),
+            ...(m.vision ? { vision: true } : {}),
           }))
 
   const submit = async () => {
@@ -2536,7 +2538,7 @@ function ProviderForm(props: { provider: ProviderPick; onBack: () => void; onDon
   const [err, setErr] = useState("")
   const [busy, setBusy] = useState(false)
   const [modelsMode, setModelsMode] = useState<"auto" | "manual">("auto")
-  const [models, setModels] = useState<Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean }>>([])
+  const [models, setModels] = useState<Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean; vision: boolean }>>([])
   // reverse proxy: route a builtin provider through a
   // custom endpoint; the key binds to the proxy, never to the official API
   const [proxyUrl, setProxyUrl] = useState("")
@@ -2554,6 +2556,7 @@ function ProviderForm(props: { provider: ProviderPick; onBack: () => void; onDon
             ...(m.contextWindow.trim() && Number(m.contextWindow) > 0 ? { contextWindow: Number(m.contextWindow) } : {}),
             ...(m.maxTokens.trim() && Number(m.maxTokens) > 0 ? { maxTokens: Number(m.maxTokens) } : {}),
             ...(m.reasoning ? { reasoning: true } : {}),
+            ...(m.vision ? { vision: true } : {}),
           }))
 
   const usingProxy = () => isBuiltin() && /^https?:\/\/.+/.test(proxyUrl.trim())
@@ -2768,8 +2771,8 @@ function ThinkingSwitch(props: { checked: boolean; onChange: (on: boolean) => vo
 function ModelsEditor(props: {
   mode: "auto" | "manual"
   setMode: (m: "auto" | "manual") => void
-  models: Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean }>
-  setModels: (fn: (prev: Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean }>) => Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean }>) => void
+  models: Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean; vision: boolean }>
+  setModels: (fn: (prev: Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean; vision: boolean }>) => Array<{ id: string; contextWindow: string; maxTokens: string; reasoning: boolean; vision: boolean }>) => void
 }) {
   const row = "flex flex-wrap items-center gap-1.5"
   const cell = "w-[120px] rounded-md border border-line bg-panel px-2 py-1 text-12 outline-none focus:border-line-focus"
@@ -2822,30 +2825,45 @@ function ModelsEditor(props: {
                     props.setModels((prev) => prev.map((x, j) => (j === i ? { ...x, maxTokens } : x)))
                   }}
                 />
-                <label className="flex items-center gap-1 text-11 text-ink-muted" title={tr("Model supports reasoning/thinking")}>
-                  <input
-                    type="checkbox"
-                    className="size-3.5"
-                    checked={m.reasoning}
-                    onChange={(e) => {
-                      const reasoning = e.currentTarget.checked
-                      props.setModels((prev) => prev.map((x, j) => (j === i ? { ...x, reasoning } : x)))
-                    }}
-                  />
-                  {tr("thinking")}
-                </label>
-                <button
-                  className="rounded p-1 text-icon-muted transition-colors hover:text-danger"
-                  title={tr("Remove model")}
-                  onClick={() => props.setModels((prev) => prev.filter((_, j) => j !== i))}
-                >
-                  <IconSmall name="outline-xmark" size="small" />
-                </button>
+                {/* one group: a narrow window wraps it whole, never one tick alone */}
+                <div className="flex items-center gap-3">
+                  <label className="flex items-center gap-1 text-11 text-ink-muted" title={tr("Model supports reasoning/thinking")}>
+                    <input
+                      type="checkbox"
+                      className="size-3.5"
+                      checked={m.reasoning}
+                      onChange={(e) => {
+                        const reasoning = e.currentTarget.checked
+                        props.setModels((prev) => prev.map((x, j) => (j === i ? { ...x, reasoning } : x)))
+                      }}
+                    />
+                    {tr("thinking")}
+                  </label>
+                  <label className="flex items-center gap-1 text-11 text-ink-muted" title={tr("Model takes pictures: Molfar and apps may send it images")}>
+                    <input
+                      type="checkbox"
+                      className="size-3.5"
+                      checked={m.vision}
+                      onChange={(e) => {
+                        const vision = e.currentTarget.checked
+                        props.setModels((prev) => prev.map((x, j) => (j === i ? { ...x, vision } : x)))
+                      }}
+                    />
+                    {tr("sees images")}
+                  </label>
+                  <button
+                    className="rounded p-1 text-icon-muted transition-colors hover:text-danger"
+                    title={tr("Remove model")}
+                    onClick={() => props.setModels((prev) => prev.filter((_, j) => j !== i))}
+                  >
+                    <IconSmall name="outline-xmark" size="small" />
+                  </button>
+                </div>
               </div>
             ))}
           <button
             className="self-start rounded-md border border-line px-2 py-1 text-12 transition-colors hover:bg-hover"
-            onClick={() => props.setModels((prev) => [...prev, { id: "", contextWindow: "", maxTokens: "", reasoning: false }])}
+            onClick={() => props.setModels((prev) => [...prev, { id: "", contextWindow: "", maxTokens: "", reasoning: false, vision: false }])}
           >
             {tr("+ Add model")}
           </button>

@@ -7,7 +7,43 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.30.0 (2026-12-25)
+
+- **A broken python3 in the agent's shell no longer deletes workspace files.** After every command the engine asks the shell which files it has and deletes on disk what is not there any more. A command that broke python3 inside the shell (for example replaced `print`) made that list empty, and the empty list was taken for "everything was deleted": `.gitignore`, `AGENTS.md` and `models-shown.json` went, and the rest was kept only because the protected `persona.md` came next. Now a file is deleted only when the list is complete, comes from the same start of the shell and the shell's file system, asked directly, does not have the file either. Otherwise nothing is deleted, the shell restarts and the agent is told.
+
+- **The shell says what it does not see (#723).** It loads up to 64 MB of the workspace, and past that it left files out without a word, so the agent called them missing. The result of every command now names what was left out while that is so. Cloned repositories and pictures are left out first; before, it was whatever came last on disk. Files up to 8 MB are loaded (2 MB before), and `agent.shellDiskMb` in `config.yaml` sets the total (16 to 1024 MB; the first command waits for it to load, about 13 seconds for 64 MB on a laptop).
+
+- **More of what the shell does reaches the disk, and nothing it did not see is overwritten (#723).** A folder removed in the shell is removed on disk too when nothing is left in it. A command that writes or deletes more than 500 small files saves all of them (the ones past the 500th could be dropped). A new file is not written over one of the same name that the shell was never given. `date` in the shell tells the real time instead of 2026-01-01.
+
+- **Molfar can delete a memory entry (#731).** He could add and replace entries, and deleting one meant opening Memory and skills yourself. Now he can propose that too: a card shows the entry with Remove, Later and Keep, and nothing goes without Remove. When a phrase fits several entries, he has to name one more exactly before you are asked. The line under his reply counts it ("memory −1").
+
+- **A plugin route can name the file it sends (#728).** The answer of `handleRoute` takes `headers`: `Content-Disposition` (a file name in any alphabet), `Cache-Control` and `Last-Modified`. Cookies, security and redirect headers stay the engine's; one that was left out is named in the plugin log.
+
+- **A plugin can save a picture or an archive (#729).** `host.fs.writeBase64(path, base64)` writes the bytes to the app's `data/`, up to 16 MB, the pair of `readBase64`. Until now a plugin could write text only.
+
+- **A refused address says why (#730).** An entry of `networkHosts` is an exact host name or `*.example.com` for subdomains. The refusal now says so and names the entries that can never match, such as `*` or a full URL. A bare `*` still opens nothing, and it no longer reaches the app frame's own network rule, where it did. Capital letters and international names in an entry now work.
+
+- **An app update keeps your `limits` in a plugin's manifest without asking (#724).** The update stamps every bundled plugin's manifest with its own commit, and a line you added right after the stamp conflicted with it, though nobody else had touched it. Your copy now takes the stamp first and is merged after that. A host list that both you and the update changed is still your choice.
+
+- **A plugin's first file no longer fails in an app without a `data/` folder.** The write was refused with a misleading "symlink?"; now it makes the folder.
+
+- **Molfar can look at a picture (#725).** A new tool, `image_look`, sends a picture file from the workspace, or one kept as an asset, to a model that sees and gives him its answer to his question. It is the vision model from Settings > Connections and models, else his own model if it sees; with "Auto" and a model without eyes he asks you first. When you attach a picture and his model cannot see it, he is told where it is; before, it was dropped without a word and he guessed.
+
+- **A connection's model can be marked "sees images" (#725).** A provider that does not say which of its models take pictures, a local server for example, left them all blind. The mark is in the manual models list of the connection, next to "thinking".
+
+## 1.29.0 (2026-12-24)
+
+- **An address for characters sent from JanitorAI.** Roleplay's new window "From JanitorAI" asks the engine for a temporary address that a chat site can use as "your model". The address belongs to a listener of its own with one path and one random key, never to the engine. It works on this computer only, or, on request, on the internet through the `cloudflared` program if that is installed, and closes with the window or after 30 minutes. Admin only, official apps only; what arrives stays in memory.
+
+- **A folder deleted while its history is being saved no longer stops the engine.** When a workspace folder went away at the very moment the engine compared its files with git, one of two reads was left with nobody to catch its error, and such an error closes the engine. The file is now read first. The same error made the tests on GitHub fail now and then with every test green. File `src/git.ts`, test in `test/git.test.ts`.
+
+- The start check of a build no longer fails on a slow machine: an install that takes more than 20 seconds is answered late and wrapped, and `scripts/smoke.ts` now reads such an answer.
+
+## 1.28.0 (2026-12-24)
+
 - **A sync no longer mixes two versions of an app (#682).** App code was compared file by file like data, so a pull between two devices with different Roleplay versions could leave new screens over an old dictionary ("The profile could not be shown. Cannot read properties of undefined (reading 'replace')") and plugins of two versions. An app's code now goes whole: when both devices hold untouched installs, the newer version is kept without a question; when one was edited by hand, Settings > Sync asks once under "App code" and names both versions. A push now records whether each app's code is untouched, so until the other device has this engine too, you get the question.
+- **An app's hook is told what the player wrote (#699).** The request label `userText` (up to 2,000 characters) reaches `llmRequest` hooks, so the Dashboard no longer has to guess the player's line among the parts of a preset.
+- **Claude keeps the chat history in its cache (#702).** Notes an app adds beside the newest turn change every time and stood before the only cache mark, so the whole history was paid for as new on each reply. The end of the last reply is marked too now. For Claude at Anthropic and through OpenRouter; other providers are sent what they were.
 
 ## 1.27.2 (2026-12-24)
 

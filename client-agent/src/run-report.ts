@@ -15,12 +15,19 @@ export interface MemoryChange {
   replaced: boolean
 }
 
+/** An entry the run removed with the user's yes (#731); like a replaced one, it is not brought back by Undo. */
+export interface MemoryRemoval {
+  scope: string
+  line: string
+}
+
 export interface RunReportData {
   files: string[]
   /** files the checkpoints count (shell writes included), at least `files.length` */
   fileCount: number
   checkpoints: RunCheckpoint[]
   memory: MemoryChange[]
+  removed: MemoryRemoval[]
   skills: string[]
   questions: number
 }
@@ -32,6 +39,7 @@ const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? 
 export function runReport(parts: readonly PartData[], checkpoints: readonly RunCheckpoint[] = []): RunReportData {
   const files = new Set<string>()
   const memory: MemoryChange[] = []
+  const removed: MemoryRemoval[] = []
   const skills: string[] = []
   let questions = 0
   for (const p of parts) {
@@ -45,13 +53,15 @@ export function runReport(parts: readonly PartData[], checkpoints: readonly RunC
       const text = toolText(p)
       const m = /^Saved to [^\n]+?: (- [^\n]+)$/m.exec(text)
       if (m?.[1]) memory.push({ scope: str(p.args.scope) ?? "global", topic: str(p.args.topic), line: m[1], replaced: /\nReplaced: /.test(text) })
+      const gone = /^Removed from [^\n]+?: (- [^\n]+)$/m.exec(text)
+      if (gone?.[1]) removed.push({ scope: str(p.args.scope) ?? "global", line: gone[1] })
     } else if (p.name === "skill_propose" || p.name === "skill_edit") {
       const name = str(p.args.name)
       if (name && /^Saved /.test(toolText(p)) && !skills.includes(name)) skills.push(name)
     }
   }
   const counted = checkpoints.reduce((n, cp) => n + (cp.changed ?? 0) + (cp.dataCount ?? cp.data?.length ?? 0), 0)
-  return { files: [...files], fileCount: Math.max(files.size, counted), checkpoints: [...checkpoints], memory, skills, questions }
+  return { files: [...files], fileCount: Math.max(files.size, counted), checkpoints: [...checkpoints], memory, removed, skills, questions }
 }
 
 export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`
@@ -61,6 +71,7 @@ export function reportLine(r: RunReportData): string {
   const parts: string[] = []
   if (r.fileCount) parts.push(`Changed ${plural(r.fileCount, "file")}`)
   if (r.memory.length) parts.push(`memory +${r.memory.length}`)
+  if (r.removed.length) parts.push(`memory −${r.removed.length}`)
   if (r.skills.length) parts.push(r.skills.length === 1 ? "skill saved" : `${r.skills.length} skills saved`)
   if (!parts.length) return ""
   if (r.questions) parts.push(plural(r.questions, "question"))

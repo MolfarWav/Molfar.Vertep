@@ -1,4 +1,4 @@
-<!-- source: a4cc9e6957bf -->
+<!-- source: bffb37226cc7 -->
 # Geräte, Synchronisierung und Backups
 
 So nutzt du Molfar Vertep auf dem Handy, nimmst deine Geschichten zwischen Geräten mit, installierst es wie eine App und ziehst auf einen neuen Computer um.
@@ -18,6 +18,7 @@ Unter Einstellungen, Server erlaubt „Andere Geräte in meinem Netzwerk erlaube
 - Du wählst, was reist: Apps und ihre Daten, Molfars Chats und Projekte, Bilder, Ton und Video sowie API-Schlüssel mit MCP-Einstellungen. Schlüssel reisen nur, wenn du sie einschaltest, gesperrt mit einer Passphrase, die du auf jedem Gerät eingibst.
 - Wurde dasselbe auf beiden Geräten geändert, wählst du, welche Version du behalten willst. Die Liste ist nach App sortiert (Roleplay, Social, Molfar und die eigenen Einstellungen der Engine) und darunter in geschlossene Ordner: Chats, Presets, Lorebooks, World und so weiter. „Meine“ oder „Synchronisiert“ auf einem Ordner beantwortet alles darin; öffne einen Ordner, um einzeln zu antworten. „Meine behalten“ und „Die synchronisierte nehmen“ oben beantworten alles auf einmal. Die Version, die du nicht behältst, wird 30 Tage gespeichert.
 - Ein Roleplay-Chat ist eine Entscheidung. Sein World, Dashboard und Gedächtnis gehen mit ihm, und die Zeile unter dem Chat sagt, was die Entscheidung abdeckt. So landest du nie mit den Nachrichten vom einen Gerät und dem World vom anderen.
+- Der Code einer App bleibt immer ganz. Hast du eine App auf zwei Geräten auf verschiedene Versionen aktualisiert, bleibt ohne Frage die neuere. Wurde ihr Code auf einem davon von Hand bearbeitet, gibt es eine Frage unter „App-Code“, und sie nennt beide Versionen. Aktualisiere dafür Molfar Vertep auf jedem Gerät: Hat das andere Gerät mit einer älteren Engine hochgeladen, kommt die Frage ebenfalls; nimm dann die neuere Version.
 - Dateien, die Roleplay und Social für sich selbst schreiben (Zähler, Timer, Listen, die sie neu aufbauen), werden nicht abgefragt. Die neuere Version gewinnt, und die Liste sagt, wie viele so geklärt wurden.
 - Es gibt auch eine Option „Ordner“ für einen synchronisierten Ordner (Syncthing, Google Drive für Desktop) oder einen USB-Stick.
 

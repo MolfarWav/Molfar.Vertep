@@ -96,6 +96,13 @@ describe("prompt sources", () => {
     expect(hookInsertions(before, before)).toEqual([]);
   });
 
+  it("uncovered: text that was in the request and only joined its neighbour is no insertion (#702)", () => {
+    const before = [{ role: "user", content: "one" }, { role: "system", content: "[Note]" }, { role: "user", content: "two" }];
+    const after = [{ role: "user", content: "one\n\n[Note]\n\ntwo" }];
+    const had = before.map((m) => ({ kind: "plugin" as const, label: "Agents", text: m.content }));
+    expect(uncovered(hookInsertions({ messages: before }, { messages: after }), had)).toEqual([]);
+  });
+
   it("uncovered: the hook's own parts are cut out, glue without letters is dropped", () => {
     const own = [{ kind: "memory" as const, label: "Chapter 1", text: "They met." }];
     expect(uncovered(["[Story so far] They met.", "\n---\n", "Mood: calm"], own)).toEqual(["[Story so far]", "Mood: calm"]);

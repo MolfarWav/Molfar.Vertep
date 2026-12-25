@@ -111,13 +111,16 @@ async function statusRows(dir: string): Promise<StatusRow[]> {
     if (Math.floor(stat.mtimeMs / 1000) < indexSecond) continue;
     head ??= await resolveHead(dir);
     try {
+      // Read before the git read starts: a file that is gone throws here at once, and a readBlob already
+      // under way would be left with nobody to catch its own error, which stops the engine.
+      const object = fs.readFileSync(path.join(dir, filepath));
       const [{ oid: committed }, { oid: current }] = await Promise.all([
         git.readBlob({ fs, dir, oid: head, filepath }),
-        git.hashBlob({ object: fs.readFileSync(path.join(dir, filepath)) }),
+        git.hashBlob({ object }),
       ]);
       if (committed !== current) row[2] = 2;
     } catch {
-      /* not in HEAD after all: statusMatrix already said so */
+      /* not in HEAD after all, or deleted meanwhile: statusMatrix already said so */
     }
   }
   return matrix;

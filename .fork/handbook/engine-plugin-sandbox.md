@@ -1,5 +1,5 @@
 # App plugins: the sandbox, the host API, hooks and limits
-Verified at: molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632)
+Verified at: route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
 
 ## What it does
 An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, inside an app folder. Each call evaluates the current source in a QuickJS runtime owned by a pooled worker thread. The plugin asks for models and the network through `host`, and the engine does that work between passes. A call that fails or overruns ends its worker. Manifest permissions gate each capability.
@@ -30,9 +30,9 @@ Every call gets `host` from `src/plugins/sandbox-worker.mjs`. Permission in brac
 - `host.store.get/put/delete/keys`: JSON store, 1 MB cap per plugin, written after the pass. [store]
 - `host.llm.request(key, req)`: model call, 16 per pass; the answer arrives in `host.llm.results[key]` on the next pass. `req.images` takes up to 4 pictures of 8 MB each. [llm]
 - `host.llm.embed(key, {texts, model?, kinds?})`: embeddings, 8 per pass; vectors in `host.llm.embedResults[key]`, the model in `host.llm.embedInfo[key]`. [llm]
-- `host.net.request(key, {url, method, headers, body, form, json, binary, timeoutMs, maxBytes, followRedirects})`: fetch run by the engine with no credentials, 32 per pass, answer in `host.net.results[key]`. [network; host listed in `networkHosts`]
+- `host.net.request(key, {url, method, headers, body, form, json, binary, timeoutMs, maxBytes, followRedirects})`: fetch run by the engine with no credentials, 32 per pass, answer in `host.net.results[key]`. [network; host listed in `networkHosts`] What an entry means is in one file, `src/plugins/network-hosts.ts` (`cleanHost`, `hostAllowed`, `hostRefusal`), also used by the image and file routes and by the app frame's `connection-allowlist` in `src/server/app.ts`: an exact name or `*.` and a name (subdomains only). A bare `*`, a URL, a port match nothing, and the refusal names such entries (#730).
 - `host.script.request(key, {code, input, seed})`: small script on its own sandbox, 16 per pass. [script]
-- `host.fs`: `read`, `readMany` (a list of paths in, a list of texts out in one call; null for a missing path or a folder; at most 5000 paths and 32 MB, #432), `readBase64`, `write`, `list`, `stat`, `remove` inside the app's `data/` dir; escapes and dangling symlinks are refused. [fs; app-bundled plugins only]
+- `host.fs`: `read`, `readMany` (a list of paths in, a list of texts out in one call; null for a missing path or a folder; at most 5000 paths and 32 MB, #432), `readBase64`, `write`, `writeBase64` (bytes, plain base64 only: anything else is refused, not trimmed; #729), `list`, `stat`, `remove` inside the app's `data/` dir; escapes and dangling symlinks are refused. [fs; app-bundled plugins only]
 - `host.peer`: `apps`, `read`, `list`, `stat` on other apps' data the user allowed, limited to manifest-declared paths; read only. `read(app, path, { offset, maxBytes })` returns one piece `{ text, next, size, mtimeMs, done }` of a file too big to read whole. [peer]
 - `host.zip`: `build` needs no permission; `list` and `entries` read an uploaded zip. [zip, for those two]
 - `host.siblingTools`, `host.insertCeilings`: present only with `?siblingtools=1` or `?insertceilings=<chat>`.
@@ -66,7 +66,7 @@ Every call gets `host` from `src/plugins/sandbox-worker.mjs`. Permission in brac
 - Manifest `limits`: `PASSES_DEFAULT` 3, `PASSES_MAX` 12, `CONCURRENCY_MAX` 4; `DEFAULT_PACE` 250 ms gap, 3 retries. `src/plugins/llm-pace.ts`
 - `PLUGIN_IMAGE_MAX` = 4, `PLUGIN_IMAGE_CHARS` = 8 MB. `src/plugins/runtime.ts`
 - `SCRIPT_LIMITS`: 8000 code chars, 64 KB in, 32 KB out, 1.5 s on the clock for one script (an interrupt, so time the device gave no CPU counts), 3.5 s wall before the worker is ended, 4 s per pass (#471: they were 0.5, 2.5 and 2 s; the stock Repetition guard needs 0.2 to 0.5 s alone). `src/plugins/script-box.ts`
-- Store 1 MB, `fs.write` 16 MB (4 MB before 1.24.0, #631), peer read `MAX_READ` 2 MB per call (a bigger file is read in pieces). `src/plugins/sandbox-worker.mjs`
+- Store 1 MB, `fs.write` and `fs.writeBase64` (counted in bytes) 16 MB (4 MB before 1.24.0, #631), peer read `MAX_READ` 2 MB per call (a bigger file is read in pieces). `src/plugins/sandbox-worker.mjs`
 - `UPGRADE_LIMITS`: 5 min, 512 MB; `SCHEDULE_SYNC_MS` = 10 s. `src/server/app.ts`
 
 ## Timing (#422)
@@ -76,7 +76,7 @@ The execution limit is a wall clock from the start of the script, so it counts m
 1. The app page calls `/v1/apps/<app>/...`. The `app.all` handler in `src/server/app.ts` reads the body (8 MB cap) and calls `dispatchAppRoute`.
 2. `dispatchAppRoute` takes the enabled plugins from `discoverAppPlugins` and calls `runPluginRoute` on each until one answers. The agent's `app_request` adds `from: "agent"` (and `confirmed: true` after the user's yes) to the request; a page's request never carries them, whatever its body or query say (#632).
 3. `runPluginRoute` checks `routes`. Each pass calls `sandbox.eval` with hook `__route`; `harnessCode` imports `plugin.js` and calls `handleRoute(ctx, host)`.
-4. Model call: the plugin calls `host.llm.request("draft", ...)` and returns `__llmPending` with a `stash`. `runPassRequests` runs the call in the engine; keys never enter the sandbox. The next pass reads `host.llm.results.draft`, and the route returns `{status, json | text}`.
+4. Model call: the plugin calls `host.llm.request("draft", ...)` and returns `__llmPending` with a `stash`. `runPassRequests` runs the call in the engine; keys never enter the sandbox. The next pass reads `host.llm.results.draft`, and the route returns `{status, json | text, contentType?, headers?}`. `routeHeaders` (`src/plugins/route-headers.ts`, #728) lets through `content-disposition`, `cache-control` (never `public` or `s-maxage`; `private` is added) and `last-modified`; anything else is left out and named in the plugin log, because the answer comes from the engine's own origin.
 5. Writes with a status below 400 are committed by `queueRouteCommit`. With no answer, the app returns 404 from `noRouteReason`.
 6. Crash: an exception in plugin code comes back as `ok: false`. The worker stays, and the route returns 500 naming the plugin, method, path and error.
 7. Timeout: the `call` timer resolves with "sandbox call timed out". `POISONED` matches, and `evalAttempt` condemns and disposes the worker. Calls queued behind it come back as bystanders and run again elsewhere only for GET and HEAD routes. The timed-out call itself is not retried.
@@ -97,11 +97,13 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 - Clocks apply per pass. A route with three model rounds makes three worker calls, and `runPluginRoute` sets no overall limit.
 - Store writes from a failed pass still apply: `applyStoreWrites` runs before the `!r.ok` check. Files written before a crash stay on disk, and a 500 queues no commit.
 - `insertCeiling` checks for a `hooks` grant. Imported plugins get no `hooks` from the approve defaults or `declaredPermissions`, so the hook silently does not run. Confirmed on `main` at 8310b23: a test in `test/plugins.test.ts` (`it.failing`, branch `claude/handbook-findings`, d8ef627) pins it. The Roleplay repository's manifests say `origin: "local"`, but installing or updating an app from its repository rewrites every bundled plugin to `imported` (`src/apps/store.ts`, `src/server/app.ts`), so installed Roleplay plugins are imported too; whether their `insertCeiling` runs depends on the grants an official install gives ("granted roleplay's bundled plugins the permissions they declare" in the log): not checked. The `llmRequest` loop gates on a declared `hooks` plus a granted `llm`; the proposed fix is the same gate here. Not changed: security code, waiting for review.
+- The first write of an app without a `data/` folder makes the folder (`withinNewFile`); engines up to 1.29.0 refused it with "path resolves outside app data dir (symlink?)". A dangling link in its place is refused.
 - A manifest without `origin` is trusted: `hasCapAny` asks for grants only when origin is `imported`.
 - `PluginPermission` lists `fs:${string}`, but `hasCapAny` matches only the exact name `fs`.
 
 ## Tests that guard it
 - `test/plugins.test.ts`: discovery, timeouts and memory isolation, two-phase llm and net, limits, sibling tools, `insertCeiling`, `llmRequest` hooks, grants, timers.
+- `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`: route headers, byte writes, host entries.
 - `test/malicious-plugin.test.ts`: a hostile plugin with all permissions.
 - `test/atomic-write.test.ts`, `test/llm-pace.test.ts`, `test/plugin-images.test.ts`, `test/script-box.test.ts`.
 

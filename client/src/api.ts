@@ -13,7 +13,7 @@ export interface EngineConnection {
   baseUrl?: string
   /** builtin provider this connection proxies (reverse proxy connections) */
   proxyOf?: string
-  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean }> | "auto"
+  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean; vision?: boolean }> | "auto"
   /** text completion connections: "auto", a format id, or "custom" */
   promptFormat?: string
   promptFormatCustom?: PromptFormat
@@ -624,7 +624,7 @@ export interface ServerConfig {
   ssl: { enabled: boolean; certPath: string; keyPath: string }
   openBrowser: boolean
   apps: { packageDownloads: boolean; store: string | null }
-  agent: { shell: boolean; shellTimeoutSeconds: number }
+  agent: { shell: boolean; shellTimeoutSeconds: number; shellDiskMb: number }
   defaultModel: string | null
   dataRoot: string
 }

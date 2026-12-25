@@ -159,6 +159,44 @@ describe("memory_propose", () => {
     const ok = await propose(tools("Save", asked), { scope: "global", entry: "Yet another fact", topic: "misc" });
     expect(out(ok)).toContain("Saved to memory/misc.md");
   });
+
+  it("replaces with no entry removes that entry, after a yes (#731)", async () => {
+    appendEntry(p.root, global(), "Lives in Kyiv");
+    appendEntry(p.root, global(), "Olena fears the sea", undefined, "olena");
+    const asked: string[] = [];
+    const kept = await propose(tools("Keep", asked), { scope: "global", replaces: "fears the sea", entry: "" });
+    expect(asked[0]).toContain("Remove this entry");
+    expect(out(kept)).toContain("Kept");
+    expect(read("memory/olena.md")).toContain("fears the sea");
+    // a no is remembered; the user's own way is named
+    expect(out(await propose(tools("Remove", asked), { scope: "global", replaces: "OLENA fears" }))).toContain("Memory and skills");
+    expect(asked).toHaveLength(1);
+
+    const r = await propose(tools("Remove", asked), { scope: "global", replaces: "kyiv" });
+    expect(out(r)).toMatch(/^Removed from memory\/MEMORY\.md: - \d{4}-\d\d-\d\d: Lives in Kyiv$/);
+    expect(read(GLOBAL_MEMORY)).not.toContain("Kyiv");
+  });
+
+  it("does not guess between two entries, and a topic narrows it (#731)", async () => {
+    appendEntry(p.root, global(), "Tea in the morning");
+    appendEntry(p.root, global(), "Tea with lemon", undefined, "food");
+    const asked: string[] = [];
+    const both = out(await propose(tools("Remove", asked), { scope: "global", replaces: "tea" }));
+    expect(both).toContain("2 entries");
+    expect(both).toContain("Tea with lemon");
+    expect(asked).toEqual([]);
+    expect(out(await propose(tools("Remove", asked), { scope: "global", replaces: "tea", topic: "food" }))).toContain("Removed from memory/food.md");
+    expect(read(GLOBAL_MEMORY)).toContain("Tea in the morning");
+  });
+
+  it("words typed on the remove card go back to the model and remove nothing; no phrase is an error (#731)", async () => {
+    appendEntry(p.root, global(), "Lives in Kyiv");
+    expect(out(await propose(tools("the other one"), { scope: "global", replaces: "Kyiv" }))).toContain("the other one");
+    expect(read(GLOBAL_MEMORY)).toContain("Kyiv");
+    // not a no for good
+    expect(out(await propose(tools("Remove"), { scope: "global", replaces: "Kyiv" }))).toContain("Removed");
+    await expect(propose(tools("Save"), { scope: "global" })).rejects.toThrow("pass replaces");
+  });
 });
 
 describe("memory_search", () => {

@@ -35,7 +35,7 @@ export interface ConnectionDef {
    * bound to the proxy endpoint, never sent to the official one. */
   proxyOf?: string;
   /** custom only: explicit model list (per-model overrides), or "auto" to discover from GET {baseUrl}/models */
-  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean }> | "auto";
+  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean; /** takes pictures; without it the catalog decides */ vision?: boolean }> | "auto";
   /** openai-text only: "auto" (match the loaded model), a format id, or
    *  "custom" with `promptFormatCustom`. */
   promptFormat?: string;
@@ -316,11 +316,11 @@ function validateConnectionKind(input: {
               (k === "name" && typeof v === "string") ||
               (k === "contextWindow" && typeof v === "number" && v > 0) ||
               (k === "maxTokens" && typeof v === "number" && v > 0) ||
-              (k === "reasoning" && typeof v === "boolean"),
+              ((k === "reasoning" || k === "vision") && typeof v === "boolean"),
           ),
       )
     ) {
-      return { ok: false, error: "models must be a non-empty list of {id, name?, contextWindow?, maxTokens?, reasoning?} or \"auto\"" };
+      return { ok: false, error: "models must be a non-empty list of {id, name?, contextWindow?, maxTokens?, reasoning?, vision?} or \"auto\"" };
     }
     models = input.models as ConnectionDef["models"];
   } else if (input.models !== undefined && input.models !== "auto") {

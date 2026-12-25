@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import nodeCrypto from "node:crypto";
 import { PluginStoreService } from "../plugins/store.js";
+import { cleanHosts, hostAllowed as pluginHostAllowed } from "../plugins/network-hosts.js";
 import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcome, runPluginRoute, runPluginTool, readPluginExport, syncSchedules, stopSchedules, invalidatePluginCache, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, mergeToolBridges, type LoadedPlugin, type PluginRuntimeDeps, type PluginToolBridge } from "../plugins/runtime.js";
 import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
 import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
@@ -96,6 +97,7 @@ import type { FsOp } from "../builder/fs.js";
 import { parseGuideState } from "../guide-state.js";
 import { listGuideBooks, readGuidePage } from "../guide-pages.js";
 import { clearDir, FolderBusyError, sweepMovedAside } from "../clear-dir.js";
+import { CardCatcher } from "../card-catch.js";
 
 export interface AppEnv {
   /** peerAddress: the connecting peer, injected by the server entry. Proxied
@@ -108,6 +110,8 @@ export interface AppEnv {
 }
 
 export interface AppDeps {
+  /** The import address for chat sites (card-catch.ts); the server entry closes it on shutdown. */
+  cardCatcher?: CardCatcher;
   users: UserService;
   sessions: SessionService;
   config: InstanceConfig;
@@ -1805,7 +1809,12 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     try {
       const username = c.get("user").username;
       const settings = c.get("paths").settings;
-      return c.json(workspaceFs(c.get("paths").root, op as WorkspaceFsOp, (rel) => protect.protectedRefusal(username, settings, rel)));
+      return c.json(workspaceFs(c.get("paths").root, op as WorkspaceFsOp, (rel) => protect.protectedRefusal(username, settings, rel), {
+        maxTotal: sandbox.config.diskMb * 1024 * 1024,
+        onNotice: (notice) => {
+          if (sandbox instanceof BrowserSandbox) sandbox.setNotice(username, notice);
+        },
+      }));
     } catch (e) {
       return c.json({ error: (e as Error).message }, 400);
     }
@@ -5759,7 +5768,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const hosts = new Set<string>();
     for (const plugin of enabledAppPlugins(p.apps, id, p.settings)) {
       if (!pluginGranted(plugin, "network", grants)) continue;
-      for (const host of plugin.manifest.networkHosts ?? []) hosts.add(host);
+      for (const host of cleanHosts(plugin.manifest.networkHosts)) hosts.add(host);
     }
     if (!hosts.size) return FRAME_CONNECTION_ALLOWLIST;
     const extra = [...hosts].map((h) => ` "https://${h}"`).join("");
@@ -6224,8 +6233,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     if (url.port) return c.json({ error: "port must be the https default" }, 400);
     const p = userPaths(dataDir, u.username);
     if (!readApp(p.apps, appId)) return c.json({ error: "app not found" }, 404);
-    const hosts = new Set<string>();
-    const suffixes: string[] = [];
+    const hosts: string[] = [];
     const grants = pluginGrants(p.settings);
     for (const plugin of enabledAppPlugins(p.apps, appId, p.settings)) {
       // a declared hostname only counts when the network permission is
@@ -6233,12 +6241,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       // still make the engine fetch on its behalf (a data-carrying URL query
       // leaves even when the response is refused)
       if (!pluginGranted(plugin, "network", grants)) continue;
-      for (const host of plugin.manifest.networkHosts ?? []) {
-        if (host.startsWith("*.")) suffixes.push(host.slice(1));
-        else hosts.add(host);
-      }
+      hosts.push(...cleanHosts(plugin.manifest.networkHosts));
     }
-    const hostAllowed = (hostname: string) => hosts.has(hostname) || suffixes.some((s) => hostname.endsWith(s));
+    const hostAllowed = (hostname: string) => pluginHostAllowed(hosts, hostname);
     if (!hostAllowed(url.hostname)) {
       return c.json({ error: `host not allowlisted by any ${appId} plugin: ${url.hostname}` }, 403);
     }
@@ -6289,6 +6294,30 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     } catch (e) {
       return c.json({ error: `image fetch failed: ${(e as Error).message}` }, 502);
     }
+  });
+
+  // ---------- a character sent by a chat site (card-catch.ts) ----------
+  // Opens a public address for a while, so: official apps only, and an admin
+  // (it starts a program on the machine the engine runs on).
+  const cardCatcher = deps.cardCatcher ?? new CardCatcher();
+  const mayCatch = (c: Context<AppEnv>): Response | null => {
+    if (c.get("user").role !== "admin") return c.json({ error: "Only the admin of this Molfar Vertep can open an import address." }, 403);
+    const from = c.get("bridgeApp");
+    if (from && !from.trusted) return c.json({ error: "Only an official app can open an import address." }, 403);
+    return null;
+  };
+  app.get("/v1/apps/:appId/card-catch", (c) => mayCatch(c) ?? c.json(cardCatcher.state(c.get("user").username)));
+  app.post("/v1/apps/:appId/card-catch", async (c) => {
+    const no = mayCatch(c);
+    if (no) return no;
+    const body = (await c.req.json().catch(() => null)) as { local?: unknown } | null;
+    return c.json(cardCatcher.start(c.get("user").username, body?.local === true));
+  });
+  app.delete("/v1/apps/:appId/card-catch", (c) => {
+    const no = mayCatch(c);
+    if (no) return no;
+    cardCatcher.stop(c.get("user").username);
+    return c.json({ status: "off" });
   });
 
   // Same gate as the image proxy, for files too big to pass through a plugin
@@ -6503,7 +6532,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     body: unknown,
     /** Only the agent's app_request passes this; a page's request never does (#632). */
     caller?: { from: "agent"; confirmed?: true },
-  ): Promise<{ status: number; payload: unknown; contentType?: string } | null> => {
+  ): Promise<{ status: number; payload: unknown; contentType?: string; headers?: Record<string, string> } | null> => {
     const p = userPaths(dataDir, u.username);
     if (appId === "active" || !readApp(p.apps, appId)) return { status: 404, payload: { error: "app not found" } };
     await retryPendingUpgrade(u, p, appId);
@@ -6527,8 +6556,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
         if ((res.status ?? 200) < 400 && mayWrite) {
           queueRouteCommit(p, u.username, appId, method, rel, wrote);
         }
-        if (res.json !== undefined) return { status: res.status ?? 200, payload: res.json };
-        return { status: res.status ?? 200, payload: res.text ?? "", ...(res.contentType ? { contentType: res.contentType } : {}) };
+        const extra = res.headers ? { headers: res.headers } : {};
+        if (res.json !== undefined) return { status: res.status ?? 200, payload: res.json, ...extra };
+        return { status: res.status ?? 200, payload: res.text ?? "", ...extra, ...(res.contentType ? { contentType: res.contentType } : {}) };
       }
     }
     return null;
@@ -6607,10 +6637,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
         "x-content-type-options": "nosniff",
         "cache-control": "no-store",
         "content-security-policy": "sandbox; default-src 'none'; base-uri 'none'; form-action 'none'",
+        // three names at most, none of the guards above among them (plugins/route-headers.ts)
+        ...(got.headers ?? {}),
       };
       return c.body(got.payload, got.status as 200, headers);
     }
-    return c.json(got.payload, got.status as 200);
+    return c.json(got.payload, got.status as 200, got.headers ?? {});
   });
 
   app.get("/v1/assets", (c) => {

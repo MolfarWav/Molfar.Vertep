@@ -89,6 +89,18 @@ describe("sandbox shell prelude", () => {
     expect(await sh("false; echo two")).toEqual({ out: "two\n", err: "" });
   }, 60_000);
 
+  it("date tells the real time, in the formats scripts ask for, and refuses what it cannot do", async () => {
+    const at = Number((await sh("date +%s")).out);
+    expect(Math.abs(at - Date.now() / 1000)).toBeLessThan(30);
+    expect((await sh("x=$(date -u +%FT%TZ); echo $x")).out).toMatch(/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\dZ\n$/);
+    expect((await sh("date -u -d @1798188130 '+%Y-%m-%d %H:%M:%S %s'")).out).toBe("2026-12-25 08:42:10 1798188130\n");
+    expect((await sh("date -u -d '2026-05-05 10:00' -Iseconds")).out).toBe("2026-05-05T10:00:00+00:00\n");
+    expect((await sh("date -u -d @0")).out).toBe("Thu Jan  1 00:00:00 UTC 1970\n");
+    const no = await sh("date -d yesterday; echo rc=$?");
+    expect(no.out).toBe("rc=1\n");
+    expect(no.err).toContain("cannot read the date yesterday");
+  }, 60_000);
+
   // Windows: the runtime's Node fetch helper gets a path with the drive twice (E:\E:\...), so curl never leaves the
   // session. Only this test session uses it: the app runs the shell in the browser.
   it.skipIf(process.platform === "win32")("git runs against the workspace repository with pipes, redirects, quoting and cwd", async () => {

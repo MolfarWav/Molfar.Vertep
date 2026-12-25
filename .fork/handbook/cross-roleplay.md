@@ -7,7 +7,7 @@ rebuild this file. The page named in each heading has the detail.
 ## From `roleplay-card-ops.md`
 
 Change X, touch Y:
-- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats.
+- The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats. `profile.intimacy` and `intimacy: "sent"` or `"kept"` do the same for the Intimacy Summary.
 - `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
@@ -23,9 +23,31 @@ Traps:
 - An engine before 1.24.0 sets no `req.from`, so the route writes without a card there.
 
 
+## From `roleplay-creator.md`
+
+Change X, touch Y:
+- The prompt pack: run `bun scripts/sync-creator.ts`; a test fails until then.
+- A new input of the card call: `cardFrom` in `draft.ts`, or going back will not notice it changed.
+- A new field of the draft: `newDraft` and `readDraftText` (a kept copy from before has no such field).
+- A new part of the card step: `PartId`, `PARTS`, `hasPart` and `partText` in `draft.ts`, its body in `creator-sections.tsx`, its row in `creator-card.tsx`, `CR_PARTS` in the pack if a model can write it, and `cardMark` if the example dialogue depends on it.
+- What the wizard sets in the Soul: `begunSoul` and `overBegun` together, or the automatic rating overwrites the user's choice.
+- The steps or a button's name: the guide page `characters`, section "A character made with a model".
+
+Traps:
+- A write to the browser's storage costs the size of the app's whole storage (`engine-apps-bridge.md`, Traps). The draft is written 0.8 s after the last change and when the page or the window closes; not on every key.
+- The app frame has an opaque origin, so there is no IndexedDB. The draft holds at most 6 versions a concept, and above 150 000 characters the card before a rewrite is not stored.
+- The state lives outside the component: closing the window does not stop a call. Only Stop, Discard and starting a new one do.
+- A result moves the user to the next step only if they are still on the step they pressed the button on.
+- `Glance` stands twice in the page (inside the list on a narrow window, as a column on a wide one); only one is shown. A test or a script must look for the visible one.
+- The Summary goes to the card's `personality`, not to `description`; a pinned fact that is only in the Profile's lists is not read by chats (check `pins-unread`).
+- `asEditable` moves the reply's notes into the Profile and empties `notes`; without that a saved edit would get them twice.
+- A static render in a test reads the store's initial state: put the draft there (`test/rp-creator-client.test.ts`).
+
+
 ## From `roleplay-dashboard.md`
 
 Change X, touch Y:
+- Anything the reply model reads: `test/rp-prompt-golden.test.ts` holds whole prompts in `test/golden-prompts/`. Update with `UPDATE_GOLDEN=1` and read the difference.
 - Sensor output shape: the default sensor prompt parts, `applySensor` and the apply functions that read each field, `docs/DATA-FORMATS.md` "Dashboard state", `test/rp-dash-journal.test.ts`.
 - Journal fields or caps: `keepJournalLines`, `journalPreviousLines`, `journalBlock`, prompt board key `plugin:journal` in `llmRequest`, the journal row in `docs/COUPLINGS.md`.
 - The pair vocabulary (a rung or a tie type): `src/lib/pair-ties.js`, `bun scripts/sync-pair-ties.ts`, Social's `plugins/life/plugin.js` by hand (`docs/COUPLINGS.md`, pair vocabulary), the Relations UI strings `dash.pair.rung.*` and `dash.pair.tie.*`, `test/rp-pair-ties.test.ts`.
@@ -38,7 +60,7 @@ Change X, touch Y:
 
 Traps:
 - A new constellation: `CONSTELLATIONS` (first match wins), `BOND_WORDS`, UI `CONSTELLATION_STATS`, `dash.const.*`/`dash.constLine.*`, `test/rp-dashboard.test.ts`. `cfg.bond.inject` switches the line off. UI labels (`tierIndex`) have four steps, the prompt eight.
-- A non-JSON answer is not retried. Only a rate-limit error is.
+- A non-JSON answer is not retried on Roleplay 4.209.1 and older, only a rate-limit error is. With #700 an unreadable answer is asked for once more.
 - A character missing from `present` for one turn used to lose their `Wearing:` ids in the next sensor input, and came back with duplicate garments (#409). The ids of absent characters are listed now; do not cut that line to save tokens.
 - The guards in `applyLedger` (`goneWhere`, `speaksOf`, `sameKindOfGarment`) read English item texts only. An item text in another language passes through as before.
 - An item that is not in `see` stays for ever, and a removal no sentence describes is never reported (#410).
@@ -58,6 +80,9 @@ Traps:
 - `withPairChanges` hands back the base snapshot's own list when there are no edits: copy it before changing it in place (#675).
 - A new insert part without a row in `insertCeiling` overflows the window silently.
 - A user journal line always wins over a sensor line. No route writes user lines yet.
+- (#693) A field that comes from messages and carries no message key, turn or `at` cannot be cut at a branch message: it leaks the later story into the branch. Cut every new one in `forkStory`.
+- (#693) `dashTextSig` and `dashHeadSig` in the engine are copies of `textSig` and `headSig` here. A difference throws away every reading after an old edit.
+- (#693) An answer is dropped (`skipped: "moved"`) when its message was edited or swiped while the sensor read, or a later message was read first. The next reply or the catch-up reads it; the paid call is lost.
 
 
 ## From `roleplay-direction.md`
@@ -188,6 +213,7 @@ Change X, touch Y:
 - Consolidate's rules: `CONSOLIDATE_PROMPT`, `CONSOLIDATE_FOLD`, `foldable` and the two code guards must agree (a merged or rewritten text over `CONSOLIDATE_TEXT_MAX` is dropped in `parseConsolidateReply`; a merge not shorter than its parts is skipped in `addConsolidateProposals`); the hint `lit.set.autoConsolidateHint` and the guide page `litopys` name the trigger.
 
 Traps:
+- "(before that: ...)" behind a fact shows the old one's text: only when everyone who knows the new fact knew the old, and never to somebody who only suspects the new one (#694).
 - A failed model call names its reason through `badReply`: a reply that filled its limit (`*_MAX_TOKENS`) says it was cut, and how much was thinking (#588). A new Library call gets its limit as a constant and uses it.
 - A worker `update` of an ordinary fact is never silent: it is a `rewrite` proposal, and the worker made almost none before #580 (one in 19 chapters in a long real chat). Before the outcome check nothing in its prompt told it to close a plan, so a done plan stayed `plan`. A closure keeps `toType: "event"`; a new way to apply a rewrite must call `applyClosure` and store `undo.type`, or a closed plan stays listed as open.
 - `witnessed` returns true for a chapter with no `cast`; an old chapter without one is visible to every character.
@@ -196,12 +222,25 @@ Traps:
 - `budgetModeOf`: a stored `budget` with no `budgetMode` is read as fixed.
 - `recallChain` and the link loop in `buildBackstory` both walk the links and must stay in step.
 - `recordLitFired` does nothing unless the reply had a trace, a far part or passages.
-- `verbatimFor` needs three or more word stems in the scan window; a chat with no link gets no passages.
+- `verbatimFor` needs three or more word stems in the scan window; a chat with no link gets none from it (a passage of the same chat comes from `ownPassageFor`, #694).
 - The passage index refreshes on the tick only when `cfg.verbatim === true`.
 - A chunk never crosses a closed part (`chatOrigin(m).n`), so a reply reads one part; the chat store's part layout and `chatOrigin` must stay as they are.
 - `factRecency` (#50) ranks a fact up for having been sent in earlier prompts (`markUsed`). It does nothing while the whole record fits the budget; under a tight budget it keeps the facts that were repeated most (#488).
 - Before #488 a merged sentence over 300 characters was cut and stored mid-word; `looksCut` finds them and a pass can rewrite them (not every pass does).
 - Retirement wording is fragile with a small build model: the 4.145.0 rule (retire a plan a later fact shows done) made it retire things people did or said; the prompt now asks for a rewrite in the past tense and keeps retire for pure duplicates and facts proven false (replay numbers in the Roleplay CHANGELOG).
+
+- Anything that changes a fact's words must also say from which message they hold (`addPlaces`), or the prompt calls the old story the present one. Five play models answered 31 of 50 questions with the outdated fact when an old note stood last, 5 of 50 in the right order (2026-12-24, made-up records). `src` stays the place it was first told: `stillSeen` and the Library read its chapter.
+- A branch (`forkFrom`) leaves a merge with later parts behind and takes the parts back; it can restore reworded text only from an accepted proposal that is still in the list (the oldest settled ones are dropped) and has `undo`.
+
+- What leaves the prompt must be told by a chapter (#690). The engine writes where the history began (`litopys/prompt-cut/<chat>.json`) and `buildInsert` takes every chapter that starts before it (`chaptersBeforeCut` with `gone`), a scene the cut falls inside and an outdated chapter too. Without the engine's record it takes only whole scenes. Anything new that drops history messages must move that count, as the "last N messages" filter does now.
+- The engine keeps copies of `sceneEnds`, `coveredCount`, `skipRanges` (`litSceneEnds`, `litSkipRanges`): change both.
+- Impersonate goes through `impersonateInsert`: backstory and record only, by what the player's character knows, no insert file, no count.
+- (#691) A long scene is cut into whole parts of `maxMessages` from its start, so an old record's borders and the parts' borders differ. `workList` goes by the messages no usable chapter tells, not by scenes: a rule that looks only at "the first free run" or "after the last chapter" leaves messages untold for good, and the facts of the rewritten chapter are gone by then.
+- (#691) `userKeeps` is the list of what an edit may not take away (`origin` user or dashboard, `edited`, `kept`, a pin that is not the worker's own). A new way for the user to say yes to a fact must set one of them.
+- (#691) `failureOf` reads a provider's words: a filter's refusal may carry a 403 and the word "credits". A filter counts against the scene, a lost connection never does, a time-out has its own longer count. The list `refused` has no limit on purpose: an entry dropped from it is asked again for ever.
+- (#691) `dropGone` runs only when `wholeChat` says every message is on disk (`transcript.count`, the parts): in the middle of a sync a missing message only looks deleted.
+- (#692) `sameFact` prefers a fact too many to a lost one: any swapped word is news. `isNearCopy` (Consolidate) is looser: a synonym is no change.
+- (#693) A carried note or lie (`src: "inherit"`) moves into the record unless a chat of the chain moved it (`movedBefore`) or holds that fact. A pinned note does not move while the Dashboard's block is on.
 
 
 ## From `roleplay-lorebooks-regex-macros.md`
@@ -228,6 +267,7 @@ Traps:
 ## From `roleplay-meanwhile.md`
 
 Change X, touch Y:
+- How an offer is tied to a reply: `replyBefore` here and `newsOffered` in `plugins/relations` (Roleplay `docs/COUPLINGS.md`, "News from off screen").
 - Event fields or effect types: `cleanEvent`, `cleanEffect`, the prompt's rules in `SYSTEM`, `spoilerView`, `factDraft`, Roleplay `docs/DATA-FORMATS.md`.
 - Who may take part: the checks in `peopleList` and the "player never knows" line in `factDraft`; `test/rp-meanwhile.test.ts` guards both.
 
@@ -252,6 +292,7 @@ Traps:
 - The plan of a pass is stashed between the two halves of the route; a state that changed in between (a swipe) is settled again before the plan is applied, and a hop to someone who already carries the rumour is skipped.
 - A rumour about a Litopys fact names the fact by id (`f12`): a fact the worker later supersedes keeps the rumour pointing at the old id (its suspicion then lands nowhere).
 - `writeFeed` reads every chat's state file after each pass: fine for tens of chats, not built for thousands.
+- (#693, Roleplay 4.214.0) A branch gets a copy of `meanwhile/state` cut at the branch message (`forkStory` in `plugins/engine/plugin.js`); `writeFeed` keeps one item of an event that a chat and its branch both hold.
 
 
 ## From `roleplay-memory-chain.md`
@@ -264,6 +305,7 @@ Change X, touch Y:
 - A snapshot book's shape: `bookChunks`, `chunkVisibleTo`, and DATA-FORMATS.
 - Who knows what: `bookKnowers` must expand group tokens as the groups do.
 - The archive rule: `ARCHIVE_BLOCKED` and `linkRoute` together.
+- A new store of a chat (`<folder>/<chat id>.json`): `CHAT_FILE_DIRS` in `plugins/engine/plugin.js`, or it outlives the chat; and `forkStory` there, or a branch starts without it (#693).
 
 Traps:
 - DATA-FORMATS says a chat-scoped file reaches "up to 3 links back". The code walks up to 40 (`CHAIN_WALK_MAX`, `RECALL_CHAIN_MAX`), and COUPLINGS says 40. Treat the DATA-FORMATS line as stale.
@@ -287,6 +329,7 @@ Change X, touch Y:
 - The Soul fields: docs/SOUL.md, `src/lib/soul.ts`, `hasSouls` in letters, and the relations plugin.
 
 Traps:
+- `INTIMACY_SYSTEM`: the age rule is its first line and is said again at the end of the message. With it only in the prompt a small model described a fifteen-year-old's hugs instead of answering NONE. Asking what a character does "when two of these pull apart" made models invent reasons and behaviour; the prompt now asks to put both side by side.
 - The profile plugin never writes a card or a persona, and it never writes `molfar_soul`. Only the Soul tab writes the Soul.
 - With a Summary sent, a change in the lists reaches no chat, and "How they changed" has no list line to replace: it quotes a sentence of the prose and stands in its place in the chats of its story (roleplay-forge-agents.md, "A growth block in the Summary"). So a rewrite of the Summary sends those blocks back to the separate part until Memory > Find all finds their new sentences. The label "Before Structure it" is data: rename it and the Summary loses the author's text.
 - One person is one set of words (`personKey` in `card-relations.ts`, `personWords` in the relations plugin): "Yu Ji-eun" and "Ji-eun Yu" are one node, the first spelling met stands for them (`nameResolver`), and `{{user}}` is never a node. Remove writes `molfar_relations.hidden`; the tab hides those people and the seed skips every row of that card that names one. If a person "will not go away", look for another spelling of their words in `hidden`.
@@ -387,6 +430,7 @@ Change X, touch Y:
 - Change the locator: `locateSources` in `src/prompt-sources.ts` and its copy in `plugins/engine/plugin.js`.
 - Change the message hash: `promptHash` in `plugins/engine/plugin.js` and `plugins/litopys/plugin.js`.
 - Change tail placement: `withTailInsert` in `plugins/litopys/plugin.js` and `plugins/relations/plugin.js`.
+- Change where a card can send its scenario (positions or defaults): `scenarioPlaceOf` in `plugins/engine/plugin.js` and `src/lib/scenario-place.ts`; the key stays in `APP_STUDIO_KEYS` or going back to the preset does not save (`test/rp-scenario-place.test.ts`).
 - Add a board switch key: `PROMPT_BOARD_OFF_KEYS`. A key missing from it is erased on save.
 
 Traps:
@@ -415,7 +459,7 @@ Traps:
 - The id is a view name (lower case, a letter first, 32 at most). A different id shape is refused by the shell, silently dropped by an old engine.
 - `reads` is a grant the user gives on Home, per app and per pattern. Without it `GET /rpg/results` answers `state: "closed"` and the RPG app cannot read the outbox.
 - The party is the newest snapshot's `present`, not the chat's cards: a character the Dashboard does not show is not in the fight. The persona is always the hero and always first.
-- The RPG app's repository must hold a `data/` folder: without it the engine refuses every write of the app ("path resolves outside app data dir").
+- The RPG app's repository must hold a `data/` folder while engines up to 1.29.0 are in use: without it they refuse every write of the app ("path resolves outside app data dir"). Later engines make the folder at the first write.
 - The first open of an app builds it and the shell may make its frame again, so the id handed over by `openApp` can be lost; the RPG app then offers the waiting fight in a banner (the fallback is tested).
 - A foe that the Dashboard also lists as present is a party member: the model's opponents are only added by the player's window, never taken from `present` (a test keeps a "Goblin" in `present` as a member, on purpose).
 - Results are not applied to the story: injuries stay in the result and the RPG app. Rollback by swipe (plan section 5.4) is not built; the result is tied to a chat, not to a message.

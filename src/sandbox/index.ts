@@ -6,6 +6,7 @@
  */
 import type { EventBus } from "../server/ws.js";
 import { BrowserSandbox } from "./browser.js";
+import { DEFAULT_MOUNT_TOTAL } from "./workspace.js";
 
 export type SandboxProviderName = "browser" | "off";
 
@@ -13,10 +14,12 @@ export interface SandboxConfig {
   provider: SandboxProviderName;
   /** Per-exec timeout ceiling (ms). */
   timeoutMs: number;
+  /** How much of the workspace the sandbox takes, in MB (agent.shellDiskMb). */
+  diskMb: number;
 }
 
 export function defaultSandboxConfig(): SandboxConfig {
-  return { provider: "browser", timeoutMs: 120_000 };
+  return { provider: "browser", timeoutMs: 120_000, diskMb: DEFAULT_MOUNT_TOTAL / 1024 / 1024 };
 }
 
 export interface SandboxRunInput {
@@ -31,6 +34,8 @@ export interface SandboxRunResult {
   timedOut: boolean;
   truncated: boolean;
   provider: "browser";
+  /** What of the workspace the shell did not see (workspace.ts mountNotice). */
+  notice?: string;
 }
 
 export interface SandboxStatus {

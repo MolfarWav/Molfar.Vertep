@@ -12,6 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { Agent, type AgentTool, type AgentMessage } from "@earendil-works/pi-agent-core";
 import { ModelNotConfiguredError, type UserModelService } from "../models.js";
+import { unseenImagesNote } from "./image-look.js";
 import { buildUserTools, type AgentToolOptions, WRITE_TOOLS } from "./tools.js";
 import { inStep, scopeTools, stepAsk } from "./ask-step.js";
 import type { UserPaths } from "../paths.js";
@@ -530,6 +531,18 @@ export class UserAgent {
         ...(opts.sandbox ? { sandbox: opts.sandbox } : {}),
         ...(opts.mode === "accept" ? { acceptShell: true } : {}),
         ...(opts.mode === "plan" ? { mode: "plan" as const } : {}),
+        look: {
+          // the user's vision model; else the chat's own, which they chose and which has the talk already; else the
+          // cheapest one that sees, which nobody chose: asked about first
+          resolve: async () => {
+            const v = await svc.visionModel();
+            const own = v.auto && model.input.includes("image") ? `${model.provider}/${model.id}` : null;
+            const ref = own ?? v.ref;
+            const m = ref ? pick(ref) : undefined;
+            return m && ref ? { ref, confirm: v.auto && !own && costChecksApply(effectiveCostChecksMode(paths, m), m), price: (u) => svc.costOf(m, u) } : null;
+          },
+          generate: (req) => svc.generate(req),
+        },
       }),
     ];
     tools.push(...buildMemoryTools(username, paths, { ...(opts.ask ? { ask: opts.ask } : {}) }));
@@ -922,11 +935,12 @@ export class UserAgent {
     // "@path" in the message means the person is pointing at a file. Reading
     // it here saves the model a round trip to find out what they meant, and
     // saves them wondering why it went looking instead of just looking.
-    const promptText = opts.contextFiles?.length
+    const withFiles = opts.contextFiles?.length
       ? `${userMessage}\n\n${opts.contextFiles
           .map((f) => `<file path="${f.path}">\n${f.text}\n</file>${f.truncated ? `\n(${f.path} was cut short here — read the rest if you need it)` : ""}`)
           .join("\n\n")}`
       : userMessage;
+    const promptText = unseenImagesNote(withFiles, opts.imageUrls, this.agent.state.model.input);
     const before = this.agent.state.messages.length;
     this.steered = [];
     let thinkingText = "";
@@ -1892,7 +1906,7 @@ ${installedAppsSection(paths)}An app's own AGENTS.md and data/README.md name its
 - Never delete the user's content (chats, characters, notes, uploads, memory) unless they asked for exactly that.
 - Protected paths (by default an app's src/ and index.html, plus persona.md; the user can add more) change only after the user allows it in a card, once per request and app. A no means: put the change in data/ or a plugin of your own, or explain why those files must change. Never work around it through bash or git.
 - JSON files (a character card can pass 100 KB, a lorebook several MB): json_get to see the shape or a field, json_set to change fields, several in one call. Never load a whole large JSON, and never rewrite one through bash or python, to change a value.
-- Pictures (an avatar, a background, a gallery image): image_generate. Look at the user's image models first (list: true) and take the one whose "for" fits the picture; the card skill (edit-large-card) says where the returned /v1/assets URL goes. Never write image bytes or data URLs into files.`],
+- Pictures (an avatar, a background, a gallery image): image_generate. Look at the user's image models first (list: true) and take the one whose "for" fits the picture; the card skill (edit-large-card) says where the returned /v1/assets URL goes. Never write image bytes or data URLs into files. To see what is in a picture or screenshot, use image_look; read_file cannot show it.`],
   ];
   if (isAdmin) sections.push(["tools", "Admin tools", ADMIN_TOOLS_PROMPT]);
   for (const [kind, label, text] of sections) addPart(parts, kind, label, text);
@@ -2020,7 +2034,7 @@ export function buildAdminTools(
     // approval goes through the same single ask card as admin_create_user
     ...(server.ask ? { executionMode: "sequential" as const } : {}),
     description:
-      "Read or change this Molfar Vertep server's settings (config.yaml): port, lan (other devices on the network), allowedHosts, ssl.enabled/certPath/keyPath, openBrowser, apps.packageDownloads, agent.shell, agent.shellTimeoutSeconds, defaultModel. action \"read\" shows the values, where the file is, and the addresses Molfar Vertep answers on. action \"change\" takes changes as { setting: value } and asks the user to approve before anything is saved; the user can decline.",
+      "Read or change this Molfar Vertep server's settings (config.yaml): port, lan (other devices on the network), allowedHosts, ssl.enabled/certPath/keyPath, openBrowser, apps.packageDownloads, agent.shell, agent.shellTimeoutSeconds, agent.shellDiskMb, defaultModel. action \"read\" shows the values, where the file is, and the addresses Molfar Vertep answers on. action \"change\" takes changes as { setting: value } and asks the user to approve before anything is saved; the user can decline.",
     parameters: Type.Object({
       action: Type.Union([Type.Literal("read"), Type.Literal("change")]),
       changes: Type.Optional(Type.Record(Type.String(), Type.Unknown(), { description: "For change: dotted setting name to new value, e.g. { \"lan\": true }" })),

@@ -11,6 +11,7 @@ import { batchParameters, createBatchReader } from "./batch.js";
 import { batchWriteParameters, createBatchWriter } from "./batch-write.js";
 import { createTwoFilesPatch } from "diff";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
+import { getAsset } from "../assets/store.js";
 import type { UserPaths } from "../paths.js";
 import { agentReadDenied, agentWriteDenied, safeResolve } from "../paths.js";
 import { allow, areasInCommand, isAllowed, protectedArea, protectedRefusal, readProtectedPaths, type ProtectedArea } from "./protect.js";
@@ -19,6 +20,7 @@ import { guardedGitHttp, readSandboxSettings } from "../sandbox/network.js";
 import { makePathGuard } from "../sandbox/workspace.js";
 import * as git from "../git.js";
 import { GIT_COMMANDS, runGitCli } from "./git-cli.js";
+import { imageLookTool, type LookModel } from "./image-look.js";
 import { applyEdits, detectStyle, getAt, type JsonEdit, parsePointer, serialize, showPath, viewValue, BIG_JSON_CHARS, bigJsonView } from "./json-edit.js";
 import { createAppSkeleton, readApp } from "../apps/manager.js";
 import { hasPackages, installApp, uninstallApp } from "../apps/packages.js";
@@ -46,6 +48,8 @@ export interface AgentToolOptions {
   mode?: "normal" | "accept" | "plan";
   /** The chat these tools serve: write results name another working chat that changed the same file. */
   sessionId?: string;
+  /** image_look: who looks at a picture (agent.ts). Absent = no such tool. */
+  look?: LookModel;
 }
 
 /** Tools that mutate state — stripped in plan mode (read-only investigation). */
@@ -63,6 +67,9 @@ export const WRITE_TOOLS = new Set([
   "checkpoint",
   "chats",
 ]);
+
+/** Not worth loading into memory: image_look refuses far smaller ones (image-look.ts). */
+const PICTURE_READ_MAX = 50 * 1024 * 1024;
 
 const parsesAsJson = (text: string): boolean => {
   try {
@@ -1049,7 +1056,7 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
     name: "bash",
     label: "Run shell command",
     description:
-      "Run a shell command in the agent sandbox (by default a WebAssembly sandbox in the user's browser: bash, 88 standard utilities and python3, workspace mounted, internet unless the user turned it off in Settings, never this machine or its network, no host access). Changes under the workspace are the user's files; commit them with the git tool afterwards. Use it for scripts, batch transforms, data crunching and checking your work — not for reading/editing single files (read_file/edit_file are better there). In the browser sandbox python3 gets NO command-line arguments, NO shell variables (sys.argv is [''], exported variables are not in os.environ) and NO piped input (cat x | python3 hangs): write paths and values into the script itself and read files by path, e.g. python3 - <<'PY' with the path inside. For JSON files json_get / json_set are simpler. Output is capped (~64KB/stream, head+tail kept).",
+      "Run a shell command in the agent sandbox (by default a WebAssembly sandbox in the user's browser: bash, 88 standard utilities and python3, workspace mounted, internet unless the user turned it off in Settings, never this machine or its network, no host access). Changes under the workspace are the user's files; commit them with the git tool afterwards. Use it for scripts, batch transforms, data crunching and checking your work — not for reading/editing single files (read_file/edit_file are better there). In the browser sandbox python3 gets NO command-line arguments, NO shell variables (sys.argv is [''], exported variables are not in os.environ) and NO piped input (cat x | python3 hangs): write paths and values into the script itself and read files by path, e.g. python3 - <<'PY' with the path inside. Not in the sandbox: dist/, node_modules/, store/, agent/, and what a \"does not see the whole workspace\" line in the result names. File times shown by ls, stat and find are not real (python3's os.stat is). For JSON files json_get / json_set are simpler. Output is capped (~64KB/stream, head+tail kept).",
     parameters: Type.Object({
       command: Type.String({ description: "The shell command line. Runs with cwd = the user's workspace" }),
       timeout_ms: Type.Optional(
@@ -1074,6 +1081,7 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
       if (out) text += `\nstdout:\n${out}`;
       if (err) text += `\nstderr:\n${err}`;
       if (!out && !err && !res.timedOut) text += "\n(no output)";
+      if (res.notice) text += `\n${res.notice}`;
       return textResult(text, { command, exitCode: res.exitCode, timedOut: res.timedOut, provider: res.provider });
     },
   };
@@ -1101,5 +1109,21 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
       }
     : bash;
 
-  return [readFile, writeFile, editFile, jsonGet, jsonBatch, jsonSet, jsonBatchSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser];
+  // a picture by the rules of read_file, or one from the asset store
+  const readPicture = (rel: string): Buffer => {
+    const asset = /^\/?v1\/assets\/([^/?#]+)$/.exec(rel)?.[1];
+    if (asset) {
+      const found = getAsset(p, asset);
+      if (!found) throw new Error(`No picture at ${rel}`);
+      return found.bytes;
+    }
+    const abs = readablePath(rel);
+    const stat = fs.statSync(abs);
+    if (!stat.isFile()) throw new Error(`${rel} is a folder`);
+    if (stat.size > PICTURE_READ_MAX) throw new Error(`${rel} is too large to look at (${Math.round(stat.size / 1024 / 1024)} MB)`);
+    return fs.readFileSync(abs);
+  };
+  const look = opts.look ? [imageLookTool(opts.look, readPicture, opts.ask)] : [];
+
+  return [readFile, writeFile, editFile, jsonGet, jsonBatch, jsonSet, jsonBatchSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser, ...look];
 }

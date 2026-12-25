@@ -22,7 +22,8 @@
  *   plugins/<id>/manifest.json  { name, version, origin, permissions,
  *                                 schedule?: { intervalMs } }
  *   plugins/<id>/plugin.js      ESM exporting sync functions:
- *     handleRoute(req, host)  → { status, json | text }   (permission: routes)
+ *     handleRoute(req, host)  → { status, json | text, contentType?, headers? }
+ *                               (permission: routes; headers: route-headers.ts)
  *     TOOLS + handleTool(name, args, host)                (permission: tools)
  *     uiPanel(ctx, host)      → a declarative settings panel
  *     onTick(ctx, host)       (when schedule is set; ctx is { pluginId }, so
@@ -49,6 +50,8 @@ import { assertPublicHost } from "../net-guard.js";
 import { recordPluginLog } from "./plugin-log.js";
 import { pacerFor, readLimits, routeExecutionMs, runLimited, type PluginLimits } from "./llm-pace.js";
 import type { PeerMount } from "../apps/reads.js";
+import { hostAllowed, hostRefusal } from "./network-hosts.js";
+import { routeHeaders } from "./route-headers.js";
 
 /** Exports the engine calls on its own (routes and tools are dispatched by
  *  request, not from here). Only these names fire — a plugin exporting
@@ -438,13 +441,16 @@ const LLM_PATCH_FIELDS = [
  *  hooks only: it never reaches the model. Who speaks and what kind of
  *  generation it is (send, next, swipe, continue, impersonate), as plain
  *  labels: known keys, strings cut to 200 chars, finite numbers; anything
- *  else is dropped. `contextTokens` is the context window the prompt was
+ *  else is dropped. `userText` is the player's own line of this turn, cut to
+ *  USER_TEXT_MAX: after macros, presets and merges a hook cannot tell it from
+ *  the other user messages of the request. `contextTokens` is the context window the prompt was
  *  budgeted against, so a hook can size what it adds. `scanModel` names the embeddings model that made `scanVec`, so a
  *  hook compares it only with vectors of the same model. `scanVec` is the one list allowed: the embedding of the
  *  scan window (the pending line and the last messages), so a memory hook can
  *  rank by meaning without paying for a second embedding call. At most
  *  SCAN_VEC_MAX finite numbers, or it is dropped whole. */
-const TURN_KEYS = ["op", "chatId", "speakerId", "speakerName", "targetId", "swipe", "contextTokens", "scanModel"] as const;
+const TURN_KEYS = ["op", "chatId", "speakerId", "speakerName", "targetId", "swipe", "contextTokens", "scanModel", "userText"] as const;
+export const USER_TEXT_MAX = 2000;
 export const SCAN_VEC_MAX = 4096;
 export type TurnLabels = Record<string, string | number | number[]>;
 export function sanitizeTurn(raw: unknown): TurnLabels | null {
@@ -452,7 +458,7 @@ export function sanitizeTurn(raw: unknown): TurnLabels | null {
   const out: TurnLabels = {};
   for (const key of TURN_KEYS) {
     const v = (raw as Record<string, unknown>)[key];
-    if (typeof v === "string") out[key] = v.slice(0, 200);
+    if (typeof v === "string") out[key] = v.slice(0, key === "userText" ? USER_TEXT_MAX : 200);
     else if (typeof v === "number" && Number.isFinite(v)) out[key] = v;
   }
   const vec = (raw as Record<string, unknown>).scanVec;
@@ -532,7 +538,9 @@ export async function applyLlmRequestHooks(
     try {
       const own = sanitizePromptSources(patch.promptSources);
       const name = plugin.manifest.name || plugin.id;
-      const rest = uncovered(hookInsertions(out, next), own?.parts ?? []).map((text) => ({ kind: "plugin" as const, label: name, text }));
+      // text the hook only moved or joined to a neighbour (roles merged once more, #702) was in the request before: no insertion
+      const had = (applied.messages ? out.messages ?? [] : []).map((m) => ({ kind: "plugin" as const, label: name, text: typeof m.content === "string" ? m.content : "" }));
+      const rest = uncovered(hookInsertions(out, next), [...(own?.parts ?? []), ...had]).map((text) => ({ kind: "plugin" as const, label: name, text }));
       sources = mergePromptSources(mergePromptSources(sources, own), rest.length ? { parts: rest, omitted: [], vars: [] } : null);
     } catch {
       /* labels never break a generation */
@@ -578,6 +586,8 @@ export interface PluginRouteResponse {
   json?: unknown;
   text?: string;
   contentType?: string;
+  /** Checked by route-headers.ts: the file name, the cache rule, the date; nothing else reaches the browser. */
+  headers?: Record<string, string>;
   /** Paths (relative to the plugin's data dir) the route wrote or removed. */
   fsWrites?: string[];
 }
@@ -623,14 +633,9 @@ async function executeNetRequest(plugin: LoadedPlugin, spec: NetRequestSpec): Pr
     // at all (default-deny). Every redirect hop is re-validated too, so an
     // allowlisted host can't 30x a plugin onto something internal.
     const allow = plugin.manifest.networkHosts;
-    const hostAllowed = (hostname: string): boolean =>
-      Array.isArray(allow) &&
-      allow.some((a) => hostname === a || (a.startsWith("*.") && hostname.endsWith(a.slice(1))));
     const checkUrl = (u: URL): void => {
       if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("only http(s) urls");
-      if (!hostAllowed(u.hostname)) {
-        throw new Error(`host not in this plugin's networkHosts allowlist: ${u.hostname}`);
-      }
+      if (!hostAllowed(allow, u.hostname)) throw new Error(hostRefusal(allow, u.hostname));
     };
     const url = new URL(String(spec.url));
     checkUrl(url);
@@ -1040,8 +1045,11 @@ export async function runPluginRoute(
         if (!out || typeof out !== "object" || (out.json === undefined && out.text === undefined && out.status === undefined)) {
           return null; // no route matched
         }
+        const { headers, refused } = routeHeaders(out.headers);
+        if (refused.length) logFailure(plugin, deps, `route ${req.method} ${req.path}: headers left out (a route may set content-disposition, cache-control without public, last-modified): ${refused.join(", ")}`);
         return {
           status: typeof out.status === "number" ? out.status : 200,
+          ...(Object.keys(headers).length ? { headers } : {}),
           ...(out.json !== undefined ? { json: out.json } : {}),
           ...(out.text !== undefined ? { text: String(out.text) } : {}),
           ...(typeof out.contentType === "string" ? { contentType: out.contentType } : {}),

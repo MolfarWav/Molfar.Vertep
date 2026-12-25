@@ -1,4 +1,4 @@
-<!-- source: e3b9d578d56d -->
+<!-- source: 23b1f72aca32 -->
 # Modeller ve bağlantılar
 
 Molfar ve uygulamaların yanıt vermek için bir yapay zekâ modeline ihtiyaç duyar. Bu sayfa, nasıl bağlanacağını, hangi modellerin görüneceğini seçmeyi ve görseller ile konuşmayı ayarlamayı açıklar. Hepsi Ayarlar'da bulunur.
@@ -29,6 +29,10 @@ Bir modelin ayarları; bağlam penceresini, maksimum çıktı token'ını, akıl
 ## Görüntü modeli
 
 Uygulamalar, örneğin bir portreden bir karakteri tarif etmek için bu modele resim gönderir. "Otomatik", resim okuyabilen en ucuz modeli seçer. Seninkilerin hiçbiri okuyamıyorsa, böyle bir model içeren bir bağlantı ekle.
+
+Molfar da kullanır: bir resim dosyasına ya da kendi modeli göremediğinde eklediğin bir resme baktığında. Bunu "Auto" konumunda bıraktıysan ve onun modeli görmüyorsa, resmi senin seçmediğin bir modele göndermeden önce sorar (maliyet denetimleri kapalı değilse).
+
+Çoğu sağlayıcı hangi modellerin gördüğünü kendisi söyler. Seninki söylemiyorsa (çoğu zaman yerel bir sunucu), bağlantıyı düzenle, modellerini "Elle liste" konumuna getir ve modelin yanındaki "görselleri görür" kutusunu işaretle.
 
 ## Görseller
 

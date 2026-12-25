@@ -32,6 +32,16 @@ describe("run report", () => {
     expect(r.memory[0]).toMatchObject({ scope: "global", line: "- B", replaced: true });
   });
 
+  test("a removed entry is reported on its own and is nothing to undo (#731)", () => {
+    const r = runReport([
+      tool("memory_propose", { scope: "app:a", replaces: "tabs" }, "Removed from apps/a/.memory/MEMORY.md: - 2026-12-01: Uses tabs"),
+      tool("memory_propose", { scope: "global", replaces: "x" }, "Kept: the user did not remove this entry."),
+    ]);
+    expect(r.memory).toEqual([]);
+    expect(r.removed).toEqual([{ scope: "app:a", line: "- 2026-12-01: Uses tabs" }]);
+    expect(reportLine(r)).toBe("memory −1");
+  });
+
   test("checkpoint counts win when the shell changed more files than the tools name", () => {
     const r = runReport([tool("write_file", { path: "apps/a/src/x.ts" })], [{ id: "c1", app: "a", label: "before", changed: 3, dataCount: 1 }]);
     expect(r.fileCount).toBe(4);

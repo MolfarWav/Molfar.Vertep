@@ -5,6 +5,9 @@
     "a-big-backup-zip-no-longer-times-out": {
       "skip": "a fix: no new screen or option"
     },
+    "a-broken-python3-in-the-agent-s-shell": {
+      "skip": "FIX"
+    },
     "a-budget-bar-against-the-estimate": {
       "pages": [
         "molfar"
@@ -23,10 +26,29 @@
         "расходы"
       ]
     },
+    "a-connection-s-model-can-be-marked-sees": {
+      "pages": [
+        "models"
+      ],
+      "name": "Mark a model as able to see images",
+      "uk": [
+        "бачить картинки",
+        "ручний список",
+        "модель"
+      ],
+      "ru": [
+        "видит картинки",
+        "ручной список",
+        "модель"
+      ]
+    },
     "a-connection-s-model-list-no-longer-disappears": {
       "skip": "a fix: no new screen or option"
     },
     "a-damaged-users-json-no-longer-makes-the": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-folder-deleted-while-its-history-is-being": {
       "skip": "a fix: no new screen or option"
     },
     "a-model-newer-than-the-built-in-catalog": {
@@ -62,11 +84,23 @@
     "a-plugin-can-read-many-files-in-one": {
       "skip": "for app and plugin authors: the app contract, not a screen"
     },
+    "a-plugin-can-save-a-picture-or-an": {
+      "skip": "DEV"
+    },
     "a-plugin-may-write-a-file-of-up": {
       "skip": "for app and plugin authors: the app contract, not a screen"
     },
+    "a-plugin-route-can-name-the-file-it": {
+      "skip": "DEV"
+    },
     "a-plugin-s-file-write-is-atomic": {
       "skip": "a fix: no new screen or option"
+    },
+    "a-plugin-s-first-file-no-longer-fails": {
+      "skip": "FIX"
+    },
+    "a-refused-address-says-why": {
+      "skip": "DEV"
     },
     "a-run-report-with-undo": {
       "pages": [
@@ -107,8 +141,25 @@
     "a-send-may-take-up-to-30-s": {
       "skip": "a fix: no new screen or option"
     },
+    "a-sync-no-longer-mixes-two-versions-of": {
+      "pages": [
+        "devices"
+      ],
+      "name": "App code in a sync",
+      "uk": [
+        "код застосунку",
+        "синхронізація"
+      ],
+      "ru": [
+        "код приложения",
+        "синхронизация"
+      ]
+    },
     "a-trusted-plugin-may-ask-for-up-to": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-address-for-characters-sent-from-janitorai": {
+      "skip": "an app's window: its own guide (Roleplay, characters)"
     },
     "an-app-can-ask-to-see-another-app": {
       "pages": [
@@ -157,6 +208,9 @@
         "карточка"
       ]
     },
+    "an-app-s-hook-is-told-what-the": {
+      "skip": "internal: no change a user sees"
+    },
     "an-app-update-keeps-the-app-s-build": {
       "pages": [
         "apps"
@@ -171,6 +225,9 @@
         "обновление",
         "сборка"
       ]
+    },
+    "an-app-update-keeps-your-limits-in-a": {
+      "skip": "FIX"
     },
     "an-app-whose-engine-range-this-engine-cannot": {
       "pages": [
@@ -337,6 +394,9 @@
         "время жизни кэша"
       ]
     },
+    "claude-keeps-the-chat-history-in-its-cache": {
+      "skip": "a fix: no new screen or option"
+    },
     "colour-themes-are-easier-to-start-and-safer": {
       "pages": [
         "molfar"
@@ -413,6 +473,41 @@
     "large-apps-install-and-update-on-a-slow": {
       "skip": "a fix: no new screen or option"
     },
+    "molfar-can-delete-a-memory-entry": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "Molfar can forget a memory entry",
+      "uk": [
+        "забути",
+        "видалити запис",
+        "пам'ять"
+      ],
+      "ru": [
+        "забыть",
+        "удалить запись",
+        "память"
+      ]
+    },
+    "molfar-can-look-at-a-picture": {
+      "pages": [
+        "molfar",
+        "models"
+      ],
+      "name": "Molfar looks at a picture or screenshot",
+      "uk": [
+        "картинка",
+        "скриншот",
+        "подивитися",
+        "бачить"
+      ],
+      "ru": [
+        "картинка",
+        "скриншот",
+        "посмотреть",
+        "видит"
+      ]
+    },
     "molfar-no-longer-goes-in-circles-until-you": {
       "pages": [
         "molfar"
@@ -484,6 +579,9 @@
         "меню",
         "режим"
       ]
+    },
+    "more-of-what-the-shell-does-reaches-the": {
+      "skip": "FIX"
     },
     "no-more-red-the-app-builder-did-not": {
       "skip": "a fix: no new screen or option"
@@ -695,6 +793,12 @@
     },
     "the-repository-stops-tracking-agents-a-local-copy": {
       "skip": "internal: no change a user sees"
+    },
+    "the-shell-says-what-it-does-not-see": {
+      "skip": "INT"
+    },
+    "the-start-check-of-a-build-no-longer": {
+      "skip": "for developers"
     },
     "updates-dialog-apps-with-no-update-source": {
       "pages": [

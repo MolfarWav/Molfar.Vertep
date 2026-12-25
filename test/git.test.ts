@@ -1,4 +1,4 @@
-import { afterEach, describe, it, expect, beforeEach } from "bun:test";
+import { afterEach, describe, it, expect, beforeEach, spyOn } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -30,6 +30,36 @@ describe("git wrapper", () => {
     await initRepo(dir);
     await commitAll(dir, "alice", "first");
     expect(await commitAll(dir, "alice", "nothing")).toBeNull();
+  });
+
+  it("a folder deleted while its status is read leaves no error behind", async () => {
+    await initRepo(dir);
+    await commitAll(dir, "alice", "first");
+    const card = path.join(dir, "card.json");
+    // not older than the index: the content check reads the file
+    const later = new Date(Date.now() + 5000);
+    fs.utimesSync(card, later, later);
+    await status(dir);
+
+    const left: unknown[] = [];
+    const onLeft = (e: unknown) => { left.push(e); };
+    process.on("unhandledRejection", onLeft);
+    const real = fs.statSync;
+    let gone = false;
+    const spy = spyOn(fs, "statSync").mockImplementation(((p: fs.PathLike, o?: fs.StatSyncOptions) => {
+      const st = real(p, o);
+      if (!gone && String(p) === card) { gone = true; fs.rmSync(dir, { recursive: true, force: true }); }
+      return st;
+    }) as typeof fs.statSync);
+    try {
+      await status(dir).catch(() => undefined);
+      await Bun.sleep(50); // the read that lost its file rejects a moment later
+    } finally {
+      spy.mockRestore();
+      process.off("unhandledRejection", onLeft);
+    }
+    expect(gone).toBe(true);
+    expect(left).toEqual([]);
   });
 
   it("restore (undo) recovers file content", async () => {
