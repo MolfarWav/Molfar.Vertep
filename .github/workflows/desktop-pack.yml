@@ -26,7 +26,7 @@ env:
 jobs:
   pack:
     name: Pack and check
-    timeout-minutes: 30
+    timeout-minutes: 45
     runs-on: ${{ inputs.os }}
     permissions:
       contents: read
@@ -85,6 +85,35 @@ jobs:
         run: |
           chmod +x out/desktop/*.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/smoke.mjs "$(ls "$PWD"/out/desktop/*.AppImage)"
+      # the installed program replaces itself with the same one under a higher
+      # version, as it will with the next release
+      - name: Pack a newer version
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          bun run desktop pack "$(ls engines/*-"$TARGET".*)" --as 99.0.0
+          ls -la out/desktop-next
+      - name: Update test
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) node desktop/update-smoke.mjs "$APP" "$(cygpath -w "$(ls "$PWD"/out/desktop-next/*.exe)")" 99.0.0 ;;
+            macOS) node desktop/update-smoke.mjs "$APP" "$(ls "$PWD"/out/desktop-next/*.dmg)" 99.0.0 ;;
+            Linux)
+              # nobody is here to type a password into the system's window
+              sudo apt-get install -y -qq polkitd pkexec
+              echo 'polkit.addRule(function (a) { if (a.id === "org.freedesktop.policykit.exec") return polkit.Result.YES; });' | sudo tee /etc/polkit-1/rules.d/00-ci.rules
+              sudo systemctl restart polkit
+              xvfb-run -a node desktop/update-smoke.mjs "$APP" "$(ls "$PWD"/out/desktop-next/*.deb)" 99.0.0 ;;
+          esac
+      - name: Update test of the AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          # it replaces its own file, so a copy of the one a release gets
+          cp out/desktop/*.AppImage "$RUNNER_TEMP/Molfar Vertep.AppImage"
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/update-smoke.mjs "$RUNNER_TEMP/Molfar Vertep.AppImage" "$(ls "$PWD"/out/desktop-next/*.AppImage)" 99.0.0
       # only a program that passed: a release takes these files
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

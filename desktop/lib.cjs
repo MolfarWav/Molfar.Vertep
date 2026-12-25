@@ -51,6 +51,32 @@ function engineAction({ packed, lastPacked, installed }) {
   return newerVersion(packed, installed) ? "copy" : "keep";
 }
 
+/** Does a release bring another window than the one that runs? `manifest` is
+ *  desktop/package.json at the release's tag. Electron counts by itself, so a
+ *  security update of Chromium cannot be forgotten; `shell` is raised by hand
+ *  when this folder's own code changes. */
+function windowNewer(manifest, { shell, electron }) {
+  return newerVersion(manifest?.shell, shell) || newerVersion(manifest?.devDependencies?.electron, electron);
+}
+
+/** This computer's installer among a release's files, by its exact name
+ *  (artifactName in electron-builder.yml). One without a checksum, or kept
+ *  anywhere but at the release, is not taken. */
+function desktopAsset(assets, { version, platform, arch, deb, downloads }) {
+  const end = {
+    win32: { x64: "win-x64.exe" },
+    darwin: { arm64: "mac-arm64.dmg", x64: "mac-x64.dmg" },
+    linux: deb ? { arm64: "linux-arm64.deb", x64: "linux-amd64.deb" } : { arm64: "linux-arm64.AppImage", x64: "linux-x86_64.AppImage" },
+  }[platform]?.[arch];
+  if (!end || !Array.isArray(assets)) return null;
+  const name = `Molfar-Vertep-Desktop-${version}-${end}`;
+  const a = assets.find((x) => x?.name === name && x.state === "uploaded");
+  const sha256 = /^sha256:([0-9a-f]{64})$/i.exec(a?.digest ?? "")?.[1]?.toLowerCase();
+  if (!sha256 || typeof a.browser_download_url !== "string" || !a.browser_download_url.startsWith(downloads)) return null;
+  if (!Number.isSafeInteger(a.size) || a.size <= 0 || a.size > 1024 ** 3) return null;
+  return { name, url: a.browser_download_url, size: a.size, sha256 };
+}
+
 /** The status file the engine writes (src/lock.ts writeLock): its address and
  *  the id /v1/health repeats. Null when it is not one. */
 function parseStatus(text) {
@@ -76,6 +102,17 @@ const STRINGS = {
     trayTitle: "Molfar Vertep keeps running", trayBody: "It is in the tray. To stop it, open the tray icon's menu.",
     stopped: "Molfar Vertep stopped", again: "Start again", close: "Quit",
     openLink: "Open this address in your browser?", yes: "Open", no: "Cancel",
+    check: "Check for a newer window…", later: "Later", ok: "OK", page: "Open the download page",
+    newWindow: "A newer window for Molfar Vertep is out",
+    newWindowMore: "The window has its own browser inside, and a newer one is safer. The download is {mb} MB and does not disturb you. Your chats and settings stay as they are.",
+    get: "Download", bySelf: "This copy cannot replace itself: download the new one and install it over this one.",
+    gotWindow: "The newer window is ready to install",
+    gotWindowMore: "Molfar Vertep closes, installs it and opens again in about a minute. A reply that is being written now will stop.",
+    password: "Your system will ask for your password.", install: "Install now",
+    loading: "Downloading the newer window: {n}%", installing: "Installing the newer window…",
+    newest: "You have the newest window", noAnswer: "Could not look for a newer window", notInstalled: "The newer window was not installed",
+    back: "Go back to the previous version…", backAsk: "Go back to the version before the last update?",
+    backMore: "Molfar Vertep restarts with the version from before the last update. Your chats stay.", backYes: "Go back", backFailed: "Could not go back",
     cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select all", copyLink: "Copy link", copyImage: "Copy image", saveImage: "Save image as…",
   },
   uk: {
@@ -84,9 +121,20 @@ const STRINGS = {
     trayTitle: "Molfar Vertep працює далі", trayBody: "Він у треї. Щоб зупинити, відкрийте меню його значка.",
     stopped: "Molfar Vertep зупинився", again: "Запустити знову", close: "Вийти",
     openLink: "Відкрити цю адресу в браузері?", yes: "Відкрити", no: "Скасувати",
+    check: "Перевірити, чи є новіше вікно…", later: "Пізніше", ok: "Гаразд", page: "Відкрити сторінку завантаження",
+    newWindow: "Є новіше вікно для Molfar Vertep",
+    newWindowMore: "Усередині вікна працює власний браузер, і новіший безпечніший. Завантаження займе {mb} МБ і не заважатиме. Ваші чати й налаштування лишаться як є.",
+    get: "Завантажити", bySelf: "Ця копія не може замінити себе сама: завантажте нову й установіть поверх цієї.",
+    gotWindow: "Новіше вікно готове до встановлення",
+    gotWindowMore: "Molfar Vertep закриється, встановить його й відкриється знову приблизно за хвилину. Відповідь, яка зараз пишеться, зупиниться.",
+    password: "Система попросить ваш пароль.", install: "Встановити зараз",
+    loading: "Завантажую новіше вікно: {n}%", installing: "Встановлюю новіше вікно…",
+    newest: "У вас найновіше вікно", noAnswer: "Не вдалося перевірити, чи є новіше вікно", notInstalled: "Новіше вікно не встановилося",
+    back: "Повернутися до попередньої версії…", backAsk: "Повернутися до версії перед останнім оновленням?",
+    backMore: "Molfar Vertep перезапуститься з версією, яка була до останнього оновлення. Ваші чати лишаться.", backYes: "Повернутися", backFailed: "Не вдалося повернутися",
     cut: "Вирізати", copy: "Копіювати", paste: "Вставити", selectAll: "Виділити все", copyLink: "Копіювати посилання", copyImage: "Копіювати зображення", saveImage: "Зберегти зображення як…",
   },
 };
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, engineAction, parseStatus, dataDirOf, strings, STRINGS };
+module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, engineAction, parseStatus, dataDirOf, strings, STRINGS };

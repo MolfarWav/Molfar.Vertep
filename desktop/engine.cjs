@@ -109,9 +109,29 @@ class Engine {
       await fs.promises.rm(old, { recursive: true, force: true });
       if (fs.existsSync(dir)) await fs.promises.rename(dir, old);
       await fs.promises.rename(fresh, dir);
+      // the engine's own names for the version before (src/self-update.ts), so
+      // going back works after an installer too
+      for (const name of installed ? [this.exeName, "resources"] : []) {
+        await fs.promises.rename(path.join(old, name), path.join(dir, `${name}.old`)).catch(() => {});
+      }
       await fs.promises.rm(old, { recursive: true, force: true }).catch(() => {});
     }
     fs.writeFileSync(seen, `${packed}\n`);
+  }
+
+  /** Is the version before the last update still here? */
+  get hasPrevious() {
+    return !!this.packed && [this.exeName, "resources"].every((name) => fs.existsSync(path.join(this.profile, "engine", `${name}.old`)));
+  }
+
+  /** The engine's own way back; it must be stopped. */
+  async goBack() {
+    const { file, cwd } = this.command;
+    const child = run(file, ["rollback"], { cwd, env: this.env(), windowsHide: true, timeout: 120_000 });
+    child.child.stdin.end();
+    await child.catch((e) => {
+      throw new Error((e.stderr || e.stdout || e.message).trim());
+    });
   }
 
   async versionOf(exe) {

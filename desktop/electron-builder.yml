@@ -8,7 +8,7 @@ appId: io.github.molfarwav.vertep.desktop
 productName: Molfar Vertep
 artifactName: Molfar-Vertep-Desktop-${version}-${os}-${arch}.${ext}
 directories: { output: ../out/desktop, buildResources: . }
-files: [main.cjs, engine.cjs, lib.cjs, splash.html, splash.js, icon.png, "!node_modules"]
+files: [main.cjs, engine.cjs, update.cjs, lib.cjs, splash.html, splash.js, icon.png, "!node_modules"]
 extraResources: [{ from: engine, to: engine }]
 electronLanguages: [en-US, uk]
 npmRebuild: false

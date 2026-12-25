@@ -1,11 +1,15 @@
 import { describe, expect, test } from "bun:test";
+import crypto from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pickAsset } from "../src/self-update.js";
 // @ts-expect-error plain CommonJS: Electron loads it without a build
 import lib from "../desktop/lib.cjs";
+// @ts-expect-error the same
+import { WindowUpdate } from "../desktop/update.cjs";
 
-const { linkTarget, permissionAllowed, newerVersion, engineAction, parseStatus, dataDirOf, strings, STRINGS } = lib;
+const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, engineAction, parseStatus, dataDirOf, strings, STRINGS } = lib;
 const here = "http://127.0.0.1:8788";
 
 describe("desktop app", () => {
@@ -41,6 +45,57 @@ describe("desktop app", () => {
     expect(engineAction({ packed: "1.29.0", lastPacked: "1.29.0", installed: "1.31.0" })).toBe("keep");
     expect(engineAction({ packed: "1.30.0", lastPacked: "1.29.0", installed: "1.31.0" })).toBe("keep");
     expect(engineAction({ packed: "1.32.0", lastPacked: "1.29.0", installed: "1.31.0" })).toBe("copy");
+  });
+
+  test("a newer window is offered for its own changes and for Electron's, never for an engine release alone", () => {
+    const now = { shell: "1.0.0", electron: "45.8.2" };
+    const at = (shell: string, electron: string) => ({ shell, devDependencies: { electron } });
+    expect(windowNewer(at("1.0.0", "45.8.2"), now)).toBe(false);
+    expect(windowNewer(at("1.0.1", "45.8.2"), now)).toBe(true);
+    expect(windowNewer(at("1.0.0", "45.8.3"), now)).toBe(true);
+    expect(windowNewer(at("0.9.0", "44.0.0"), now)).toBe(false);
+    for (const bad of [null, {}, "x"]) expect(windowNewer(bad, now)).toBe(false);
+    // what a release is compared with has both numbers
+    const own = JSON.parse(fs.readFileSync(path.join(import.meta.dir, "..", "desktop", "package.json"), "utf8"));
+    expect(own.shell).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(own.devDependencies.electron).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  test("only this computer's installer, from the release, with a checksum", () => {
+    const downloads = "https://github.com/MolfarWav/Molfar.Vertep/releases/download/";
+    const file = (name: string, more = {}) => ({ name, state: "uploaded", size: 5, digest: `sha256:${"a".repeat(64)}`, browser_download_url: `${downloads}v9.9.9/${name}`, ...more });
+    const pick = (assets: unknown, platform: string, arch: string, deb = false) => desktopAsset(assets, { version: "9.9.9", platform, arch, deb, downloads })?.name ?? null;
+    // the names electron-builder gave on GitHub's machines
+    const names = ["win-x64.exe", "mac-arm64.dmg", "mac-x64.dmg", "linux-amd64.deb", "linux-arm64.deb", "linux-x86_64.AppImage", "linux-arm64.AppImage"].map((e) => `Molfar-Vertep-Desktop-9.9.9-${e}`);
+    const all = names.map((n) => file(n));
+    expect([pick(all, "win32", "x64"), pick(all, "darwin", "arm64"), pick(all, "darwin", "x64"), pick(all, "linux", "x64", true), pick(all, "linux", "arm64", true), pick(all, "linux", "x64"), pick(all, "linux", "arm64")]).toEqual(names);
+    expect(pick(all, "win32", "arm64")).toBeNull();
+    const exe = names[0]!;
+    for (const bad of [{ digest: null }, { state: "starter" }, { size: 0 }, { size: 2 ** 40 }, { browser_download_url: `https://example.com/${exe}` }]) expect(pick([file(exe, bad)], "win32", "x64")).toBeNull();
+    expect(pick(null, "win32", "x64")).toBeNull();
+  });
+
+  test("a download that is not the release's file is not kept", async () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "mv-window-"));
+    const body = Buffer.from("a new window");
+    const sha256 = crypto.createHash("sha256").update(body).digest("hex");
+    const update = { name: "setup.exe", url: "https://github.com/x", size: body.length, sha256 };
+    const make = (content: Buffer) => new WindowUpdate({ version: "1.0.0", shell: "1.0.0", electron: "1.0.0", folder: path.join(folder, "update"), kind: "nsis", fetch: async () => new Response(content) });
+    try {
+      for (const wrong of ["a new windoW", "short", "longer than the release says"]) {
+        await expect(make(Buffer.from(wrong)).download(update)).rejects.toThrow();
+        expect(fs.readdirSync(path.join(folder, "update"))).toEqual([]);
+      }
+      const good = make(body);
+      await good.download(update);
+      expect(await good.ready(update)).toBe(true);
+      // changed on disk since: neither taken as ready nor installed
+      fs.writeFileSync(path.join(folder, "update", "setup.exe"), "a new windoW");
+      expect(await good.ready(update)).toBe(false);
+      await expect(good.stage(update)).rejects.toThrow();
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   test("the engine's status file and paths output are read", () => {

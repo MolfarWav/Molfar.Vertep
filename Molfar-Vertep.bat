@@ -14,8 +14,10 @@ rem   Molfar-Vertep.bat restore    put Roleplay's code back to the version it sh
 rem   Molfar-Vertep.bat yes        do not ask: take the update
 rem   Molfar-Vertep.bat rebuild    reinstall packages and rebuild, then start
 rem   Molfar-Vertep.bat tools      also check Git and Bun for updates
-rem   Molfar-Vertep.bat window     its own window instead of the browser and this
-rem                                console (downloads Electron once)
+rem   Molfar-Vertep.bat window     this time in its own window instead of the browser
+rem                                and this console (downloads Electron once)
+rem   Molfar-Vertep.bat browser    this time in the browser. 9 in the menu changes
+rem                                it for every start
 rem   Molfar-Vertep.bat shortcut   (re)create the desktop shortcut
 rem Options combine: "Molfar-Vertep.bat dev yes". Any option skips the menu.
 rem
@@ -90,6 +92,8 @@ set "MV_SHORTCUT="
 set "MV_PICK="
 set "MV_PREV="
 set "MV_RESTORE="
+set "MV_WINDOW="
+set "MV_BROWSER="
 set "MV_ARGS="
 set "MV_TAKE="
 set "MV_CLONED="
@@ -98,7 +102,7 @@ if "%~1"=="" goto args_done
 set "MV_ARGS=1"
 rem a word that is no option names the work branch
 set "MV_KNOWN="
-for %%o in (dev nopull yes -y rebuild tools shortcut previous restore window) do if /i "%~1"=="%%o" set "MV_KNOWN=1"
+for %%o in (dev nopull yes -y rebuild tools shortcut previous restore window browser) do if /i "%~1"=="%%o" set "MV_KNOWN=1"
 if not defined MV_KNOWN set "MV_PICK=%~1"
 if /i "%~1"=="dev" set "MV_DEV=1"
 if /i "%~1"=="nopull" set "MV_NOPULL=1"
@@ -107,6 +111,7 @@ if /i "%~1"=="-y" set "MV_YES=1"
 if /i "%~1"=="rebuild" set "MV_FULL=1"
 if /i "%~1"=="tools" set "MV_TOOLS=1"
 if /i "%~1"=="window" set "MV_WINDOW=1"
+if /i "%~1"=="browser" set "MV_BROWSER=1"
 if /i "%~1"=="shortcut" set "MV_SHORTCUT=1"
 if /i "%~1"=="previous" set "MV_PREV=1"
 if /i "%~1"=="restore" set "MV_RESTORE=1"
@@ -120,6 +125,8 @@ chcp 65001 >nul
 title Molfar Vertep
 set "MV_REPO=https://github.com/MolfarWav/Molfar.Vertep.git"
 set "MV_STATE=%LOCALAPPDATA%\Molfar Vertep"
+rem where it opens, as chosen with 9 in the menu; an option counts for one start
+if not defined MV_BROWSER if exist "%MV_STATE%\open-in-window" set "MV_WINDOW=1"
 rem tools this file installs are found without reopening the window
 set "PATH=%USERPROFILE%\.bun\bin;%ProgramFiles%\Git\cmd;%PATH%"
 
@@ -234,6 +241,8 @@ set "MV_ON="
 for /f "delims=" %%b in ('git symbolic-ref --quiet --short HEAD 2^>nul') do set "MV_ON=branch %%b"
 if not defined MV_ON for /f "delims=" %%t in ('git describe --tags --exact-match 2^>nul') do set "MV_ON=release %%t"
 if not defined MV_ON set "MV_ON=no release tag"
+set "MV_OPENS=opens in the browser: change to its own window"
+if defined MV_WINDOW set "MV_OPENS=opens in its own window: change to the browser"
 rem the logo once per run: after "C" the check's output stays above a plain menu
 if defined MV_LOGO_DONE goto menu_plain
 set "MV_LOGO_DONE=1"
@@ -251,6 +260,7 @@ echo %MV_C%%MV_R%5%MV_0%  Go back to the previous release
 echo %MV_C%%MV_R%6%MV_0%  Check the files
 echo %MV_C%%MV_R%7%MV_0%  Reinstall packages and rebuild, then start
 echo %MV_C%%MV_R%8%MV_0%  Restore Roleplay to the version it shipped in
+echo %MV_C%%MV_R%9%MV_0%  It %MV_OPENS%
 echo %MV_C%%MV_R%0%MV_0%  Quit
 echo.
 goto menu_ask
@@ -266,14 +276,15 @@ echo    5  Go back to the previous release
 echo    6  Check the files
 echo    7  Reinstall packages and rebuild, then start
 echo    8  Restore Roleplay to the version it shipped in
+echo    9  It %MV_OPENS%
 echo    0  Quit
 echo.
 :menu_ask
 if "%MV_MENU_WAIT%"=="0" goto menu_key
-choice /c 123456780 /n /t %MV_MENU_WAIT% /d 1 /m "Press a number. With none, 1 in %MV_MENU_WAIT% seconds: "
+choice /c 1234567809 /n /t %MV_MENU_WAIT% /d 1 /m "Press a number. With none, 1 in %MV_MENU_WAIT% seconds: "
 goto menu_pick
 :menu_key
-choice /c 123456780 /n /m "Press a number: "
+choice /c 1234567809 /n /m "Press a number: "
 :menu_pick
 set "MV_KEY=%errorlevel%"
 if "%MV_KEY%"=="2" set "MV_NOPULL=1"
@@ -285,8 +296,9 @@ if "%MV_KEY%"=="6" goto check
 if "%MV_KEY%"=="7" set "MV_FULL=1"
 if "%MV_KEY%"=="7" set "MV_NOPULL=1"
 if "%MV_KEY%"=="8" set "MV_RESTORE=1"
-rem errorlevel is the place in /c: 9 is the key 0
+rem errorlevel is the place in /c: 9 is the key 0, 10 the key 9
 if "%MV_KEY%"=="9" goto done
+if "%MV_KEY%"=="10" goto switch_window
 :menu_done
 
 if defined MV_PREV goto previous
@@ -465,6 +477,20 @@ set "MV_RESTORE="
 set "MV_NOPULL=1"
 goto deps
 
+rem ---------- browser or its own window (9 in the menu) ----------
+rem Kept beside the app's path, so the desktop shortcut follows it. Updates and
+rem going back work the same either way: only the last step differs.
+:switch_window
+set "MV_MENU_WAIT=0"
+if defined MV_WINDOW goto switch_browser
+set "MV_WINDOW=1"
+>"%MV_STATE%\open-in-window" echo window
+goto menu
+:switch_browser
+set "MV_WINDOW="
+del /q "%MV_STATE%\open-in-window" 2>nul
+goto menu
+
 rem ---------- check the files (C in the menu) ----------
 rem What a start needs, without changing anything: the engine's own files as
 rem git has them, the packages, the built interface, the tools. Back to the
@@ -589,6 +615,7 @@ if not exist "desktop\main.cjs" (
 )
 echo %MV_S%=== Opening Molfar Vertep %MV_NOW% in its own window.%MV_0%
 echo %MV_D%    The first time it downloads Electron, about 150 MB. To stop: the tray icon's menu.%MV_0%
+if defined MV_STAY echo %MV_D%    To stay on this version, start with 2 in the menu: a plain start offers the newest release again.%MV_0%
 call bun run desktop
 if errorlevel 1 goto fail
 goto done

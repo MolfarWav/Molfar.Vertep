@@ -6,6 +6,9 @@
  *                                    out/desktop/. <engine> is a download of
  *                                    `bun run dist`: a folder, .zip or .tar.gz
  *   bun run desktop pack <engine> --dir   the program folder only, no installer
+ *   bun run desktop pack <engine> --as 99.0.0   the same program under another
+ *                                    version, in out/desktop-next/: what
+ *                                    desktop/update-smoke.mjs updates to
  *
  * Each system packs its own: a Mac signs, Linux makes the deb and AppImage.
  * Packing needs Node beside Bun.
@@ -27,7 +30,7 @@ function install(): string {
   return path.join(electron, "dist", fs.readFileSync(path.join(electron, "path.txt"), "utf8").trim());
 }
 
-function pack(source: string, folderOnly: boolean): void {
+function pack(source: string, folderOnly: boolean, as?: string): void {
   const engine = path.join(desktop, "engine");
   fs.rmSync(engine, { recursive: true, force: true });
   let from = path.resolve(source);
@@ -49,13 +52,13 @@ function pack(source: string, folderOnly: boolean): void {
   fs.writeFileSync(path.join(engine, "version"), `${version}\n`);
   install();
   // under Node: run by Bun on Windows it never finished
-  run("node", [path.join(desktop, "node_modules", "electron-builder", "cli.js"), ...(folderOnly ? ["--dir"] : []), `-c.extraMetadata.version=${version}`, "--publish", "never"]);
+  run("node", [path.join(desktop, "node_modules", "electron-builder", "cli.js"), ...(folderOnly ? ["--dir"] : []), `-c.extraMetadata.version=${as ?? version}`, ...(as ? ["-c.directories.output=../out/desktop-next"] : []), "--publish", "never"]);
 }
 
 const [command, source, ...flags] = process.argv.slice(2);
-if (command === "pack" && source) pack(source, flags.includes("--dir"));
+if (command === "pack" && source) pack(source, flags.includes("--dir"), flags.includes("--as") ? flags[flags.indexOf("--as") + 1] : undefined);
 else if (command) {
-  console.error("usage: bun run desktop [pack <engine folder or archive> [--dir]]");
+  console.error("usage: bun run desktop [pack <engine folder or archive> [--dir] [--as <version>]]");
   process.exit(2);
 } else {
   const env = { ...process.env };

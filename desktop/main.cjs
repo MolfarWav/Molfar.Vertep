@@ -9,14 +9,17 @@
  *   MOLFAR_VERTEP_DESKTOP_PROFILE   another folder for this program's files
  *   MOLFAR_VERTEP_DESKTOP_ENGINE    another packed engine folder (tests)
  *   MOLFAR_VERTEP_DESKTOP_DOWNLOADS save downloads there without asking (tests)
+ *   MOLFAR_VERTEP_DESKTOP_RELEASES  ask this address for a newer window, and
+ *                                   install it without questions (tests)
  */
 "use strict";
-const { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, Notification, screen, session, shell, Tray } = require("electron");
+const { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, net, Notification, screen, session, shell, Tray } = require("electron");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health } = require("./engine.cjs");
-const { linkTarget, permissionAllowed, strings } = require("./lib.cjs");
+const { linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { WindowUpdate } = require("./update.cjs");
 
 const isMac = process.platform === "darwin";
 app.setName("Molfar Vertep");
@@ -79,7 +82,13 @@ function createWindow() {
     }
   });
   win.on("closed", () => (win = null));
+  win.on("show", () => {
+    if (offerWhenShown) void windowUpdate(false);
+  });
 }
+
+/** A question or a message over the window, or alone when it is hidden. */
+const tell = (box) => (win?.isVisible() ? dialog.showMessageBox(win, { noLink: true, ...box }) : dialog.showMessageBox({ noLink: true, ...box }));
 
 /** The last click or key in each page: a page that opens the browser with
  *  no one touching it has to ask. A browser's popup blocker does this. */
@@ -161,10 +170,23 @@ app.on("certificate-error", (e, _c, url, _error, _cert, done) => {
 
 // ---------- menus ----------
 
+/** what the menus were built with; follow() builds them again when it changes */
+let canGoBack = false;
+
 function buildMenus() {
+  canGoBack = !!engine.child && engine.hasPrevious;
+  const entries = () => [
+    { label: t.restart, click: () => void restart() },
+    { label: t.check, visible: !!updates, click: () => void windowUpdate(true) },
+    { label: t.back, visible: !!engine.packed, enabled: canGoBack, click: () => void goBack() },
+    { label: t.quit, click: () => app.quit() },
+  ];
   const view = { label: "View", submenu: [{ role: "reload" }, { role: "forceReload" }, { type: "separator" }, { role: "resetZoom" }, { role: "zoomIn" }, { role: "zoomOut" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }] };
-  // hidden outside macOS, but its shortcuts (zoom, reload, full screen) work
-  Menu.setApplicationMenu(Menu.buildFromTemplate([...(isMac ? [{ role: "appMenu" }] : []), { role: "editMenu" }, view, ...(isMac ? [{ role: "windowMenu" }] : [])]));
+  // hidden outside macOS until Alt is pressed, but its shortcuts (zoom,
+  // reload, full screen) work. The first menu is for a desktop with no tray.
+  const own = { label: "Molfar Vertep", submenu: [...entries()] };
+  Menu.setApplicationMenu(Menu.buildFromTemplate([...(isMac ? [{ role: "appMenu" }] : [own]), { role: "editMenu" }, view, ...(isMac ? [{ role: "windowMenu" }] : [])]));
+  if (tray) return tray.setContextMenu(trayMenu(entries()));
   try {
     const size = isMac ? 18 : process.platform === "win32" ? 32 : 24;
     tray = new Tray(nativeImage.createFromPath(icon).resize({ width: size, height: size }));
@@ -172,15 +194,16 @@ function buildMenus() {
     return; // a desktop without a tray
   }
   tray.setToolTip("Molfar Vertep");
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: t.open, click: show },
-    { label: t.browser, click: () => origin && void shell.openExternal(origin) },
-    { type: "separator" },
-    { label: t.restart, click: () => void restart() },
-    { label: t.quit, click: () => app.quit() },
-  ]));
+  tray.setContextMenu(trayMenu(entries()));
   if (!isMac) tray.on("click", show);
 }
+
+const trayMenu = (entries) => Menu.buildFromTemplate([
+  { label: t.open, click: show },
+  { label: t.browser, click: () => origin && void shell.openExternal(origin) },
+  { type: "separator" },
+  ...entries,
+]);
 
 // ---------- the engine ----------
 
@@ -201,6 +224,7 @@ async function startEngine() {
   try {
     await engine.prepare(() => void splash(t.preparing));
     origin = (await engine.start()).origin;
+    buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
   } catch (e) {
     await engineStopped(e.message);
@@ -226,8 +250,124 @@ async function restart() {
   restarting = false;
 }
 
-/** The port can be changed in Settings: follow the engine to its address. */
+/** The engine as it was before its last update: what Molfar-Vertep.bat calls
+ *  "previous" for a copy run from source. */
+async function goBack() {
+  if (restarting || quitting || !engine.child) return;
+  show();
+  const ask = { type: "question", message: t.backAsk, detail: t.backMore, buttons: [t.backYes, t.no], defaultId: 1, cancelId: 1 };
+  if ((await tell(ask)).response !== 0 || restarting || quitting) return;
+  restarting = true;
+  origin = null;
+  await splash(t.starting);
+  await engine.stop();
+  const failed = await engine.goBack().then(() => null, (e) => e.message);
+  await startEngine();
+  restarting = false;
+  if (failed) await tell({ type: "error", message: t.backFailed, detail: failed, buttons: [t.ok] });
+}
+
+// ---------- a newer window ----------
+
+/** Updates of this program; null when it runs from a checkout, where
+ *  `bun run desktop` takes the Electron the checkout asks for. */
+let updates = null;
+let updating = false;
+/** a newer window was found while this one was hidden */
+let offerWhenShown = false;
+const unasked = process.env.MOLFAR_VERTEP_DESKTOP_RELEASES;
+
+/** Looks for a newer window and goes on from where it stopped last time: to
+ *  the download, or to installing one that is already here. `asked` is a click
+ *  in the menu; without it nothing is said unless there is something to do. */
+async function windowUpdate(asked) {
+  if (!updates || quitting) return;
+  if (updating) {
+    if (asked && updates.progress !== null) await tell({ type: "info", message: t.loading.replace("{n}", String(Math.floor(updates.progress * 100))), buttons: [t.ok] });
+    return;
+  }
+  updating = true;
+  offerWhenShown = false;
+  try {
+    let found;
+    try {
+      found = await updates.check();
+    } catch (e) {
+      if (asked) await tell({ type: "warning", message: t.noAnswer, detail: e.message, buttons: [t.ok] });
+      return;
+    }
+    if (!found) {
+      if (asked) await tell({ type: "info", message: t.newest, detail: `Molfar Vertep ${app.getVersion()}, Chromium ${process.versions.chrome}`, buttons: [t.ok] });
+      return;
+    }
+    if (!asked && !unasked) {
+      if (state.later?.tag === found.tag && Date.now() < state.later.until) return;
+      if (!win?.isVisible()) {
+        offerWhenShown = true;
+        return;
+      }
+    }
+    // "Later" is where Enter goes: a person may be typing when the question comes
+    const yes = async (box) => {
+      if (unasked) return true;
+      if ((await tell({ type: "question", defaultId: 1, cancelId: 1, ...box })).response === 0) return true;
+      saveState({ later: { tag: found.tag, until: Date.now() + 3 * 86_400_000 } });
+      return false;
+    };
+    const byHand = !updates.kind;
+    if (!(await updates.ready(found))) {
+      const detail = [t.newWindowMore.replace("{mb}", String(Math.round(found.size / 1e6))), byHand && t.bySelf].filter(Boolean).join("\n\n");
+      if (!(await yes({ message: t.newWindow, detail, buttons: [byHand ? t.page : t.get, t.later] }))) return;
+      if (byHand) return void shell.openExternal(found.page);
+      await updates.download(found, (part) => {
+        win?.setProgressBar(part);
+        tray?.setToolTip(t.loading.replace("{n}", String(Math.floor(part * 100))));
+      });
+    }
+    win?.setProgressBar(-1);
+    tray?.setToolTip("Molfar Vertep");
+    if (!(await yes({ message: t.gotWindow, detail: [t.gotWindowMore, updates.kind === "deb" && t.password].filter(Boolean).join("\n\n"), buttons: [t.install, t.later] }))) return;
+    await updates.stage(found);
+    saveState({ installing: found.tag, page: found.page });
+    quitting = true;
+    origin = null;
+    await splash(t.installing);
+    await engine.stop();
+    updates.finish(found);
+    // before-quit has nothing left to do
+    app.exit(0);
+  } catch (e) {
+    await notInstalled(e.message);
+  } finally {
+    updating = false;
+    win?.setProgressBar(-1);
+    tray?.setToolTip("Molfar Vertep");
+  }
+}
+
+async function notInstalled(detail) {
+  if (unasked) return void console.error(`update failed: ${detail}`);
+  const { response } = await tell({ type: "error", message: t.notInstalled, detail, buttons: [t.page, t.ok], defaultId: 1, cancelId: 1 });
+  if (response === 0) await shell.openExternal(state.page ?? "https://github.com/MolfarWav/Molfar.Vertep/releases/latest").catch(() => {});
+}
+
+function watchForUpdates() {
+  const tried = state.installing;
+  saveState({ installing: undefined, version: app.getVersion() });
+  if (!updates) return;
+  if (tried && newerVersion(tried, app.getVersion())) {
+    // it did not take: say so once, and leave the next try to the person
+    saveState({ later: { tag: tried, until: Date.now() + 3 * 86_400_000 } });
+    void notInstalled(tried);
+  } else if (tried) updates.clear();
+  setTimeout(() => void windowUpdate(false), unasked ? 0 : 20_000);
+  setInterval(() => void windowUpdate(false), 12 * 3_600_000);
+}
+
+/** The port can be changed in Settings: follow the engine to its address. An
+ *  engine that updated itself has a version to go back to. */
 async function follow() {
+  if (canGoBack !== (!!engine.child && engine.hasPrevious)) buildMenus();
   if (!origin || quitting || restarting || !engine.child || (await health(origin))) return;
   const now = await engine.current();
   if (now && now.origin !== origin) {
@@ -260,10 +400,16 @@ else {
       command: packed ? null : { file: process.platform === "win32" ? "bun.exe" : "bun", args: ["run", path.join(source, "src", "index.ts")], cwd: source },
     });
     engine.onExit = () => void engineStopped(engine.output.trim().split("\n").slice(-6).join("\n"));
+    if (app.isPackaged) {
+      updates = new WindowUpdate({
+        version: app.getVersion(), shell: require("./package.json").shell, electron: process.versions.electron,
+        folder: path.join(profile, "update"), fetch: (url, init) => net.fetch(url, init), releases: unasked,
+      });
+    }
     guardSession();
     createWindow();
     buildMenus();
-    void startEngine();
+    void startEngine().then(watchForUpdates);
     setInterval(() => void follow(), 3000);
   });
 }
