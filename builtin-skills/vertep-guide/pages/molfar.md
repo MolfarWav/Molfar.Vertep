@@ -21,6 +21,7 @@ He can also change the same field in several files in one step. Every file is ch
 - Edit data inside apps, for example character cards and lorebooks, even very large ones.
 - Add plugins and change themes.
 - Generate pictures with the image models you set up.
+- Look at a picture: a screenshot you attached or an image file in the workspace. If his own model cannot see, the "Vision model" from "Connections and models" looks and tells him.
 - Keep notes, and propose memory entries and skills.
 - If you are the administrator, help with accounts and server settings. Each such change waits for your approval.
 

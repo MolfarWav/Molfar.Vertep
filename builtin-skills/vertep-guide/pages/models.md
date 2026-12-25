@@ -29,6 +29,10 @@ A model's settings include its context window, max output tokens, reasoning, pri
 
 Apps send pictures to this model, for example to describe a character from a portrait. "Auto" takes the cheapest model that can read pictures. If none of yours can, add a connection with one.
 
+Molfar uses it too, when he looks at a picture file or at one you attached while his own model cannot see. If you left this on "Auto" and his model does not see, he asks before he sends the picture to a model you did not choose (unless cost checks are off).
+
+Most providers say themselves which models see. If yours does not (often a local server), edit the connection, switch its models to "Manual list" and tick "sees images" next to the model.
+
 ## Images
 
 "Images" in Settings sets up picture generation for every app. You can add image models from your connections, or image servers: a ComfyUI, an AUTOMATIC1111 or Forge server started with its API on, or any service with an images endpoint. A ComfyUI can also be one on RunPod Serverless: choose ComfyUI, enter `https://api.runpod.ai/v2/` followed by your endpoint id as the address, your RunPod API key as the key, and under "Models" the checkpoint file names on your worker (RunPod cannot list them); "Check" tells you if the endpoint id and key are right. The first picture can take up to half a minute while the worker starts. Starred image models become favorites. Molfar picks among them by what each is for, and Roleplay lists them first in its picker.

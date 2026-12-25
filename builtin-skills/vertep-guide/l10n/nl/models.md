@@ -1,4 +1,4 @@
-<!-- source: e3b9d578d56d -->
+<!-- source: 23b1f72aca32 -->
 # Modellen en verbindingen
 
 Molfar en je apps hebben een AI-model nodig om te antwoorden. Deze pagina legt uit hoe je er een verbindt, kiest welke modellen verschijnen en afbeeldingen en spraak instelt. Het staat allemaal in Instellingen.
@@ -29,6 +29,10 @@ De instellingen van een model omvatten het contextvenster, maximale uitvoertoken
 ## Beeldmodel
 
 Apps sturen afbeeldingen naar dit model, bijvoorbeeld om een personage te beschrijven vanaf een portret. "Auto" neemt het goedkoopste model dat afbeeldingen kan lezen. Kan geen van je modellen dat, voeg dan een verbinding toe met zo'n model.
+
+Molfar gebruikt het ook, wanneer hij naar een afbeeldingsbestand kijkt of naar een die je hebt bijgevoegd terwijl zijn eigen model niet kan kijken. Als je dit op "Auto" hebt laten staan en zijn model ziet niets, vraagt hij eerst voordat hij de afbeelding naar een model stuurt dat je niet hebt gekozen (tenzij kostencontroles uit staan).
+
+De meeste providers zeggen zelf welke modellen zien. Doet die van jou dat niet (vaak een lokale server), bewerk dan de verbinding, zet de modellen op "Handmatige lijst" en vink "ziet afbeeldingen" aan naast het model.
 
 ## Afbeeldingen
 

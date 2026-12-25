@@ -258,6 +258,26 @@ export async function recoverBaseline(workspaceRoot: string, appId: string, vers
 const same = (a: Buffer | undefined, b: Buffer | undefined): boolean => (a === undefined || b === undefined ? a === b : a.equals(b));
 const isText = (b: Buffer): boolean => !b.subarray(0, 8000).includes(0);
 
+const PLUGIN_MANIFEST = /^plugins\/[^/]+\/manifest\.json$/;
+
+/**
+ * The engine writes `origin` and `source` into every bundled plugin's manifest, and the commit in `source` is new with
+ * each update: a line nobody edited that differs on both sides, next to whatever the user wrote beside it (#724). Your
+ * copy and the baseline get the update's stamp before the text merge. Only when all three come from one repository.
+ */
+function sameStamp(files: { ours: Buffer; base: Buffer; theirs: Buffer }): { ours: Buffer; base: Buffer; theirs: Buffer } {
+  type Manifest = { origin?: unknown; source?: { git?: unknown } };
+  try {
+    const [ours, base, theirs] = [files.ours, files.base, files.theirs].map((b) => JSON.parse(b.toString("utf8")) as Manifest) as [Manifest, Manifest, Manifest];
+    const git = theirs.source?.git;
+    if (typeof git !== "string" || ours.source?.git !== git || base.source?.git !== git) return files;
+    const restamped = (m: Manifest): Buffer => Buffer.from(`${JSON.stringify({ ...m, origin: theirs.origin, source: theirs.source }, null, 2)}\n`, "utf8");
+    return { ours: restamped(ours), base: restamped(base), theirs: files.theirs };
+  } catch {
+    return files;
+  }
+}
+
 /** Plan an update. `base` is null when no baseline is known: a file both
  *  sides have but disagree on is then a conflict. */
 const LOCKFILE = /(^|\/)(bun\.lockb?|package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$/;
@@ -306,7 +326,8 @@ export async function mergeTrees(
       }
     }
     if (o && t && isText(o) && isText(t) && (!b || isText(b))) {
-      const files = { ours: o, base: b ?? Buffer.alloc(0), theirs: t };
+      const sides = { ours: o, base: b ?? Buffer.alloc(0), theirs: t };
+      const files = b && PLUGIN_MANIFEST.test(rel) ? sameStamp(sides) : sides;
       const plain = mergeFile(files, names);
       if (plain.conflicts === 0) {
         writes.set(rel, plain.merged);

@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, tu agente
 
 Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos simples, y él edita esos archivos por ti. Lee esta página si quieres cambiar algo de tus apps y no quieres hacerlo a mano.
@@ -22,6 +22,7 @@ También puede cambiar el mismo campo en varios archivos en un solo paso. Primer
 - Editar datos dentro de las apps, por ejemplo tarjetas de personaje y lorebooks, incluso muy grandes.
 - Añadir plugins y cambiar temas.
 - Generar imágenes con los modelos de imagen que configures.
+- Mirar una imagen: una captura que adjuntaste o un archivo de imagen en el espacio de trabajo. Si su propio modelo no puede ver, el «Modelo de visión» de «Conexiones y modelos» mira y se lo cuenta.
 - Guardar notas y proponer entradas de memoria y habilidades.
 - Si eres el administrador, ayudar con cuentas y ajustes del servidor. Cada cambio de ese tipo espera tu aprobación.
 
@@ -73,11 +74,11 @@ El selector de permisos de esa fila (el escudo) decide qué puede hacer sin preg
 
 ## Cómo deshacer
 
-Debajo de una respuesta que cambió algo ves una línea, como «Changed 3 files · memory +1 · 2 questions», con «What changed» (la lista de archivos, entradas de memoria y habilidades) y Undo. Undo pregunta primero, luego devuelve el código de cada app a como estaba antes de esa ejecución y olvida las entradas de memoria que guardó la ejecución. Tus chats y subidas se quedan. Una habilidad que guardó la ejecución, o una entrada que sustituyó a otra más antigua, no se deshace ahí; cámbialas en Memory and skills. Los ajustes de proyecto de una app también tienen Checkpoints: puntos guardados del código de la app, que Molfar toma antes de cambiarla. Puedes añadir los tuyos con «Save checkpoint», y Restore pregunta primero. Cada restauración se guarda a su vez, así que se puede deshacer.
+Debajo de una respuesta que cambió algo ves una línea, como «Changed 3 files · memory +1 · 2 questions», con «What changed» (la lista de archivos, entradas de memoria y habilidades) y Undo. Undo pregunta primero, luego devuelve el código de cada app a como estaba antes de esa ejecución y olvida las entradas de memoria que guardó la ejecución. Tus chats y subidas se quedan. Una habilidad que guardó la ejecución, una entrada que sustituyó a otra más antigua, o una entrada que él quitó («memory −1») no se deshace ahí; cámbialas en Memory and skills. Los ajustes de proyecto de una app también tienen Checkpoints: puntos guardados del código de la app, que Molfar toma antes de cambiarla. Puedes añadir los tuyos con «Save checkpoint», y Restore pregunta primero. Cada restauración se guarda a su vez, así que se puede deshacer.
 
 ## Memoria y habilidades
 
-«Memory and skills» está en el menú ⋯ de la parte superior del chat. Se abre como tarjetas: About you and everything, una tarjeta por cada proyecto que tiene memoria, Skills, My commands (tus propios prompts de la carpeta de comandos), Templates y el inspector de prompts; una tarjeta abre su editor, y Back vuelve a las tarjetas. La caja de búsqueda sobre las tarjetas busca en toda la memoria. La memoria guarda lo que él conserva entre chats; propone entradas y solo guarda una cuando estás de acuerdo. Las habilidades son instrucciones cortas para un tipo de trabajo; «New skill» escribe una e «Improve with Molfar» la refina. Consulta [[projects-and-chats]] para las específicas de cada proyecto.
+«Memory and skills» está en el menú ⋯ de la parte superior del chat. Se abre como tarjetas: About you and everything, una tarjeta por cada proyecto que tiene memoria, Skills, My commands (tus propios prompts de la carpeta de comandos), Templates y el inspector de prompts; una tarjeta abre su editor, y Back vuelve a las tarjetas. La caja de búsqueda sobre las tarjetas busca en toda la memoria. La memoria guarda lo que él conserva entre chats; propone entradas y solo guarda una cuando estás de acuerdo. Pídele que olvide algo y te muestra la entrada con «Remove», «Later» y «Keep»; solo «Remove» la borra. Las habilidades son instrucciones cortas para un tipo de trabajo; «New skill» escribe una e «Improve with Molfar» la refina. Consulta [[projects-and-chats]] para las específicas de cada proyecto.
 
 ### El buzón
 

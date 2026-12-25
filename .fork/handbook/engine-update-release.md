@@ -1,6 +1,6 @@
 # Install, update and release: the engine, the apps, the Store
 
-Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`); molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit
+Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`, the installers in a release); molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit; `mergeTrees` line at branch claude/plugin-manifest-merge
 
 ## What it does
 - A downloaded engine program replaces itself from its release archive. A source checkout runs `Molfar-Vertep.bat`, which checks out the newest release tag, or the newest work branch with `dev`.
@@ -19,6 +19,7 @@ Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`); molf
 - `src/rollback.ts` `rollBack`: restores account files only if the data format moved, then the program.
 - `src/index.ts` `rollbackCommand`: the `rollback` command.
 - `src/install.ts` `APP_API_VERSION`: the app contract number that app `engine` ranges are checked against.
+- `src/apps/update.ts` `mergeTrees`: the three-way merge of an update. A bundled plugin's `manifest.json` first takes the update's `origin` and `source` on your side and the baseline's (`sameStamp`, #724), because the commit in the stamp is new every time and would conflict with a line written beside it.
 - `src/apps/update.ts` `satisfiesRange`: checks a range such as `^1.0.0` against a version.
 - `src/apps/store.ts` `OFFICIAL_SOURCES`: the owner prefixes treated as official.
 - `src/apps/store.ts` `createCatalog`: fetches and caches the Store list (10 minutes, 1 MB cap).
