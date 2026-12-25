@@ -18,18 +18,14 @@
  * ignore the request, so exactly one sandbox executes.
  */
 
+import type { SandboxListing } from "./manifest";
+import { type FsApi, type MountFile, type SandboxSide, Workspace } from "./sync";
+
 declare const __SANDBOX_VERSION__: string;
 
 const VERSION = typeof __SANDBOX_VERSION__ === "string" ? __SANDBOX_VERSION__ : "dev";
 const HOST_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 const HEARTBEAT_MS = 15_000;
-const READ_BATCH_BYTES = 4 * 1024 * 1024;
-const READ_BATCH_FILES = 200;
-
-interface MountFile {
-  path: string;
-  b64: string;
-}
 
 interface SandboxConfig {
   internet: boolean;
@@ -43,7 +39,8 @@ type FrameReply =
   | { t: "fatal"; error: string }
   | { t: "mounted"; id: number; count: number }
   | { t: "run-result"; id: number; exitCode: number | null; stdout: string; stderr: string; timedOut: boolean; truncated: boolean }
-  | { t: "manifest"; id: number; entries: Record<string, [number, number]> }
+  | { t: "manifest"; id: number; listing: SandboxListing; boot: number }
+  | { t: "existing"; id: number; paths: string[] }
   | { t: "read"; id: number; files: MountFile[] }
   | { t: "rm"; id: number; exitCode: number | null }
   | { t: "error"; id?: number; error: string };
@@ -156,120 +153,20 @@ class Frame {
   }
 }
 
-// ---------- workspace sync ----------
-type Manifest = Map<string, [number, number]>;
+// ---------- workspace sync (sync.ts) ----------
+/** The engine's workspace route. Reads are a POST, anything that changes the disk a PUT. */
+const fsApi: FsApi = (op) => api("/v1/sandbox/fs", { method: op.op === "tree" || op.op === "read" ? "POST" : "PUT", body: JSON.stringify(op) }) as ReturnType<FsApi>;
 
-class Workspace {
-  host = new Map<string, [number, number]>();
-  vfs: Manifest = new Map();
-  ready = false;
-
-  constructor(private frame: Frame) {}
-
-  private frameCall(m: Record<string, unknown>, timeoutMs = 60_000): Promise<FrameReply> {
-    return this.frame.call(m, timeoutMs);
-  }
-
-  /** Engine-side tree -> Map. */
-  private static treeMap(files: { path: string; size: number; mtime: number }[]): Manifest {
-    const m: Manifest = new Map();
-    for (const f of files) m.set(f.path, [f.size, f.mtime]);
-    return m;
-  }
-
-  /** Bring the sandbox VFS in line with the engine's tree. Reads only what
-   *  changed since the last sync, so the steady-state cost is one tree call. */
-  async pull(): Promise<void> {
-    const tree = (await api("/v1/sandbox/fs", { method: "POST", body: JSON.stringify({ op: "tree" }) })) as {
-      tree?: { files: { path: string; size: number; mtime: number }[]; truncated: boolean };
-    };
-    const next = Workspace.treeMap(tree.tree?.files ?? []);
-    const changed: string[] = [];
-    for (const [rel, v] of next) {
-      const cur = this.host.get(rel);
-      if (!cur || cur[0] !== v[0] || cur[1] !== v[1]) changed.push(rel);
-    }
-    const removed = [...this.host.keys()].filter((rel) => !next.has(rel));
-    this.host = next;
-    if (changed.length) await this.readAndMount(changed);
-    if (removed.length) await this.frameCall({ t: "rm", paths: removed });
-    await this.refreshVfs();
-  }
-
-  private async readAndMount(paths: string[]): Promise<void> {
-    let batch: string[] = [];
-    let bytes = 0;
-    const flush = async (): Promise<void> => {
-      if (!batch.length) return;
-      const got = (await api("/v1/sandbox/fs", { method: "POST", body: JSON.stringify({ op: "read", paths: batch }) })) as { files?: MountFile[] };
-      const files = got.files ?? [];
-      for (let i = 0; i < files.length; i += READ_BATCH_FILES) {
-        await this.frameCall({ t: "mount", files: files.slice(i, i + READ_BATCH_FILES) }, 120_000);
-      }
-      batch = [];
-      bytes = 0;
-    };
-    for (const p of paths) {
-      const size = this.host.get(p)?.[0] ?? 0;
-      if (bytes + size > READ_BATCH_BYTES && batch.length) await flush();
-      batch.push(p);
-      bytes += size;
-      if (batch.length >= READ_BATCH_FILES) await flush();
-    }
-    await flush();
-  }
-
-  private async refreshVfs(): Promise<void> {
-    const r = (await this.frameCall({ t: "manifest" }, 120_000)) as { entries?: Record<string, [number, number]> };
-    this.vfs = new Map(Object.entries(r.entries ?? {}));
-  }
-
-  /** Initial mount: everything the engine currently has. */
-  async mountAll(): Promise<void> {
-    await this.refreshVfs();
-    const all = [...this.host.keys()];
-    await this.readAndMount(all);
-    await this.refreshVfs();
-    this.ready = true;
-  }
-
-  /** Diff the VFS against the last manifest and write changes back. */
-  async push(): Promise<void> {
-    const r = (await this.frameCall({ t: "manifest" }, 120_000)) as { entries?: Record<string, [number, number]> };
-    const next: Manifest = new Map(Object.entries(r.entries ?? {}));
-    const changed: string[] = [];
-    for (const [rel, v] of next) {
-      const cur = this.vfs.get(rel);
-      if (!cur || cur[0] !== v[0] || cur[1] !== v[1]) changed.push(rel);
-    }
-    const removed = [...this.vfs.keys()].filter((rel) => !next.has(rel));
-    this.vfs = next;
-    if (changed.length) {
-      let files: MountFile[] = [];
-      let bytes = 0;
-      const flush = async (): Promise<void> => {
-        if (!files.length) return;
-        await api("/v1/sandbox/fs", { method: "PUT", body: JSON.stringify({ op: "write", files }) });
-        files = [];
-        bytes = 0;
-      };
-      for (let i = 0; i < changed.length; i += READ_BATCH_FILES) {
-        const slice = changed.slice(i, i + READ_BATCH_FILES);
-        const got = (await this.frameCall({ t: "read", paths: slice }, 120_000)) as { files?: MountFile[] };
-        for (const f of got.files ?? []) {
-          const size = f.b64.length;
-          if (bytes + size > READ_BATCH_BYTES && files.length) await flush();
-          files.push(f);
-          bytes += size;
-        }
-      }
-      await flush();
-    }
-    if (removed.length) {
-      await api("/v1/sandbox/fs", { method: "PUT", body: JSON.stringify({ op: "delete", paths: removed }) });
-    }
-  }
-}
+const sandboxSide = (f: Frame): SandboxSide => ({
+  mount: (files) => f.call({ t: "mount", files }, 120_000),
+  list: async () => {
+    const r = (await f.call({ t: "manifest" }, 120_000)) as Extract<FrameReply, { t: "manifest" }>;
+    return { ...r.listing, boot: r.boot };
+  },
+  read: async (paths) => ((await f.call({ t: "read", paths }, 120_000)) as Extract<FrameReply, { t: "read" }>).files,
+  remove: (paths) => f.call({ t: "rm", paths }, 60_000),
+  existing: async (paths) => ((await f.call({ t: "existing", paths }, 60_000)) as Extract<FrameReply, { t: "existing" }>).paths,
+});
 
 // ---------- the running host ----------
 let frame: Frame | null = null;
@@ -343,7 +240,7 @@ async function ensureFrame(): Promise<{ frame: Frame; workspace: Workspace }> {
       await f.whenReady();
       frame = f;
       frameConfig = cfg;
-      workspace = new Workspace(f);
+      workspace = new Workspace(fsApi, sandboxSide(f));
       ready = false;
       startHeartbeat();
     })().catch((e) => {
@@ -383,9 +280,9 @@ async function execute(id: unknown, command: string, timeoutMs: number): Promise
     await ws.mountAll();
     ready = true;
     beat();
-  } else {
-    await ws.pull();
   }
+  // after a restart too: the list it mounted from is as old as the last command
+  await ws.pull();
   let gaveUp = false;
   const hard = timeoutMs + HARD_LIMIT_EXTRA;
   const timer = setTimeout(() => {
@@ -400,11 +297,21 @@ async function execute(id: unknown, command: string, timeoutMs: number): Promise
     const r = (await f.call({ t: "run", command, timeoutMs }, hard + 10_000)) as Extract<FrameReply, { t: "run-result" }>;
     // sync even when the engine already answered "timed out": the command's
     // file changes are still the user's
-    await ws.push();
+    let note = "";
+    try {
+      const refused = await ws.push();
+      if (refused.length) note = `Not saved, the workspace already has a file of that name which this shell does not see: ${refused.slice(0, 10).join(", ")}${refused.length > 10 ? ` and ${refused.length - 10} more` : ""}`;
+    } catch (e) {
+      // nothing is deleted on a doubtful list; the next command starts in a fresh sandbox
+      note = `The command ran, but its file changes were not all saved to the workspace: ${(e as Error).message ?? e}. The shell was restarted; check the files with read_file.`;
+      void f.call({ t: "reset" }, 10_000).catch(() => undefined);
+      ws.ready = false;
+      ready = false;
+    }
     if (gaveUp) return;
     gaveUp = true;
     clearTimeout(timer);
-    result(id, { exitCode: r.exitCode, stdout: r.stdout, stderr: r.stderr, timedOut: r.timedOut, truncated: r.truncated });
+    result(id, { exitCode: r.exitCode, stdout: r.stdout, stderr: note ? `${r.stderr}${r.stderr && !r.stderr.endsWith("\n") ? "\n" : ""}${note}\n` : r.stderr, timedOut: r.timedOut, truncated: r.truncated });
   } catch (e) {
     if (gaveUp) return;
     gaveUp = true;

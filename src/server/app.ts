@@ -1808,7 +1808,12 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     try {
       const username = c.get("user").username;
       const settings = c.get("paths").settings;
-      return c.json(workspaceFs(c.get("paths").root, op as WorkspaceFsOp, (rel) => protect.protectedRefusal(username, settings, rel)));
+      return c.json(workspaceFs(c.get("paths").root, op as WorkspaceFsOp, (rel) => protect.protectedRefusal(username, settings, rel), {
+        maxTotal: sandbox.config.diskMb * 1024 * 1024,
+        onNotice: (notice) => {
+          if (sandbox instanceof BrowserSandbox) sandbox.setNotice(username, notice);
+        },
+      }));
     } catch (e) {
       return c.json({ error: (e as Error).message }, 400);
     }

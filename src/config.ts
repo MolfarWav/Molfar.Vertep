@@ -40,6 +40,8 @@ export interface InstanceConfig {
     /** The agent's wasm shell in the user's browser tab. */
     shell: boolean;
     shellTimeoutSeconds: number;
+    /** How much of the workspace the shell loads into the tab's memory. */
+    shellDiskMb: number;
   };
   /** Model the agent uses when a user has not picked one ("provider/model"). */
   defaultModel: string | null;
@@ -64,7 +66,7 @@ export function defaultInstanceConfig(): InstanceConfig {
     ssl: { enabled: false, certPath: "./certs/cert.pem", keyPath: "./certs/key.pem" },
     openBrowser: true,
     apps: { packageDownloads: true, store: DEFAULT_STORE_URL },
-    agent: { shell: sandbox.provider !== "off", shellTimeoutSeconds: sandbox.timeoutMs / 1000 },
+    agent: { shell: sandbox.provider !== "off", shellTimeoutSeconds: sandbox.timeoutMs / 1000, shellDiskMb: sandbox.diskMb },
     defaultModel: null,
   };
 }
@@ -76,12 +78,12 @@ export function listenHost(cfg: InstanceConfig): string {
 }
 
 export function sandboxConfigOf(cfg: InstanceConfig): SandboxConfig {
-  return { provider: cfg.agent.shell ? "browser" : "off", timeoutMs: cfg.agent.shellTimeoutSeconds * 1000 };
+  return { provider: cfg.agent.shell ? "browser" : "off", timeoutMs: cfg.agent.shellTimeoutSeconds * 1000, diskMb: cfg.agent.shellDiskMb };
 }
 
 // ---------- schema ----------
 
-type Kind = "string" | "path" | "port" | "bool" | "hosts" | "seconds" | "model" | "address" | "feed";
+type Kind = "string" | "path" | "port" | "bool" | "hosts" | "seconds" | "megabytes" | "model" | "address" | "feed";
 
 interface Setting {
   key: string;
@@ -103,6 +105,7 @@ export const SETTINGS: readonly Setting[] = [
   { key: "apps.store", kind: "feed" },
   { key: "agent.shell", kind: "bool" },
   { key: "agent.shellTimeoutSeconds", kind: "seconds" },
+  { key: "agent.shellDiskMb", kind: "megabytes" },
   { key: "defaultModel", kind: "model" },
 ];
 
@@ -164,6 +167,11 @@ function coerce(kind: Kind, raw: unknown, textual: boolean): { value: unknown } 
       const n = typeof text === "string" && textual ? Number(text) : text;
       if (typeof n === "number" && Number.isFinite(n) && n >= 5 && n <= 3600) return { value: Math.floor(n) };
       return { error: "must be a number of seconds from 5 to 3600" };
+    }
+    case "megabytes": {
+      const n = typeof text === "string" && textual ? Number(text) : text;
+      if (typeof n === "number" && Number.isFinite(n) && n >= 16 && n <= 1024) return { value: Math.floor(n) };
+      return { error: "must be a number of megabytes from 16 to 1024" };
     }
     case "string":
     case "path":
@@ -294,6 +302,10 @@ agent:
   shell: ${c.agent.shell}
   # Longest a single shell command may run, in seconds (5 to 3600).
   shellTimeoutSeconds: ${c.agent.shellTimeoutSeconds}
+  # How much of the workspace the shell loads, in megabytes (16 to 1024). Past
+  # it, cloned repositories and pictures are left out first. It sits in the
+  # memory of the browser tab, and the first command waits for it to load.
+  shellDiskMb: ${c.agent.shellDiskMb}
 
 # Model the agent uses when an account has not chosen one, as
 # "provider/model". null picks the first available model.

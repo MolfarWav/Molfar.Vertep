@@ -127,5 +127,5 @@ Verified at: molfar.vertep 6c3f4e0; the identity trap at branch claude/pi-1.5.2 
 - No test name covers `buildMcpTools`, `compactSystemPrompt` or the 0.8 auto-compact threshold.
 
 ## Not verified
-- The client event transport (`client-agent/src/streaming.ts`), `compactSession`, `git-cli.ts`, and the sandbox behavior of `bash`.
+- The client event transport (`client-agent/src/streaming.ts`), `compactSession`, `git-cli.ts`. The sandbox behind `bash` has its own page, `engine-shell-sandbox.md`.
 - The tests were not run; the list is by name only.
