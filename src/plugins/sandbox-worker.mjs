@@ -359,7 +359,7 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
       // remove follow it outside the app's world — credentials included.
       // Every existing path is resolved to its real location and re-checked;
       // writes create their parent dirs and then verify the REAL dir chain.
-      const realRoot = (() => { try { return fs.realpathSync(fsRoot); } catch { return fsRoot; } })();
+      let realRoot = (() => { try { return fs.realpathSync(fsRoot); } catch { return fsRoot; } })();
       const isSymlink = (p) => { try { return fs.lstatSync(p).isSymbolicLink(); } catch { return false; } };
       const within = (rel) => {
         const full = path.resolve(fsRoot, String(rel));
@@ -386,6 +386,12 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
       const withinNewFile = (rel) => {
         const full = within(rel);
         if (full === fsRoot) throw new Error("refusing to write the data dir itself");
+        // an app put together by hand may have no data dir yet; its first write makes it (a dangling link is refused)
+        if (!fs.existsSync(fsRoot)) {
+          if (isSymlink(fsRoot)) throw new Error("the app's data dir is a dangling symlink");
+          fs.mkdirSync(fsRoot, { recursive: true });
+          realRoot = fs.realpathSync(fsRoot);
+        }
         // even a symlink whose target resolves inside the jail is refused for
         // writes — the target could be swapped after this check
         if (isSymlink(full)) throw new Error(`refusing to write through a symlink: ${rel}`);
