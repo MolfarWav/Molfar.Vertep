@@ -1,4 +1,4 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: c5f3538e51a8 -->
 # Cihazlar, eşitleme ve yedekler
 
 Molfar Vertep'i telefonda nasıl kullanacağın, hikayelerini cihazlar arasında nasıl taşıyacağın, onu bir uygulama gibi nasıl kuracağın ve yeni bir bilgisayara nasıl taşıyacağın.
@@ -9,7 +9,7 @@ Ayarlar, Sunucu bölümünde "Ağımdaki diğer cihazlara izin ver", aynı ağda
 
 ## Uygulama olarak kur
 
-Hesap menüsündeki "Uygulamayı yükle", Molfar Vertep'i ana ekranına veya bilgisayarının uygulama listesine koyar. Daha sonra tarayıcı çubuğu olmadan kendi penceresinde açılır. iPhone'da Safari'nin onu nerede tuttuğunu gösterir: Paylaş, ardından Ana Ekrana Ekle. Bilgisayarını bir http adresinden açan bir telefonun önce https'e ihtiyacı vardır ve iletişim kutusu nasıl yapılacağını açıklar. Açık bir uygulamada ayrıca "Tam ekran" bulunur; bu, uygulamayı kendi tarayıcı sekmesinde açar ve bu sekmeyi kurabilirsin.
+Hesap menüsündeki "Uygulamayı yükle", Molfar Vertep'i ana ekranına veya bilgisayarının uygulama listesine koyar. Daha sonra tarayıcı çubuğu olmadan kendi penceresinde açılır, ancak tarayıcı arka planda çalışmaya devam eder. Bilgisayarda ayrıca tarayıcı gerektirmeyen bir program da vardır: [[desktop-app]]. iPhone'da Safari'nin onu nerede tuttuğunu gösterir: Paylaş, ardından Ana Ekrana Ekle. Bilgisayarını bir http adresinden açan bir telefonun önce https'e ihtiyacı vardır ve iletişim kutusu nasıl yapılacağını açıklar. Açık bir uygulamada ayrıca "Tam ekran" bulunur; bu, uygulamayı kendi tarayıcı sekmesinde açar ve bu sekmeyi kurabilirsin.
 
 ## Eşitleme
 

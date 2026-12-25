@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # Erste Schritte
 
 So kommst du vom Nichts zu deinem ersten Chat. Lies das einmal in dieser Reihenfolge.
 
 ## 1. Installieren und starten
 
-Lade auf der Release-Seite auf GitHub die Datei für dein System herunter, entpacke sie und starte sie. Unterstützt werden Windows, macOS, Linux, Android und Docker. Die Release-Seite sagt, welche Datei du nehmen sollst. Beim Start öffnet dein Browser eine einmalige Einrichtungsseite. Falls nicht, steht der Link in dem Fenster, in dem Molfar Vertep gestartet wurde.
+Lade auf der Release-Seite auf GitHub die Datei für dein System herunter, entpacke sie und starte sie. Unterstützt werden Windows, macOS, Linux, Android und Docker. Die Release-Seite sagt, welche Datei du nehmen sollst. Die Datei mit „Desktop“ im Namen wird wie jedes andere Programm installiert und öffnet sich in einem eigenen Fenster; die anderen öffnen sich in deinem Browser. Siehe [[desktop-app]]. Beim Start öffnet sich eine einmalige Einrichtungsseite. Falls dein Browser sie nicht anzeigt, steht der Link in dem Fenster, in dem Molfar Vertep gestartet wurde.
 
 ## 2. Konto erstellen
 

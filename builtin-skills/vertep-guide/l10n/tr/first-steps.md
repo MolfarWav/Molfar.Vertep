@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # İlk adımlar
 
 Hiçbir şeyden ilk sohbete nasıl ulaşacağın. Bunu sırayla bir kez oku.
 
 ## 1. Kur ve başlat
 
-GitHub'daki sürümler sayfasından sistemine uygun dosyayı indir, paketi aç ve başlat. Windows, macOS, Linux, Android ve Docker desteklenir. Sürüm sayfası hangi dosyayı alacağını söyler. Başladığında tarayıcın tek seferlik bir kurulum sayfası açar. Açmazsa, bağlantı Molfar Vertep'in başladığı pencerede yazılıdır.
+GitHub'daki sürümler sayfasından sistemine uygun dosyayı indir, paketi aç ve başlat. Windows, macOS, Linux, Android ve Docker desteklenir. Sürüm sayfası hangi dosyayı alacağını söyler. Adında "Desktop" geçen dosya diğer programlar gibi kurulur ve kendi penceresinde açılır; diğerleri tarayıcında açılır. Bkz. [[desktop-app]]. Başladığında tek seferlik bir kurulum sayfası açılır. Tarayıcın bunu göstermezse, bağlantı Molfar Vertep'in başladığı pencerede yazılıdır.
 
 ## 2. Hesabını oluştur
 

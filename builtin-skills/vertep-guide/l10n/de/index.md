@@ -1,7 +1,7 @@
-<!-- source: f7eb512db582 -->
+<!-- source: 1c3f2755efa4 -->
 # Molfar-Vertep-Leitfaden
 
-Molfar Vertep ist ein Programm, das auf deinem eigenen Computer oder Handy läuft und sich in deinem Browser öffnet. Es beherbergt Apps, von denen **Roleplay** die wichtigste ist: lange Chats mit KI-Charakteren. Das KI-Modell bringst du selbst mit (ein API-Schlüssel, eine Abo-Anmeldung oder ein Modell auf deinem Rechner). Darin lebt **Molfar**, ein eingebauter Agent, der die Apps für dich ändert, wenn du in einfachen Worten fragst.
+Molfar Vertep ist ein Programm, das auf deinem eigenen Computer oder Handy läuft und sich in deinem Browser oder in einem eigenen Fenster öffnet. Es beherbergt Apps, von denen **Roleplay** die wichtigste ist: lange Chats mit KI-Charakteren. Das KI-Modell bringst du selbst mit (ein API-Schlüssel, eine Abo-Anmeldung oder ein Modell auf deinem Rechner). Darin lebt **Molfar**, ein eingebauter Agent, der die Apps für dich ändert, wenn du in einfachen Worten fragst.
 
 Deine Chats, Charaktere und Schlüssel bleiben in Dateien auf deiner eigenen Festplatte. Nichts verlässt den Rechner außer den Aufrufen an das von dir verbundene Modell.
 
@@ -16,6 +16,7 @@ Dieser Leitfaden ist der Überblick: was jeder Teil ist und wie die Teile zusamm
 - [[apps]]: die Startseite, der Store, Apps installieren, aktualisieren und entfernen.
 - [[models]]: Verbindungen, die Modellliste, Favoriten, Einstellungen pro Modell, Bilder und Sprache.
 - [[settings]]: eine Übersicht über jeden Abschnitt der Einstellungen.
+- [[desktop-app]]: Molfar Vertep im eigenen Fenster, ohne Browser: Installieren, Schließen, Aktualisieren.
 - [[devices]]: Molfar Vertep auf dem Handy nutzen, zwischen Geräten synchronisieren, als App installieren, sichern.
 - [[help-and-bugs]]: das Hilfe-Fenster, Rundgänge, Was ist neu und wie man einen Fehler meldet.
 

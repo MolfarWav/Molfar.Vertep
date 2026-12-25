@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Sözlük
 
 Molfar Vertep'te insanların en sık karıştırdığı kelimeler, her biri için birer kısa madde. Kılavuzun geri kalanı bu kelimeleri tam olarak bu anlamda kullanır.
 
 ## Program
 
-**Molfar Vertep** bütün programdır: bilgisayarında başlattığın ve tarayıcıda açtığın şey. Hesabını, uygulamalarını, model bağlantılarını ve Molfar'ı tutar.
+**Molfar Vertep** bütün programdır: bilgisayarında başlattığın ve tarayıcıda ya da kendi penceresinde açtığın şey. Hesabını, uygulamalarını, model bağlantılarını ve Molfar'ı tutar.
 
 **Kabuk**, her şeyin etrafındaki çerçevedir: başlangıç sayfası, üstteki sekmeler, sağ üstteki hesap menüsü ve Ayarlar iletişim kutusu. Bir uygulama değildir. Bu kılavuz "Ayarlar" dediğinde, kabuğun Ayarlar'ını kasteder.
 

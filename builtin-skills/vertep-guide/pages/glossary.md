@@ -4,7 +4,7 @@ The words in Molfar Vertep that people most often mix up, one short entry each. 
 
 ## The program
 
-**Molfar Vertep** is the whole program: the thing you start on your computer and open in a browser. It holds your account, your apps, your model connections and Molfar.
+**Molfar Vertep** is the whole program: the thing you start on your computer and open in a browser or in its own window. It holds your account, your apps, your model connections and Molfar.
 
 **The shell** is the frame around everything: the start page, the tabs along the top, the account menu at the top right and the Settings dialog. It is not an app. When this guide says "Settings", it means the shell's Settings.
 

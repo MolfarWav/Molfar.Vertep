@@ -1,4 +1,4 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: c5f3538e51a8 -->
 # Dispositivi, sincronizzazione e backup
 
 Come usare Molfar Vertep su un telefono, portare le tue storie tra i dispositivi, installarlo come un'app e passare a un nuovo computer.
@@ -9,7 +9,7 @@ In Impostazioni, Server, "Consenti altri dispositivi della mia rete" permette a 
 
 ## Installalo come un'app
 
-"Installa app" nel menu account mette Molfar Vertep nella schermata Home o nell'elenco delle app del computer. Si apre quindi in una finestra propria, senza la barra del browser. Su un iPhone mostra dove Safari lo conserva: Condividi, poi Aggiungi alla schermata Home. Un telefono che apre il tuo computer da un indirizzo http ha prima bisogno di https, e la finestra spiega come fare. Un'app aperta ha anche "Schermo intero", che la apre nella propria scheda del browser che puoi installare.
+"Installa app" nel menu account mette Molfar Vertep nella schermata Home o nell'elenco delle app del computer. Si apre quindi in una finestra propria, senza la barra del browser, ma il browser continua a essere in esecuzione sotto. Su un computer c'è anche un programma che non richiede un browser: [[desktop-app]]. Su un iPhone mostra dove Safari lo conserva: Condividi, poi Aggiungi alla schermata Home. Un telefono che apre il tuo computer da un indirizzo http ha prima bisogno di https, e la finestra spiega come fare. Un'app aperta ha anche "Schermo intero", che la apre nella propria scheda del browser che puoi installare.
 
 ## Sincronizzazione
 

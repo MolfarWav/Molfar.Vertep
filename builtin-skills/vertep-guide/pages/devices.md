@@ -8,7 +8,7 @@ In Settings, Server, "Allow other devices on my network" lets a phone or another
 
 ## Install it as an app
 
-"Install app" in the account menu puts Molfar Vertep on your home screen or in your computer's app list. It then opens in its own window, without the browser's bar. On an iPhone it shows where Safari keeps it: Share, then Add to Home Screen. A phone that opens your computer at an http address needs https first, and the dialog explains how. An open app also has "Fullscreen", which opens it in its own browser tab that you can install.
+"Install app" in the account menu puts Molfar Vertep on your home screen or in your computer's app list. It then opens in its own window, without the browser's bar, but the browser still runs underneath. On a computer there is also a program that needs no browser: [[desktop-app]]. On an iPhone it shows where Safari keeps it: Share, then Add to Home Screen. A phone that opens your computer at an http address needs https first, and the dialog explains how. An open app also has "Fullscreen", which opens it in its own browser tab that you can install.
 
 ## Sync
 

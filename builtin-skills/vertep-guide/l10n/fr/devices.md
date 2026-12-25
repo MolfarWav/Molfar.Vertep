@@ -1,4 +1,4 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: c5f3538e51a8 -->
 # Appareils, synchronisation et sauvegardes
 
 Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l’installer comme une app et déménager vers un nouvel ordinateur.
@@ -9,7 +9,7 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 
 ## L’installer comme une app
 
-« Installer l’app » dans le menu du compte place Molfar Vertep sur votre écran d’accueil ou dans la liste d’apps de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre du navigateur. Sur un iPhone, il indique où Safari le garde : Partager, puis Sur l’écran d’accueil. Un téléphone qui ouvre votre ordinateur à une adresse http a d’abord besoin de https, et la boîte de dialogue explique comment. Une app ouverte propose aussi « Plein écran », qui l’ouvre dans son propre onglet de navigateur que vous pouvez installer.
+« Installer l’app » dans le menu du compte place Molfar Vertep sur votre écran d’accueil ou dans la liste d’apps de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre du navigateur, mais le navigateur tourne toujours en dessous. Sur un ordinateur, il existe aussi un programme qui n’a pas besoin de navigateur : [[desktop-app]]. Sur un iPhone, il indique où Safari le garde : Partager, puis Sur l’écran d’accueil. Un téléphone qui ouvre votre ordinateur à une adresse http a d’abord besoin de https, et la boîte de dialogue explique comment. Une app ouverte propose aussi « Plein écran », qui l’ouvre dans son propre onglet de navigateur que vous pouvez installer.
 
 ## Synchro
 

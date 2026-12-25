@@ -1,4 +1,4 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: c5f3538e51a8 -->
 # Apparaten, sync en back-ups
 
 Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen tussen apparaten meeneemt, het als een app installeert en naar een nieuwe computer verhuist.
@@ -9,7 +9,7 @@ In Instellingen, Server, laat "Andere apparaten in mijn netwerk toestaan" een te
 
 ## Installeer het als een app
 
-"App installeren" in het accountmenu zet Molfar Vertep op je beginscherm of in de applijst van je computer. Het opent dan in een eigen venster, zonder de balk van de browser. Op een iPhone toont het waar Safari het bewaart: Deel en dan 'Zet op beginscherm'. Een telefoon die je computer op een http-adres opent, heeft eerst https nodig en de dialoog legt uit hoe. Een geopende app heeft ook "Volledig scherm", waarmee die in een eigen browsertabblad opent dat je kunt installeren.
+"App installeren" in het accountmenu zet Molfar Vertep op je beginscherm of in de applijst van je computer. Het opent dan in een eigen venster, zonder de balk van de browser, maar de browser draait eronderdoor nog wel. Op een computer is er ook een programma dat geen browser nodig heeft: [[desktop-app]]. Op een iPhone toont het waar Safari het bewaart: Deel en dan 'Zet op beginscherm'. Een telefoon die je computer op een http-adres opent, heeft eerst https nodig en de dialoog legt uit hoe. Een geopende app heeft ook "Volledig scherm", waarmee die in een eigen browsertabblad opent dat je kunt installeren.
 
 ## Sync
 

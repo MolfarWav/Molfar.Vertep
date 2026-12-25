@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Woordenlijst
 
 De woorden in Molfar Vertep die mensen het vaakst door elkaar halen, elk met een korte uitleg. De rest van de gids gebruikt ze precies zo.
 
 ## Het programma
 
-**Molfar Vertep** is het hele programma: het ding dat je op je computer start en in een browser opent. Het bevat je account, je apps, je modelverbindingen en Molfar.
+**Molfar Vertep** is het hele programma: het ding dat je op je computer start en opent in een browser of in een eigen venster. Het bevat je account, je apps, je modelverbindingen en Molfar.
 
 **De shell** is het kader om alles heen: de startpagina, de tabbladen bovenaan, het accountmenu rechtsboven en het Instellingen-venster. Het is geen app. Wanneer deze gids "Instellingen" zegt, bedoelt hij de instellingen van de shell.
 

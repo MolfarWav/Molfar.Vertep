@@ -1,4 +1,4 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: c5f3538e51a8 -->
 # Urządzenia, synchronizacja i kopie zapasowe
 
 Jak używać Molfar Vertep na telefonie, przenosić swoje historie między urządzeniami, instalować go jak aplikację i przenosić na nowy komputer.
@@ -9,7 +9,7 @@ W Ustawieniach, Serwerze „Zezwól innym urządzeniom w mojej sieci” pozwala 
 
 ## Instalacja jako aplikacja
 
-„Zainstaluj aplikację” w menu konta umieszcza Molfar Vertep na ekranie głównym lub na liście aplikacji komputera. Otwiera się wtedy we własnym oknie, bez paska przeglądarki. Na iPhonie pokazuje, gdzie Safari to trzyma: Udostępnij, potem Do ekranu początkowego. Telefon, który otwiera Twój komputer pod adresem http, najpierw potrzebuje https, a okno dialogowe wyjaśnia, jak to zrobić. Otwarta aplikacja ma też „Pełny ekran”, który otwiera ją we własnej karcie przeglądarki, którą możesz zainstalować.
+„Zainstaluj aplikację” w menu konta umieszcza Molfar Vertep na ekranie głównym lub na liście aplikacji komputera. Otwiera się wtedy we własnym oknie, bez paska przeglądarki, ale przeglądarka nadal działa w tle. Na komputerze jest też program, który nie potrzebuje przeglądarki: [[desktop-app]]. Na iPhonie pokazuje, gdzie Safari to trzyma: Udostępnij, potem Do ekranu początkowego. Telefon, który otwiera Twój komputer pod adresem http, najpierw potrzebuje https, a okno dialogowe wyjaśnia, jak to zrobić. Otwarta aplikacja ma też „Pełny ekran”, który otwiera ją we własnej karcie przeglądarki, którą możesz zainstalować.
 
 ## Synchronizacja
 

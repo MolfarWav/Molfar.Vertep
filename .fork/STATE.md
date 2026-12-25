@@ -9,13 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The desktop app: Electron, a prototype (2026-12-25, branch `claude/desktop-app`, NOT merged, not released)
+## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, ready for a release, NOT merged: waits for the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
-- `desktop/` (window, tray, engine without a console), `scripts/desktop.ts` (`bun run desktop`, `bun run desktop pack <engine>`), `Molfar-Vertep.bat window`, `.github/workflows/desktop.yml`. Handbook: `engine-desktop.md`.
+- `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, draft notes `.fork/release-notes/1.31.0.md`; the version is not bumped.
+- A release adds the installers itself: `release.yml` `desktop` runs after `publish`, one system at a time through `desktop-pack.yml`. The step that uploads to a release has never run: the first tag is its test.
 - Engine fix found on the way (`src/self-update.ts` `mirror`): under a launcher's input pipe the new version froze on Windows right after an update, and a stop within 15 seconds rolled it back.
-- Checked on the laptop: the packed program from an empty folder, an export from an app's frame, the window hidden by X with the engine still running, Roleplay 4.228.0 in it, a live update of the engine 1.28.9 (this code) to 1.29.0 in the open window and a second start on 1.29.0, source mode, an engine that was already running. On GitHub's machines (installed from the installer): Windows x64, Linux x64 and arm64 pass (the deb and the AppImage). The two Mac jobs waited for a free machine: see the last "Desktop app" run of the branch.
-- NOT checked: the tray icon's menu and the "keeps running" note by hand, notifications, a real desktop session on macOS or Linux, Roleplay for long, a phone connected to it.
-- Open: an update of the program itself (Electron), paid signatures, the guide page and README when there is a release to describe.
+- Checked on the laptop: the packed program from an empty folder, an export from an app's frame, the window hidden by X with the engine still running, Roleplay 4.228.0 in it, a live update of the engine 1.28.9 (this code) to 1.29.0 in the open window and a second start on 1.29.0, source mode, an engine that was already running. On GitHub's machines, installed from the installer: all five systems pass whole (Windows x64, Linux x64 and arm64, macOS Intel and Apple silicon).
+- NOT checked: the tray icon's menu and the "keeps running" note by hand, notifications, the warnings of Windows and macOS on a downloaded file, a real desktop session on macOS or Linux, Roleplay for long, a phone connected to it.
+- Open: an update of the program itself (Electron), paid signatures.
 
 ## Release 1.30.0 (2026-12-25, the owner's word: merge and release)
 - PRs 734, 735 and 737: the issues #723, #724, #725 and #728 to #731. #726 and #727 did not reproduce: questions for the reporter are in both, a proxy on their side is only a guess.

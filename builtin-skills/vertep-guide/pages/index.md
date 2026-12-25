@@ -1,6 +1,6 @@
 # Molfar Vertep guide
 
-Molfar Vertep is a program that runs on your own computer or phone and opens in your browser. It hosts apps, of which **Roleplay** is the main one: long chats with AI characters. You bring the AI model yourself (an API key, a subscription sign-in or a model on your machine). Inside lives **Molfar**, a built-in agent who changes the apps for you when you ask in plain words.
+Molfar Vertep is a program that runs on your own computer or phone and opens in your browser or in its own window. It hosts apps, of which **Roleplay** is the main one: long chats with AI characters. You bring the AI model yourself (an API key, a subscription sign-in or a model on your machine). Inside lives **Molfar**, a built-in agent who changes the apps for you when you ask in plain words.
 
 Your chats, characters and keys stay in files on your own disk. Nothing leaves the machine except the calls to the model you connected.
 
@@ -15,6 +15,7 @@ This guide is the overview: what each part is and how the parts fit together. Ea
 - [[apps]]: the start page, the Store, installing, updating and removing apps.
 - [[models]]: connections, the models list, favorites, per-model settings, images and speech.
 - [[settings]]: a map of every section of Settings.
+- [[desktop-app]]: Molfar Vertep in its own window, without a browser: installing, closing, updating.
 - [[devices]]: use Molfar Vertep on a phone, sync between devices, install it as an app, back up.
 - [[help-and-bugs]]: the Help dialog, tours, What's new and how to report a bug.
 

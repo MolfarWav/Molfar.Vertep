@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Słowniczek
 
 Słowa w Molfar Vertep, które ludzie najczęściej mylą, po jednym krótkim wpisie. Reszta przewodnika używa ich dokładnie w ten sposób.
 
 ## Program
 
-**Molfar Vertep** to cały program: to, co uruchamiasz na komputerze i otwierasz w przeglądarce. Zawiera Twoje konto, Twoje aplikacje, Twoje połączenia modeli i Molfara.
+**Molfar Vertep** to cały program: to, co uruchamiasz na komputerze i otwierasz w przeglądarce lub we własnym oknie. Zawiera Twoje konto, Twoje aplikacje, Twoje połączenia modeli i Molfara.
 
 **Powłoka** to rama wokół wszystkiego: strona główna, karty na górze, menu konta w prawym górnym rogu i okno Ustawień. To nie jest aplikacja. Gdy ten przewodnik mówi „Ustawienia”, ma na myśli Ustawienia powłoki.
 

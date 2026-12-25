@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # Primeiros passos
 
 Como ir do zero ao seu primeiro chat. Leia isto uma vez, em ordem.
 
 ## 1. Instale e inicie
 
-Baixe o arquivo do seu sistema na página de versões no GitHub, descompacte e inicie. Windows, macOS, Linux, Android e Docker são suportados. A página de versões diz qual arquivo pegar. Quando iniciar, seu navegador abre uma página de configuração única. Se não abrir, o link aparece na janela onde o Molfar Vertep iniciou.
+Baixe o arquivo do seu sistema na página de versões no GitHub, descompacte e inicie. Windows, macOS, Linux, Android e Docker são suportados. A página de versões diz qual arquivo pegar. O que tem "Desktop" no nome instala como qualquer outro programa e abre em sua própria janela; os outros abrem no seu navegador. Veja [[desktop-app]]. Quando iniciar, uma página de configuração única abre. Se o seu navegador não a mostrar, o link aparece na janela onde o Molfar Vertep iniciou.
 
 ## 2. Crie sua conta
 

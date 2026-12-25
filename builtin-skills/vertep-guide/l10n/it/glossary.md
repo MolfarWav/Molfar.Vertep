@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Glossario
 
 Le parole di Molfar Vertep che le persone più spesso confondono, una voce breve ciascuna. Il resto della guida le usa esattamente in questo modo.
 
 ## Il programma
 
-**Molfar Vertep** è l'intero programma: ciò che avvii sul tuo computer e apri in un browser. Contiene il tuo account, le tue app, le tue connessioni ai modelli e Molfar.
+**Molfar Vertep** è l'intero programma: ciò che avvii sul tuo computer e apri in un browser o in una finestra propria. Contiene il tuo account, le tue app, le tue connessioni ai modelli e Molfar.
 
 **La shell** è la cornice attorno a tutto: la pagina iniziale, le schede in alto, il menu account in alto a destra e la finestra Impostazioni. Non è un'app. Quando questa guida dice "Impostazioni", intende le Impostazioni della shell.
 

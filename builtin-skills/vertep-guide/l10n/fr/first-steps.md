@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # Premiers pas
 
 Comment passer de rien à votre premier chat. Lisez ceci une fois, dans l’ordre.
 
 ## 1. Installer et démarrer
 
-Téléchargez le fichier correspondant à votre système depuis la page des versions sur GitHub, décompressez-le et démarrez-le. Windows, macOS, Linux, Android et Docker sont pris en charge. La page des versions indique quel fichier prendre. Au démarrage, votre navigateur ouvre une page de configuration unique. Si ce n’est pas le cas, le lien est affiché dans la fenêtre où Molfar Vertep a démarré.
+Téléchargez le fichier correspondant à votre système depuis la page des versions sur GitHub, décompressez-le et démarrez-le. Windows, macOS, Linux, Android et Docker sont pris en charge. La page des versions indique quel fichier prendre. Celui avec « Desktop » dans son nom s’installe comme n’importe quel autre programme et s’ouvre dans sa propre fenêtre ; les autres s’ouvrent dans votre navigateur. Voir [[desktop-app]]. Au démarrage, une page de configuration unique s’ouvre. Si votre navigateur ne l’affiche pas, le lien est affiché dans la fenêtre où Molfar Vertep a démarré.
 
 ## 2. Créer votre compte
 

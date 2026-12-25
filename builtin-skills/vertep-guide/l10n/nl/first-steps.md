@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # Eerste stappen
 
 Hoe je van niets naar je eerste chat gaat. Lees dit één keer, in volgorde.
 
 ## 1. Installeren en starten
 
-Download het bestand voor je systeem van de releasepagina op GitHub, pak het uit en start het. Windows, macOS, Linux, Android en Docker worden ondersteund. Op de releasepagina staat welk bestand je moet nemen. Wanneer het start, opent je browser een eenmalige installatiepagina. Gebeurt dat niet, dan staat de link in het venster waar Molfar Vertep is gestart.
+Download het bestand voor je systeem van de releasepagina op GitHub, pak het uit en start het. Windows, macOS, Linux, Android en Docker worden ondersteund. Op de releasepagina staat welk bestand je moet nemen. Het bestand met "Desktop" in de naam installeert als elk ander programma en opent in een eigen venster; de anderen openen in je browser. Zie [[desktop-app]]. Wanneer het start, opent een eenmalige installatiepagina. Laat je browser die niet zien, dan staat de link in het venster waar Molfar Vertep is gestart.
 
 ## 2. Maak je account aan
 

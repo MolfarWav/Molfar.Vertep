@@ -4,7 +4,7 @@ How to get from nothing to your first chat. Read this once, in order.
 
 ## 1. Install and start
 
-Download the file for your system from the releases page on GitHub, unpack it and start it. Windows, macOS, Linux, Android and Docker are supported. The release page says which file to take. When it starts, your browser opens a one-time setup page. If it does not, the link is printed in the window where Molfar Vertep started.
+Download the file for your system from the releases page on GitHub, unpack it and start it. Windows, macOS, Linux, Android and Docker are supported. The release page says which file to take. The one with "Desktop" in its name installs like any other program and opens in its own window; the others open in your browser. See [[desktop-app]]. When it starts, a one-time setup page opens. If your browser does not show it, the link is printed in the window where Molfar Vertep started.
 
 ## 2. Create your account
 

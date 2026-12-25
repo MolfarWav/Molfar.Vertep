@@ -1,11 +1,11 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: 67700f3e37ef -->
 # Pierwsze kroki
 
 Jak przejść od zera do pierwszego czatu. Przeczytaj to raz, po kolei.
 
 ## 1. Zainstaluj i uruchom
 
-Pobierz plik dla swojego systemu ze strony wydań na GitHubie, rozpakuj go i uruchom. Obsługiwane są Windows, macOS, Linux, Android i Docker. Strona wydań mówi, który plik wybrać. Po uruchomieniu przeglądarka otwiera jednorazową stronę konfiguracji. Jeśli się nie otworzy, link jest wypisany w oknie, w którym uruchomiono Molfar Vertep.
+Pobierz plik dla swojego systemu ze strony wydań na GitHubie, rozpakuj go i uruchom. Obsługiwane są Windows, macOS, Linux, Android i Docker. Strona wydań mówi, który plik wybrać. Ten z „Desktop” w nazwie instaluje się jak każdy inny program i otwiera się we własnym oknie; pozostałe otwierają się w przeglądarce. Zobacz [[desktop-app]]. Po uruchomieniu otwiera się jednorazowa strona konfiguracji. Jeśli przeglądarka jej nie pokaże, link jest wypisany w oknie, w którym uruchomiono Molfar Vertep.
 
 ## 2. Utwórz konto
 

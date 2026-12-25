@@ -265,6 +265,9 @@
     "an-open-app-catches-up-on-edits-it": {
       "skip": "a fix: no new screen or option"
     },
+    "an-update-no-longer-freezes-under-a-launcher": {
+      "skip": "FIX"
+    },
     "another-ai-app-can-read-your-cards": {
       "pages": [
         "external-apps"
@@ -578,6 +581,26 @@
         "колокольчик",
         "меню",
         "режим"
+      ]
+    },
+    "molfar-vertep-in-its-own-window-a-desktop": {
+      "pages": [
+        "desktop-app"
+      ],
+      "name": "Desktop app in its own window",
+      "uk": [
+        "вікно",
+        "програма",
+        "застосунок",
+        "браузер",
+        "трей"
+      ],
+      "ru": [
+        "окно",
+        "программа",
+        "приложение",
+        "браузер",
+        "трей"
       ]
     },
     "more-of-what-the-shell-does-reaches-the": {
