@@ -56,6 +56,7 @@ class WindowUpdate {
     this.downloads = releases ? `${releases}/` : `https://github.com/${REPO}/releases/download/`;
     /** 0 to 1 while a download runs, else null */
     this.progress = null;
+    this.clearing = Promise.resolve();
   }
 
   async json(url) {
@@ -95,7 +96,7 @@ class WindowUpdate {
     this.progress = 0;
     const part = `${this.file(update)}.part`;
     try {
-      this.clear();
+      await this.clear();
       fs.mkdirSync(this.folder, { recursive: true });
       const stop = new AbortController();
       // a slow line may take an hour; a silent one is given up after a minute
@@ -132,9 +133,12 @@ class WindowUpdate {
     }
   }
 
-  /** Nothing is kept: a finished update needs no installer any more. */
+  /** Nothing is kept: a finished update needs no installer any more. On
+   *  Windows the installer that opened this window is still ending, and its
+   *  file cannot be deleted for some seconds. One at a time, never throws. */
   clear() {
-    fs.rmSync(this.folder, { recursive: true, force: true });
+    this.clearing = this.clearing.then(() => fs.promises.rm(this.folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }).catch(() => {}));
+    return this.clearing;
   }
 
   async stage(update) {
@@ -167,9 +171,14 @@ class WindowUpdate {
     }
   }
 
-  /** Call when the engine has stopped, right before this program ends. */
-  finish(update) {
-    const later = (file, args) => spawn(file, args, { detached: true, stdio: "ignore", cwd: path.dirname(this.folder), env: cleanEnv() }).unref();
+  /** Call when the engine has stopped, right before this program ends. Throws
+   *  when the next step could not even be started. */
+  async finish(update) {
+    const later = (file, args) => new Promise((resolve, reject) => {
+      const child = spawn(file, args, { detached: true, stdio: "ignore", cwd: path.dirname(this.folder), env: cleanEnv() });
+      child.once("error", reject);
+      child.once("spawn", () => resolve(child.unref()));
+    });
     if (this.kind === "nsis") return later(this.file(update), ["--updated", "/S", "--force-run"]);
     const wait = 'while kill -0 "$1" 2>/dev/null; do sleep 0.2; done\n';
     if (this.kind === "app") {

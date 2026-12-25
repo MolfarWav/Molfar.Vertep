@@ -288,6 +288,7 @@ async function windowUpdate(asked) {
   }
   updating = true;
   offerWhenShown = false;
+  let closing = false;
   try {
     let found;
     try {
@@ -329,14 +330,21 @@ async function windowUpdate(asked) {
     if (!(await yes({ message: t.gotWindow, detail: [t.gotWindowMore, updates.kind === "deb" && t.password].filter(Boolean).join("\n\n"), buttons: [t.install, t.later] }))) return;
     await updates.stage(found);
     saveState({ installing: found.tag, page: found.page });
-    quitting = true;
+    if (quitting) return; // the person quit meanwhile; the file waits for the next start
+    quitting = closing = true;
     origin = null;
     await splash(t.installing);
     await engine.stop();
-    updates.finish(found);
+    await updates.finish(found);
     // before-quit has nothing left to do
     app.exit(0);
   } catch (e) {
+    if (closing) {
+      // nothing replaces this program after all: go on with it
+      quitting = false;
+      saveState({ installing: undefined });
+      void startEngine();
+    }
     await notInstalled(e.message);
   } finally {
     updating = false;
@@ -359,7 +367,7 @@ function watchForUpdates() {
     // it did not take: say so once, and leave the next try to the person
     saveState({ later: { tag: tried, until: Date.now() + 3 * 86_400_000 } });
     void notInstalled(tried);
-  } else if (tried) updates.clear();
+  } else if (tried) void updates.clear();
   setTimeout(() => void windowUpdate(false), unasked ? 0 : 20_000);
   setInterval(() => void windowUpdate(false), 12 * 3_600_000);
 }

@@ -79,6 +79,8 @@ try {
   check(now && now.instance !== before.engine, `the new window (${state()?.version}) opened by itself with its engine, ${((Date.now() - started) / 1000).toFixed(0)} s in all`);
   await sleep(3000);
   check(!!(await engine()), "and it stays open");
+  // Windows lets go of it only when the installer has ended
+  for (const end = Date.now() + 30_000; Date.now() < end && fs.existsSync(path.join(profile, "update")); ) await sleep(500);
   check(!fs.existsSync(path.join(profile, "update")), "the installer is not left behind");
 } catch (e) {
   failed = true;
@@ -88,7 +90,17 @@ try {
 } finally {
   // the new window was opened by the system, not by this script
   if (win) spawnSync("taskkill", ["/IM", path.basename(program), "/T", "/F"], { stdio: "ignore" });
-  else spawnSync("pkill", ["-f", "Molfar Vertep|molfar-vertep"], { stdio: "ignore" });
+  else {
+    // by the program's own name: its path is in the command line of this script too
+    for (const line of spawnSync("ps", ["-axo", "pid=,comm="], { encoding: "utf8" }).stdout.split("\n")) {
+      const [, pid, name] = /^\s*(\d+)\s+(.*)$/.exec(line) ?? [];
+      if (/molfar[- ]vertep/i.test(name ?? "")) {
+        try {
+          process.kill(Number(pid));
+        } catch { /* gone with its parent */ }
+      }
+    }
+  }
   server.close();
 }
 process.exit(failed ? 1 : 0);
