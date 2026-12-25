@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Neem je gesprekken mee en speel op een telefoon
 
 Welke weg je kiest als je je gesprekken op een telefoon, op een andere computer of in een andere copy van Molfar Vertep wilt. Dezelfde vragen staan in het accountmenu, "Telefoon en andere apparaten".
 
 ## Welke weg heb ik nodig?
 
-| Wat je wilt | Wat je doet |
-|---|---|
-| Spelen op een telefoon, de computer blijft aan | Open Molfar Vertep van de computer op de telefoon. Er gaat niets verplaatst. |
-| Spelen op een Android-telefoon zonder de computer | Installeer de Android-app en gebruik daarna Sync. |
-| Verhuizen naar een andere computer | Gebruik Sync. |
-| Van `Molfar-Vertep.bat` naar de desktop-app | De desktop-app opent dezelfde gesprekken. Er gaat niets verplaatst. |
-| Een copy bewaren voor het geval iets stukgaat | Exporteer een back-upbestand. |
+- **Spelen op een telefoon, de computer blijft aan:** Open Molfar Vertep van de computer op de telefoon. Er gaat niets verplaatst.
+- **Spelen op een Android-telefoon zonder de computer:** Installeer de Android-app en gebruik daarna Sync.
+- **Verhuizen naar een andere computer:** Gebruik Sync.
+- **Van `Molfar-Vertep.bat` naar de desktop-app:** De desktop-app opent dezelfde gesprekken. Er gaat niets verplaatst.
+- **Een copy bewaren voor het geval iets stukgaat:** Exporteer een back-upbestand.
 
 ## Op een telefoon, terwijl de computer aanstaat
 

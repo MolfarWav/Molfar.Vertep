@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Transportez vos conversations et jouez sur un téléphone
 
 Quelle voie choisir quand vous voulez vos conversations sur un téléphone, sur un autre ordinateur ou dans une autre copie de Molfar Vertep. Les mêmes questions se trouvent dans le menu du compte, « Téléphone et autres appareils ».
 
 ## De quelle voie ai-je besoin ?
 
-| Ce que vous voulez | Ce qu’il faut faire |
-|---|---|
-| Jouer sur un téléphone, l’ordinateur reste allumé | Ouvrir le Molfar Vertep de l’ordinateur sur le téléphone. Rien n’est déplacé. |
-| Jouer sur un téléphone Android sans l’ordinateur | Installer l’app Android, puis utiliser Synchro. |
-| Déménager vers un autre ordinateur | Utiliser Synchro. |
-| Passer de `Molfar-Vertep.bat` à l’app de bureau | L’app de bureau ouvre les mêmes conversations. Rien n’est déplacé. |
-| Garder une copie au cas où quelque chose casserait | Exporter un fichier de sauvegarde. |
+- **Jouer sur un téléphone, l’ordinateur reste allumé:** Ouvrir le Molfar Vertep de l’ordinateur sur le téléphone. Rien n’est déplacé.
+- **Jouer sur un téléphone Android sans l’ordinateur:** Installer l’app Android, puis utiliser Synchro.
+- **Déménager vers un autre ordinateur:** Utiliser Synchro.
+- **Passer de `Molfar-Vertep.bat` à l’app de bureau:** L’app de bureau ouvre les mêmes conversations. Rien n’est déplacé.
+- **Garder une copie au cas où quelque chose casserait:** Exporter un fichier de sauvegarde.
 
 ## Sur un téléphone, pendant que l’ordinateur est allumé
 

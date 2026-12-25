@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Porta le tue chat e gioca su un telefono
 
 Quale strada scegliere quando vuoi le tue chat su un telefono, su un altro computer o in un'altra copia di Molfar Vertep. Le stesse domande si trovano nel menu account, in "Telefono e altri dispositivi".
 
 ## Quale strada mi serve?
 
-| Cosa vuoi | Cosa fare |
-|---|---|
-| Giocare su un telefono, il computer resta acceso | Apri sul telefono il Molfar Vertep del computer. Non si sposta nulla. |
-| Giocare su un telefono Android senza il computer | Installa l'app Android, poi usa la sincronizzazione. |
-| Passare a un altro computer | Usa la sincronizzazione. |
-| Passare da `Molfar-Vertep.bat` all'app desktop | L'app desktop apre le stesse chat. Non si sposta nulla. |
-| Tenere una copia nel caso qualcosa si rompa | Esporta un file di backup. |
+- **Giocare su un telefono, il computer resta acceso:** Apri sul telefono il Molfar Vertep del computer. Non si sposta nulla.
+- **Giocare su un telefono Android senza il computer:** Installa l'app Android, poi usa la sincronizzazione.
+- **Passare a un altro computer:** Usa la sincronizzazione.
+- **Passare da `Molfar-Vertep.bat` all'app desktop:** L'app desktop apre le stesse chat. Non si sposta nulla.
+- **Tenere una copia nel caso qualcosa si rompa:** Esporta un file di backup.
 
 ## Su un telefono, mentre il computer è acceso
 

@@ -4,13 +4,11 @@ Which way to choose when you want your chats on a phone, on another computer or 
 
 ## Which way do I need?
 
-| What you want | What to do |
-|---|---|
-| Play on a phone, the computer stays on | Open the computer's Molfar Vertep on the phone. Nothing is moved. |
-| Play on an Android phone without the computer | Install the Android app, then use Sync. |
-| Move to another computer | Use Sync. |
-| Go from `Molfar-Vertep.bat` to the desktop app | The desktop app opens the same chats. Nothing is moved. |
-| Keep a copy in case something breaks | Export a backup file. |
+- **Play on a phone, the computer stays on:** Open the computer's Molfar Vertep on the phone. Nothing is moved.
+- **Play on an Android phone without the computer:** Install the Android app, then use Sync.
+- **Move to another computer:** Use Sync.
+- **Go from `Molfar-Vertep.bat` to the desktop app:** The desktop app opens the same chats. Nothing is moved.
+- **Keep a copy in case something breaks:** Export a backup file.
 
 ## On a phone, while the computer is on
 

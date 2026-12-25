@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Lleva tus chats y juega en un teléfono
 
 Qué camino elegir cuando quieres tus chats en un teléfono, en otro ordenador o en otra copia de Molfar Vertep. Las mismas preguntas están en el menú de cuenta, «Teléfono y otros dispositivos».
 
 ## ¿Qué camino necesito?
 
-| Lo que quieres | Qué hacer |
-|---|---|
-| Jugar en un teléfono, el ordenador sigue encendido | Abre la Molfar Vertep del ordenador en el teléfono. No se mueve nada. |
-| Jugar en un teléfono Android sin el ordenador | Instala la app de Android y luego usa sincronización. |
-| Mudarte a otro ordenador | Usa sincronización. |
-| Pasar de `Molfar-Vertep.bat` a la aplicación de escritorio | La aplicación de escritorio abre los mismos chats. No se mueve nada. |
-| Guardar una copia por si algo se rompe | Exporta un archivo de copia de seguridad. |
+- **Jugar en un teléfono, el ordenador sigue encendido:** Abre la Molfar Vertep del ordenador en el teléfono. No se mueve nada.
+- **Jugar en un teléfono Android sin el ordenador:** Instala la app de Android y luego usa sincronización.
+- **Mudarte a otro ordenador:** Usa sincronización.
+- **Pasar de `Molfar-Vertep.bat` a la aplicación de escritorio:** La aplicación de escritorio abre los mismos chats. No se mueve nada.
+- **Guardar una copia por si algo se rompe:** Exporta un archivo de copia de seguridad.
 
 ## En un teléfono, mientras el ordenador está encendido
 

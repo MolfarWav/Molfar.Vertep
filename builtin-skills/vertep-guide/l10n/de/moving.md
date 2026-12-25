@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Nimm deine Chats mit und spiel auf dem Handy
 
 Welcher Weg der richtige ist, wenn du deine Chats auf einem Handy, auf einem anderen Computer oder in einer anderen Kopie von Molfar Vertep nutzen willst. Dieselben Fragen findest du im Kontomenü unter „Handy und andere Geräte“.
 
 ## Welchen Weg brauche ich?
 
-| Was du willst | Was du tust |
-|---|---|
-| Auf dem Handy spielen, der Computer bleibt an | Öffne das Molfar Vertep des Computers auf dem Handy. Nichts wird verschoben. |
-| Auf einem Android-Handy spielen, ohne den Computer | Installiere die Android-App und nutze dann die Synchronisierung. |
-| Auf einen anderen Computer umziehen | Nutze die Synchronisierung. |
-| Von `Molfar-Vertep.bat` zur Desktop-App wechseln | Die Desktop-App öffnet dieselben Chats. Nichts wird verschoben. |
-| Eine Kopie für den Fall, dass etwas kaputtgeht | Exportiere eine Backup-Datei. |
+- **Auf dem Handy spielen, der Computer bleibt an:** Öffne das Molfar Vertep des Computers auf dem Handy. Nichts wird verschoben.
+- **Auf einem Android-Handy spielen, ohne den Computer:** Installiere die Android-App und nutze dann die Synchronisierung.
+- **Auf einen anderen Computer umziehen:** Nutze die Synchronisierung.
+- **Von `Molfar-Vertep.bat` zur Desktop-App wechseln:** Die Desktop-App öffnet dieselben Chats. Nichts wird verschoben.
+- **Eine Kopie für den Fall, dass etwas kaputtgeht:** Exportiere eine Backup-Datei.
 
 ## Auf dem Handy, solange der Computer an ist
 

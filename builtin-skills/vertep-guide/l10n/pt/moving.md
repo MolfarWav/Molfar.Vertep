@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Leve seus chats e jogue no celular
 
 Qual caminho escolher quando você quer seus chats em um celular, em outro computador ou em outra cópia do Molfar Vertep. As mesmas perguntas estão no menu da conta, "Celular e outros dispositivos".
 
 ## Qual caminho eu preciso?
 
-| O que você quer | O que fazer |
-|---|---|
-| Jogar em um celular, com o computador ligado | Abra o Molfar Vertep do computador no celular. Nada é movido. |
-| Jogar em um celular Android sem o computador | Instale o app Android e use a Sincronização. |
-| Mudar para outro computador | Use a Sincronização. |
-| Sair do `Molfar-Vertep.bat` para o app de desktop | O app de desktop abre os mesmos chats. Nada é movido. |
-| Guardar uma cópia para o caso de algo quebrar | Exporte um arquivo de cópia de segurança. |
+- **Jogar em um celular, com o computador ligado:** Abra o Molfar Vertep do computador no celular. Nada é movido.
+- **Jogar em um celular Android sem o computador:** Instale o app Android e use a Sincronização.
+- **Mudar para outro computador:** Use a Sincronização.
+- **Sair do `Molfar-Vertep.bat` para o app de desktop:** O app de desktop abre os mesmos chats. Nada é movido.
+- **Guardar uma cópia para o caso de algo quebrar:** Exporte um arquivo de cópia de segurança.
 
 ## Em um celular, com o computador ligado
 

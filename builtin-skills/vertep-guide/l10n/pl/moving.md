@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Przenieś swoje czaty i graj na telefonie
 
 Którą drogę wybrać, gdy chcesz mieć swoje czaty na telefonie, na innym komputerze lub w innej kopii Molfar Vertep. Te same pytania są w menu konta, „Telefon i inne urządzenia”.
 
 ## Która droga dla mnie?
 
-| Co chcesz | Co zrobić |
-|---|---|
-| Grać na telefonie, komputer zostaje włączony | Otwórz Molfar Vertep z komputera na telefonie. Nic nie jest przenoszone. |
-| Grać na telefonie z Androidem bez komputera | Zainstaluj aplikację na Androida, potem użyj Synchronizacji. |
-| Przenieść na inny komputer | Użyj Synchronizacji. |
-| Przejść z `Molfar-Vertep.bat` na program komputerowy | Program komputerowy otwiera te same czaty. Nic nie jest przenoszone. |
-| Trzymać kopię na wypadek, gdyby coś się zepsuło | Wyeksportuj plik kopii zapasowej. |
+- **Grać na telefonie, komputer zostaje włączony:** Otwórz Molfar Vertep z komputera na telefonie. Nic nie jest przenoszone.
+- **Grać na telefonie z Androidem bez komputera:** Zainstaluj aplikację na Androida, potem użyj Synchronizacji.
+- **Przenieść na inny komputer:** Użyj Synchronizacji.
+- **Przejść z `Molfar-Vertep.bat` na program komputerowy:** Program komputerowy otwiera te same czaty. Nic nie jest przenoszone.
+- **Trzymać kopię na wypadek, gdyby coś się zepsuło:** Wyeksportuj plik kopii zapasowej.
 
 ## Na telefonie, gdy komputer jest włączony
 

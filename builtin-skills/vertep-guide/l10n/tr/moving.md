@@ -1,17 +1,15 @@
-<!-- source: d04a16b8f1c7 -->
+<!-- source: 5725482e0136 -->
 # Sohbetlerini taşı ve telefonda oyna
 
 Sohbetlerini telefonda, başka bir bilgisayarda veya Molfar Vertep'in başka bir kopyasında istediğinde hangi yolu seçeceğin. Aynı sorular hesap menüsündeki "Telefon ve diğer cihazlar" bölümünde de var.
 
 ## Hangi yola ihtiyacım var?
 
-| Ne istiyorsun | Ne yaparsın |
-|---|---|
-| Telefonda oyna, bilgisayar açık kalsın | Bilgisayardaki Molfar Vertep'i telefonda aç. Hiçbir şey taşınmaz. |
-| Bilgisayar olmadan Android telefonda oyna | Android uygulamasını kur, sonra Eşitleme'yi kullan. |
-| Başka bir bilgisayara taşın | Eşitleme'yi kullan. |
-| `Molfar-Vertep.bat`'tan masaüstü uygulamasına geç | Masaüstü uygulaması aynı sohbetleri açar. Hiçbir şey taşınmaz. |
-| Bir şey bozulursa diye bir kopya tut | Bir yedek dosyası dışa aktar. |
+- **Telefonda oyna, bilgisayar açık kalsın:** Bilgisayardaki Molfar Vertep'i telefonda aç. Hiçbir şey taşınmaz.
+- **Bilgisayar olmadan Android telefonda oyna:** Android uygulamasını kur, sonra Eşitleme'yi kullan.
+- **Başka bir bilgisayara taşın:** Eşitleme'yi kullan.
+- **`Molfar-Vertep.bat`'tan masaüstü uygulamasına geç:** Masaüstü uygulaması aynı sohbetleri açar. Hiçbir şey taşınmaz.
+- **Bir şey bozulursa diye bir kopya tut:** Bir yedek dosyası dışa aktar.
 
 ## Telefonda, bilgisayar açıkken
 
