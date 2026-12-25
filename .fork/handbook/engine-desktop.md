@@ -1,6 +1,6 @@
-# The desktop app: Molfar Vertep in its own window (prototype)
+# The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-25). Not in a release: installers are artifacts of the "Desktop app" workflow.
+Verified at: branch `claude/desktop-app` (2026-12-25).
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -12,7 +12,7 @@ Verified at: branch `claude/desktop-app` (2026-12-25). Not in a release: install
 - `desktop/lib.cjs` `engineAction`, `linkTarget`, `permissionAllowed`, `parseStatus`: the decisions, without Electron, tested.
 - `scripts/desktop.ts` `pack`: puts an engine download into `desktop/engine` and runs electron-builder.
 - `desktop/smoke.mjs`: starts an installed program from an empty folder and checks it.
-- `.github/workflows/desktop.yml`: packs, installs and checks on five systems, on a push to `claude/desktop-*` or by hand.
+- `.github/workflows/desktop-pack.yml`: one system's installers: packs, installs, runs the smoke test, and with a `tag` adds the files to that release. Called once per system by `desktop.yml` (when the app changes; files stay artifacts) and by `release.yml`.
 - `Molfar-Vertep.bat` `window`: this checkout in the window (`bun run desktop`).
 
 ## Flow
@@ -25,6 +25,10 @@ Verified at: branch `claude/desktop-app` (2026-12-25). Not in a release: install
 
 ## Where things are
 - Profile (window size, cookies, the engine copy): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: the engine's usual folder, shared with a download.
+
+## In a release
+- `release.yml` `desktop` runs after `publish`: the release is out first, each system adds its files when its own check passes. A Mac that GitHub cancels holds nobody back; "Re-run failed jobs" on the release's run page adds its files later.
+- Only the `attach` job can write to the release, and it runs nothing but `gh release upload`.
 
 ## Limits
 - The page has no Node, no preload and no bridge. App code from the Store must not get more than in a browser tab. Do not add a bridge for a small convenience.
@@ -42,9 +46,9 @@ Verified at: branch `claude/desktop-app` (2026-12-25). Not in a release: install
 ## Not built
 - An update of the program itself (Electron). The engine updates itself; a new Electron needs a new installer.
 - Paid signatures: Windows SmartScreen and macOS Gatekeeper warn.
-- The guide page and README, until there is a release to describe.
 
 ## If you change X, also touch Y
+- `artifactName` or the targets: the README's install table and the guide page `desktop-app`.
 - `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
 - The output of `molfar-vertep paths`: `dataDirOf`.
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.

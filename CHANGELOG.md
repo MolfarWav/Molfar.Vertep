@@ -7,7 +7,7 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
-- **Molfar Vertep in its own window (prototype, not in the downloads yet).** `desktop/` is a program for Windows, macOS and Linux that starts the engine without a console window and shows it without a browser, with an icon in the tray. The window is the same Chromium on every system, so a page behaves the same whatever browser a person has. From source on Windows: `Molfar-Vertep.bat window`.
+- **Molfar Vertep in its own window: a desktop app for Windows, macOS and Linux.** It starts the engine without a console window and shows it without a browser, with an icon in the tray or the menu bar. The window is the same Chromium on every system, so a page behaves the same whatever browser a person has. Settings and data are the ones a download uses, and the engine updates itself in it as usual; the window itself is renewed by a newer installer. A release adds the installers (`Molfar-Vertep-Desktop-...`) a few minutes after it is out. From source on Windows: `Molfar-Vertep.bat window`.
 
 - **An update no longer freezes under a launcher.** When another program starts the engine and stops it by closing its input, the new version froze on Windows right after an update, and stopping it within 15 seconds brought the old version back. Both are fixed.
 

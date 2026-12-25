@@ -15,7 +15,7 @@ rem   Molfar-Vertep.bat yes        do not ask: take the update
 rem   Molfar-Vertep.bat rebuild    reinstall packages and rebuild, then start
 rem   Molfar-Vertep.bat tools      also check Git and Bun for updates
 rem   Molfar-Vertep.bat window     its own window instead of the browser and this
-rem                                console (a prototype; downloads Electron once)
+rem                                console (downloads Electron once)
 rem   Molfar-Vertep.bat shortcut   (re)create the desktop shortcut
 rem Options combine: "Molfar-Vertep.bat dev yes". Any option skips the menu.
 rem

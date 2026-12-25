@@ -69,6 +69,23 @@ Traps:
 - The browser copy decodes the path with `decodeURIComponent` and refuses a path that does not decode. The server relies on the router's decoded path.
 
 
+## From `engine-desktop.md`
+
+Change X, touch Y:
+- `artifactName` or the targets: the README's install table and the guide page `desktop-app`.
+- `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
+- The output of `molfar-vertep paths`: `dataDirOf`.
+- A new browser permission the shell needs: `SHELL_PERMISSIONS`.
+
+Traps:
+- **Names of the installers.** Older copies choose their update by the end of the file name (`pickAsset`), so a `.zip` or `.tar.gz` ending in `-windows-x64` would replace a plain engine with this program. `test/desktop.test.ts` checks the names.
+- **The input pipe after an update.** On Windows a child that inherits a pipe its parent is reading hangs. `mirror` in `src/self-update.ts` gives the new version its own pipe. An engine up to 1.29.0 as the packed one still hangs after its first update.
+- **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
+- Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
+- electron-builder run by Bun never finished on Windows; it runs under Node.
+- On Linux closing the window quits: many desktops show no tray.
+
+
 ## From `engine-mcp-inbound.md`
 
 Change X, touch Y:

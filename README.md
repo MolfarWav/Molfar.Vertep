@@ -129,8 +129,8 @@ There is more in the small details: "Story, move" makes the next reply push the 
 
 ## Start in 5 minutes
 
-1. Download the file for your system from the [releases page](https://github.com/MolfarWav/Molfar.Vertep/releases) (the table under **Install** below says which one).
-2. Start it. Your browser opens a one-time setup page; create your account there (it is local, it never leaves your machine).
+1. Download the file for your system from the [releases page](https://github.com/MolfarWav/Molfar.Vertep/releases). The **desktop app** (`Molfar-Vertep-Desktop-...`) installs like any other program and opens in its own window. The other files open Molfar Vertep in your browser. The tables under **Install** below list them all.
+2. Start it. A one-time setup page opens; create your account there (it is local, it never leaves your machine).
 3. Add a model in **Settings > API connections**.
 4. The welcome screen offers Roleplay: install it in one click. Or open Molfar and ask him for something.
 
@@ -139,6 +139,24 @@ There is more in the small details: "Story, move" makes the next reply push the 
 ---
 
 <details><summary><b>Install — all systems</b></summary>
+
+### Desktop app: its own window
+
+New. It needs no browser and shows no console window, and it looks the same on every system. On Windows and macOS closing the window leaves Molfar Vertep running with an icon in the tray or the menu bar, and **Stop and quit** in that icon's menu stops it. On Linux closing the window stops it.
+
+| System | Download | Install it |
+| --- | --- | --- |
+| Windows | `Molfar-Vertep-Desktop-<version>-win-x64.exe` | Double-click |
+| macOS (Apple silicon) | `Molfar-Vertep-Desktop-<version>-mac-arm64.dmg` | Open, drag to Applications |
+| macOS (Intel) | `Molfar-Vertep-Desktop-<version>-mac-x64.dmg` | Open, drag to Applications |
+| Ubuntu, Debian | `Molfar-Vertep-Desktop-<version>-linux-amd64.deb` (or `-arm64`) | `sudo apt install ./<file>` |
+| Other Linux | `Molfar-Vertep-Desktop-<version>-linux-x86_64.AppImage` (or `-arm64`) | Make it executable, run it |
+
+The installers carry no paid signature, so the system warns the first time. On Windows choose **More info > Run anyway**. On macOS open the app once, close the warning, then press **Open Anyway** in System Settings > Privacy & Security.
+
+It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. The update button updates Molfar Vertep itself. The window around it does not update on its own: install a newer desktop app over the old one now and then, your data stays.
+
+### In your browser
 
 | System | Download | Start it |
 | --- | --- | --- |
@@ -151,7 +169,7 @@ There is more in the small details: "Story, move" makes the next reply push the 
 
 Releases up to 0.9.0 named their archives `Chrysalis-<version>-<system>`; self-update accepts both names since 0.8.0. Releases up to 1.7.x shipped the program as `chrysalis` / `chrysalis.exe`; from the next release it is `molfar-vertep` / `molfar-vertep.exe`. An update renames it for you (the old file is kept as `.old` for a rollback), and the old command, `CHRYSALIS_*` variables, data folder and log file are carried over to the new names. A copy older than 1.2.3 cannot update itself across that change: download the new archive once.
 
-On Windows you can also run from source with one file: put `Molfar-Vertep.bat` (in the repository root) in any folder and double-click it. It installs Git and Bun if they are missing, downloads Molfar Vertep next to itself, offers each new release before installing it, builds what changed, offers a desktop shortcut and opens Molfar Vertep in your browser. `Molfar-Vertep.bat dev` follows the newest work in progress instead of releases. Folder names with spaces or in any language are fine.
+On Windows you can also run from source with one file: put `Molfar-Vertep.bat` (in the repository root) in any folder and double-click it. It installs Git and Bun if they are missing, downloads Molfar Vertep next to itself, offers each new release before installing it, builds what changed, offers a desktop shortcut and opens Molfar Vertep in your browser. `Molfar-Vertep.bat dev` follows the newest work in progress instead of releases, and `Molfar-Vertep.bat window` opens the desktop app's window instead of the browser. Folder names with spaces or in any language are fine.
 
 If Git says the folder has *dubious ownership* (another Windows user owns it: common on a second drive, a USB stick, or a folder made as administrator), the launcher stops and offers to trust that one folder. To do it yourself, run `git config --global --add safe.directory "D:/path/to/Molfar-Vertep"` with your folder's path (forward slashes), then start the launcher again.
 
@@ -192,7 +210,7 @@ On Windows, if a `git` command answers "detected dubious ownership in repository
 
 <details><summary><b>First start, Store, Updating, Languages, Phone</b></summary>
 
-Molfar Vertep opens your browser (or prints a link) with a one-time setup address. Open it, create your account, and add a model connection in **Settings > API connections**. The first account is the admin: it can add more people, each with their own workspace, agent and apps.
+Molfar Vertep opens your browser (or prints a link) with a one-time setup address; the desktop app shows it in its window. Open it, create your account, and add a model connection in **Settings > API connections**. The first account is the admin: it can add more people, each with their own workspace, agent and apps.
 
 Lost the link? It is in the window where Molfar Vertep started and in `data/logs/molfar-vertep.log`. Forgot a password? Stop Molfar Vertep and run `molfar-vertep reset-password <name>`.
 
@@ -208,6 +226,7 @@ Molfar Vertep keeps your data in its own folder, so an update never touches it.
 
 - Updates button in the top bar: shows a badge when anything is newer and opens one panel with Molfar Vertep itself (for admins) and every app installed from a repository. Each row shows the current and new version, a link to the changes and an Update button; "Update all" goes through the apps one by one. If your own edits overlap with an update, you choose: keep yours, take the update, or ask the agent to merge. Checks run when Molfar Vertep starts and on "Check now". See [CHANGELOG.md](CHANGELOG.md) for details.
 - Downloads (Windows, macOS, Linux, portable): the engine's update button downloads the new version, restarts and reloads the page. It is also in **Settings > Server**.
+- Desktop app: the same update button. The window itself is renewed by installing a newer desktop app over the old one.
 - Android: remove the old app and install the new APK (see the note above).
 - Docker: `docker pull ghcr.io/molfarwav/molfar-vertep:latest`, then remove and recreate the container with the same volume.
 - From source: `git pull && bun install && (cd client-agent && bun install) && bun run build:client`, then restart.
@@ -225,7 +244,7 @@ The interface comes in 14 languages, including Ukrainian (Українська).
 
 ### Install as an app
 
-Molfar Vertep installs to a phone's home screen or a computer's app list and then opens in its own window, without the browser's bar. Open the account menu and press **Install app**. Chrome, Edge and Samsung Internet show their install dialog; on iPhone and iPad the menu shows where Safari keeps it (**Share > Add to Home Screen**). An update reaches the installed app the same way it reaches a browser tab. When the engine is off, the app shows a page that waits for it and reloads by itself.
+Molfar Vertep installs to a phone's home screen or a computer's app list and then opens in its own window, without the browser's bar. Open the account menu and press **Install app**. Chrome, Edge and Samsung Internet show their install dialog; on iPhone and iPad the menu shows where Safari keeps it (**Share > Add to Home Screen**). It is still the browser underneath; on a computer the desktop app (see **Install**) needs none. An update reaches the installed app the same way it reaches a browser tab. When the engine is off, the app shows a page that waits for it and reloads by itself.
 
 Browsers install apps only from a secure address: `https://...`, or `localhost` on the same computer. The computer itself and the Android app (it opens `localhost`) need nothing more. A phone that opens the computer at `http://192.168.x.x` gets no install offer, so give it an https address in one of two ways.
 
