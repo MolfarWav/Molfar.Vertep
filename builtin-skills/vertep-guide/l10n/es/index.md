@@ -1,4 +1,4 @@
-<!-- source: 1c3f2755efa4 -->
+<!-- source: 1dd24e546790 -->
 # Guía de Molfar Vertep
 
 Molfar Vertep es un programa que se ejecuta en tu propio ordenador o teléfono y se abre en tu navegador o en su propia ventana. Aloja apps, de las cuales **Roleplay** es la principal: chats largos con personajes de IA. Tú traes el modelo de IA (una clave de API, un inicio de sesión de suscripción o un modelo en tu máquina). Dentro vive **Molfar**, un agente integrado que cambia las apps por ti cuando se lo pides con palabras sencillas.
@@ -17,6 +17,7 @@ Esta guía es el panorama general: qué es cada parte y cómo encajan. Cada app 
 - [[models]]: conexiones, la lista de modelos, favoritos, ajustes por modelo, imágenes y voz.
 - [[settings]]: un mapa de cada sección de Ajustes.
 - [[desktop-app]]: Molfar Vertep en su propia ventana, sin navegador: instalación, cierre, actualización.
+- [[moving]]: jugar en un teléfono, pasar tus chats a otra computadora u otra copia.
 - [[devices]]: usar Molfar Vertep en un teléfono, sincronizar entre dispositivos, instalarla como app, hacer copias.
 - [[help-and-bugs]]: el diálogo de Ayuda, recorridos, Novedades y cómo informar de un error.
 

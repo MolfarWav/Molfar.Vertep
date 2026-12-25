@@ -1,4 +1,4 @@
-<!-- source: 67700f3e37ef -->
+<!-- source: b9619f092619 -->
 # Primi passi
 
 Come passare da zero alla tua prima chat. Leggi questa pagina una volta, in ordine.
@@ -10,6 +10,8 @@ Scarica il file per il tuo sistema dalla pagina delle release su GitHub, decompr
 ## 2. Crea il tuo account
 
 Nella pagina di configurazione, crea il primo account. È locale e non lascia mai la tua macchina. Questo primo account è l'amministratore e può aggiungere altre persone più tardi in Impostazioni, Utenti. Ogni persona riceve uno spazio di lavoro separato.
+
+Se hai già le chat su un altro dispositivo o in un'altra copia, premi "I already have chats somewhere else" nella schermata di benvenuto prima di installare qualsiasi cosa: [[moving]].
 
 ## 3. Collega un modello
 
@@ -32,5 +34,5 @@ Apri la sua scheda con la riga "Molfar" nella pagina iniziale. Chiedi qualsiasi 
 ## Prossime tappe utili
 
 - Un breve tour parte la prima volta che apri ogni schermata. Aiuto nel menu account ha risposte cercabili: [[help-and-bugs]].
-- Passare a un telefono o a un altro computer: [[devices]].
+- Passare a un telefono o a un altro computer: [[moving]].
 - Parole che non conosci: [[glossary]].

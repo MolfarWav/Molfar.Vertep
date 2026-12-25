@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Dispositivi, sincronizzazione e backup
 
-Come usare Molfar Vertep su un telefono, portare le tue storie tra i dispositivi, installarlo come un'app e passare a un nuovo computer.
+Come usare Molfar Vertep su un telefono, portare con te le tue storie tra i dispositivi, installarlo come un'app e passare a un nuovo computer. Non sei sicuro di quale di queste cose ti serva? Inizia da [[moving]].
 
 ## Aprirlo da un telefono
 
@@ -26,7 +26,7 @@ In Impostazioni, Server, "Consenti altri dispositivi della mia rete" permette a 
 
 Impostazioni, Backup esporta il tuo intero profilo: app con i loro dati, memoria e chat di Molfar. Premi "Esporta profilo". Aggiungi una password per includere le tue chiavi API, cifrate; senza una, il backup non contiene chiavi e le inserisci di nuovo. L'importazione prima mostra cosa c'è dentro. Quando premi "Sostituisci il mio profilo", il tuo profilo attuale viene salvato prima di essere sostituito.
 
-Usa Backup per passare a un nuovo computer una volta sola. Usa Sincronizzazione per spostarti avanti e indietro spesso.
+Un file di Backup contiene un profilo di fino a 512 MB. Per uno più grande, e per spostarti spesso avanti e indietro, usa la Sincronizzazione.
 
 ## Una sola app
 

@@ -744,6 +744,25 @@
     "the-build-failed-card-tells-a-first-build": {
       "skip": "a fix: no new screen or option"
     },
+    "the-desktop-app-opens-the-chats-that-are": {
+      "pages": [
+        "moving",
+        "desktop-app"
+      ],
+      "name": "Folder with my chats",
+      "uk": [
+        "папка",
+        "чати",
+        "застосунок",
+        "bat"
+      ],
+      "ru": [
+        "папка",
+        "чаты",
+        "приложение",
+        "bat"
+      ]
+    },
     "the-engine-no-longer-dies-when-the-local": {
       "skip": "a fix: no new screen or option"
     },

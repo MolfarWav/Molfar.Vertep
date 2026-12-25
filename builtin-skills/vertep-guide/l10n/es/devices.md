@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Dispositivos, sincronización y copias de seguridad
 
-Cómo usar Molfar Vertep en un teléfono, llevar tus historias entre dispositivos, instalarla como una app y mudarte a un ordenador nuevo.
+Cómo usar Molfar Vertep en un teléfono, llevar tus historias de un dispositivo a otro, instalarlo como una aplicación y mudarte a una computadora nueva. ¿No sabes cuál de estas necesitas? Empieza por [[moving]].
 
 ## Abrirla desde un teléfono
 
@@ -26,7 +26,7 @@ En Ajustes, Servidor, «Permitir otros dispositivos de mi red» deja que un tel�
 
 Ajustes, Copia de seguridad exporta todo tu perfil: apps con sus datos, la memoria de Molfar y sus chats. Pulsa «Exportar perfil». Añade una contraseña para incluir tus claves de API, cifradas; sin ella, la copia no lleva claves y las introduces de nuevo. Importar muestra primero qué contiene. Al pulsar «Reemplazar mi perfil», tu perfil actual se guarda antes de reemplazarse.
 
-Usa Copia de seguridad para mudarte a un ordenador nuevo una vez. Usa Sincronización para ir y volver a menudo.
+Un archivo de copia de seguridad contiene un perfil de hasta 512 MB. Para uno más grande, y para ir y venir con frecuencia, usa «Sincronización».
 
 ## Solo una app
 

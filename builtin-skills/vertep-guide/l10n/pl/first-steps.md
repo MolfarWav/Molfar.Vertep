@@ -1,4 +1,4 @@
-<!-- source: 67700f3e37ef -->
+<!-- source: b9619f092619 -->
 # Pierwsze kroki
 
 Jak przejść od zera do pierwszego czatu. Przeczytaj to raz, po kolei.
@@ -10,6 +10,8 @@ Pobierz plik dla swojego systemu ze strony wydań na GitHubie, rozpakuj go i uru
 ## 2. Utwórz konto
 
 Na stronie konfiguracji utwórz pierwsze konto. Jest lokalne i nigdy nie opuszcza Twojego komputera. To pierwsze konto jest administratorem i może później dodawać inne osoby w Ustawieniach, Użytkownicy. Każda osoba dostaje oddzielną przestrzeń roboczą.
+
+Jeśli masz już czaty na innym urządzeniu albo w innej kopii, naciśnij „Mam już czaty gdzie indziej” na ekranie powitalnym, zanim cokolwiek zainstalujesz: [[moving]].
 
 ## 3. Podłącz model
 
@@ -32,5 +34,5 @@ Otwórz jego kartę wierszem „Molfar” na stronie głównej. Pytaj o cokolwie
 ## Przydatne kolejne przystanki
 
 - Krótka wycieczka zaczyna się, gdy pierwszy raz otwierasz każdy ekran. Pomoc w menu konta ma odpowiedzi z wyszukiwarką: [[help-and-bugs]].
-- Przenoszenie na telefon lub inny komputer: [[devices]].
+- Przenoszenie na telefon lub inny komputer: [[moving]].
 - Słowa, których nie znasz: [[glossary]].

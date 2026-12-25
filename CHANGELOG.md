@@ -9,6 +9,10 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 - **Molfar Vertep in its own window: a desktop app for Windows, macOS and Linux.** It starts the engine without a console window and shows it without a browser, with an icon in the tray or the menu bar. The window is the same Chromium on every system, so a page behaves the same whatever browser a person has. Settings and data are the ones a download uses, and the engine updates itself in it as usual. The window with its Chromium updates apart: the app asks before the download and before it closes to install, and only when a release brings another window. Its menu can also go back to the engine from before the last update. A release adds the installers (`Molfar-Vertep-Desktop-...`) a few minutes after it is out. From source on Windows: 9 in the menu of `Molfar-Vertep.bat` switches between the browser and the window and remembers it, with updates and going back in the same menu as before; `Molfar-Vertep.bat window` is for one start.
 
+- **Phone and other devices: the way to your chats, asked in plain words.** A new entry in the account menu asks what a person wants (a phone while the computer is on, an Android phone without it, another computer, bringing chats here), shows the steps and opens the right screen. The welcome screen of an empty copy asks about chats somewhere else before it offers apps. A profile too large for one backup file (over 512 MB) is pointed to Sync, which carries any size.
+
+- **The desktop app opens the chats that are already on this computer.** On its first start it finds the copy started with `Molfar-Vertep.bat` and offers to work with the same folder; nothing is copied. "Folder with my chats…" in its menu changes the folder later. A folder that is not there is reported, never replaced by an empty copy.
+
 - **An update no longer freezes under a launcher.** When another program starts the engine and stops it by closing its input, the new version froze on Windows right after an update, and stopping it within 15 seconds brought the old version back. Both are fixed.
 
 ## 1.30.0 (2026-12-25)

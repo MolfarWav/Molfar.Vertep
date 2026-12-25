@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Appareils, synchronisation et sauvegardes
 
-Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l’installer comme une app et déménager vers un nouvel ordinateur.
+Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l'installer comme une application et passer à un nouvel ordinateur. Vous ne savez pas lesquels vous besoin ? Commencez par [[moving]].
 
 ## L’ouvrir depuis un téléphone
 
@@ -26,7 +26,7 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 
 Paramètres, Sauvegarde exporte tout votre profil : les apps avec leurs données, la mémoire et les chats de Molfar. Appuyez sur « Exporter le profil ». Ajoutez un mot de passe pour inclure vos clés API, chiffrées ; sans mot de passe, la sauvegarde ne contient aucune clé et vous les saisissez de nouveau. L’import affiche d’abord son contenu. Quand vous appuyez sur « Remplacer mon profil », votre profil actuel est enregistré avant d’être remplacé.
 
-Utilisez la Sauvegarde pour déménager une fois vers un nouvel ordinateur. Utilisez la Synchro pour faire des allers-retours souvent.
+Un seul fichier de sauvegarde contient un profil pouvant atteindre 512 Mo. Pour un profil plus volumineux, et pour des allers-retours fréquents, utilisez « Synchro ».
 
 ## Une seule app
 

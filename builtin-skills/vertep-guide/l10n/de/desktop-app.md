@@ -1,4 +1,4 @@
-<!-- source: 6f4d959bd1a1 -->
+<!-- source: 430c9599f8d1 -->
 # Die Desktop-App
 
 Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sich in einem eigenen Fenster und braucht keinen Browser. Nimm es, wenn du ein Symbol zum Klicken möchtest und keine zusätzlichen Fenster, oder wenn dein Browser Probleme macht.
@@ -23,7 +23,7 @@ Unter Windows und macOS beendet das Schließen des Fensters Molfar Vertep nicht.
 
 Die Desktop-App und der Download, der sich im Browser öffnet, teilen sich auf diesem Computer ein Konto, dieselben Chats und dieselben Einstellungen. Du kannst zwischen beidem wechseln.
 
-Eine Kopie, die mit `Molfar-Vertep.bat` gestartet wurde, behält ihre Chats in ihrem eigenen Ordner, und die Desktop-App sieht sie nicht. Du brauchst die Desktop-App dort nicht: Drücke im Menü von `Molfar-Vertep.bat` die 9, und diese Kopie öffnet sich ab dann in ihrem eigenen Fenster. Wenn du dauerhaft zur Desktop-App wechseln möchtest, nutze Einstellungen, Backup.
+Eine Kopie, die mit `Molfar-Vertep.bat` gestartet wird, behält ihre Chats in ihrem eigenen Ordner. Beim ersten Start findet die Desktop-App diesen Ordner und bietet an, ihn zu öffnen. Später zeigt „Folder with my chats…“ im Menü des Symbols den Ordner in Gebrauch an und lässt dich einen anderen wählen. Du kannst auch bei `Molfar-Vertep.bat` bleiben: Drücke im Menü die 9, und diese Kopie öffnet sich ab dann in ihrem eigenen Fenster. Weitere Wege zum Umziehen findest du unter [[moving]].
 
 ## Updates und zurückgehen
 

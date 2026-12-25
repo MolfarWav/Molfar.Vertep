@@ -1,4 +1,4 @@
-<!-- source: 67700f3e37ef -->
+<!-- source: b9619f092619 -->
 # Eerste stappen
 
 Hoe je van niets naar je eerste chat gaat. Lees dit één keer, in volgorde.
@@ -10,6 +10,8 @@ Download het bestand voor je systeem van de releasepagina op GitHub, pak het uit
 ## 2. Maak je account aan
 
 Maak op de installatiepagina het eerste account aan. Het is lokaal en verlaat je machine nooit. Dit eerste account is de beheerder en kan later in Instellingen, Gebruikers andere mensen toevoegen. Elke persoon krijgt een eigen werkruimte.
+
+Als je al gesprekken hebt op een ander apparaat of in een ander exemplaar, druk dan op “I already have chats somewhere else” op het welkomscherm voordat je iets installeert: [[moving]].
 
 ## 3. Verbind een model
 
@@ -32,5 +34,5 @@ Open zijn tabblad via de rij "Molfar" op de startpagina. Vraag hem alles over je
 ## Handige volgende stappen
 
 - Een korte rondleiding start de eerste keer dat je elk scherm opent. Help in het accountmenu heeft doorzoekbare antwoorden: [[help-and-bugs]].
-- Verhuizen naar een telefoon of een andere computer: [[devices]].
+- Verhuizen naar een telefoon of een andere computer: [[moving]].
 - Woorden die je niet kent: [[glossary]].

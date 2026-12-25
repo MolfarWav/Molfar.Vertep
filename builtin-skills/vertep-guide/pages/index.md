@@ -16,6 +16,7 @@ This guide is the overview: what each part is and how the parts fit together. Ea
 - [[models]]: connections, the models list, favorites, per-model settings, images and speech.
 - [[settings]]: a map of every section of Settings.
 - [[desktop-app]]: Molfar Vertep in its own window, without a browser: installing, closing, updating.
+- [[moving]]: play on a phone, move your chats to another computer or another copy.
 - [[devices]]: use Molfar Vertep on a phone, sync between devices, install it as an app, back up.
 - [[help-and-bugs]]: the Help dialog, tours, What's new and how to report a bug.
 

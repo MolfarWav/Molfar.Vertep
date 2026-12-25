@@ -10,6 +10,8 @@ Download the file for your system from the releases page on GitHub, unpack it an
 
 On the setup page, create the first account. It is local and never leaves your machine. This first account is the administrator and can add other people later in Settings, Users. Each person gets a separate workspace.
 
+If you already have chats on another device or in another copy, press "I already have chats somewhere else" on the welcome screen before you install anything: [[moving]].
+
 ## 3. Connect a model
 
 Nothing answers without a model, so the start page tour begins here. Open Settings (the gear; on a phone, the account menu at the top right), then "Connections and models", then "Add connection". Pick a provider and paste its API key. You can also choose "Subscriptions (OAuth)" to sign in instead of pasting a key, "Local model" for something running on your computer, or "Custom endpoint" for any OpenAI-compatible server.
@@ -31,5 +33,5 @@ Open his tab with the "Molfar" row on the start page. Ask for anything about you
 ## Useful next stops
 
 - A short tour starts the first time you open each screen. Help in the account menu has searchable answers: [[help-and-bugs]].
-- Moving to a phone or another computer: [[devices]].
+- Moving to a phone or another computer: [[moving]].
 - Words you do not know: [[glossary]].

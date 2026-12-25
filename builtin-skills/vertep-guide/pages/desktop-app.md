@@ -22,7 +22,7 @@ On Windows and macOS closing the window does not stop Molfar Vertep. An icon sta
 
 The desktop app and the download that opens in your browser share one account, the same chats and the same settings on this computer. You can go from one to the other.
 
-A copy started with `Molfar-Vertep.bat` keeps its chats in its own folder, and the desktop app does not see them. You do not need the desktop app there: press 9 in the menu of `Molfar-Vertep.bat`, and that copy opens in its own window from then on. To move to the desktop app for good, use Settings, Backup.
+A copy started with `Molfar-Vertep.bat` keeps its chats in its own folder. On its first start the desktop app finds that folder and offers to open it. Later, "Folder with my chats…" in the icon's menu shows the folder in use and lets you choose another. You can also stay with `Molfar-Vertep.bat`: press 9 in its menu, and that copy opens in its own window from then on. Other ways to move are in [[moving]].
 
 ## Updates and going back
 

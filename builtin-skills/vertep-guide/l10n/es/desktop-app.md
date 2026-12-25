@@ -1,4 +1,4 @@
-<!-- source: 6f4d959bd1a1 -->
+<!-- source: 430c9599f8d1 -->
 # La app de escritorio
 
 Molfar Vertep como un programa propio, para Windows, macOS y Linux. Se abre en su propia ventana y no necesita navegador. Tómala si quieres un icono al que hacer clic y sin ventanas extra, o si tu navegador te da problemas.
@@ -23,7 +23,7 @@ En Windows y macOS cerrar la ventana no detiene Molfar Vertep. Un icono queda en
 
 La app de escritorio y la descarga que se abre en el navegador comparten una cuenta, los mismos chats y los mismos ajustes en este ordenador. Puedes pasar de una a la otra.
 
-Una copia iniciada con `Molfar-Vertep.bat` guarda sus chats en su propia carpeta, y la app de escritorio no los ve. Ahí no necesitas la app de escritorio: pulsa 9 en el menú de `Molfar-Vertep.bat`, y esa copia se abre en su propia ventana a partir de entonces. Para pasar definitivamente a la app de escritorio, usa Ajustes, Copia de seguridad.
+Una copia iniciada con `Molfar-Vertep.bat` guarda sus chats en su propia carpeta. En su primer arranque, la aplicación de escritorio encuentra esa carpeta y ofrece abrirla. Más tarde, «Folder with my chats…» en el menú del icono muestra la carpeta en uso y te deja elegir otra. También puedes quedarte con `Molfar-Vertep.bat`: pulsa 9 en su menú, y esa copia se abrirá desde entonces en su propia ventana. Otras formas de mudarte están en [[moving]].
 
 ## Actualizaciones y volver atrás
 

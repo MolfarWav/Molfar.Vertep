@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Cihazlar, eşitleme ve yedekler
 
-Molfar Vertep'i telefonda nasıl kullanacağın, hikayelerini cihazlar arasında nasıl taşıyacağın, onu bir uygulama gibi nasıl kuracağın ve yeni bir bilgisayara nasıl taşıyacağın.
+Molfar Vertep'i telefonda nasıl kullanırsın, hikâyelerini cihazlar arasında nasıl taşırsın, uygulamış gibi nasıl kurarsın ve yeni bir bilgisayara nasıl geçersin. Hangisine ihtiyacın olduğundan emin değil misin? [[moving]] ile başla.
 
 ## Telefondan açma
 
@@ -26,7 +26,7 @@ Hesap menüsünde "Cihazları eşitle" veya Ayarlar, Eşitleme. Her cihazda bir 
 
 Ayarlar, Yedek tüm profilini dışa aktarır: uygulamalar ve verileri, Molfar'ın belleği ve sohbetleri. "Profili dışa aktar"a bas. API anahtarlarını şifrelenmiş olarak dahil etmek için bir parola ekle; parola olmadan yedekte anahtar bulunmaz ve bunları yeniden girersin. İçe aktarma önce içinde ne olduğunu gösterir. "Profilimi değiştir"e bastığında, mevcut profilin değiştirilmeden önce kaydedilir.
 
-Yeni bir bilgisayara bir kez taşınmak için Yedek'i kullan. Sık sık gidip gelmek için Eşitleme'yi kullan.
+Bir yedek dosyası en fazla 512 MB'lık bir profil tutar. Daha büyük profiller için ve sık sık iki yön arasında taşınmak için Eşitleme'yi kullan.
 
 ## Yalnızca bir uygulama
 

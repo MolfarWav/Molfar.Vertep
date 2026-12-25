@@ -1,4 +1,4 @@
-<!-- source: 1c3f2755efa4 -->
+<!-- source: 1dd24e546790 -->
 # Molfar Vertep-gids
 
 Molfar Vertep is een programma dat op je eigen computer of telefoon draait en opent in je browser of in een eigen venster. Het host apps, waarvan **Roleplay** de belangrijkste is: lange chats met AI-personages. Je neemt het AI-model zelf mee (een API-sleutel, een abonnementsaanmelding of een model op je machine). Binnenin leeft **Molfar**, een ingebouwde agent die de apps voor je verandert wanneer je het in gewone woorden vraagt.
@@ -17,6 +17,7 @@ Deze gids is het overzicht: wat elk onderdeel is en hoe de onderdelen in elkaar 
 - [[models]]: verbindingen, de modellenlijst, favorieten, instellingen per model, afbeeldingen en spraak.
 - [[settings]]: een kaart van elk gedeelte van Instellingen.
 - [[desktop-app]]: Molfar Vertep in een eigen venster, zonder browser: installeren, sluiten, bijwerken.
+- [[moving]]: spelen op een telefoon, je gesprekken verplaatsen naar een andere computer of een ander exemplaar.
 - [[devices]]: Molfar Vertep op een telefoon gebruiken, synchroniseren tussen apparaten, als app installeren, back-up maken.
 - [[help-and-bugs]]: het Help-venster, rondleidingen, Wat is er nieuw en hoe je een bug meldt.
 

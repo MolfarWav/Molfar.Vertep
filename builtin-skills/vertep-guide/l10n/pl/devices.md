@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Urządzenia, synchronizacja i kopie zapasowe
 
-Jak używać Molfar Vertep na telefonie, przenosić swoje historie między urządzeniami, instalować go jak aplikację i przenosić na nowy komputer.
+Jak używać Molfar Vertep na telefonie, nosić swoje historie między urządzeniami, zainstalować go jak aplikację i przenieść się na nowy komputer. Nie wiesz, których z tych rzeczy potrzebujesz? Zacznij od [[moving]].
 
 ## Otwieranie z telefonu
 
@@ -26,7 +26,7 @@ W Ustawieniach, Serwerze „Zezwól innym urządzeniom w mojej sieci” pozwala 
 
 Ustawienia, Kopia zapasowa eksportuje cały Twój profil: aplikacje z ich danymi, pamięć Molfara i czaty. Naciśnij „Eksportuj profil”. Dodaj hasło, aby dołączyć swoje klucze API, zaszyfrowane; bez niego kopia nie ma kluczy i wpisujesz je ponownie. Import najpierw pokazuje, co jest w środku. Gdy naciskasz „Zastąp mój profil”, Twój obecny profil jest zapisywany, zanim zostanie zastąpiony.
 
-Użyj kopii zapasowej, aby przenieść się raz na nowy komputer. Użyj synchronizacji, aby często przenosić się tam i z powrotem.
+Jeden plik kopii zapasowej mieści profil o rozmiarze do 512 MB. Przy większym profilu i przy częstym przenoszeniu tam i z powrotem użyj Sync.
 
 ## Tylko jedna aplikacja
 

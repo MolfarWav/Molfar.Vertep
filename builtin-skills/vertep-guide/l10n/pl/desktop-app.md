@@ -1,4 +1,4 @@
-<!-- source: 6f4d959bd1a1 -->
+<!-- source: 430c9599f8d1 -->
 # Aplikacja desktopowa
 
 Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
@@ -23,7 +23,7 @@ W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona
 
 Aplikacja desktopowa i wersja otwierana w przeglądarce współdzielą na tym komputerze jedno konto, te same rozmowy i te same ustawienia. Możesz przełączać się między nimi.
 
-Kopia uruchomiona plikiem `Molfar-Vertep.bat` trzyma swoje rozmowy we własnym folderze i aplikacja desktopowa ich nie widzi. Nie potrzebujesz tam aplikacji desktopowej: naciśnij 9 w menu `Molfar-Vertep.bat`, a ta kopia od tego momentu otworzy się we własnym oknie. Aby na dobre przejść na aplikację desktopową, użyj Ustawień, Kopii zapasowej.
+Kopia uruchomiona przez `Molfar-Vertep.bat` trzyma swoje czaty we własnym folderze. Przy pierwszym uruchomieniu aplikacja na komputerze znajduje ten folder i proponuje go otworzyć. Później opcja „Folder with my chats…” w menu ikony pokazuje folder w użyciu i pozwala wybrać inny. Możesz też zostać przy `Molfar-Vertep.bat`: naciśnij 9 w jego menu, a ta kopia od teraz otworzy się we własnym oknie. Inne sposoby przenoszenia opisano w [[moving]].
 
 ## Aktualizacje i cofanie się
 

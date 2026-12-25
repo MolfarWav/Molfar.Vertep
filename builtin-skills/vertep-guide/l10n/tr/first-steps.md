@@ -1,4 +1,4 @@
-<!-- source: 67700f3e37ef -->
+<!-- source: b9619f092619 -->
 # İlk adımlar
 
 Hiçbir şeyden ilk sohbete nasıl ulaşacağın. Bunu sırayla bir kez oku.
@@ -10,6 +10,8 @@ GitHub'daki sürümler sayfasından sistemine uygun dosyayı indir, paketi aç v
 ## 2. Hesabını oluştur
 
 Kurulum sayfasında ilk hesabı oluştur. Yereldir ve makineni asla terk etmez. Bu ilk hesap yöneticidir ve daha sonra Ayarlar, Kullanıcılar'dan başka kişiler ekleyebilir. Her kişi ayrı bir çalışma alanı alır.
+
+Sohbetlerin zaten başka bir cihazda veya başka bir kopyadaysa, herhangi bir şey kurmadan önce karşılama ekranında "I already have chats somewhere else" düğmesine bas: [[moving]].
 
 ## 3. Bir model bağla
 
@@ -32,5 +34,5 @@ Başlangıç sayfasındaki "Molfar" satırıyla onun sekmesini aç. Uygulamalar�
 ## Yararlı sonraki duraklar
 
 - Her ekranı ilk açtığında kısa bir tur başlar. Hesap menüsündeki Yardım'da aranabilir yanıtlar bulunur: [[help-and-bugs]].
-- Bir telefona veya başka bir bilgisayara taşınma: [[devices]].
+- Telefona veya başka bir bilgisayara taşınma: [[moving]].
 - Bilmediğin kelimeler: [[glossary]].

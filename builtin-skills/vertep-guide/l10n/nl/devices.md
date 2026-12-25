@@ -1,7 +1,7 @@
-<!-- source: c5f3538e51a8 -->
+<!-- source: afd7b7a26dbf -->
 # Apparaten, sync en back-ups
 
-Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen tussen apparaten meeneemt, het als een app installeert en naar een nieuwe computer verhuist.
+Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen meeneemt tussen apparaten, het als app installeert en naar een nieuwe computer verhuist. Weet je niet zeker welke hiervan je nodig hebt? Begin met [[moving]].
 
 ## Het openen vanaf een telefoon
 
@@ -26,7 +26,7 @@ In Instellingen, Server, laat "Andere apparaten in mijn netwerk toestaan" een te
 
 Instellingen, Back-up exporteert je hele profiel: apps met hun gegevens, Molfars geheugen en chats. Druk op "Profiel exporteren". Voeg een wachtwoord toe om je API-sleutels versleuteld mee te nemen; zonder wachtwoord bevat de back-up geen sleutels en voer je ze opnieuw in. Importeren toont eerst wat erin zit. Wanneer je op "Mijn profiel vervangen" drukt, wordt je huidige profiel opgeslagen voordat het wordt vervangen.
 
-Gebruik Back-up om één keer naar een nieuwe computer te verhuizen. Gebruik Sync om vaak heen en weer te gaan.
+Eén back-upbestand bevat een profiel tot 512 MB. Voor een groter profiel, en om vaak heen en weer te wisselen, gebruik je Sync.
 
 ## Eén app alleen
 

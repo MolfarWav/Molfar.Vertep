@@ -32,6 +32,7 @@ often gives a developer's answer to a user's question.
 - `apps`: the app switcher, the Store, installing and updating apps
 - `models`: connections, providers, models, images and speech
 - `settings`: the sections of Settings
+- `moving`: which way to choose for a phone, another computer or another copy
 - `desktop-app`: the program with its own window, without a browser
 - `devices`: sync between devices, installing as an app, backups
 - `help-and-bugs`: Help, tours, What's new, reporting a bug

@@ -154,7 +154,9 @@ New. It needs no browser and shows no console window, and it looks the same on e
 
 The installers carry no paid signature, so the system warns the first time. On Windows choose **More info > Run anyway**. On macOS open the app once, close the warning, then press **Open Anyway** in System Settings > Privacy & Security.
 
-It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one: the desktop app does not see those chats. With the launcher, open that copy in the window instead (9 in its menu), or carry your profile over in **Settings > Backup**.
+It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one. On its first start the desktop app offers to open the launcher's folder, and **Folder with my chats…** in the icon's menu opens any other. Or stay with the launcher: 9 in its menu opens that copy in the window.
+
+For a phone or another computer, open **Phone and other devices** in the account menu: it asks what you want and shows the steps.
 
 The update button updates Molfar Vertep itself. The window with its browser updates apart and rarely: the app asks before it downloads a newer one and before it installs it. **Go back to the previous version** in the icon's menu undoes the last update of Molfar Vertep.
 

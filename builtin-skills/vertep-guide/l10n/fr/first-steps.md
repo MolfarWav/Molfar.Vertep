@@ -1,4 +1,4 @@
-<!-- source: 67700f3e37ef -->
+<!-- source: b9619f092619 -->
 # Premiers pas
 
 Comment passer de rien à votre premier chat. Lisez ceci une fois, dans l’ordre.
@@ -10,6 +10,8 @@ Téléchargez le fichier correspondant à votre système depuis la page des vers
 ## 2. Créer votre compte
 
 Sur la page de configuration, créez le premier compte. Il est local et ne quitte jamais votre machine. Ce premier compte est l’administrateur et peut ajouter d’autres personnes plus tard dans Paramètres, Utilisateurs. Chaque personne dispose d’un espace de travail séparé.
+
+Si vous avez déjà des conversations sur un autre appareil ou dans une autre copie, appuyez sur « J'ai déjà des conversations ailleurs » sur l'écran d'accueil avant d'installer quoi que ce soit : [[moving]].
 
 ## 3. Connecter un modèle
 
@@ -32,5 +34,5 @@ Ouvrez son onglet avec la ligne « Molfar » de la page d’accueil. Demandez-lu
 ## Prochaines étapes utiles
 
 - Une courte visite guidée démarre la première fois que vous ouvrez chaque écran. L’aide du menu du compte contient des réponses consultables : [[help-and-bugs]].
-- Passer à un téléphone ou un autre ordinateur : [[devices]].
+- Passer à un téléphone ou à un autre ordinateur : [[moving]].
 - Les mots que vous ne connaissez pas : [[glossary]].

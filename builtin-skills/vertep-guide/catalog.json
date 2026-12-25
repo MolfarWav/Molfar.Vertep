@@ -37,6 +37,38 @@
       }
     },
     {
+      "key": "the-desktop-app-opens-the-chats-that-are",
+      "name": "Folder with my chats",
+      "since": "Unreleased",
+      "issues": [],
+      "pages": [
+        "moving",
+        "desktop-app"
+      ],
+      "terms": {
+        "en": [
+          "desktop",
+          "app",
+          "opens",
+          "chats",
+          "already",
+          "computer"
+        ],
+        "uk": [
+          "папка",
+          "чати",
+          "застосунок",
+          "bat"
+        ],
+        "ru": [
+          "папка",
+          "чаты",
+          "приложение",
+          "bat"
+        ]
+      }
+    },
+    {
       "key": "molfar-can-delete-a-memory-entry",
       "name": "Molfar can forget a memory entry",
       "since": "1.30.0",

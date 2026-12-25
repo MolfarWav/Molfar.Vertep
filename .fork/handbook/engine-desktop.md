@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-25).
+Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -36,7 +36,12 @@ Verified at: branch `claude/desktop-app` (2026-12-25).
 - The menu's "Go back to the previous version" stops the engine and runs its own `rollback`. `prepare` keeps the engine an installer replaces under the same `.old` names.
 
 ## Where things are
-- Profile (window size, cookies, the engine copy, a waiting installer): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: the engine's usual folder, shared with a download, but not with a source copy (its own folder) or a portable one.
+- Profile (window size, cookies, the engine copy, a waiting installer): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: see "Whose chats".
+
+## Whose chats
+- The engine's usual folder is the default, shared with a download. A source copy (`Molfar-Vertep.bat`) and a portable one keep theirs in their own folder, so `desktop/main.cjs` can work with another: `home` in `window.json`, given to the engine as `MOLFAR_VERTEP_HOME`. Nothing is copied.
+- `findChats`: a first start without an account, on Windows, looks into the folder of `app-path.txt`; when that has an account, the person is asked once (`homeAsked`). `chooseFolder`: "Folder with my chats…" in the menu. `homeOf` in `lib.cjs` accepts the folder or its `data`, only when `data/users.json` is there.
+- A chosen folder that is gone (an unplugged disk) is a question, never a new empty copy in its place.
 
 ## In a release
 - `release.yml` `desktop` runs after `publish`: the release is out first, each system adds its files when its own check passes. A Mac that GitHub cancels holds nobody back; "Re-run failed jobs" on the release's run page adds its files later.
@@ -50,6 +55,7 @@ Verified at: branch `claude/desktop-app` (2026-12-25).
 ## Traps
 - **Names of the installers.** Older copies choose their update by the end of the file name (`pickAsset`), so a `.zip` or `.tar.gz` ending in `-windows-x64` would replace a plain engine with this program. `test/desktop.test.ts` checks the names.
 - **The input pipe after an update.** On Windows a child that inherits a pipe its parent is reading hangs. `mirror` in `src/self-update.ts` gives the new version its own pipe. An engine up to 1.29.0 as the packed one still hangs after its first update.
+- **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
 - **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.

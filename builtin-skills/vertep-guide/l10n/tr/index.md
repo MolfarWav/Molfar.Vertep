@@ -1,4 +1,4 @@
-<!-- source: 1c3f2755efa4 -->
+<!-- source: 1dd24e546790 -->
 # Molfar Vertep kılavuzu
 
 Molfar Vertep, kendi bilgisayarında veya telefonunda çalışan ve tarayıcında ya da kendi penceresinde açılan bir programdır. Uygulamaları barındırır; bunlardan en önemlisi **Roleplay**'dir: yapay zekâ karakterlerle uzun sohbetler. Yapay zekâ modelini kendin getirirsin (bir API anahtarı, bir abonelik oturumu veya makinenizdeki bir model). İçinde, sade sözlerle istediğinde uygulamaları senin için değiştiren yerleşik bir ajan olan **Molfar** yaşar.
@@ -17,6 +17,7 @@ Bu kılavuz genel bakıştır: her parçanın ne olduğu ve parçaların birbiri
 - [[models]]: bağlantılar, modeller listesi, sık kullanılanlar, model başına ayarlar, görseller ve konuşma.
 - [[settings]]: Ayarlar'ın her bölümünün haritası.
 - [[desktop-app]]: Molfar Vertep kendi penceresinde, tarayıcı olmadan: kurulum, kapatma, güncelleme.
+- [[moving]]: telefonda oyna, sohbetlerini başka bir bilgisayara veya başka bir kopyaya taşı.
 - [[devices]]: Molfar Vertep'i telefonda kullan, cihazlar arasında eşitle, uygulama olarak kur, yedekle.
 - [[help-and-bugs]]: Yardım iletişim kutusu, turlar, Yenilikler ve hata nasıl bildirilir.
 
