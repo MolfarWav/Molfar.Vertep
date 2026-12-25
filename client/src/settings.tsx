@@ -52,6 +52,7 @@ import { GuideSection } from "./guide/guide-settings"
 import { useGuidePlace } from "./guide/place"
 import { SyncTab } from "./sync-settings"
 import { InboundAccess } from "./mcp-inbound"
+import { MovingLink, openMoving } from "./moving"
 import { AgentIdentitySection } from "./agent-identity-settings"
 import { ImagesTab } from "./image-settings"
 import { StorageTab } from "./storage-settings"
@@ -598,10 +599,12 @@ function ProfileExportSection() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const [msg, setMsg] = useState("")
+  const [tooLarge, setTooLarge] = useState(false)
 
   const doExport = async () => {
     setErr("")
     setMsg("")
+    setTooLarge(false)
     if (password && password.length < 8) return setErr(tr("The password needs at least 8 characters."))
     if (password !== confirm) return setErr(tr("Passwords do not match"))
     setBusy(true)
@@ -609,7 +612,8 @@ function ProfileExportSection() {
       await profileApi.export(password || undefined)
       setMsg(tr("Backup downloaded."))
     } catch (e: any) {
-      setErr(e.message ?? String(e))
+      setErr(e.status === 413 ? tr("This profile is too large for one file (over 512 MB). Sync has no such limit.") : (e.message ?? String(e)))
+      setTooLarge(e.status === 413)
     } finally {
       setBusy(false)
     }
@@ -630,6 +634,7 @@ function ProfileExportSection() {
         </Button>
       </div>
       {err ? <div className="text-12 text-danger">{err}</div> : null}
+      {tooLarge ? <div><Button variant="primary" size="normal" onClick={() => openMoving("move")}>{tr("Move it with Sync")}</Button></div> : null}
       {msg ? <div className="text-12 text-success">{msg}</div> : null}
     </div>
   )
@@ -787,6 +792,7 @@ function BackupTab() {
         <p className="text-12 leading-4 text-ink-muted">
           {tr("This is a full backup of your profile: apps with their data, the agent's memory, skills, notes, commands, projects and their files, agent chats, pictures and history. Use it to move to another computer. An app's own backup, on the apps screen, holds only that one app, and is enough if you only play.")}
         </p>
+        <MovingLink />
         <ProfileExportSection />
         <ProfileImportSection />
       </div>

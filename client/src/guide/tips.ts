@@ -12,6 +12,22 @@ export const ONLY_WITHOUT_MODEL: readonly string[] = ["tour.home.model"]
 export const TIPS: Tip[] = [
   // ---- What's new ----
   {
+    id: "new.moving",
+    since: "1.31.0",
+    target: "menu.moving",
+    open: { view: "home", menu: "account" },
+    help: "start",
+    keywords: {
+      en: "phone android iphone another computer move transfer chats copy wifi qr which way",
+      uk: "телефон андроїд айфон інший комп’ютер перенести чати копія wifi qr який спосіб",
+    },
+    title: { en: "Your chats on a phone or another computer", uk: "Ваші чати на телефоні чи іншому комп’ютері" },
+    body: {
+      en: "Phone and other devices in the account menu asks what you want and shows the steps: play on a phone over Wi-Fi, take your chats to an Android phone, or move to another computer.",
+      uk: "«Телефон та інші пристрої» в меню облікового запису питає, чого ви хочете, і показує кроки: грати на телефоні через Wi-Fi, взяти чати на телефон з Android або перейти на інший комп’ютер.",
+    },
+  },
+  {
     id: "new.sync",
     since: "1.1.0",
     target: "menu.sync",
