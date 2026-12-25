@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-24.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-25.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -9,24 +9,27 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Leftovers of #723 to #731 (2026-12-25, branch `claude/plugin-manifest-merge`, on top of PR 734 and 735; not released)
+## Release 1.30.0 (2026-12-25, the owner's word: merge and release)
+- PRs 734, 735 and 737: the issues #723, #724, #725 and #728 to #731. #726 and #727 did not reproduce: questions for the reporter are in both, a proxy on their side is only a guess.
+- pi stays at 1.5.2 (1.11.0 is four days old; 1.10.0 is old enough, but the steps between are breaking and need their own change).
+
+## Leftovers of #723 to #731 (2026-12-25, PR 737 MERGED, released in 1.30.0)
 - #724: a plugin manifest takes the update's `origin`/`source` stamp before the text merge (`sameStamp` in `src/apps/update.ts`), so a user's `limits` beside the stamp no longer conflict. The issue's claim that the manifest is skipped by the merge did not reproduce.
 - #725: `image_look` (`src/agent/image-look.ts`) and the tick "sees images" on a connection's model. Attached pictures were already sent to a model that sees; a text model now gets their address instead of nothing.
 - The first write of a plugin makes the app's `data/` folder.
-- Checked with a real text model and a real vision model in a browser: a picture read right, a memory entry deleted behind the card, and a `print` broken in the shell restarted it with only the file that was asked for deleted. NOT checked: an update of an installed app in the browser (tests only), a real phone. Translations of the guide pages `models` and `molfar` wait for the release.
+- Checked with a real text model and a real vision model in a browser: a picture read right, a memory entry deleted behind the card, and a `print` broken in the shell restarted it with only the file that was asked for deleted. NOT checked: an update of an installed app in the browser (tests only), a real phone.
 - Trap: `timeout N bun script.mjs` kills Chrome a moment before the script, and Playwright reports "Page crashed". It is not the page.
 
-## Plugin host and memory gaps: #728 to #731 (2026-12-25, PR 735, on main, not released)
+## Plugin host and memory gaps: #728 to #731 (2026-12-25, PR 735 MERGED, released in 1.30.0)
 - #728 `headers` on a route's answer (`src/plugins/route-headers.ts`: content-disposition, cache-control, last-modified, nothing else). #729 `host.fs.writeBase64`. #730 one meaning of `networkHosts` (`src/plugins/network-hosts.ts`); a bare `*` is NOT accepted as the issue asked, because the list is what the user reads before allowing the network; the refusal explains the rule. #731 `memory_propose` with `replaces` and no `entry` removes the entry behind a Remove / Later / Keep card.
 - Left out: a route still answers text or JSON, not bytes (a picture goes as base64 in JSON).
 - Checked: `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`, `test/memory-topics.test.ts`; a browser with a fake model (download from an app frame, the card dark and light at 390 px). The full suite: the 3 laptop failures `main` has too, and A4 bcrypt, a timing test under load.
 
-## The agent's shell cannot delete files by mistake; #723 (2026-12-25, PR 734 MERGED, not released)
+## The agent's shell cannot delete files by mistake; #723 (2026-12-25, PR 734 MERGED, released in 1.30.0)
 - Found while checking #723: an empty file list from the shell's python3 was read as "everything was deleted". Reproduced in a browser on `main`: one command removed `.gitignore`, `AGENTS.md` and `models-shown.json`; the protected `persona.md` stopped the rest by chance. A deletion now needs a complete list, the same start of the sandbox and a second answer from its file system.
 - #723: the result of `bash` names what the shell does not see, `agent.shellDiskMb`, 8 MB a file, text before pictures, removed folders, all files of a big batch, no overwriting of a file the shell never got, a real `date`. The total stays 64 MB: 128 MB doubled the wait for the first command (27 s against 13 s).
 - Handbook: `engine-shell-sandbox.md` (new). Not taken from the issue: the false " D" of `git status` (it reads the real disk, so a partial mount cannot cause it; not reproduced).
 - Checked: `test/sandbox-sync.test.ts` (a real wasmsh session and a real folder), a browser with a fake model on 5 and 150 MB. The full suite: 4 failures on the laptop, 3 of them the same on `main` (`app-git`, `bug-solution`, `git-cli`), the fourth (A4 bcrypt) passes alone. NOT checked: a phone.
-- #724, #726 and #727 did not reproduce.
 
 ## Depth prompt reaches the model (#722, 2026-12-25, the owner's word: release without a real model; Roleplay 4.228.0)
 - Roleplay PR 334 MERGED (`de0cbbb5`), released as 4.228.0 with one What's new tip and the guide page in all languages. No engine change.

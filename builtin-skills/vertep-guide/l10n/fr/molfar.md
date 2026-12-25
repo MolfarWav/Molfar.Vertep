@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, votre agent
 
 Molfar est l’agent IA intégré à Molfar Vertep. Tout ici est fait de simples fichiers, et il modifie ces fichiers pour vous. Lisez cette page si vous voulez changer quelque chose dans vos apps sans le faire à la main.
@@ -22,6 +22,7 @@ Il peut aussi modifier le même champ dans plusieurs fichiers en une seule étap
 - Modifier des données dans les apps, par exemple les cartes de personnage et les livres de lore, même très grands.
 - Ajouter des plugins et changer des thèmes.
 - Générer des images avec les modèles d’image que vous avez configurés.
+- Regarder une image : une capture d’écran que vous avez jointe ou un fichier image dans l’espace de travail. Si son propre modèle ne voit pas, le « Modèle de vision » de « Connexions et modèles » regarde et le lui dit.
 - Garder des notes, et proposer des entrées de mémoire et des compétences.
 - Si vous êtes administrateur, aider avec les comptes et les réglages du serveur. Chaque changement de ce type attend votre approbation.
 
@@ -73,11 +74,11 @@ Le sélecteur d’autorisations de cette rangée (le bouclier) décide de ce qu�
 
 ## Comment annuler
 
-Sous une réponse qui a modifié quelque chose, vous voyez une ligne, comme « Changed 3 files · memory +1 · 2 questions », avec « What changed » (la liste des fichiers, entrées de mémoire et compétences) et Undo. Undo demande d’abord, puis remet le code de chaque app tel qu’il était avant cette exécution et oublie les entrées de mémoire que l’exécution a enregistrées. Vos chats et fichiers envoyés restent. Une compétence enregistrée par l’exécution, ou une entrée qui en a remplacé une plus ancienne, n’est pas annulée ici ; modifiez-les dans Memory and skills. Les paramètres de projet d’une app ont aussi des Checkpoints : des points enregistrés du code de l’app, que Molfar crée avant de modifier l’app. Vous pouvez ajouter les vôtres avec « Save checkpoint », et Restore demande d’abord. Chaque restauration est elle-même enregistrée, elle peut donc être annulée.
+Sous une réponse qui a modifié quelque chose, vous voyez une ligne, comme « Changed 3 files · memory +1 · 2 questions », avec « What changed » (la liste des fichiers, entrées de mémoire et compétences) et Undo. Undo demande d’abord, puis remet le code de chaque app tel qu’il était avant cette exécution et oublie les entrées de mémoire que l’exécution a enregistrées. Vos chats et fichiers envoyés restent. Une compétence enregistrée par l’exécution, une entrée qui en a remplacé une plus ancienne, ou une entrée qu’il a retirée (« memory −1 ») n’est pas annulée ici ; modifiez-les dans Memory and skills. Les paramètres de projet d’une app ont aussi des Checkpoints : des points enregistrés du code de l’app, que Molfar crée avant de modifier l’app. Vous pouvez ajouter les vôtres avec « Save checkpoint », et Restore demande d’abord. Chaque restauration est elle-même enregistrée, elle peut donc être annulée.
 
 ## Mémoire et compétences
 
-« Memory and skills » se trouve dans le menu ⋯ en haut du chat. Il s’ouvre sous forme de cartes : About you and everything, une carte par projet qui a une mémoire, Skills, My commands (vos propres prompts du dossier des commandes), Templates et l’inspecteur de prompts ; une carte ouvre son éditeur, et Back revient aux cartes. La zone de recherche au-dessus des cartes cherche dans toute la mémoire. La mémoire contient ce qu’il garde d’un chat à l’autre ; il propose des entrées et n’en enregistre une que si vous êtes d’accord. Les compétences sont de courtes instructions pour un type de travail ; « New skill » en écrit une et « Improve with Molfar » l’affine. Voir [[projects-and-chats]] pour celles propres à un projet.
+« Memory and skills » se trouve dans le menu ⋯ en haut du chat. Il s’ouvre sous forme de cartes : About you and everything, une carte par projet qui a une mémoire, Skills, My commands (vos propres prompts du dossier des commandes), Templates et l’inspecteur de prompts ; une carte ouvre son éditeur, et Back revient aux cartes. La zone de recherche au-dessus des cartes cherche dans toute la mémoire. La mémoire contient ce qu’il garde d’un chat à l’autre ; il propose des entrées et n’en enregistre une que si vous êtes d’accord. Demandez-lui d’oublier quelque chose et il montre l’entrée avec « Remove », « Later » et « Keep » ; seul « Remove » la supprime. Les compétences sont de courtes instructions pour un type de travail ; « New skill » en écrit une et « Improve with Molfar » l’affine. Voir [[projects-and-chats]] pour celles propres à un projet.
 
 ### La boîte de réception
 

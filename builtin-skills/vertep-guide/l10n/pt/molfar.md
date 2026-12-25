@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, seu agente
 
 O Molfar é o agente de IA integrado ao Molfar Vertep. Tudo aqui são arquivos comuns, e ele edita esses arquivos para você. Leia esta página se quiser mudar algo nos seus apps e não quiser fazer isso à mão.
@@ -22,6 +22,7 @@ Ele também pode mudar o mesmo campo em vários arquivos num só passo. Cada arq
 - Editar dados dentro dos apps, por exemplo cartões de personagem e lorebooks, mesmo os muito grandes.
 - Adicionar plugins e mudar temas.
 - Gerar imagens com os modelos de imagem que você configurou.
+- Olhar uma imagem: um print que você anexou ou um arquivo de imagem no workspace. Se o modelo dele não consegue ver, o "Modelo de visão" de "Conexões e modelos" olha e conta para ele.
 - Manter notas e propor entradas de memória e habilidades.
 - Se você for o administrador, ajudar com contas e configurações do servidor. Cada mudança assim espera sua aprovação.
 
@@ -73,11 +74,11 @@ O seletor de permissões nessa linha (o escudo) decide o que ele pode fazer sem 
 
 ## Como desfazer
 
-Abaixo de uma resposta que mudou algo, você vê uma linha, como "Changed 3 files · memory +1 · 2 questions", com "What changed" (a lista de arquivos, entradas de memória e habilidades) e "Undo". "Undo" pergunta primeiro e depois devolve o código de cada app ao que era antes daquela execução e esquece as entradas de memória que a execução salvou. Seus chats e uploads ficam. Uma habilidade que a execução salvou, ou uma entrada que substituiu uma mais antiga, não é desfeita ali; mude-as em "Memory and skills". As configurações de projeto de um app também têm "Checkpoints": pontos salvos do código do app, que o Molfar cria antes de mudar o app. Você pode adicionar os seus com "Save checkpoint", e "Restore" pergunta primeiro. Cada restauração também é salva, então pode ser desfeita.
+Abaixo de uma resposta que mudou algo, você vê uma linha, como "Changed 3 files · memory +1 · 2 questions", com "What changed" (a lista de arquivos, entradas de memória e habilidades) e "Undo". "Undo" pergunta primeiro e depois devolve o código de cada app ao que era antes daquela execução e esquece as entradas de memória que a execução salvou. Seus chats e uploads ficam. Uma habilidade que a execução salvou, uma entrada que substituiu uma mais antiga, ou uma entrada que ele removeu ("memory −1") não é desfeita ali; mude-as em "Memory and skills". As configurações de projeto de um app também têm "Checkpoints": pontos salvos do código do app, que o Molfar cria antes de mudar o app. Você pode adicionar os seus com "Save checkpoint", e "Restore" pergunta primeiro. Cada restauração também é salva, então pode ser desfeita.
 
 ## Memória e habilidades
 
-"Memory and skills" fica no menu ⋯ no topo do chat. Abre como cartões: "About you" e geral, um cartão por projeto que tem memória, "Skills", "My commands" (seus próprios prompts da pasta de comandos), "Templates" e o inspetor de prompt; um cartão abre seu editor, e "Back" volta aos cartões. A caixa de busca acima dos cartões pesquisa toda a memória. A memória guarda o que ele mantém entre os chats; ele propõe entradas e salva uma apenas quando você concorda. As habilidades são instruções curtas para um tipo de trabalho; "New skill" escreve uma e "Improve with Molfar" a refina. Veja [[projects-and-chats]] para as específicas de cada projeto.
+"Memory and skills" fica no menu ⋯ no topo do chat. Abre como cartões: "About you" e geral, um cartão por projeto que tem memória, "Skills", "My commands" (seus próprios prompts da pasta de comandos), "Templates" e o inspetor de prompt; um cartão abre seu editor, e "Back" volta aos cartões. A caixa de busca acima dos cartões pesquisa toda a memória. A memória guarda o que ele mantém entre os chats; ele propõe entradas e salva uma apenas quando você concorda. Peça para ele esquecer algo e ele mostra a entrada com "Remove", "Later" e "Keep"; só "Remove" apaga. As habilidades são instruções curtas para um tipo de trabalho; "New skill" escreve uma e "Improve with Molfar" a refina. Veja [[projects-and-chats]] para as específicas de cada projeto.
 
 ### A caixa de entrada
 

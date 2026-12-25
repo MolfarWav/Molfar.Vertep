@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
@@ -22,6 +22,7 @@ Aynı alanı birkaç dosyada tek adımda da değiştirebilir. Önce her dosya ko
 - Uygulamaların içindeki verileri düzenlemek, örneğin karakter kartlarını ve bilgi kitaplarını, çok büyük olsalar bile.
 - Eklenti eklemek ve temaları değiştirmek.
 - Kurduğun görsel modelleriyle görsel üretmek.
+- Bir resme bakmak: eklediğin bir ekran görüntüsü ya da çalışma alanındaki bir resim dosyası. Onun kendi modeli göremiyorsa, "Bağlantılar ve modeller" içindeki "Görüntü modeli" bakar ve ona söyler.
 - Notlar tutmak, bellek girdileri ve beceriler önermek.
 - Yöneticiysen, hesaplar ve sunucu ayarları konusunda yardım etmek. Bu tür her değişiklik senin onayını bekler.
 
@@ -73,11 +74,11 @@ O satırdaki izin seçici (kalkan), sormadan neler yapabileceğine karar verir. 
 
 ## Nasıl geri alınır
 
-Bir şeyi değiştiren yanıtın altında "Changed 3 files · memory +1 · 2 questions" gibi tek bir satır görürsün; yanında "What changed" (dosyaların, bellek girdilerinin ve becerilerin listesi) ve "Undo" vardır. "Undo" önce sorar, sonra her uygulamanın kodunu o çalışmadan önceki haline getirir ve çalışmanın kaydettiği bellek girdilerini unutur. Sohbetlerin ve yüklemelerin kalır. Çalışmanın kaydettiği bir beceri ya da daha eskisinin yerini alan bir girdi orada geri alınmaz; bunları "Memory and skills" içinde değiştir. Bir uygulamanın proje ayarlarında ayrıca "Checkpoints" vardır: Molfar'ın uygulamayı değiştirmeden önce aldığı, uygulama kodunun kaydedilmiş noktaları. "Save checkpoint" ile kendin de ekleyebilirsin ve "Restore" önce sorar. Her geri yükleme de kaydedilir, yani geri alınabilir.
+Bir şeyi değiştiren yanıtın altında "Changed 3 files · memory +1 · 2 questions" gibi tek bir satır görürsün; yanında "What changed" (dosyaların, bellek girdilerinin ve becerilerin listesi) ve "Undo" vardır. "Undo" önce sorar, sonra her uygulamanın kodunu o çalışmadan önceki haline getirir ve çalışmanın kaydettiği bellek girdilerini unutur. Sohbetlerin ve yüklemelerin kalır. Çalışmanın kaydettiği bir beceri, daha eskisinin yerini alan bir girdi ya da onun kaldırdığı bir girdi ("memory −1") orada geri alınmaz; bunları "Memory and skills" içinde değiştir. Bir uygulamanın proje ayarlarında ayrıca "Checkpoints" vardır: Molfar'ın uygulamayı değiştirmeden önce aldığı, uygulama kodunun kaydedilmiş noktaları. "Save checkpoint" ile kendin de ekleyebilirsin ve "Restore" önce sorar. Her geri yükleme de kaydedilir, yani geri alınabilir.
 
 ## Bellek ve beceriler
 
-"Memory and skills", sohbetin üstündeki ⋯ menüsündedir. Kartlar olarak açılır: "About you" ve genel her şey, belleği olan her proje için bir kart, "Skills", "My commands" (komutlar klasöründeki kendi prompt'ların), "Templates" ve prompt denetçisi; bir kart kendi düzenleyicisini açar, "Back" kartlara döndürür. Kartların üstündeki arama kutusu tüm bellekte arar. Bellek, sohbetler arasında tuttuğu şeyleri barındırır; girdileri önerir ve yalnızca sen kabul ettiğinde kaydeder. Beceriler, bir iş türü için kısa talimatlardır; "New skill" bir tane yazar ve "Improve with Molfar" onu iyileştirir. Projeye özel olanlar için bkz. [[projects-and-chats]].
+"Memory and skills", sohbetin üstündeki ⋯ menüsündedir. Kartlar olarak açılır: "About you" ve genel her şey, belleği olan her proje için bir kart, "Skills", "My commands" (komutlar klasöründeki kendi prompt'ların), "Templates" ve prompt denetçisi; bir kart kendi düzenleyicisini açar, "Back" kartlara döndürür. Kartların üstündeki arama kutusu tüm bellekte arar. Bellek, sohbetler arasında tuttuğu şeyleri barındırır; girdileri önerir ve yalnızca sen kabul ettiğinde kaydeder. Bir şeyi unutmasını istersen girdiyi "Remove", "Later" ve "Keep" ile gösterir; yalnızca "Remove" siler. Beceriler, bir iş türü için kısa talimatlardır; "New skill" bir tane yazar ve "Improve with Molfar" onu iyileştirir. Projeye özel olanlar için bkz. [[projects-and-chats]].
 
 ### Gelen kutusu
 
