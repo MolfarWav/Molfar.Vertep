@@ -21,6 +21,14 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 - **A refused address says why (#730).** An entry of `networkHosts` is an exact host name or `*.example.com` for subdomains. The refusal now says so and names the entries that can never match, such as `*` or a full URL. A bare `*` still opens nothing, and it no longer reaches the app frame's own network rule, where it did. Capital letters and international names in an entry now work.
 
+- **An app update keeps your `limits` in a plugin's manifest without asking (#724).** The update stamps every bundled plugin's manifest with its own commit, and a line you added right after the stamp conflicted with it, though nobody else had touched it. Your copy now takes the stamp first and is merged after that. A host list that both you and the update changed is still your choice.
+
+- **A plugin's first file no longer fails in an app without a `data/` folder.** The write was refused with a misleading "symlink?"; now it makes the folder.
+
+- **Molfar can look at a picture (#725).** A new tool, `image_look`, sends a picture file from the workspace, or one kept as an asset, to a model that sees and gives him its answer to his question. It is the vision model from Settings > Connections and models, else his own model if it sees; with "Auto" and a model without eyes he asks you first. When you attach a picture and his model cannot see it, he is told where it is; before, it was dropped without a word and he guessed.
+
+- **A connection's model can be marked "sees images" (#725).** A provider that does not say which of its models take pictures, a local server for example, left them all blind. The mark is in the manual models list of the connection, next to "thinking".
+
 ## 1.29.0 (2026-12-24)
 
 - **An address for characters sent from JanitorAI.** Roleplay's new window "From JanitorAI" asks the engine for a temporary address that a chat site can use as "your model". The address belongs to a listener of its own with one path and one random key, never to the engine. It works on this computer only, or, on request, on the internet through the `cloudflared` program if that is installed, and closes with the window or after 30 minutes. Admin only, official apps only; what arrives stays in memory.
