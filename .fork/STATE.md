@@ -9,11 +9,17 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Depth prompt reaches the model (#722, 2026-12-25; Roleplay branch `claude/depth-prompt-722`, NOT merged, not released)
+- A card's `studio.depthPrompt` was saved and imported but never sent: `assemble` did not read it. Now it goes into the history at its depth and role. In a group: the speaker's in swap mode, every present member's under `[Name]` in append and narrator mode, then the group's own. Off for one chat: Prompt board, row "Depth prompt".
+- The group's field in the author's note window saved nothing at all; it is stored in the group file now, also when the window is closed with Escape right after typing.
+- Once released, cards that carry such a note send it from the next reply: their prompts grow by that text. Export still does not write an edited note back into `extensions.depth_prompt`.
+- Checked: `test/rp-depth-prompt.test.ts`, types, the whole suite, a browser with a fake model (the text was in the request it got; dark, light, 390 px Ukrainian). NOT checked: a real model.
+
 ## Soul tab crash; the card's scenario (2026-12-25, the owner's word: release without a real model; Roleplay 4.227.0)
 - Roleplay PR 333 MERGED (`43a447c8`), released as 4.227.0 with one What's new tip and the guide page in all languages. No engine change. The PR had no CI: Actions have never run in that repo.
 - The Soul tab closed with "Maximum update depth exceeded" on the first edit of a saved soul, since 4.210.0: `useT()` gave a new function on every render, and the effect that reports unsaved edits depended on it. Fixed in both places: `useT` is steady until the language changes, and `useSideReport` in `soul-tab.tsx`.
 - The Scenario field was never removed: it stood last in Core, under all greetings. It now stands above First message (a layout the user arranged keeps its own order). New under it: "Where it goes" (`studio.scenarioPlace`) and "Fill it" (`POST /profile/scenario`). Handbook: `roleplay-prompt-assembly.md`, `roleplay-personas-profile.md`.
-- Found on the way: a card's Depth prompt never reaches the model (#722, open, not touched here).
+- Found on the way: a card's Depth prompt never reached the model (#722, the section above).
 - Checked: types, the whole suite in four parts (7199 pass; 2 failures from Windows line endings, both files pass after their sync script and its result has no diff), the crash reproduced in the app on 4.226.0 and gone on the branch, the scenario in a browser with a fake model (dark 1440, light 1440, 390 px dark, 390 px light in Ukrainian). `rp-recall-mrr-bench` alone: 5 pass.
 - NOT checked: a real model on "Fill it", a real chat with a moved scenario.
 
