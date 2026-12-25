@@ -118,6 +118,7 @@ Traps:
 - Clocks apply per pass. A route with three model rounds makes three worker calls, and `runPluginRoute` sets no overall limit.
 - Store writes from a failed pass still apply: `applyStoreWrites` runs before the `!r.ok` check. Files written before a crash stay on disk, and a 500 queues no commit.
 - `insertCeiling` checks for a `hooks` grant. Imported plugins get no `hooks` from the approve defaults or `declaredPermissions`, so the hook silently does not run. Confirmed on `main` at 8310b23: a test in `test/plugins.test.ts` (`it.failing`, branch `claude/handbook-findings`, d8ef627) pins it. The Roleplay repository's manifests say `origin: "local"`, but installing or updating an app from its repository rewrites every bundled plugin to `imported` (`src/apps/store.ts`, `src/server/app.ts`), so installed Roleplay plugins are imported too; whether their `insertCeiling` runs depends on the grants an official install gives ("granted roleplay's bundled plugins the permissions they declare" in the log): not checked. The `llmRequest` loop gates on a declared `hooks` plus a granted `llm`; the proposed fix is the same gate here. Not changed: security code, waiting for review.
+- The first write of an app without a `data/` folder makes the folder (`withinNewFile`); engines up to 1.29.0 refused it with "path resolves outside app data dir (symlink?)". A dangling link in its place is refused.
 - A manifest without `origin` is trusted: `hasCapAny` asks for grants only when origin is `imported`.
 - `PluginPermission` lists `fs:${string}`, but `hasCapAny` matches only the exact name `fs`.
 
@@ -146,6 +147,21 @@ Traps:
 - A custom theme whose file is gone falls back to Vertep when the list loads (`useThemeControl`).
 - The three theme storage keys are read by apps and the agent page; a rename breaks both.
 - A notice is hidden while Molfar's page is visible, focused and on screen (`shouldShowNotice`).
+
+
+## From `engine-shell-sandbox.md`
+
+Change X, touch Y:
+- The frame's messages: `Request` in `frame.ts` and `FrameReply` in `host.ts`.
+- A limit: the comment in the `config.yaml` template (`src/config.ts`), this page.
+- A name in `MOUNT_SKIP_DIRS`: the `bash` description.
+
+Traps:
+- A file the sandbox was never given is not overwritten: `isNew` in a write, `refused` in the answer. The shell's own copy is then removed.
+- `git` in the shell is answered by the engine from the real disk, so inside one command it does not see that command's changes yet.
+- wasmsh's own `date` says 2026-01-01 and ignores `-d`; the prelude's function asks python3. `ls -l`, `stat` and `find -newer` still show no real times. A script run as a file, or `xargs`, does not get the functions.
+- wasmsh does not take a function back with `unset -f`, and splits `"$@"` in a `for` list on spaces.
+- Changing `apps/*/src` from the shell asks the user first (`areasInCommand`): a browser check that names such a path waits on a card.
 
 
 ## From `engine-sync.md`

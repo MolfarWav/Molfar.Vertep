@@ -1,4 +1,4 @@
-<!-- source: e3b9d578d56d -->
+<!-- source: 23b1f72aca32 -->
 # Modele i połączenia
 
 Molfar i Twoje aplikacje potrzebują modelu AI, aby odpowiadać. Ta strona wyjaśnia, jak podłączyć model, wybrać, które modele się pokazują, oraz skonfigurować obrazy i mowę. To wszystko znajduje się w Ustawieniach.
@@ -29,6 +29,10 @@ Ustawienia modelu obejmują jego okno kontekstu, maks. tokenów wyjściowych, ro
 ## Model wizyjny
 
 Aplikacje wysyłają do tego modelu obrazy, na przykład po to, by opisać postać z portretu. „Auto” bierze najtańszy model, który umie czytać obrazy. Jeśli żaden z Twoich tego nie potrafi, dodaj połączenie z takim.
+
+Molfar też go używa, gdy patrzy na plik obrazu albo na obraz, który załączyłeś, a jego własny model nie widzi. Jeśli zostawisz to na "Auto", a jego model nie widzi, pyta, zanim wyśle obraz do modelu, którego nie wybrałeś (chyba że sprawdzanie kosztów jest wyłączone).
+
+Większość dostawców sama mówi, które modele widzą. Jeśli Twój tego nie robi (często lokalny serwer), edytuj połączenie, przełącz jego modele na "Lista ręczna" i zaznacz "widzi obrazy" przy modelu.
 
 ## Obrazy
 

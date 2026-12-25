@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden, en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -22,6 +22,7 @@ Hij kan ook hetzelfde veld in meerdere bestanden in één stap wijzigen. Elk bes
 - Gegevens in apps bewerken, bijvoorbeeld personagekaarten en lorebooks, zelfs heel grote.
 - Plug-ins toevoegen en thema's wijzigen.
 - Afbeeldingen genereren met de beeldmodellen die je hebt ingesteld.
+- Naar een afbeelding kijken: een screenshot die je hebt bijgevoegd of een afbeeldingsbestand in de werkruimte. Als zijn eigen model niet kan kijken, kijkt het "Beeldmodel" uit "Verbindingen en modellen" en vertelt het hem.
 - Notities bijhouden en geheugenitems en vaardigheden voorstellen.
 - Als je de beheerder bent, helpen met accounts en serverinstellingen. Elke zulke wijziging wacht op je goedkeuring.
 
@@ -73,11 +74,11 @@ De rechtenkiezer in die rij (het schild) bepaalt wat hij mag doen zonder te vrag
 
 ## Hoe je iets ongedaan maakt
 
-Onder een antwoord dat iets veranderde zie je één regel, zoals "Changed 3 files · memory +1 · 2 questions", met "What changed" (de lijst met bestanden, geheugenitems en vaardigheden) en Undo. Undo vraagt eerst, zet daarna de code van elke app terug zoals die vóór die run was en vergeet de geheugenitems die de run heeft opgeslagen. Je chats en uploads blijven. Een vaardigheid die de run opsloeg, of een item dat een ouder item verving, wordt daar niet teruggedraaid; wijzig die in Memory and skills. De projectinstellingen van een app hebben ook Checkpoints: opgeslagen punten van de code van de app, die Molfar maakt voordat hij de app verandert. Je kunt er zelf een toevoegen met "Save checkpoint", en Restore vraagt eerst. Elk herstel wordt zelf ook opgeslagen, dus dat kan ongedaan worden gemaakt.
+Onder een antwoord dat iets veranderde zie je één regel, zoals "Changed 3 files · memory +1 · 2 questions", met "What changed" (de lijst met bestanden, geheugenitems en vaardigheden) en Undo. Undo vraagt eerst, zet daarna de code van elke app terug zoals die vóór die run was en vergeet de geheugenitems die de run heeft opgeslagen. Je chats en uploads blijven. Een vaardigheid die de run opsloeg, een item dat een ouder item verving, of een item dat hij verwijderde ("memory −1") wordt daar niet teruggedraaid; wijzig die in Memory and skills. De projectinstellingen van een app hebben ook Checkpoints: opgeslagen punten van de code van de app, die Molfar maakt voordat hij de app verandert. Je kunt er zelf een toevoegen met "Save checkpoint", en Restore vraagt eerst. Elk herstel wordt zelf ook opgeslagen, dus dat kan ongedaan worden gemaakt.
 
 ## Geheugen en vaardigheden
 
-"Memory and skills" staat in het ⋯-menu bovenaan de chat. Het opent als kaarten: About you and everything, één kaart per project met geheugen, Skills, My commands (je eigen prompts uit de map met commando's), Templates en de promptinspecteur; een kaart opent zijn editor, en Back brengt je terug naar de kaarten. Het zoekvak boven de kaarten doorzoekt al het geheugen. Het geheugen bevat wat hij tussen chats bewaart; hij stelt items voor en slaat er een pas op als jij akkoord gaat. Vaardigheden zijn korte instructies voor een soort klus; "New skill" schrijft er een en "Improve with Molfar" verfijnt die. Zie [[projects-and-chats]] voor de projectgebonden vaardigheden.
+"Memory and skills" staat in het ⋯-menu bovenaan de chat. Het opent als kaarten: About you and everything, één kaart per project met geheugen, Skills, My commands (je eigen prompts uit de map met commando's), Templates en de promptinspecteur; een kaart opent zijn editor, en Back brengt je terug naar de kaarten. Het zoekvak boven de kaarten doorzoekt al het geheugen. Het geheugen bevat wat hij tussen chats bewaart; hij stelt items voor en slaat er een pas op als jij akkoord gaat. Vraag hem iets te vergeten en hij toont het item met "Remove", "Later" en "Keep"; alleen "Remove" verwijdert het. Vaardigheden zijn korte instructies voor een soort klus; "New skill" schrijft er een en "Improve with Molfar" verfijnt die. Zie [[projects-and-chats]] voor de projectgebonden vaardigheden.
 
 ### De Inbox
 

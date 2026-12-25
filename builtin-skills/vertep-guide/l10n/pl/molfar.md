@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -22,6 +22,7 @@ Potrafi też zmienić to samo pole w kilku plikach w jednym kroku. Najpierw spra
 - Edytować dane wewnątrz aplikacji, na przykład karty postaci i lorebooki, nawet bardzo duże.
 - Dodawać wtyczki i zmieniać motywy.
 - Generować obrazy modelami obrazów, które skonfigurowałeś.
+- Patrzeć na obraz: zrzut ekranu, który załączyłeś, albo plik obrazu w obszarze roboczym. Jeśli jego własny model nie widzi, "Model wizyjny" z "Połączenia i modele" patrzy i mu mówi.
 - Prowadzić notatki oraz proponować wpisy pamięci i umiejętności.
 - Jeśli jesteś administratorem, pomagać z kontami i ustawieniami serwera. Każda taka zmiana czeka na Twoją zgodę.
 
@@ -73,11 +74,11 @@ Wybór uprawnień w tym wierszu (tarcza) decyduje, co może robić bez pytania. 
 
 ## Jak cofnąć
 
-Pod odpowiedzią, która coś zmieniła, widzisz jeden wiersz, na przykład „Changed 3 files · memory +1 · 2 questions”, z „What changed” (lista plików, wpisów pamięci i umiejętności) i Undo. Undo najpierw pyta, a potem przywraca kod każdej aplikacji do stanu sprzed tego przebiegu i zapomina wpisy pamięci, które przebieg zapisał. Twoje czaty i przesłane pliki zostają. Umiejętność zapisana przez przebieg albo wpis, który zastąpił starszy, nie jest tam cofany; zmień je w Memory and skills. Ustawienia projektu aplikacji mają też Checkpoints: zapisane punkty kodu aplikacji, które Molfar robi, zanim ją zmieni. Możesz dodawać własne przyciskiem „Save checkpoint”, a Restore najpierw pyta. Każde przywrócenie samo jest zapisywane, więc można je cofnąć.
+Pod odpowiedzią, która coś zmieniła, widzisz jeden wiersz, na przykład „Changed 3 files · memory +1 · 2 questions”, z „What changed” (lista plików, wpisów pamięci i umiejętności) i Undo. Undo najpierw pyta, a potem przywraca kod każdej aplikacji do stanu sprzed tego przebiegu i zapomina wpisy pamięci, które przebieg zapisał. Twoje czaty i przesłane pliki zostają. Umiejętność zapisana przez przebieg, wpis, który zastąpił starszy, albo wpis, który usunął („memory −1”), nie jest tam cofany; zmień je w Memory and skills. Ustawienia projektu aplikacji mają też Checkpoints: zapisane punkty kodu aplikacji, które Molfar robi, zanim ją zmieni. Możesz dodawać własne przyciskiem „Save checkpoint”, a Restore najpierw pyta. Każde przywrócenie samo jest zapisywane, więc można je cofnąć.
 
 ## Pamięć i umiejętności
 
-„Memory and skills” jest w menu ⋯ u góry czatu. Otwiera się jako karty: About you and everything, po jednej karcie na każdy projekt, który ma pamięć, Skills, My commands (Twoje własne prompty z folderu poleceń), Templates i inspektor promptów; karta otwiera swój edytor, a Back wraca do kart. Pole wyszukiwania nad kartami przeszukuje całą pamięć. Pamięć trzyma to, co zachowuje między czatami; proponuje wpisy i zapisuje wpis tylko za Twoją zgodą. Umiejętności to krótkie instrukcje do jednego rodzaju zadania; „New skill” pisze nową, a „Improve with Molfar” ją dopracowuje. Zobacz [[projects-and-chats]], aby poznać te przypisane do projektu.
+„Memory and skills” jest w menu ⋯ u góry czatu. Otwiera się jako karty: About you and everything, po jednej karcie na każdy projekt, który ma pamięć, Skills, My commands (Twoje własne prompty z folderu poleceń), Templates i inspektor promptów; karta otwiera swój edytor, a Back wraca do kart. Pole wyszukiwania nad kartami przeszukuje całą pamięć. Pamięć trzyma to, co zachowuje między czatami; proponuje wpisy i zapisuje wpis tylko za Twoją zgodą. Poproś go, żeby o czymś zapomniał, a pokaże wpis z „Remove”, „Later” i „Keep”; tylko „Remove” go usuwa. Umiejętności to krótkie instrukcje do jednego rodzaju zadania; „New skill” pisze nową, a „Improve with Molfar” ją dopracowuje. Zobacz [[projects-and-chats]], aby poznać te przypisane do projektu.
 
 ### Inbox
 

@@ -1,4 +1,4 @@
-<!-- source: e3b9d578d56d -->
+<!-- source: 23b1f72aca32 -->
 # Modelle und Verbindungen
 
 Molfar und deine Apps brauchen ein KI-Modell, um zu antworten. Diese Seite erklärt, wie du eines verbindest, auswählst, welche Modelle angezeigt werden, und Bilder und Sprache einrichtest. Das alles liegt in den Einstellungen.
@@ -29,6 +29,10 @@ Zu den Einstellungen eines Modells gehören sein Kontextfenster, die maximale Au
 ## Bildmodell
 
 Apps senden diesem Modell Bilder, zum Beispiel um einen Charakter anhand eines Porträts zu beschreiben. „Auto“ nimmt das günstigste Modell, das Bilder lesen kann. Falls keins von deinen das kann, füge eine Verbindung mit einem solchen hinzu.
+
+Molfar nutzt es auch, wenn er eine Bilddatei oder ein von dir angehängtes Bild ansieht und sein eigenes Modell nicht sehen kann. Wenn du dies auf „Auto“ gelassen hast und sein Modell nicht sieht, fragt er zuerst, bevor er das Bild an ein Modell schickt, das du nicht ausgewählt hast (außer die Kostenprüfungen sind aus).
+
+Die meisten Anbieter geben selbst an, welche Modelle sehen. Wenn deiner das nicht tut (oft ein lokaler Server), bearbeite die Verbindung, stelle ihre Modelle auf „Manuelle Liste“ und setze bei dem Modell ein Häkchen bei „sieht Bilder“.
 
 ## Bilder
 

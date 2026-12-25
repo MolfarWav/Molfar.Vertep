@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, il tuo agente
 
 Molfar è l'agente AI integrato in Molfar Vertep. Qui tutto è fatto di semplici file, e lui modifica quei file per te. Leggi questa pagina se vuoi cambiare qualcosa nelle tue app e non vuoi farlo a mano.
@@ -22,6 +22,7 @@ Può anche cambiare lo stesso campo in più file in un solo passaggio. Prima con
 - Modificare i dati dentro le app, per esempio schede dei personaggi e lorebook, anche molto grandi.
 - Aggiungere plugin e cambiare temi.
 - Generare immagini con i modelli di immagini che hai impostato.
+- Guardare un'immagine: uno screenshot che hai allegato o un file immagine nel workspace. Se il suo modello non vede, il "Modello di visione" da "Connessioni e modelli" guarda e gli racconta.
 - Tenere note, e proporre voci di memoria e competenze.
 - Se sei l'amministratore, aiutare con account e impostazioni del server. Ogni modifica di questo tipo attende la tua approvazione.
 
@@ -73,11 +74,11 @@ Il selettore dei permessi in quella riga (lo scudo) decide cosa può fare senza 
 
 ## Come annullare
 
-Sotto una risposta che ha cambiato qualcosa vedi una riga, per esempio "Changed 3 files · memory +1 · 2 questions", con "What changed" (l'elenco di file, voci di memoria e competenze) e Undo. Undo chiede prima, poi rimette il codice di ogni app com'era prima di quell'esecuzione e dimentica le voci di memoria che l'esecuzione ha salvato. Le tue chat e i tuoi caricamenti restano. Una competenza salvata dall'esecuzione, o una voce che ne ha sostituita una più vecchia, non viene annullata lì; cambiale in Memory and skills. Le impostazioni del progetto di un'app hanno anche i Checkpoints: punti salvati del codice dell'app, che Molfar crea prima di modificare l'app. Puoi aggiungerne di tuoi con "Save checkpoint", e Restore chiede prima. Ogni ripristino viene a sua volta salvato, quindi si può annullare.
+Sotto una risposta che ha cambiato qualcosa vedi una riga, per esempio "Changed 3 files · memory +1 · 2 questions", con "What changed" (l'elenco di file, voci di memoria e competenze) e Undo. Undo chiede prima, poi rimette il codice di ogni app com'era prima di quell'esecuzione e dimentica le voci di memoria che l'esecuzione ha salvato. Le tue chat e i tuoi caricamenti restano. Una competenza salvata dall'esecuzione, una voce che ne ha sostituita una più vecchia, o una voce che ha rimosso ("memory −1") non viene annullata lì; cambiale in Memory and skills. Le impostazioni del progetto di un'app hanno anche i Checkpoints: punti salvati del codice dell'app, che Molfar crea prima di modificare l'app. Puoi aggiungerne di tuoi con "Save checkpoint", e Restore chiede prima. Ogni ripristino viene a sua volta salvato, quindi si può annullare.
 
 ## Memoria e competenze
 
-"Memory and skills" è nel menu ⋯ in cima alla chat. Si apre come schede: About you and everything, una scheda per ogni progetto che ha memoria, Skills, My commands (i tuoi prompt dalla cartella dei comandi), Templates e l'ispettore del prompt; una scheda apre il suo editor, e Back torna alle schede. La casella di ricerca sopra le schede cerca in tutta la memoria. La memoria contiene ciò che conserva tra una chat e l'altra; propone le voci e ne salva una solo quando sei d'accordo. Le competenze sono brevi istruzioni per un tipo di lavoro; "New skill" ne scrive una e "Improve with Molfar" la rifinisce. Vedi [[projects-and-chats]] per quelle specifiche di un progetto.
+"Memory and skills" è nel menu ⋯ in cima alla chat. Si apre come schede: About you and everything, una scheda per ogni progetto che ha memoria, Skills, My commands (i tuoi prompt dalla cartella dei comandi), Templates e l'ispettore del prompt; una scheda apre il suo editor, e Back torna alle schede. La casella di ricerca sopra le schede cerca in tutta la memoria. La memoria contiene ciò che conserva tra una chat e l'altra; propone le voci e ne salva una solo quando sei d'accordo. Chiedigli di dimenticare qualcosa e ti mostra la voce con "Remove", "Later" e "Keep"; solo "Remove" la elimina. Le competenze sono brevi istruzioni per un tipo di lavoro; "New skill" ne scrive una e "Improve with Molfar" la rifinisce. Vedi [[projects-and-chats]] per quelle specifiche di un progetto.
 
 ### L'Inbox
 

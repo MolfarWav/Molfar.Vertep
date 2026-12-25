@@ -1,4 +1,4 @@
-<!-- source: 838d462b21f1 -->
+<!-- source: 6e26618be510 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -22,6 +22,7 @@ Er kann auch dasselbe Feld in mehreren Dateien in einem Schritt ändern. Jede Da
 - Daten in Apps bearbeiten, zum Beispiel Charakterkarten und Lorebücher, auch sehr große.
 - Plugins hinzufügen und Designs ändern.
 - Bilder mit den Bildmodellen erzeugen, die du eingerichtet hast.
+- Ein Bild ansehen: ein Screenshot, den du angehängt hast, oder eine Bilddatei im Arbeitsbereich. Wenn sein eigenes Modell nicht sehen kann, schaut das „Bildmodell“ aus „Verbindungen und Modelle“ und sagt es ihm.
 - Notizen führen sowie Gedächtniseinträge und Skills vorschlagen.
 - Wenn du Administrator bist, bei Konten und Servereinstellungen helfen. Jede solche Änderung wartet auf deine Zustimmung.
 
@@ -73,11 +74,11 @@ Die Berechtigungsauswahl in dieser Zeile (das Schild) entscheidet, was er ohne R
 
 ## Rückgängig machen
 
-Unter einer Antwort, die etwas geändert hat, siehst du eine Zeile wie „Changed 3 files · memory +1 · 2 questions“, mit „What changed“ (die Liste der Dateien, Gedächtniseinträge und Skills) und Undo. Undo fragt zuerst, setzt dann den Code jeder App auf den Stand vor diesem Lauf zurück und vergisst die Gedächtniseinträge, die der Lauf gespeichert hat. Deine Chats und Uploads bleiben. Ein Skill, den der Lauf gespeichert hat, oder ein Eintrag, der einen älteren ersetzt hat, wird dort nicht rückgängig gemacht; ändere diese in Memory and skills. Die Projekteinstellungen einer App haben außerdem Checkpoints: gespeicherte Stände des App-Codes, die Molfar anlegt, bevor er die App ändert. Mit „Save checkpoint“ kannst du eigene hinzufügen, und Restore fragt zuerst. Jede Wiederherstellung wird selbst gespeichert und kann daher rückgängig gemacht werden.
+Unter einer Antwort, die etwas geändert hat, siehst du eine Zeile wie „Changed 3 files · memory +1 · 2 questions“, mit „What changed“ (die Liste der Dateien, Gedächtniseinträge und Skills) und Undo. Undo fragt zuerst, setzt dann den Code jeder App auf den Stand vor diesem Lauf zurück und vergisst die Gedächtniseinträge, die der Lauf gespeichert hat. Deine Chats und Uploads bleiben. Ein Skill, den der Lauf gespeichert hat, ein Eintrag, der einen älteren ersetzt hat, oder ein Eintrag, den er entfernt hat („memory −1“), wird dort nicht rückgängig gemacht; ändere diese in Memory and skills. Die Projekteinstellungen einer App haben außerdem Checkpoints: gespeicherte Stände des App-Codes, die Molfar anlegt, bevor er die App ändert. Mit „Save checkpoint“ kannst du eigene hinzufügen, und Restore fragt zuerst. Jede Wiederherstellung wird selbst gespeichert und kann daher rückgängig gemacht werden.
 
 ## Gedächtnis und Skills
 
-„Memory and skills“ steht im ⋯-Menü oben im Chat. Es öffnet sich als Karten: About you and everything, eine Karte pro Projekt mit Gedächtnis, Skills, My commands (deine eigenen Prompts aus dem Befehlsordner), Templates und der Prompt-Inspektor; eine Karte öffnet ihren Editor, und Back führt zurück zu den Karten. Das Suchfeld über den Karten durchsucht das gesamte Gedächtnis. Das Gedächtnis hält fest, was er zwischen Chats behält; er schlägt Einträge vor und speichert einen erst, wenn du zustimmst. Skills sind kurze Anweisungen für eine Art von Aufgabe; „New skill“ schreibt einen, und „Improve with Molfar“ verfeinert ihn. Siehe [[projects-and-chats]] für die projektspezifischen.
+„Memory and skills“ steht im ⋯-Menü oben im Chat. Es öffnet sich als Karten: About you and everything, eine Karte pro Projekt mit Gedächtnis, Skills, My commands (deine eigenen Prompts aus dem Befehlsordner), Templates und der Prompt-Inspektor; eine Karte öffnet ihren Editor, und Back führt zurück zu den Karten. Das Suchfeld über den Karten durchsucht das gesamte Gedächtnis. Das Gedächtnis hält fest, was er zwischen Chats behält; er schlägt Einträge vor und speichert einen erst, wenn du zustimmst. Bittest du ihn, etwas zu vergessen, zeigt er den Eintrag mit „Remove“, „Later“ und „Keep“; nur „Remove“ löscht ihn. Skills sind kurze Anweisungen für eine Art von Aufgabe; „New skill“ schreibt einen, und „Improve with Molfar“ verfeinert ihn. Siehe [[projects-and-chats]] für die projektspezifischen.
 
 ### Der Posteingang
 
