@@ -21,7 +21,7 @@ const LABELS: Record<string, string> = {
   chats: "Working with chats",
   checkpoint: "Saving a checkpoint",
   image_generate: "Making a picture",
-  memory_propose: "Saving to memory",
+  memory_propose: "Updating memory",
   memory_search: "Searching memory",
   model_try: "Trying a model",
   plugin_log: "Reading a plugin's log",
