@@ -430,6 +430,7 @@ Change X, touch Y:
 - Change the locator: `locateSources` in `src/prompt-sources.ts` and its copy in `plugins/engine/plugin.js`.
 - Change the message hash: `promptHash` in `plugins/engine/plugin.js` and `plugins/litopys/plugin.js`.
 - Change tail placement: `withTailInsert` in `plugins/litopys/plugin.js` and `plugins/relations/plugin.js`.
+- Change where a card can send its scenario (positions or defaults): `scenarioPlaceOf` in `plugins/engine/plugin.js` and `src/lib/scenario-place.ts`; the key stays in `APP_STUDIO_KEYS` or going back to the preset does not save (`test/rp-scenario-place.test.ts`).
 - Add a board switch key: `PROMPT_BOARD_OFF_KEYS`. A key missing from it is erased on save.
 
 Traps:
