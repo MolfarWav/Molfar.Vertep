@@ -1,6 +1,6 @@
 # Install, update and release: the engine, the apps, the Store
 
-Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit
+Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`); molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit
 
 ## What it does
 - A downloaded engine program replaces itself from its release archive. A source checkout runs `Molfar-Vertep.bat`, which checks out the newest release tag, or the newest work branch with `dev`.
@@ -30,6 +30,7 @@ Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch cl
 - `src/server/app.ts` `runAppUpdateHooks`: runs each enabled plugin's `onAppUpdate`.
 - `src/plugins/runtime.ts` `PLUGIN_HOOKS`: lists the plugin hooks, including `onAppUpdate`.
 - `Molfar-Vertep.bat` `MV_TARGET`: the release tag the launcher checks out by default.
+- `Molfar-Vertep.bat` `window`: opens the checkout in the desktop app's window instead of the browser (`engine-desktop.md`).
 - `.github/workflows/release.yml` `merge-base`: refuses a tag that is not on main.
 
 ## Engine update
@@ -41,6 +42,7 @@ Verified at: molfar.vertep 9b8c1fc (sections: Traps); the test list at branch cl
 6. The archive is unpacked. `checkProgram` runs the new program with `--version`; it must print the release version.
 7. `swapProgram` renames the running files to `.old` and moves the new ones in.
 8. `runReplacement` saves `users.json`, `sessions.json` and `format.json`, then starts the new program as a child with the same arguments.
+   Under a launcher that stops the engine by closing its input (`MOLFAR_VERTEP_EXIT_ON_STDIN_CLOSE`), `mirror` gives the child a pipe of its own; closing ours is a requested stop, never a failed update.
 9. If the child exits before it has served for `proveMs` (15 seconds by default), the parent restores the old program and account files, then starts the old version, which reports the failure in Settings.
 10. On the new version's first start, `snapshotOnVersionChange` runs before any data migration.
 11. The user runs the new version. `molfar-vertep rollback [version]` calls `rollBack`, which restores the program from the `.old` files.

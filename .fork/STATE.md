@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-24.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-25.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## The desktop app: Electron, a prototype (2026-12-25, branch `claude/desktop-app`, NOT merged, not released)
+- The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
+- `desktop/` (window, tray, engine without a console), `scripts/desktop.ts` (`bun run desktop`, `bun run desktop pack <engine>`), `Molfar-Vertep.bat window`, `.github/workflows/desktop.yml`. Handbook: `engine-desktop.md`.
+- Engine fix found on the way (`src/self-update.ts` `mirror`): under a launcher's input pipe the new version froze on Windows right after an update, and a stop within 15 seconds rolled it back.
+- Checked on the laptop: the packed program from an empty folder, an export from an app's frame, the window hidden by X with the engine still running, Roleplay 4.228.0 in it, a live update of the engine 1.28.9 (this code) to 1.29.0 in the open window and a second start on 1.29.0, source mode, an engine that was already running. On GitHub's machines (installed from the installer): Windows x64, Linux x64 and arm64 pass (the deb and the AppImage). The two Mac jobs waited for a free machine: see the last "Desktop app" run of the branch.
+- NOT checked: the tray icon's menu and the "keeps running" note by hand, notifications, a real desktop session on macOS or Linux, Roleplay for long, a phone connected to it.
+- Open: an update of the program itself (Electron), paid signatures, the guide page and README when there is a release to describe.
 
 ## Plugin host and memory gaps: #728 to #731 (2026-12-25, PR 735, on main, not released)
 - #728 `headers` on a route's answer (`src/plugins/route-headers.ts`: content-disposition, cache-control, last-modified, nothing else). #729 `host.fs.writeBase64`. #730 one meaning of `networkHosts` (`src/plugins/network-hosts.ts`); a bare `*` is NOT accepted as the issue asked, because the list is what the user reads before allowing the network; the refusal explains the rule. #731 `memory_propose` with `replaces` and no `entry` removes the entry behind a Remove / Later / Keep card.
@@ -233,31 +241,6 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm were stale then and are fresh since 4.207.0 (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
 - External models on 2026-12-23: the NanoGPT key answers 401 "Invalid session", Nous and Gemini have no credit, only OpenRouter free answered.
 - `test/rp-world-stage2.test.ts` in Roleplay does not load alone or under `--parallel` (needs a `location` another file sets).
-
-## Release 1.27.1 and Roleplay 4.204.1 (2026-12-22, the owner's word: merge, a mini release of each)
-- Engine: branch `claude/release-1.27.1` from main `7f0c834` (PR 670, #669): version, CHANGELOG, release notes, two skip marks in the guide catalog. Full tests ran in CI on PR 670; its optional macOS arm64 run got no runner from GitHub.
-- Roleplay: version and CHANGELOG for its PR 298 (New world shows on a desktop too, above Import), merged on 2026-12-21 without a bump. Not seen in a browser.
-- pi stays at 1.5.2 (npm has 1.11.0): not upgraded in a patch release.
-
-## Builder frame that only warms up (2026-12-22, #669, PR 670, released in 1.27.1)
-- `src/builder/browser/host.ts` `BuilderFrame`: a start-up failure always has a handler and drops the frame (console line), so the shell no longer prints it in red and the next build gets a new frame; `dispose` ends the start-up timer; an app closed while its builder starts is not reported as a failed build. A build that waits for the frame still ends in the error.
-- Checked: `test/builder-frame-start.test.ts` (3 of 4 fail without the fix), the six other builder test files, typecheck, `build:client`, four cases in Chrome on a throwaway engine. The full test run passed in CI. NOT checked in Opera, where it was seen; why the frame was slow there is not known.
-
-## Release 1.27.0 (2026-12-20, Sergey's word "Готуй 1.27.0")
-- Branch `claude/release-1.27.0` from main `8f46bb1` (after PRs 666 and 667): version, CHANGELOG, `.fork/release-notes/1.27.0.md`, `apps` guide page refreshed in all 13 locales (a subagent from the old translation plus the new English, stamped), feature marks and catalog (0 gaps), digests rebuilt from the whole history (vertep-guide 70; PR 666 had rebuilt them in a shallow clone, 2 left).
-- Checked: typecheck, `bun run test` 1542 pass 0 fail, `build:client`; handbook cross pages up to date, check-handbook 38 missing (already there, not this release's).
-- pi stays at 1.5.2: npm has 1.10.0 (2026-12-11); not upgraded in a release, it breaks its API in minor versions.
-- The tag is Sergey's to push after the merge (`git tag v1.27.0 origin/main && git push origin v1.27.0`).
-
-## Roleplay 4.201.0 (2026-12-20, Sergey's ask: sprite behind the text on a phone, then a release)
-- Released (Roleplay PR 287, merge `7e8b751`): on a phone the sprite window's gear shows "Windows are" with In front and Behind the text plus Text backing; `reserve` shows in front on a phone (`phoneVisiblePlace`). The same version ships the wardrobe slots 2A and 2B (Roleplay PRs 285, 286, merged without a bump). No engine release needed for Roleplay.
-- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser. The `sprites` translations were refreshed for 4.207.0.
-- Engine main still has PR 666 (peer pictures) Unreleased.
-
-## Peer pictures for app reads (2026-12-19, MERGED as PR 666, in CHANGELOG Unreleased, not released)
-- Pass 1A of the card plan (Sergey's word "Почни з дозволу в рушії"; the plan is outside the repo). A `reads` entry may add `assets: true` (`parseReads` keeps only a literal `true`; an entry may ask for pictures only). The grant record keeps `assets`; `readState` treats a grant without it as "ask". `assetPeers` (reads.ts) feeds `assetVisibleTo`'s new `peers` argument in `GET /v1/assets/:id` only; the list route is unchanged. The peer's pictures count by the store's `apps` owner field, so pictures with no recorded owner stay hidden from peers.
-- Shell: `GET /v1/apps/:id/reads` returns `assets`; the consent prompt and the Home panel add "Also the pictures saved by {peer}." (14 locales). Handbook `engine-apps-bridge.md`, `engine-shell-client.md`, guide page `apps.md`, CHANGELOG Unreleased.
-- Checked: typecheck, full `bun run test` (1542 pass), `build:client`; lint adds one `noNonNullAssertion` in a test, same style as the file. NOT checked: the prompt in a real browser (one conditional text line in an existing dialog); Roleplay does not declare `assets` yet and Social does not ask for it yet (passes 1B and 1D).
 
 ## A sync keeps an app's code whole (2026-12-24, #682, branch `claude/sync-app-code`)
 - Cause seen in a real workspace: Roleplay 4.205.0 here, 4.204.2 pushed from a phone, "take the synced one" for all: 28 older code files over the newer ones, the Profile tab crashed.

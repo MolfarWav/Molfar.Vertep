@@ -7,6 +7,10 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **Molfar Vertep in its own window (prototype, not in the downloads yet).** `desktop/` is a program for Windows, macOS and Linux that starts the engine without a console window and shows it without a browser, with an icon in the tray. The window is the same Chromium on every system, so a page behaves the same whatever browser a person has. From source on Windows: `Molfar-Vertep.bat window`.
+
+- **An update no longer freezes under a launcher.** When another program starts the engine and stops it by closing its input, the new version froze on Windows right after an update, and stopping it within 15 seconds brought the old version back. Both are fixed.
+
 - **A broken python3 in the agent's shell no longer deletes workspace files.** After every command the engine asks the shell which files it has and deletes on disk what is not there any more. A command that broke python3 inside the shell (for example replaced `print`) made that list empty, and the empty list was taken for "everything was deleted": `.gitignore`, `AGENTS.md` and `models-shown.json` went, and the rest was kept only because the protected `persona.md` came next. Now a file is deleted only when the list is complete, comes from the same start of the shell and the shell's file system, asked directly, does not have the file either. Otherwise nothing is deleted, the shell restarts and the agent is told.
 
 - **The shell says what it does not see (#723).** It loads up to 64 MB of the workspace, and past that it left files out without a word, so the agent called them missing. The result of every command now names what was left out while that is so. Cloned repositories and pictures are left out first; before, it was whatever came last on disk. Files up to 8 MB are loaded (2 MB before), and `agent.shellDiskMb` in `config.yaml` sets the total (16 to 1024 MB; the first command waits for it to load, about 13 seconds for 64 MB on a laptop).

@@ -20,6 +20,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | The chain of chats, the archive, backstory, the Data Bank, snapshot books, vectors | `roleplay-memory-chain.md` |
 | A plugin's host API, hooks, permissions, time limits, the sandbox worker | `engine-plugin-sandbox.md` |
 | Engine self-update, app install and update, the launcher, CI, the release procedure | `engine-update-release.md` |
+| The desktop app (Electron window, tray, installers) | `engine-desktop.md` |
 | Letters from characters, Roleplay's inbox, the engine mailbox (two different things) | `roleplay-letters-mailbox.md` |
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
 | Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |

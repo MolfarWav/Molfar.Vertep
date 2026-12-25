@@ -6,6 +6,8 @@ name: Desktop app
 on:
   push:
     branches: ["claude/desktop-*"]
+    # notes and docs do not repack five systems
+    paths: ["desktop/**", "scripts/**", "src/**", "client/**", "client-agent/**", "package.json", "bun.lock"]
   workflow_dispatch:
 
 concurrency:

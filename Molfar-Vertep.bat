@@ -14,6 +14,8 @@ rem   Molfar-Vertep.bat restore    put Roleplay's code back to the version it sh
 rem   Molfar-Vertep.bat yes        do not ask: take the update
 rem   Molfar-Vertep.bat rebuild    reinstall packages and rebuild, then start
 rem   Molfar-Vertep.bat tools      also check Git and Bun for updates
+rem   Molfar-Vertep.bat window     its own window instead of the browser and this
+rem                                console (a prototype; downloads Electron once)
 rem   Molfar-Vertep.bat shortcut   (re)create the desktop shortcut
 rem Options combine: "Molfar-Vertep.bat dev yes". Any option skips the menu.
 rem
@@ -96,7 +98,7 @@ if "%~1"=="" goto args_done
 set "MV_ARGS=1"
 rem a word that is no option names the work branch
 set "MV_KNOWN="
-for %%o in (dev nopull yes -y rebuild tools shortcut previous restore) do if /i "%~1"=="%%o" set "MV_KNOWN=1"
+for %%o in (dev nopull yes -y rebuild tools shortcut previous restore window) do if /i "%~1"=="%%o" set "MV_KNOWN=1"
 if not defined MV_KNOWN set "MV_PICK=%~1"
 if /i "%~1"=="dev" set "MV_DEV=1"
 if /i "%~1"=="nopull" set "MV_NOPULL=1"
@@ -104,6 +106,7 @@ if /i "%~1"=="yes" set "MV_YES=1"
 if /i "%~1"=="-y" set "MV_YES=1"
 if /i "%~1"=="rebuild" set "MV_FULL=1"
 if /i "%~1"=="tools" set "MV_TOOLS=1"
+if /i "%~1"=="window" set "MV_WINDOW=1"
 if /i "%~1"=="shortcut" set "MV_SHORTCUT=1"
 if /i "%~1"=="previous" set "MV_PREV=1"
 if /i "%~1"=="restore" set "MV_RESTORE=1"
@@ -563,6 +566,7 @@ if errorlevel 1 (
 rem ---------- start ----------
 :run
 call :version MV_NOW
+if defined MV_WINDOW goto window
 echo %MV_S%=== Starting Molfar Vertep %MV_NOW%. Your browser opens by itself.%MV_0%
 echo %MV_D%    Keep this window open while you use it; close it or press Ctrl+C to stop.%MV_0%
 echo %MV_D%    First start: the link with #setup= creates your account.%MV_0%
@@ -575,6 +579,18 @@ echo.
 echo Molfar Vertep stopped.
 if not "%MV_EXIT%"=="0" echo %MV_W%If it fails like this since an update, "Molfar-Vertep.bat previous" goes back to the release before.%MV_0%
 pause
+goto done
+
+:window
+if not exist "desktop\main.cjs" (
+  echo %MV_W%This version has no window of its own yet. Starting in the browser.%MV_0%
+  set "MV_WINDOW="
+  goto run
+)
+echo %MV_S%=== Opening Molfar Vertep %MV_NOW% in its own window.%MV_0%
+echo %MV_D%    The first time it downloads Electron, about 150 MB. To stop: the tray icon's menu.%MV_0%
+call bun run desktop
+if errorlevel 1 goto fail
 goto done
 
 :declined
