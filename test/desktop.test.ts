@@ -9,7 +9,7 @@ import lib from "../desktop/lib.cjs";
 // @ts-expect-error the same
 import { WindowUpdate } from "../desktop/update.cjs";
 
-const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, engineAction, parseStatus, dataDirOf, strings, STRINGS } = lib;
+const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, dataDirOf, strings, STRINGS } = lib;
 const here = "http://127.0.0.1:8788";
 
 describe("desktop app", () => {
@@ -96,6 +96,14 @@ describe("desktop app", () => {
     } finally {
       fs.rmSync(folder, { recursive: true, force: true });
     }
+  });
+
+  test("a folder a person points at is taken only when it has an account", () => {
+    const there = new Set(["/vertep/data/users.json"]);
+    const of = (dir: string) => homeOf(dir, (f: string) => there.has(f), path.posix.join, path.posix.dirname);
+    expect(of("/vertep")).toBe("/vertep");
+    expect(of("/vertep/data")).toBe("/vertep"); // they opened the folder one step too far
+    for (const no of ["/", "/other", "/vertep/data/users"]) expect(of(no)).toBeNull();
   });
 
   test("the engine's status file and paths output are read", () => {

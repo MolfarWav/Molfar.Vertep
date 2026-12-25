@@ -68,6 +68,8 @@ class Engine {
     this.child = null;
     this.output = "";
     this.stopping = false;
+    /** another folder with settings and data, chosen by the person */
+    this.home = null;
     /** called when the engine ends without being asked to */
     this.onExit = () => {};
   }
@@ -83,6 +85,7 @@ class Engine {
       ...env,
       MOLFAR_VERTEP_OPEN_BROWSER: "false",
       MOLFAR_VERTEP_EXIT_ON_STDIN_CLOSE: "1",
+      ...(this.home ? { MOLFAR_VERTEP_HOME: this.home } : {}),
       MOLFAR_VERTEP_SETUP_TOKEN: this.token,
       MOLFAR_VERTEP_STATUS_FILE: this.statusFile,
     };
@@ -196,15 +199,19 @@ class Engine {
     throw new Error(this.output.trim().split("\n").slice(-6).join("\n") || "the engine did not start");
   }
 
-  async alreadyRunning() {
+  /** The data folder, as the engine itself names it. */
+  async dataDir() {
     try {
       const { file, args, cwd } = this.command;
-      const { stdout } = await run(file, [...args, "paths"], { cwd, env: this.env(), windowsHide: true, timeout: 20_000 });
-      const dir = dataDirOf(stdout);
-      return dir ? await engineAt(path.join(dir, "engine.lock")) : null;
+      return dataDirOf((await run(file, [...args, "paths"], { cwd, env: this.env(), windowsHide: true, timeout: 20_000 })).stdout);
     } catch {
       return null;
     }
+  }
+
+  async alreadyRunning() {
+    const dir = await this.dataDir();
+    return dir ? engineAt(path.join(dir, "engine.lock")) : null;
   }
 
   /** Where the engine is now: another address after a port change, another

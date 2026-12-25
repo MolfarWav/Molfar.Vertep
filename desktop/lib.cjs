@@ -77,6 +77,14 @@ function desktopAsset(assets, { version, platform, arch, deb, downloads }) {
   return { name, url: a.browser_download_url, size: a.size, sha256 };
 }
 
+/** The folder that keeps settings and data, from a folder a person points at:
+ *  itself, or the one above when they opened its "data". `exists` tells
+ *  whether a path is there; null when no account was ever made in it. */
+function homeOf(dir, exists, join, parent) {
+  for (const home of [dir, parent(dir)]) if (exists(join(home, "data", "users.json"))) return home;
+  return null;
+}
+
 /** The status file the engine writes (src/lock.ts writeLock): its address and
  *  the id /v1/health repeats. Null when it is not one. */
 function parseStatus(text) {
@@ -111,6 +119,14 @@ const STRINGS = {
     password: "Your system will ask for your password.", install: "Install now",
     loading: "Downloading the newer window: {n}%", installing: "Installing the newer window…",
     newest: "You have the newest window", noAnswer: "Could not look for a newer window", notInstalled: "The newer window was not installed",
+    folder: "Folder with my chats…", folderNow: "Your chats and settings are in this folder:",
+    folderMore: "You can open the chats of another copy of Molfar Vertep on this computer. Nothing is copied or deleted: this app then works with that folder.",
+    folderOther: "Choose another folder…", folderUsual: "Use the usual folder", folderPick: "The folder of the other Molfar Vertep",
+    folderNone: "There is no Molfar Vertep account in this folder", folderNoneMore: "Choose the folder with Molfar-Vertep.bat in it, or the program's folder if you unpacked it. It has a folder named “data” inside.",
+    folderGone: "The folder with your chats is not there", folderGoneMore: "It may be on a drive that is not connected, or it was moved:",
+    found: "Open the chats you already have?", foundMore: "There is a Molfar Vertep with your account on this computer, started with Molfar-Vertep.bat:",
+    foundWhy: "This app can work with the same folder: the same account, chats and settings. Nothing is copied. Start it one way at a time.",
+    foundYes: "Open my chats", foundNo: "Start empty",
     back: "Go back to the previous version…", backAsk: "Go back to the version before the last update?",
     backMore: "Molfar Vertep restarts with the version from before the last update. Your chats stay.", backYes: "Go back", backFailed: "Could not go back",
     cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select all", copyLink: "Copy link", copyImage: "Copy image", saveImage: "Save image as…",
@@ -130,6 +146,14 @@ const STRINGS = {
     password: "Система попросить ваш пароль.", install: "Встановити зараз",
     loading: "Завантажую новіше вікно: {n}%", installing: "Встановлюю новіше вікно…",
     newest: "У вас найновіше вікно", noAnswer: "Не вдалося перевірити, чи є новіше вікно", notInstalled: "Новіше вікно не встановилося",
+    folder: "Папка з моїми чатами…", folderNow: "Ваші чати й налаштування лежать у цій папці:",
+    folderMore: "Можна відкрити чати іншої копії Molfar Vertep на цьому комп’ютері. Нічого не копіюється й не видаляється: застосунок просто працюватиме з тією папкою.",
+    folderOther: "Обрати іншу папку…", folderUsual: "Повернути звичайну папку", folderPick: "Папка іншої копії Molfar Vertep",
+    folderNone: "У цій папці немає облікового запису Molfar Vertep", folderNoneMore: "Оберіть папку, де лежить Molfar-Vertep.bat, або папку програми, якщо ви її розпаковували. Усередині є папка «data».",
+    folderGone: "Папки з вашими чатами немає на місці", folderGoneMore: "Можливо, вона на диску, який зараз не під’єднано, або її перенесли:",
+    found: "Відкрити чати, які у вас уже є?", foundMore: "На цьому комп’ютері є Molfar Vertep з вашим обліковим записом, який запускає Molfar-Vertep.bat:",
+    foundWhy: "Застосунок може працювати з тією самою папкою: той самий обліковий запис, чати й налаштування. Нічого не копіюється. Запускайте щось одне.",
+    foundYes: "Відкрити мої чати", foundNo: "Почати з порожнього",
     back: "Повернутися до попередньої версії…", backAsk: "Повернутися до версії перед останнім оновленням?",
     backMore: "Molfar Vertep перезапуститься з версією, яка була до останнього оновлення. Ваші чати лишаться.", backYes: "Повернутися", backFailed: "Не вдалося повернутися",
     cut: "Вирізати", copy: "Копіювати", paste: "Вставити", selectAll: "Виділити все", copyLink: "Копіювати посилання", copyImage: "Копіювати зображення", saveImage: "Зберегти зображення як…",
@@ -137,4 +161,4 @@ const STRINGS = {
 };
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, engineAction, parseStatus, dataDirOf, strings, STRINGS };
+module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, dataDirOf, strings, STRINGS };

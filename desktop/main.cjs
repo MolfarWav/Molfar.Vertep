@@ -18,7 +18,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health } = require("./engine.cjs");
-const { linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { homeOf, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
 const isMac = process.platform === "darwin";
@@ -177,6 +177,7 @@ function buildMenus() {
   canGoBack = !!engine.child && engine.hasPrevious;
   const entries = () => [
     { label: t.restart, click: () => void restart() },
+    { label: t.folder, visible: ownHome, click: () => void chooseFolder() },
     { label: t.check, visible: !!updates, click: () => void windowUpdate(true) },
     { label: t.back, visible: !!engine.packed, enabled: canGoBack, click: () => void goBack() },
     { label: t.quit, click: () => app.quit() },
@@ -223,6 +224,8 @@ async function startEngine() {
   void splash(t.starting);
   try {
     await engine.prepare(() => void splash(t.preparing));
+    await findChats();
+    if (quitting) return;
     origin = (await engine.start()).origin;
     buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
@@ -234,10 +237,81 @@ async function startEngine() {
 async function engineStopped(detail) {
   if (quitting) return;
   show();
-  const ask = { type: "error", message: t.stopped, detail, buttons: [t.again, t.close], defaultId: 0, cancelId: 1, noLink: true };
-  const { response } = win ? await dialog.showMessageBox(win, ask) : await dialog.showMessageBox(ask);
-  if (response === 0) return startEngine();
-  app.quit();
+  // a folder this engine cannot open must not lock the person out
+  const buttons = [t.again, ...(engine.home ? [t.folderUsual] : []), t.close];
+  const { response } = await tell({ type: "error", message: t.stopped, detail, buttons, defaultId: 0, cancelId: buttons.length - 1 });
+  if (buttons[response] === t.close) return app.quit();
+  if (buttons[response] === t.folderUsual) useFolder(null);
+  return startEngine();
+}
+
+// ---------- whose chats ----------
+
+/** A copy started with Molfar-Vertep.bat, or a portable one, keeps its data in
+ *  its own folder; the installed engine alone would never show it. This is the
+ *  installed program's question only: a checkout is its own folder, and a
+ *  folder given in the environment is somebody's decision already. */
+const ownHome = (app.isPackaged || !!process.env.MOLFAR_VERTEP_DESKTOP_ENGINE) && !process.env.MOLFAR_VERTEP_HOME;
+const chatsIn = (dir) => homeOf(dir, fs.existsSync, path.join, path.dirname);
+
+function useFolder(home) {
+  engine.home = home;
+  saveState({ home: home ?? undefined, homeAsked: true });
+}
+
+/** The folder Molfar-Vertep.bat remembers, when it has an account. */
+function launcherFolder() {
+  if (process.platform !== "win32" || !process.env.LOCALAPPDATA) return null;
+  try {
+    return chatsIn(fs.readFileSync(path.join(process.env.LOCALAPPDATA, "Molfar Vertep", "app-path.txt"), "utf8").trim());
+  } catch {
+    return null;
+  }
+}
+
+/** Before the engine starts: the chosen folder, or once, on the first start,
+ *  the question about chats that are already on this computer. */
+async function findChats() {
+  if (!ownHome) return;
+  engine.home = state.home ?? null;
+  // a missing folder is never replaced by an empty copy without a word
+  while (engine.home && !chatsIn(engine.home)) {
+    show();
+    const { response } = await tell({ type: "warning", message: t.folderGone, detail: `${t.folderGoneMore}\n${engine.home}`, buttons: [t.again, t.folderOther, t.folderUsual, t.close], defaultId: 0, cancelId: 3 });
+    if (response === 1) await pickFolder();
+    else if (response === 2) useFolder(null);
+    else if (response === 3) return app.quit();
+  }
+  if (engine.home || state.homeAsked) return;
+  const found = launcherFolder();
+  const own = found && (await engine.dataDir());
+  if (!found || !own || fs.existsSync(path.join(own, "users.json"))) return;
+  const { response } = await tell({ type: "question", message: t.found, detail: `${t.foundMore}\n${found}\n\n${t.foundWhy}`, buttons: [t.foundYes, t.foundNo], defaultId: 0, cancelId: 1 });
+  useFolder(response === 0 ? found : null);
+}
+
+/** Lets the person point at a folder; true when one with an account was chosen. */
+async function pickFolder() {
+  const options = { title: t.folderPick, properties: ["openDirectory"], ...(launcherFolder() ? { defaultPath: launcherFolder() } : {}) };
+  const { filePaths } = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options));
+  if (!filePaths[0]) return false;
+  const home = chatsIn(filePaths[0]);
+  if (home) useFolder(home);
+  else await tell({ type: "warning", message: t.folderNone, detail: `${filePaths[0]}\n\n${t.folderNoneMore}`, buttons: [t.ok] });
+  return !!home;
+}
+
+async function chooseFolder() {
+  if (restarting || quitting) return;
+  show();
+  const now = engine.home ?? path.dirname((await engine.dataDir()) ?? "");
+  const buttons = [t.folderOther, ...(engine.home ? [t.folderUsual] : []), t.no];
+  const { response } = await tell({ type: "question", message: t.folderNow, detail: `${now}\n\n${t.folderMore}`, buttons, defaultId: buttons.length - 1, cancelId: buttons.length - 1 });
+  if (buttons[response] === t.folderOther) {
+    if (!(await pickFolder())) return;
+  } else if (buttons[response] === t.folderUsual) useFolder(null);
+  else return;
+  await restart();
 }
 
 let restarting = false;
