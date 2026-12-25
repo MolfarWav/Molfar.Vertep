@@ -13,7 +13,7 @@ Order: read this, write the UI plan of `ux-review` section 1, draw if needed, bu
 
 | App | Reference | State |
 |---|---|---|
-| Roleplay | `references/roleplay-vertep.md` | written after the audit of 2026-12, Roleplay 4.225.0 and the change after it |
+| Roleplay | `references/roleplay-vertep.md` | written after the audit of 2026-12, checked against Roleplay 4.229.0 |
 | any other app, the shell, a plugin panel | none yet | the rules below, the app's own tokens and the nearest screen; ask the owner where taste decides |
 
 When two sources disagree: the owner's word in this conversation, then the app's reference, then this file, then

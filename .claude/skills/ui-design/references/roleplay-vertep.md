@@ -1,6 +1,6 @@
 # Roleplay-Vertep: how its interface is built
 
-Verified at: molfar.vertep-roleplay, the change after 4.228.0 (PR 335). Paths are in the Roleplay repository. The long form of the
+Verified at: molfar.vertep-roleplay aa75a418 (main, Roleplay 4.229.0). Paths are in the Roleplay repository. The long form of the
 tokens and of older decisions is `docs/UI-CATALOG.md` there, the split into floors is `docs/STAGE-BACKSTAGE.md`; when they and this
 page disagree, the later date wins. What each file does: `.fork/handbook/roleplay-ui-shell.md`.
 
