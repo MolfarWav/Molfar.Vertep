@@ -9,12 +9,17 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The agent's shell cannot delete files by mistake; #723 (2026-12-25, branch `claude/shell-file-safety`, NOT merged)
+## Plugin host and memory gaps: #728 to #731 (2026-12-25, PR 735, on main, not released)
+- #728 `headers` on a route's answer (`src/plugins/route-headers.ts`: content-disposition, cache-control, last-modified, nothing else). #729 `host.fs.writeBase64`. #730 one meaning of `networkHosts` (`src/plugins/network-hosts.ts`); a bare `*` is NOT accepted as the issue asked, because the list is what the user reads before allowing the network; the refusal explains the rule. #731 `memory_propose` with `replaces` and no `entry` removes the entry behind a Remove / Later / Keep card.
+- Left out: a route still answers text or JSON, not bytes (a picture goes as base64 in JSON). Known, not fixed: the first `host.fs.write` fails with a misleading "symlink?" when an app has no `data/` folder.
+- Checked: `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`, `test/memory-topics.test.ts`; a browser with a fake model (download from an app frame, the card dark and light at 390 px). The full suite: the 3 laptop failures `main` has too, and A4 bcrypt, a timing test under load. NOT checked: a real model.
+
+## The agent's shell cannot delete files by mistake; #723 (2026-12-25, PR 734 MERGED, not released)
 - Found while checking #723: an empty file list from the shell's python3 was read as "everything was deleted". Reproduced in a browser on `main`: one command removed `.gitignore`, `AGENTS.md` and `models-shown.json`; the protected `persona.md` stopped the rest by chance. A deletion now needs a complete list, the same start of the sandbox and a second answer from its file system.
 - #723: the result of `bash` names what the shell does not see, `agent.shellDiskMb`, 8 MB a file, text before pictures, removed folders, all files of a big batch, no overwriting of a file the shell never got, a real `date`. The total stays 64 MB: 128 MB doubled the wait for the first command (27 s against 13 s).
 - Handbook: `engine-shell-sandbox.md` (new). Not taken from the issue: the false " D" of `git status` (it reads the real disk, so a partial mount cannot cause it; not reproduced).
 - Checked: `test/sandbox-sync.test.ts` (a real wasmsh session and a real folder), a browser with a fake model on 5 and 150 MB. The full suite: 4 failures on the laptop, 3 of them the same on `main` (`app-git`, `bug-solution`, `git-cli`), the fourth (A4 bcrypt) passes alone. NOT checked: a phone, a real model.
-- The rest of #724 to #731 was reviewed only, nothing changed. #724, #726 and #727 did not reproduce.
+- #724, #726 and #727 did not reproduce.
 
 ## Depth prompt reaches the model (#722, 2026-12-25, the owner's word: release without a real model; Roleplay 4.228.0)
 - Roleplay PR 334 MERGED (`de0cbbb5`), released as 4.228.0 with one What's new tip and the guide page in all languages. No engine change.

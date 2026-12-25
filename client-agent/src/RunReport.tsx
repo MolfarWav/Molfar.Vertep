@@ -94,6 +94,11 @@ export function RunReport(): ReactNode {
               {m.replaced ? " (replaced an older entry; undo it in Memory and skills)" : undone[memoryKey(msg.id, m)] ? " · forgotten" : ""}
             </li>
           ))}
+          {r.removed.map((m) => (
+            <li key={`gone|${m.scope}|${m.line}`}>
+              Removed from {scopeName(m.scope)}: {m.line.slice(2)}
+            </li>
+          ))}
           {r.skills.map((s) => (
             <li key={s}>Skill saved: {s} (edit or delete it in Memory and skills)</li>
           ))}

@@ -13,6 +13,14 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 - **More of what the shell does reaches the disk, and nothing it did not see is overwritten (#723).** A folder removed in the shell is removed on disk too when nothing is left in it. A command that writes or deletes more than 500 small files saves all of them (the ones past the 500th could be dropped). A new file is not written over one of the same name that the shell was never given. `date` in the shell tells the real time instead of 2026-01-01.
 
+- **Molfar can delete a memory entry (#731).** He could add and replace entries, and deleting one meant opening Memory and skills yourself. Now he can propose that too: a card shows the entry with Remove, Later and Keep, and nothing goes without Remove. When a phrase fits several entries, he has to name one more exactly before you are asked. The line under his reply counts it ("memory −1").
+
+- **A plugin route can name the file it sends (#728).** The answer of `handleRoute` takes `headers`: `Content-Disposition` (a file name in any alphabet), `Cache-Control` and `Last-Modified`. Cookies, security and redirect headers stay the engine's; one that was left out is named in the plugin log.
+
+- **A plugin can save a picture or an archive (#729).** `host.fs.writeBase64(path, base64)` writes the bytes to the app's `data/`, up to 16 MB, the pair of `readBase64`. Until now a plugin could write text only.
+
+- **A refused address says why (#730).** An entry of `networkHosts` is an exact host name or `*.example.com` for subdomains. The refusal now says so and names the entries that can never match, such as `*` or a full URL. A bare `*` still opens nothing, and it no longer reaches the app frame's own network rule, where it did. Capital letters and international names in an entry now work.
+
 ## 1.29.0 (2026-12-24)
 
 - **An address for characters sent from JanitorAI.** Roleplay's new window "From JanitorAI" asks the engine for a temporary address that a chat site can use as "your model". The address belongs to a listener of its own with one path and one random key, never to the engine. It works on this computer only, or, on request, on the internet through the `cloudflared` program if that is installed, and closes with the window or after 30 minutes. Admin only, official apps only; what arrives stays in memory.

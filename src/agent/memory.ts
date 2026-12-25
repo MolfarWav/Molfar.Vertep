@@ -764,38 +764,53 @@ export async function saveEntry(
   };
 }
 
-/** The first entry of a scope (core or topic) whose line contains `needle`, case-insensitively. */
-export function findEntry(root: string, scope: MemoryScope, needle: string): { line: string; file: string } | undefined {
+/** The entries of a scope (the core, then the topics; or one topic) whose line contains `needle`, case-insensitively. */
+function findEntries(root: string, scope: MemoryScope, needle: string, topic?: string | null): { line: string; file: string }[] {
   const n = needle.trim().toLowerCase();
-  if (!n) return undefined;
-  for (const file of scopeFiles(root, scope)) {
-    const line = entryLines(readText(root, file)).find((l) => l.toLowerCase().includes(n));
-    if (line) return { line, file };
-  }
-  return undefined;
+  if (!n) return [];
+  return (topic ? [topicFile(scope, topic)] : scopeFiles(root, scope)).flatMap((file) =>
+    entryLines(readText(root, file))
+      .filter((l) => l.toLowerCase().includes(n))
+      .map((line) => ({ line, file })),
+  );
 }
 
-/** Ask the user to remove an outdated entry, and remove it on a yes. */
+/** The first of them. */
+export const findEntry = (root: string, scope: MemoryScope, needle: string): { line: string; file: string } | undefined => findEntries(root, scope, needle)[0];
+
+/**
+ * Ask the user to remove an entry, and remove it on a yes: memory_propose with `replaces` and no entry (#731).
+ * A phrase that several entries hold is not asked about: the first of them need not be the one meant.
+ */
 export async function proposeRetire(
   root: string,
   username: string,
   ask: AgentToolOptions["ask"] | undefined,
-  p: { scope?: string | undefined; match: string; origin?: string },
+  p: { scope?: string | undefined; match: string; topic?: string | null | undefined; origin?: string },
 ): Promise<{ text: string; saved: boolean }> {
   const scope = resolveScope(root, p.scope);
-  const found = findEntry(root, scope, p.match);
-  if (!found) return { text: `No entry in ${scope.label} contains "${p.match.trim()}".`, saved: false };
-  const draft: MailDraft = { kind: "retire", scope: p.scope?.trim() || "global", match: p.match.trim(), from: "later" };
-  if (wasDeclined(root, draft)) return { text: "Not proposed: the user kept this entry before. Do not propose removing it again.", saved: false };
+  const topic = p.topic?.trim() || null;
+  const hits = findEntries(root, scope, p.match, topic);
+  const found = hits[0];
+  if (!found) return { text: `No entry in ${scope.label}${topic ? `, topic "${topic}",` : ""} contains "${p.match.trim()}".`, saved: false };
+  if (hits.length > 1) {
+    const shown = hits.slice(0, 5).map((h) => `${h.file}: ${h.line}`).join("\n");
+    return { text: `Not proposed: ${hits.length} entries contain "${p.match.trim()}". Name one with a longer phrase from it:\n${shown}`, saved: false };
+  }
+  // the whole entry, not the phrase: what waits in the mailbox must still mean this one later
+  const draft: MailDraft = { kind: "retire", scope: p.scope?.trim() || "global", match: found.line.slice(2), from: "later" };
+  if (wasDeclined(root, draft)) return { text: "Not proposed: the user kept this entry before. Do not propose removing it again; if they ask for it now, they can remove it themselves in Memory and skills.", saved: false };
   if (!ask) return leaveInMailbox(root, { ...draft, from: "unanswered" });
   const answer = (
     await ask({
-      question: `${p.origin ? `${p.origin} ` : ""}Remove this entry from ${scope.label}? It no longer holds. "Later" leaves it in your Inbox.`,
+      question: `${p.origin ? `${p.origin} ` : ""}Remove this entry from ${scope.label}? "Later" leaves it in your Inbox.`,
       options: ["Remove", "Later", "Keep"],
       detail: found.line.replace(/^- /, ""),
     })
   ).trim();
   if (answer === "Later" || NO_ANSWER.test(answer)) return leaveInMailbox(root, { ...draft, from: answer === "Later" ? "later" : "unanswered" });
+  // words of their own are about this proposal ("the other one"), not a no for good
+  if (answer && answer !== "Remove" && answer !== "Keep") return { text: `Kept. The user's feedback: ${answer}`, saved: false };
   if (answer !== "Remove") {
     rememberDeclined(root, draft);
     return { text: "Kept: the user did not remove this entry.", saved: false };
@@ -906,15 +921,19 @@ export function buildMemoryTools(username: string, p: UserPaths, opts: Pick<Agen
     name: "memory_propose",
     label: "Propose a memory entry",
     description:
-      'Propose one entry for long-term memory. The user sees it and confirms, edits or skips it; it is saved only if they agree. scope: "global" (about the user and everything), "app:<app-id>" (one app project) or "project:<name>" (one free project). One self-contained sentence, specific (names, paths, dates). topic: a lowercase-dashes topic file; omit only for core facts that matter in every chat. replaces: a phrase from an existing entry this one supersedes; the WHOLE entry holding the phrase is removed, so yours must carry everything of the old one that should stay (read it with memory_search first; with topic, this moves it).',
+      'Propose one entry for long-term memory. The user sees it and confirms, edits or skips it; it is saved only if they agree. scope: "global" (about the user and everything), "app:<app-id>" (one app project) or "project:<name>" (one free project). One self-contained sentence, specific (names, paths, dates). topic: a lowercase-dashes topic file; omit only for core facts that matter in every chat. replaces: a phrase from an existing entry this one supersedes; the WHOLE entry holding the phrase is removed, so yours must carry everything of the old one that should stay (read it with memory_search first; with topic, this moves it). To delete an entry, pass replaces and leave entry out; the user confirms that too.',
     parameters: Type.Object({
       scope: Type.String(),
-      entry: Type.String(),
+      entry: Type.Optional(Type.String()),
       topic: Type.Optional(Type.String()),
       replaces: Type.Optional(Type.String()),
     }),
     async execute(_id, params) {
-      const { scope, entry, replaces, topic } = params as { scope?: string; entry: string; replaces?: string; topic?: string };
+      const { scope, entry, replaces, topic } = params as { scope?: string; entry?: string; replaces?: string; topic?: string };
+      if (!entry?.trim()) {
+        if (!replaces?.trim()) throw new Error("the entry is empty; to delete an entry, pass replaces with a phrase from it and leave entry out");
+        return text((await proposeRetire(root, username, opts.ask, { scope, match: replaces, topic })).text);
+      }
       const r = await proposeEntry(root, username, opts.ask, { scope, entry, topic, replaces });
       return text(r.text);
     },

@@ -31,11 +31,15 @@ interface OwnWords {
   submit: string
 }
 const SKIP_AND_EXPLAIN: OwnWords = { link: "Skip and explain…", placeholder: "Why not, or what to do instead", submit: "Skip" }
+const KEEP_AND_EXPLAIN: OwnWords = { link: "Keep and explain…", placeholder: "Why keep it?", submit: "Keep" }
 const OWN_WORDS: Record<string, OwnWords> = {
   memory_propose: { link: "Change the wording…", placeholder: "The note as it should be saved", submit: "Save" },
   run_budget: { link: "Answer in your own words…", placeholder: "Your answer", submit: "Send" },
 }
-export const ownWordsFor = (tool: string): OwnWords => OWN_WORDS[tool] ?? SKIP_AND_EXPLAIN
+/** `labels`: the card's own answers. memory_propose also asks to remove a note (Remove, Later, Keep), and there
+ *  is no wording to change on that card: typed words go back to the model. */
+export const ownWordsFor = (tool: string, labels: readonly string[] = []): OwnWords =>
+  tool === "memory_propose" && labels.includes("Remove") ? KEEP_AND_EXPLAIN : (OWN_WORDS[tool] ?? SKIP_AND_EXPLAIN)
 
 /** Scroll the reply's approval card into view (the bar above the composer points to it). */
 export function showStepApproval(askId: string): void {
@@ -71,8 +75,8 @@ export function StepApproval({ toolCallId, toolName }: { toolCallId: string; too
   }, [explain])
 
   if (!ask) return null
-  const words = ownWordsFor(toolName)
   const options = ask.options?.length ? ask.options : [{ label: "Allow" }, { label: "Skip" }]
+  const words = ownWordsFor(toolName, options.map((o) => o.label))
   const send = (text: string): void => {
     const t = text.trim()
     if (t) void answer(t)

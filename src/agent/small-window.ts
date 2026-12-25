@@ -117,7 +117,7 @@ const COMPACT_DESCRIPTIONS: Record<string, string> = {
   skill_propose: "Propose a new skill or a full rewrite; the user saves or skips it. Load skill-authoring first.",
   skill_edit: "Change part of a skill: exact old text to new text; the user saves or skips it.",
   memory_propose:
-    "Propose a memory entry (scope global, app:<id> or project:<name>); the user confirms. topic: a lowercase-dashes topic file; omit for core facts. replaces: a phrase from the outdated entry.",
+    "Propose a memory entry (scope global, app:<id> or project:<name>); the user confirms. topic: a lowercase-dashes topic file; omit for core facts. replaces: a phrase from the outdated entry; with no entry, that one is deleted.",
   memory_search: "Search all memory entries by words (inflections match). scope narrows it.",
   chats: 'The user\'s chats: action list (query, olderThanDays), archive, unarchive, rename, move (project id/title or "none"), delete (the user confirms). ids come from list.',
 };
@@ -150,7 +150,7 @@ const FULL_DESCRIPTIONS: Record<string, string> = {
   skill_propose: "Propose a new skill or a new version (same name and scope; a small fix is skill_edit); the user saves or skips it. Load skill-authoring first.",
   skill_edit: "Change part of a skill's SKILL.md: exact old text to new text, copied from skill_load; the user saves or skips it. A built-in skill is saved as a workspace copy.",
   memory_propose:
-    "Propose one self-contained, specific memory entry (scope global, app:<id> or project:<name>); the user confirms. topic: a lowercase-dashes topic file; omit for core facts. replaces: a phrase from the outdated entry.",
+    "Propose one self-contained, specific memory entry (scope global, app:<id> or project:<name>); the user confirms. topic: a lowercase-dashes topic file; omit for core facts. replaces: a phrase from the outdated entry; with no entry, that one is deleted.",
   chats: "The user's chats: action list (query, olderThanDays), archive, unarchive, rename, move (project id/title or \"none\"), delete (the user confirms; list first). ids come from list. Never delete this chat or a working one.",
 };
 

@@ -23,7 +23,7 @@ You cannot read the engine log, but `plugin_log` shows every plugin's `host.log`
 | `onTick` | `schedule` AND `"schedule": { "intervalMs": N }` |
 | `llmRequest` | `hooks` + `llm` |
 | `insertCeiling` | `hooks` |
-| `host.net.*` | `network` (+ optional `networkHosts`) |
+| `host.net.*` | `network` AND the host in `networkHosts` (an exact name or `*.name`; a bare `*` matches nothing) |
 
 - `origin: "imported"` needs the user's grant for each permission in Settings. `origin: "local"` is trusted.
 - `host.fs` exists only in app-bundled plugins, scoped to that app's `data/`. A top-level plugin has no fs, even with the permission.
