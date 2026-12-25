@@ -9,10 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Depth prompt reaches the model (#722, 2026-12-25; Roleplay branch `claude/depth-prompt-722`, NOT merged, not released)
+## Depth prompt reaches the model (#722, 2026-12-25, the owner's word: release without a real model; Roleplay 4.228.0)
+- Roleplay PR 334 MERGED (`de0cbbb5`), released as 4.228.0 with one What's new tip and the guide page in all languages. No engine change.
 - A card's `studio.depthPrompt` was saved and imported but never sent: `assemble` did not read it. Now it goes into the history at its depth and role. In a group: the speaker's in swap mode, every present member's under `[Name]` in append and narrator mode, then the group's own. Off for one chat: Prompt board, row "Depth prompt".
 - The group's field in the author's note window saved nothing at all; it is stored in the group file now, also when the window is closed with Escape right after typing.
-- Once released, cards that carry such a note send it from the next reply: their prompts grow by that text. Export still does not write an edited note back into `extensions.depth_prompt`.
+- Cards that carry such a note send it from the next reply: their prompts grow by that text. Export still does not write an edited note back into `extensions.depth_prompt`.
 - Checked: `test/rp-depth-prompt.test.ts`, types, the whole suite, a browser with a fake model (the text was in the request it got; dark, light, 390 px Ukrainian). NOT checked: a real model.
 
 ## Soul tab crash; the card's scenario (2026-12-25, the owner's word: release without a real model; Roleplay 4.227.0)
