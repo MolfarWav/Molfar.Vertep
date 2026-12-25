@@ -69,7 +69,7 @@ describe("shell config", () => {
   });
 
   it("off: status and run both refuse with a reason", async () => {
-    const sb = createSandbox({ provider: "off", timeoutMs: 60_000 }, new EventBus());
+    const sb = createSandbox({ provider: "off", timeoutMs: 60_000, diskMb: 64 }, new EventBus());
     expect(sb.enabled).toBe(false);
     expect(sb.status().available).toBe(false);
     expect(sb.status().isolation).toBe("off");

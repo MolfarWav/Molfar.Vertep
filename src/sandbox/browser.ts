@@ -32,6 +32,8 @@ interface PendingRun {
 export class BrowserSandbox implements SandboxRunner {
   private hosts = new Map<string, HostState>();
   private pending = new Map<string, PendingRun>();
+  /** Per user, what the last tree left out: the host asks for a tree before every command. */
+  private notices = new Map<string, string>();
 
   constructor(
     private cfg: SandboxConfig,
@@ -53,6 +55,11 @@ export class BrowserSandbox implements SandboxRunner {
   hello(username: string, hostId: string, ready: boolean): void {
     const cur = this.hosts.get(username);
     this.hosts.set(username, { hostId, lastSeen: Date.now(), ready: ready || (cur?.hostId === hostId && cur.ready) });
+  }
+
+  setNotice(username: string, notice: string | null): void {
+    if (notice) this.notices.set(username, notice);
+    else this.notices.delete(username);
   }
 
   private host(username: string): HostState | null {
@@ -110,6 +117,7 @@ export class BrowserSandbox implements SandboxRunner {
     clearTimeout(p.timer);
     const so = capOutput(String(result.stdout ?? ""));
     const se = capOutput(String(result.stderr ?? ""));
+    const notice = this.notices.get(username);
     p.resolve({
       exitCode: typeof result.exitCode === "number" ? result.exitCode : null,
       stdout: so.text,
@@ -117,6 +125,7 @@ export class BrowserSandbox implements SandboxRunner {
       timedOut: result.timedOut === true,
       truncated: result.truncated === true || so.truncated || se.truncated,
       provider: "browser",
+      ...(notice ? { notice } : {}),
     });
     return true;
   }

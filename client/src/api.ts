@@ -624,7 +624,7 @@ export interface ServerConfig {
   ssl: { enabled: boolean; certPath: string; keyPath: string }
   openBrowser: boolean
   apps: { packageDownloads: boolean; store: string | null }
-  agent: { shell: boolean; shellTimeoutSeconds: number }
+  agent: { shell: boolean; shellTimeoutSeconds: number; shellDiskMb: number }
   defaultModel: string | null
   dataRoot: string
 }

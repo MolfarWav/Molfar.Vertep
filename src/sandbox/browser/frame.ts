@@ -13,6 +13,8 @@
 import { createBrowserWorkerSession, type WasmshSession } from "@mayflowergmbh/wasmsh-pyodide/browser";
 import { TOP_LEVEL_DOMAINS } from "./tlds";
 import { workerLockdown } from "./lockdown";
+import { existingPaths } from "./existing";
+import { MANIFEST_PY, parseManifest } from "./manifest";
 import { RUN_RESET, SANDBOX_GIT_HOST, SHELL_PRELUDE } from "./prelude";
 
 declare const __SANDBOX_VERSION__: string;
@@ -54,6 +56,7 @@ type Request =
   | { t: "mount"; id: number; files: MountFile[] }
   | { t: "run"; id: number; command: string; timeoutMs: number }
   | { t: "manifest"; id: number }
+  | { t: "existing"; id: number; paths: string[] }
   | { t: "read"; id: number; paths: string[] }
   | { t: "rm"; id: number; paths: string[] }
   | { t: "reset"; id: number; config?: SandboxConfig };
@@ -78,21 +81,6 @@ const vfsPath = (rel: string): string => {
   return `/workspace/${norm}`;
 };
 
-const MANIFEST_PY = `python3 - <<'PY'
-import json, os
-root = "/workspace"
-out = {}
-for dp, _dns, fns in os.walk(root):
-    for f in fns:
-        p = os.path.join(dp, f)
-        try:
-            st = os.stat(p)
-        except OSError:
-            continue
-        out[os.path.relpath(p, root)] = [st.st_size, st.st_mtime_ns]
-print(json.dumps(out))
-PY`;
-
 async function makeWorker(config: SandboxConfig): Promise<Worker> {
   const workerUrl = new URL(WORKER_REL, location.href).href;
   const net = config.token ? { token: config.token, url: new URL("/v1/sandbox/net", location.href).href, internet: config.internet } : null;
@@ -113,6 +101,9 @@ async function makeWorker(config: SandboxConfig): Promise<Worker> {
 }
 
 let session: WasmshSession | null = null;
+/** Counts the sandboxes this frame has started. A new one starts empty, so the host
+ *  must not read its file list as the old one's with everything deleted. */
+let boots = 0;
 let booting: Promise<WasmshSession> | null = null;
 let config: SandboxConfig | null = null;
 let configured: (() => void) | null = null;
@@ -142,6 +133,7 @@ async function boot(): Promise<WasmshSession> {
       // cd and git wrappers (see prelude.ts)
       await s.run(SHELL_PRELUDE);
       session = s;
+      boots++;
       return s;
     })().catch((e) => {
       booting = null;
@@ -190,17 +182,12 @@ async function handle(req: Request): Promise<void> {
     return;
   }
   if (req.t === "manifest") {
-    const out = await s.run(MANIFEST_PY);
-    let entries: Record<string, [number, number]> = {};
-    const text = out.stdout.trim();
-    if (text) {
-      try {
-        entries = JSON.parse(text.split("\n").pop() ?? "{}") as Record<string, [number, number]>;
-      } catch {
-        throw new Error("could not read the sandbox file manifest");
-      }
-    }
-    post({ t: "manifest", id: req.id, entries });
+    const listing = parseManifest(await s.run(MANIFEST_PY));
+    post({ t: "manifest", id: req.id, listing, boot: boots });
+    return;
+  }
+  if (req.t === "existing") {
+    post({ t: "existing", id: req.id, paths: await existingPaths(s, req.paths.map((p) => [p, vfsPath(p)])) });
     return;
   }
   if (req.t === "read") {

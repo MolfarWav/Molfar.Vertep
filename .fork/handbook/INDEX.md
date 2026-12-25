@@ -26,6 +26,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | A new character made with a model: the wizard, its draft, parts and prompts | `roleplay-creator.md` |
 | External apps reading cards over MCP: grants, the stdio bridge | `engine-mcp-inbound.md` |
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
+| The agent's shell (`bash`), the copy of the workspace in it, what it writes and deletes on disk | `engine-shell-sandbox.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
 | Lorebook scan and budget, regex scripts, macros | `roleplay-lorebooks-regex-macros.md` |
 | Roleplay's shell, sections, chat panels, themes, shared UI pieces, languages | `roleplay-ui-shell.md` |

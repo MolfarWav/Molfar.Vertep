@@ -1049,7 +1049,7 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
     name: "bash",
     label: "Run shell command",
     description:
-      "Run a shell command in the agent sandbox (by default a WebAssembly sandbox in the user's browser: bash, 88 standard utilities and python3, workspace mounted, internet unless the user turned it off in Settings, never this machine or its network, no host access). Changes under the workspace are the user's files; commit them with the git tool afterwards. Use it for scripts, batch transforms, data crunching and checking your work — not for reading/editing single files (read_file/edit_file are better there). In the browser sandbox python3 gets NO command-line arguments, NO shell variables (sys.argv is [''], exported variables are not in os.environ) and NO piped input (cat x | python3 hangs): write paths and values into the script itself and read files by path, e.g. python3 - <<'PY' with the path inside. For JSON files json_get / json_set are simpler. Output is capped (~64KB/stream, head+tail kept).",
+      "Run a shell command in the agent sandbox (by default a WebAssembly sandbox in the user's browser: bash, 88 standard utilities and python3, workspace mounted, internet unless the user turned it off in Settings, never this machine or its network, no host access). Changes under the workspace are the user's files; commit them with the git tool afterwards. Use it for scripts, batch transforms, data crunching and checking your work — not for reading/editing single files (read_file/edit_file are better there). In the browser sandbox python3 gets NO command-line arguments, NO shell variables (sys.argv is [''], exported variables are not in os.environ) and NO piped input (cat x | python3 hangs): write paths and values into the script itself and read files by path, e.g. python3 - <<'PY' with the path inside. Not in the sandbox: dist/, node_modules/, store/, agent/, and what a \"does not see the whole workspace\" line in the result names. File times shown by ls, stat and find are not real (python3's os.stat is). For JSON files json_get / json_set are simpler. Output is capped (~64KB/stream, head+tail kept).",
     parameters: Type.Object({
       command: Type.String({ description: "The shell command line. Runs with cwd = the user's workspace" }),
       timeout_ms: Type.Optional(
@@ -1074,6 +1074,7 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
       if (out) text += `\nstdout:\n${out}`;
       if (err) text += `\nstderr:\n${err}`;
       if (!out && !err && !res.timedOut) text += "\n(no output)";
+      if (res.notice) text += `\n${res.notice}`;
       return textResult(text, { command, exitCode: res.exitCode, timedOut: res.timedOut, provider: res.provider });
     },
   };
