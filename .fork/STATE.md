@@ -9,7 +9,8 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Soul tab crash; the card's scenario (2026-12-25, Roleplay branch claude/soul-crash-scenario, NOT merged, NOT released: waits for the owner's word)
+## Soul tab crash; the card's scenario (2026-12-25, the owner's word: release without a real model; Roleplay 4.227.0)
+- Roleplay PR 333 MERGED (`43a447c8`), released as 4.227.0 with one What's new tip and the guide page in all languages. No engine change. The PR had no CI: Actions have never run in that repo.
 - The Soul tab closed with "Maximum update depth exceeded" on the first edit of a saved soul, since 4.210.0: `useT()` gave a new function on every render, and the effect that reports unsaved edits depended on it. Fixed in both places: `useT` is steady until the language changes, and `useSideReport` in `soul-tab.tsx`.
 - The Scenario field was never removed: it stood last in Core, under all greetings. It now stands above First message (a layout the user arranged keeps its own order). New under it: "Where it goes" (`studio.scenarioPlace`) and "Fill it" (`POST /profile/scenario`). Handbook: `roleplay-prompt-assembly.md`, `roleplay-personas-profile.md`.
 - Found on the way: a card's Depth prompt never reaches the model (#722, open, not touched here).
