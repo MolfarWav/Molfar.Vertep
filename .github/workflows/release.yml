@@ -110,3 +110,28 @@ jobs:
         run: npm publish --provenance --access public assets/npm-pack/*.tgz
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  # The desktop app's installers join the release after it is out: they are
+  # packed on the system they are for, and GitHub often has no Mac free. A
+  # system that failed or was cancelled is run again from this page ("Re-run
+  # failed jobs") and adds its files then.
+  desktop:
+    name: Desktop ${{ matrix.target }}
+    needs: publish
+    if: ${{ always() && needs.publish.result == 'success' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, os: windows-latest }
+          - { target: macos-arm64, os: macos-latest }
+          - { target: macos-x64, os: macos-15-intel }
+          - { target: linux-x64, os: ubuntu-latest }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+    permissions:
+      contents: write
+    uses: ./.github/workflows/desktop-pack.yml
+    with:
+      target: ${{ matrix.target }}
+      os: ${{ matrix.os }}
+      tag: ${{ github.ref_name }}

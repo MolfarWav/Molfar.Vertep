@@ -1,0 +1,124 @@
+# One system's desktop installers: packed, installed and checked on that system
+# (desktop/smoke.mjs), then added to a release when a tag is given. Called by
+# release.yml and desktop.yml, once per system, so that one system without a
+# free machine (GitHub's Macs) holds back nobody else.
+#
+# Needs the artifact "downloads" of the same run: the engine archives.
+name: Desktop installers
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        required: true
+      os:
+        type: string
+        required: true
+      tag:
+        description: The release that gets the files; empty adds them nowhere
+        type: string
+        default: ""
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  pack:
+    name: Pack and check
+    timeout-minutes: 30
+    runs-on: ${{ inputs.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: downloads
+          path: engines
+      - name: Pack
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          bun run desktop pack "$(ls engines/*-"$TARGET".*)"
+          ls -la out/desktop
+      - name: Install
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows)
+              MSYS2_ARG_CONV_EXCL='*' cmd /c "$(cygpath -w out/desktop/*.exe)" /S
+              app=$(find "$(cygpath "$LOCALAPPDATA")/Programs" -name 'Molfar Vertep.exe' | head -1) ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint /tmp/vertep out/desktop/*.dmg
+              cp -R "/tmp/vertep/Molfar Vertep.app" /Applications/
+              hdiutil detach /tmp/vertep
+              codesign --verify --deep --strict "/Applications/Molfar Vertep.app" && echo "signature holds"
+              app="/Applications/Molfar Vertep.app/Contents/MacOS/Molfar Vertep" ;;
+            Linux)
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq xvfb ./out/desktop/*.deb
+              app=$(dpkg -L molfar-vertep-desktop | grep -E '^/opt/[^/]+/molfar-vertep-desktop$') ;;
+          esac
+          echo "installed: $app"
+          echo "APP=$app" >> "$GITHUB_ENV"
+      - name: Smoke test
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node desktop/smoke.mjs "$APP" out/desktop/smoke.png
+          else
+            node desktop/smoke.mjs "$APP" out/desktop/smoke.png
+          fi
+      # a plain file cannot bring the sandbox profile the deb installs, so
+      # this shows what a person on this Ubuntu gets, without failing the run
+      - name: Smoke test of the AppImage (for information)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        shell: bash
+        run: |
+          chmod +x out/desktop/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/smoke.mjs "$(ls "$PWD"/out/desktop/*.AppImage)"
+      # only a program that passed: a release takes these files
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: desktop-${{ inputs.target }}
+          path: |
+            out/desktop/*.exe
+            out/desktop/*.dmg
+            out/desktop/*.deb
+            out/desktop/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: desktop-screen-${{ inputs.target }}
+          path: out/desktop/smoke.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The only job that may write to the release, and it runs nothing but gh. It
+  # states no permissions: the caller gives them, and a caller that only tests
+  # could not start this file if it asked for more than that caller has.
+  attach:
+    name: Add to the release
+    needs: pack
+    if: inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: desktop-${{ inputs.target }}
+          path: installers
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" installers/* --clobber --repo "$GITHUB_REPOSITORY"
