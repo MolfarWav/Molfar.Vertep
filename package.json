@@ -17,7 +17,8 @@
     "build:client": "bun run scripts/build-frontends.ts",
     "dev:shell": "bun run scripts/dev/shell.ts",
     "dev:agent": "bun run scripts/dev/agent.ts",
-    "dist": "bun run scripts/dist.ts"
+    "dist": "bun run scripts/dist.ts",
+    "desktop": "bun run scripts/desktop.ts"
   },
   "dependencies": {
     "@babel/standalone": "^7.29.8",

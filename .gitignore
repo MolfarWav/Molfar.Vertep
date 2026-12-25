@@ -33,3 +33,6 @@ coverage/
 
 # a mirror of .claude/skills some agent tools create on the desktop (it carried keys.env into v1.10.4)
 /.agents/
+
+# the desktop app: packed engine
+/desktop/engine/

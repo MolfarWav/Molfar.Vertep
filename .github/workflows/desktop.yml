@@ -1,0 +1,126 @@
+# Packs the desktop app (desktop/) on the system it is for, installs it there
+# and runs desktop/smoke.mjs against the installed program. A prototype: no
+# release takes these files, they stay artifacts of the run.
+name: Desktop app
+
+on:
+  push:
+    branches: ["claude/desktop-*"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  engine:
+    name: Build the engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
+        working-directory: client-agent
+      - run: bun run dist windows-x64 macos-arm64 macos-x64 linux-x64 linux-arm64
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: engines
+          path: |
+            out/dist/*.zip
+            out/dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  desktop:
+    name: Desktop on ${{ matrix.target }}
+    needs: engine
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, os: windows-latest }
+          - { target: macos-arm64, os: macos-latest }
+          - { target: macos-x64, os: macos-15-intel }
+          - { target: linux-x64, os: ubuntu-latest }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: engines
+          path: engines
+      - name: Pack
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          bun run desktop pack "$(ls engines/*-"$TARGET".*)"
+          ls -la out/desktop
+      - name: Install
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows)
+              MSYS2_ARG_CONV_EXCL='*' cmd /c "$(cygpath -w out/desktop/*.exe)" /S
+              app=$(find "$(cygpath "$LOCALAPPDATA")/Programs" -name 'Molfar Vertep.exe' | head -1) ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint /tmp/vertep out/desktop/*.dmg
+              cp -R "/tmp/vertep/Molfar Vertep.app" /Applications/
+              hdiutil detach /tmp/vertep
+              codesign --verify --deep --strict "/Applications/Molfar Vertep.app" && echo "signature holds"
+              app="/Applications/Molfar Vertep.app/Contents/MacOS/Molfar Vertep" ;;
+            Linux)
+              sudo apt-get update -qq
+              sudo apt-get install -y -qq xvfb ./out/desktop/*.deb
+              app=$(dpkg -L molfar-vertep-desktop | grep -E '^/opt/[^/]+/molfar-vertep-desktop$') ;;
+          esac
+          echo "installed: $app"
+          echo "APP=$app" >> "$GITHUB_ENV"
+      - name: Smoke test
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then
+            xvfb-run -a node desktop/smoke.mjs "$APP" out/desktop/smoke.png
+          else
+            node desktop/smoke.mjs "$APP" out/desktop/smoke.png
+          fi
+      # a plain file cannot bring the sandbox profile the deb installs, so
+      # this shows what a person on this Ubuntu gets, without failing the run
+      - name: Smoke test of the AppImage (for information)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        shell: bash
+        run: |
+          chmod +x out/desktop/*.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/smoke.mjs "$(ls "$PWD"/out/desktop/*.AppImage)"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: desktop-${{ matrix.target }}
+          path: |
+            out/desktop/*.exe
+            out/desktop/*.dmg
+            out/desktop/*.deb
+            out/desktop/*.AppImage
+            out/desktop/smoke.png
+          compression-level: 0
+          retention-days: 7

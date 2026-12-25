@@ -1,0 +1,29 @@
+# Installers of the desktop app. scripts/desktop.ts runs this after it puts
+# the engine for the target into desktop/engine.
+#
+# The names must never end in "-windows-x64.zip" or "-linux-x64.tar.gz":
+# older copies pick their own update by that ending (pickAsset in
+# src/self-update.ts). test/desktop.test.ts checks it.
+appId: io.github.molfarwav.vertep.desktop
+productName: Molfar Vertep
+artifactName: Molfar-Vertep-Desktop-${version}-${os}-${arch}.${ext}
+directories: { output: ../out/desktop, buildResources: . }
+files: [main.cjs, engine.cjs, lib.cjs, splash.html, splash.js, icon.png, "!node_modules"]
+extraResources: [{ from: engine, to: engine }]
+electronLanguages: [en-US, uk]
+npmRebuild: false
+publish: null
+icon: icon.png
+win: { target: [nsis] }
+nsis: { oneClick: true, perMachine: false, deleteAppDataOnUninstall: false }
+mac:
+  target: [dmg]
+  category: public.app-category.entertainment
+  # no paid certificate: an ad-hoc signature, which Apple silicon requires
+  identity: "-"
+  hardenedRuntime: false
+linux:
+  # the deb brings the sandbox profile that Ubuntu 24.04 and later ask for
+  target: [deb, AppImage]
+  category: Game
+  maintainer: MolfarWav
