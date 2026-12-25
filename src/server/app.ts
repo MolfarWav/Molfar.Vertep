@@ -8,6 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import nodeCrypto from "node:crypto";
 import { PluginStoreService } from "../plugins/store.js";
+import { cleanHosts, hostAllowed as pluginHostAllowed } from "../plugins/network-hosts.js";
 import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcome, runPluginRoute, runPluginTool, readPluginExport, syncSchedules, stopSchedules, invalidatePluginCache, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, mergeToolBridges, type LoadedPlugin, type PluginRuntimeDeps, type PluginToolBridge } from "../plugins/runtime.js";
 import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
 import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
@@ -5762,7 +5763,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const hosts = new Set<string>();
     for (const plugin of enabledAppPlugins(p.apps, id, p.settings)) {
       if (!pluginGranted(plugin, "network", grants)) continue;
-      for (const host of plugin.manifest.networkHosts ?? []) hosts.add(host);
+      for (const host of cleanHosts(plugin.manifest.networkHosts)) hosts.add(host);
     }
     if (!hosts.size) return FRAME_CONNECTION_ALLOWLIST;
     const extra = [...hosts].map((h) => ` "https://${h}"`).join("");
@@ -6227,8 +6228,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     if (url.port) return c.json({ error: "port must be the https default" }, 400);
     const p = userPaths(dataDir, u.username);
     if (!readApp(p.apps, appId)) return c.json({ error: "app not found" }, 404);
-    const hosts = new Set<string>();
-    const suffixes: string[] = [];
+    const hosts: string[] = [];
     const grants = pluginGrants(p.settings);
     for (const plugin of enabledAppPlugins(p.apps, appId, p.settings)) {
       // a declared hostname only counts when the network permission is
@@ -6236,12 +6236,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       // still make the engine fetch on its behalf (a data-carrying URL query
       // leaves even when the response is refused)
       if (!pluginGranted(plugin, "network", grants)) continue;
-      for (const host of plugin.manifest.networkHosts ?? []) {
-        if (host.startsWith("*.")) suffixes.push(host.slice(1));
-        else hosts.add(host);
-      }
+      hosts.push(...cleanHosts(plugin.manifest.networkHosts));
     }
-    const hostAllowed = (hostname: string) => hosts.has(hostname) || suffixes.some((s) => hostname.endsWith(s));
+    const hostAllowed = (hostname: string) => pluginHostAllowed(hosts, hostname);
     if (!hostAllowed(url.hostname)) {
       return c.json({ error: `host not allowlisted by any ${appId} plugin: ${url.hostname}` }, 403);
     }
@@ -6530,7 +6527,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     body: unknown,
     /** Only the agent's app_request passes this; a page's request never does (#632). */
     caller?: { from: "agent"; confirmed?: true },
-  ): Promise<{ status: number; payload: unknown; contentType?: string } | null> => {
+  ): Promise<{ status: number; payload: unknown; contentType?: string; headers?: Record<string, string> } | null> => {
     const p = userPaths(dataDir, u.username);
     if (appId === "active" || !readApp(p.apps, appId)) return { status: 404, payload: { error: "app not found" } };
     await retryPendingUpgrade(u, p, appId);
@@ -6554,8 +6551,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
         if ((res.status ?? 200) < 400 && mayWrite) {
           queueRouteCommit(p, u.username, appId, method, rel, wrote);
         }
-        if (res.json !== undefined) return { status: res.status ?? 200, payload: res.json };
-        return { status: res.status ?? 200, payload: res.text ?? "", ...(res.contentType ? { contentType: res.contentType } : {}) };
+        const extra = res.headers ? { headers: res.headers } : {};
+        if (res.json !== undefined) return { status: res.status ?? 200, payload: res.json, ...extra };
+        return { status: res.status ?? 200, payload: res.text ?? "", ...extra, ...(res.contentType ? { contentType: res.contentType } : {}) };
       }
     }
     return null;
@@ -6634,10 +6632,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
         "x-content-type-options": "nosniff",
         "cache-control": "no-store",
         "content-security-policy": "sandbox; default-src 'none'; base-uri 'none'; form-action 'none'",
+        // three names at most, none of the guards above among them (plugins/route-headers.ts)
+        ...(got.headers ?? {}),
       };
       return c.body(got.payload, got.status as 200, headers);
     }
-    return c.json(got.payload, got.status as 200);
+    return c.json(got.payload, got.status as 200, got.headers ?? {});
   });
 
   app.get("/v1/assets", (c) => {

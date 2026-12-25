@@ -1,5 +1,5 @@
 /**
- * Write a text file so that a reader never sees it half written (#243).
+ * Write a file (text, or bytes) so that a reader never sees it half written (#243).
  *
  * `fs.writeFileSync` truncates the file first and fills it after, so a read that lands in between sees an empty or
  * partial file (a chat transcript being rewritten by a sidecar while the reader loads it). Here the content goes to a
@@ -23,7 +23,7 @@ const sleep = (ms) => {
 
 /**
  * @param {string} full absolute path whose folder exists
- * @param {string} content
+ * @param {string | Uint8Array} content
  * @param {number} [newFileMode] permissions for a file that does not exist yet (an existing file keeps its own)
  */
 export function writeFileAtomic(full, content, newFileMode) {

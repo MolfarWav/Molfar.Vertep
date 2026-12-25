@@ -22,7 +22,8 @@
  *   plugins/<id>/manifest.json  { name, version, origin, permissions,
  *                                 schedule?: { intervalMs } }
  *   plugins/<id>/plugin.js      ESM exporting sync functions:
- *     handleRoute(req, host)  → { status, json | text }   (permission: routes)
+ *     handleRoute(req, host)  → { status, json | text, contentType?, headers? }
+ *                               (permission: routes; headers: route-headers.ts)
  *     TOOLS + handleTool(name, args, host)                (permission: tools)
  *     uiPanel(ctx, host)      → a declarative settings panel
  *     onTick(ctx, host)       (when schedule is set; ctx is { pluginId }, so
@@ -49,6 +50,8 @@ import { assertPublicHost } from "../net-guard.js";
 import { recordPluginLog } from "./plugin-log.js";
 import { pacerFor, readLimits, routeExecutionMs, runLimited, type PluginLimits } from "./llm-pace.js";
 import type { PeerMount } from "../apps/reads.js";
+import { hostAllowed, hostRefusal } from "./network-hosts.js";
+import { routeHeaders } from "./route-headers.js";
 
 /** Exports the engine calls on its own (routes and tools are dispatched by
  *  request, not from here). Only these names fire — a plugin exporting
@@ -583,6 +586,8 @@ export interface PluginRouteResponse {
   json?: unknown;
   text?: string;
   contentType?: string;
+  /** Checked by route-headers.ts: the file name, the cache rule, the date; nothing else reaches the browser. */
+  headers?: Record<string, string>;
   /** Paths (relative to the plugin's data dir) the route wrote or removed. */
   fsWrites?: string[];
 }
@@ -628,14 +633,9 @@ async function executeNetRequest(plugin: LoadedPlugin, spec: NetRequestSpec): Pr
     // at all (default-deny). Every redirect hop is re-validated too, so an
     // allowlisted host can't 30x a plugin onto something internal.
     const allow = plugin.manifest.networkHosts;
-    const hostAllowed = (hostname: string): boolean =>
-      Array.isArray(allow) &&
-      allow.some((a) => hostname === a || (a.startsWith("*.") && hostname.endsWith(a.slice(1))));
     const checkUrl = (u: URL): void => {
       if (u.protocol !== "http:" && u.protocol !== "https:") throw new Error("only http(s) urls");
-      if (!hostAllowed(u.hostname)) {
-        throw new Error(`host not in this plugin's networkHosts allowlist: ${u.hostname}`);
-      }
+      if (!hostAllowed(allow, u.hostname)) throw new Error(hostRefusal(allow, u.hostname));
     };
     const url = new URL(String(spec.url));
     checkUrl(url);
@@ -1045,8 +1045,11 @@ export async function runPluginRoute(
         if (!out || typeof out !== "object" || (out.json === undefined && out.text === undefined && out.status === undefined)) {
           return null; // no route matched
         }
+        const { headers, refused } = routeHeaders(out.headers);
+        if (refused.length) logFailure(plugin, deps, `route ${req.method} ${req.path}: headers left out (a route may set content-disposition, cache-control without public, last-modified): ${refused.join(", ")}`);
         return {
           status: typeof out.status === "number" ? out.status : 200,
+          ...(Object.keys(headers).length ? { headers } : {}),
           ...(out.json !== undefined ? { json: out.json } : {}),
           ...(out.text !== undefined ? { text: String(out.text) } : {}),
           ...(typeof out.contentType === "string" ? { contentType: out.contentType } : {}),

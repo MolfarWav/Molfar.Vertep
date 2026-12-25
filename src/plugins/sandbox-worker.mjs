@@ -352,7 +352,7 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
     const fsSvc = (() => {
       if (!fsAllowed || !fsRoot) {
         const denied = () => { throw new Error("plugin manifest.json is missing the \"fs\" permission (add it to permissions array) or the grant was not approved for imported plugins"); };
-        return { read: denied, readMany: denied, write: denied, list: denied, stat: denied, remove: denied, root: null };
+        return { read: denied, readMany: denied, readBase64: denied, write: denied, writeBase64: denied, list: denied, stat: denied, remove: denied, root: null };
       }
       // Lexical containment PLUS a realpath pass: a symlink planted inside
       // data/ (e.g. by a workspace shell) would otherwise let read/write/
@@ -413,6 +413,15 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
         const msg = String(e?.message ?? e).split(fsRoot).join("[app-data]");
         throw new Error(`${msg} (${rel})`);
       };
+      const save = (full, rel, content) => {
+        try {
+          fs.mkdirSync(path.dirname(full), { recursive: true });
+          // atomic: a reader (the engine plugin loading a chat, another route) never sees a half-written file (#243)
+          writeFileAtomic(full, content);
+        } catch (e) { scrub(e, rel); }
+        const relSlash = path.relative(fsRoot, full).split(path.sep).join("/");
+        if (!fsWrites.includes(relSlash)) fsWrites.push(relSlash);
+      };
       // A path below the root with no link anywhere along it cannot leave the root, so the folders on the way are checked
       // once each (lstat) instead of resolving every path. Used by a list of paths (stat, readMany).
       const plainDirChecker = () => {
@@ -464,13 +473,18 @@ try { Object.defineProperty(globalThis, 'fetch', { value: undefined, writable: f
           if (typeof content !== "string") throw new Error("fs.write(rel, string)");
           const full = withinNewFile(rel);
           if (Buffer.byteLength(content) > FS_WRITE_MAX) throw new Error("fs.write content too large (16MB)");
-          try {
-            fs.mkdirSync(path.dirname(full), { recursive: true });
-            // atomic: a reader (the engine plugin loading a chat, another route) never sees a half-written file (#243)
-            writeFileAtomic(full, content);
-          } catch (e) { scrub(e, rel); }
-          const relSlash = path.relative(fsRoot, full).split(path.sep).join("/");
-          if (!fsWrites.includes(relSlash)) fsWrites.push(relSlash);
+          save(full, rel, content);
+        },
+        // The bytes of a picture or an archive (#729), the pair of readBase64. Buffer.from drops what it cannot read, so
+        // anything but plain base64 is refused: a data URL would be saved as garbage without a word.
+        writeBase64: (rel, base64) => {
+          if (typeof base64 !== "string") throw new Error("fs.writeBase64(rel, base64 string)");
+          const full = withinNewFile(rel);
+          if (Math.floor(base64.length / 4) * 3 - 2 > FS_WRITE_MAX) throw new Error("fs.writeBase64 content too large (16MB)");
+          const bytes = Buffer.from(base64, "base64");
+          if (bytes.toString("base64") !== base64) throw new Error("fs.writeBase64: not plain base64 (no data: prefix, no line breaks, padded with =)");
+          if (bytes.length > FS_WRITE_MAX) throw new Error("fs.writeBase64 content too large (16MB)");
+          save(full, rel, bytes);
         },
         list: (rel = ".") => { try { return fs.readdirSync(within(rel)).sort(); } catch (e) { scrub(e, rel); } },
         // size and change time without reading the file: lets an app keep a derived index and
