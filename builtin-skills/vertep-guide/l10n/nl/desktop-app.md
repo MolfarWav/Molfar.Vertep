@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # De desktop-app
 
 Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in een eigen venster en heeft geen browser nodig. Neem het als je een pictogram wilt om op te klikken zonder extra vensters, of als je browser problemen geeft.
@@ -19,12 +19,16 @@ De eerste start duurt langer dan de volgende.
 
 Op Windows en macOS stopt het sluiten van het venster Molfar Vertep niet. Er blijft een pictogram in het systeemvak of de menubalk, en je telefoon kan het nog steeds bereiken. Op Windows klik je op het pictogram om het venster terug te halen; klik er met de rechtermuisknop op en kies "Stop and quit" om Molfar Vertep te stoppen. Op een Mac staan beide in het menu van het pictogram. Op Linux stopt het sluiten van het venster het programma.
 
-## Je chats zijn dezelfde
+## Je gesprekken
 
-De desktop-app en de versie die in je browser opent delen één account, dezelfde chats en dezelfde instellingen op deze computer. Je kunt van de ene naar de andere gaan.
+De desktop-app en de download die in je browser opent, delen één account, dezelfde gesprekken en dezelfde instellingen op deze computer. Je kunt van de ene naar de andere gaan.
 
-## Updates
+Een exemplaar dat gestart is met `Molfar-Vertep.bat` bewaart zijn gesprekken in een eigen map, en de desktop-app ziet ze niet. Je hebt de desktop-app daar niet nodig: druk op 9 in het menu van `Molfar-Vertep.bat`, en dat exemplaar opent vanaf dan in een eigen venster. Wil je definitief overstappen naar de desktop-app, gebruik dan Instellingen, Back-up.
 
-Molfar Vertep werkt bij met dezelfde knop als altijd. Alleen het venster eromheen werkt zichzelf niet bij: installeer zo nu en dan een nieuwere desktop-app over de oude heen. Je gegevens blijven staan.
+## Updates en terug gaan
+
+Molfar Vertep werkt bij met dezelfde knop als altijd. Het venster zelf verandert zelden. Als er een nieuwer is, vraagt de app eerst voordat die het downloadt en nog eens voordat die het installeert. "Check for a newer window…" in het menu van het pictogram kijkt meteen. Op Linux druk je op Alt in het venster om het menu te zien.
+
+Is een update van Molfar Vertep misgegaan, kies dan "Go back to the previous version…" in hetzelfde menu. Je gesprekken blijven staan.
 
 Zie ook [[devices]] en [[first-steps]].

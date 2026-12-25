@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # L’application de bureau
 
 Molfar Vertep existe aussi comme programme à part, pour Windows, macOS et Linux. Il s’ouvre dans sa propre fenêtre et n’a pas besoin de navigateur. Prenez-le si vous voulez une icône à cliquer sans fenêtres en plus, ou si votre navigateur vous cause des soucis.
@@ -19,12 +19,16 @@ Le premier démarrage prend plus de temps que les suivants.
 
 Sur Windows et macOS, fermer la fenêtre n’arrête pas Molfar Vertep. Une icône reste dans la barre des tâches ou la barre des menus, et votre téléphone peut toujours le joindre. Sur Windows, cliquez sur l’icône pour ramener la fenêtre ; faites un clic droit dessus et choisissez « Stop and quit » pour arrêter Molfar Vertep. Sur un Mac, les deux se trouvent dans le menu de l’icône. Sur Linux, fermer la fenêtre l’arrête.
 
-## Vos chats sont les mêmes
+## Vos discussions
 
-L’application de bureau et la version qui s’ouvre dans votre navigateur partagent un seul compte, les mêmes chats et les mêmes réglages sur cet ordinateur. Vous pouvez passer de l’une à l’autre.
+L’application de bureau et le téléchargement qui s’ouvre dans votre navigateur partagent un même compte, les mêmes discussions et les mêmes réglages sur cet ordinateur. Vous pouvez passer de l’un à l’autre.
 
-## Mises à jour
+Une copie lancée avec `Molfar-Vertep.bat` garde ses discussions dans son propre dossier, et l’application de bureau ne les voit pas. Vous n’y avez pas besoin de l’application de bureau : appuyez sur 9 dans le menu de `Molfar-Vertep.bat`, et cette copie s’ouvre ensuite dans sa propre fenêtre. Pour passer définitivement à l’application de bureau, utilisez Paramètres, Sauvegarde.
 
-Molfar Vertep se met à jour comme toujours avec le même bouton. Seule la fenêtre autour ne se met pas à jour toute seule : de temps en temps, installez une application de bureau plus récente par-dessus l’ancienne. Vos données restent.
+## Mises à jour et retour en arrière
+
+Molfar Vertep se met à jour avec le même bouton que d’habitude. La fenêtre elle-même change rarement. Quand il y en a une plus récente, l’application demande avant de la télécharger, puis encore avant de l’installer. « Check for a newer window… » dans le menu de l’icône vérifie tout de suite. Sur Linux, appuyez sur Alt dans la fenêtre pour voir le menu.
+
+Si une mise à jour de Molfar Vertep s’est mal passée, choisissez « Go back to the previous version… » dans le même menu. Vos discussions restent.
 
 Voir aussi [[devices]] et [[first-steps]].

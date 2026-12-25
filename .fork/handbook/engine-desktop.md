@@ -9,11 +9,13 @@ Verified at: branch `claude/desktop-app` (2026-12-25).
 ## Owners
 - `desktop/main.cjs` `startEngine`: splash, then the engine, then its page. `createWindow`, `guardSession`, `buildMenus`, `openOutside`, `follow`.
 - `desktop/engine.cjs` `Engine`: `prepare` copies the packed engine, `start`, `alreadyRunning`, `stop`.
-- `desktop/lib.cjs` `engineAction`, `linkTarget`, `permissionAllowed`, `parseStatus`: the decisions, without Electron, tested.
+- `desktop/update.cjs` `WindowUpdate`: `check`, `download`, `stage`, `finish`; `installKind` says how this copy was installed. `desktop/main.cjs` `windowUpdate` asks the person.
+- `desktop/lib.cjs` `windowNewer`, `desktopAsset`, `engineAction`, `linkTarget`, `permissionAllowed`, `parseStatus`: the decisions, without Electron, tested.
 - `scripts/desktop.ts` `pack`: puts an engine download into `desktop/engine` and runs electron-builder.
 - `desktop/smoke.mjs`: starts an installed program from an empty folder and checks it.
 - `.github/workflows/desktop-pack.yml`: one system's installers: packs, installs, runs the smoke test, and with a `tag` adds the files to that release. Called once per system by `desktop.yml` (when the app changes; files stay artifacts) and by `release.yml`.
-- `Molfar-Vertep.bat` `window`: this checkout in the window (`bun run desktop`).
+- `desktop/update-smoke.mjs`: an installed program replaces itself with a newer one, on CI machines only.
+- `Molfar-Vertep.bat` `window`: this checkout in the window (`bun run desktop`); 9 in its menu remembers the choice in `open-in-window` beside `app-path.txt`.
 
 ## Flow
 1. One instance: a second start shows the first one's window.
@@ -23,8 +25,18 @@ Verified at: branch `claude/desktop-app` (2026-12-25).
 5. An engine that already serves this data folder is used and left running at quit.
 6. Quit closes the engine's input and waits 6 seconds; then the process tree is ended.
 
+## Updates of the window
+1. 20 seconds after the start, and every 12 hours, `check` reads the latest release and `desktop/package.json` at its tag. A newer `shell` or a newer Electron there counts; an engine release alone does not.
+2. The person is asked before the download, and again before the program closes. "Later" holds for three days. The download waits in `<profile>/update` and is checked against the release's size and SHA-256 each time.
+3. `stage` does what can fail while the program runs; then the engine stops; `finish` starts what happens after the program ended: the NSIS installer (`--updated /S --force-run`), a script that swaps the Mac bundle or the AppImage and opens it. A deb is installed in `stage` with `pkexec apt-get`.
+4. The next start compares its version with `installing` in `window.json` and says so when the update did not take.
+- A copy that cannot replace itself (`installKind` null) gets the download page.
+
+## Going back
+- The menu's "Go back to the previous version" stops the engine and runs its own `rollback`. `prepare` keeps the engine an installer replaces under the same `.old` names.
+
 ## Where things are
-- Profile (window size, cookies, the engine copy): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: the engine's usual folder, shared with a download.
+- Profile (window size, cookies, the engine copy, a waiting installer): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: the engine's usual folder, shared with a download, but not with a source copy (its own folder) or a portable one.
 
 ## In a release
 - `release.yml` `desktop` runs after `publish`: the release is out first, each system adds its files when its own check passes. A Mac that GitHub cancels holds nobody back; "Re-run failed jobs" on the release's run page adds its files later.
@@ -41,17 +53,19 @@ Verified at: branch `claude/desktop-app` (2026-12-25).
 - **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.
-- On Linux closing the window quits: many desktops show no tray.
+- On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
+- electron-updater is not used: its Mac half needs a paid signature.
+- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the usual folders.
 
 ## Not built
-- An update of the program itself (Electron). The engine updates itself; a new Electron needs a new installer.
 - Paid signatures: Windows SmartScreen and macOS Gatekeeper warn.
 
 ## If you change X, also touch Y
-- `artifactName` or the targets: the README's install table and the guide page `desktop-app`.
+- Anything in `desktop/` a user gets: raise `shell` in `desktop/package.json`, or installed copies never hear of it. Electron counts by itself.
+- `artifactName` or the targets: `desktopAsset`, the README's install table and the guide page `desktop-app`.
 - `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
 - The output of `molfar-vertep paths`: `dataDirOf`.
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.
 
 ## Tests
-- `test/desktop.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`.
+- `test/desktop.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`, `desktop/update-smoke.mjs`.

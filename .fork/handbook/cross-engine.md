@@ -72,7 +72,8 @@ Traps:
 ## From `engine-desktop.md`
 
 Change X, touch Y:
-- `artifactName` or the targets: the README's install table and the guide page `desktop-app`.
+- Anything in `desktop/` a user gets: raise `shell` in `desktop/package.json`, or installed copies never hear of it. Electron counts by itself.
+- `artifactName` or the targets: `desktopAsset`, the README's install table and the guide page `desktop-app`.
 - `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
 - The output of `molfar-vertep paths`: `dataDirOf`.
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.
@@ -83,7 +84,9 @@ Traps:
 - **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.
-- On Linux closing the window quits: many desktops show no tray.
+- On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
+- electron-updater is not used: its Mac half needs a paid signature.
+- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the usual folders.
 
 
 ## From `engine-mcp-inbound.md`

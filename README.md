@@ -154,7 +154,9 @@ New. It needs no browser and shows no console window, and it looks the same on e
 
 The installers carry no paid signature, so the system warns the first time. On Windows choose **More info > Run anyway**. On macOS open the app once, close the warning, then press **Open Anyway** in System Settings > Privacy & Security.
 
-It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. The update button updates Molfar Vertep itself. The window around it does not update on its own: install a newer desktop app over the old one now and then, your data stays.
+It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one: the desktop app does not see those chats. With the launcher, open that copy in the window instead (9 in its menu), or carry your profile over in **Settings > Backup**.
+
+The update button updates Molfar Vertep itself. The window with its browser updates apart and rarely: the app asks before it downloads a newer one and before it installs it. **Go back to the previous version** in the icon's menu undoes the last update of Molfar Vertep.
 
 ### In your browser
 
@@ -169,7 +171,7 @@ It keeps settings and data where the downloads below keep them, so you can go fr
 
 Releases up to 0.9.0 named their archives `Chrysalis-<version>-<system>`; self-update accepts both names since 0.8.0. Releases up to 1.7.x shipped the program as `chrysalis` / `chrysalis.exe`; from the next release it is `molfar-vertep` / `molfar-vertep.exe`. An update renames it for you (the old file is kept as `.old` for a rollback), and the old command, `CHRYSALIS_*` variables, data folder and log file are carried over to the new names. A copy older than 1.2.3 cannot update itself across that change: download the new archive once.
 
-On Windows you can also run from source with one file: put `Molfar-Vertep.bat` (in the repository root) in any folder and double-click it. It installs Git and Bun if they are missing, downloads Molfar Vertep next to itself, offers each new release before installing it, builds what changed, offers a desktop shortcut and opens Molfar Vertep in your browser. `Molfar-Vertep.bat dev` follows the newest work in progress instead of releases, and `Molfar-Vertep.bat window` opens the desktop app's window instead of the browser. Folder names with spaces or in any language are fine.
+On Windows you can also run from source with one file: put `Molfar-Vertep.bat` (in the repository root) in any folder and double-click it. It installs Git and Bun if they are missing, downloads Molfar Vertep next to itself, offers each new release before installing it, builds what changed, offers a desktop shortcut and opens Molfar Vertep in your browser. `Molfar-Vertep.bat dev` follows the newest work in progress instead of releases, and `Molfar-Vertep.bat window` opens the desktop app's window instead of the browser. 9 in the launcher's menu makes that the choice for every start; updates and going back stay in the same menu. Folder names with spaces or in any language are fine.
 
 If Git says the folder has *dubious ownership* (another Windows user owns it: common on a second drive, a USB stick, or a folder made as administrator), the launcher stops and offers to trust that one folder. To do it yourself, run `git config --global --add safe.directory "D:/path/to/Molfar-Vertep"` with your folder's path (forward slashes), then start the launcher again.
 
@@ -226,7 +228,7 @@ Molfar Vertep keeps your data in its own folder, so an update never touches it.
 
 - Updates button in the top bar: shows a badge when anything is newer and opens one panel with Molfar Vertep itself (for admins) and every app installed from a repository. Each row shows the current and new version, a link to the changes and an Update button; "Update all" goes through the apps one by one. If your own edits overlap with an update, you choose: keep yours, take the update, or ask the agent to merge. Checks run when Molfar Vertep starts and on "Check now". See [CHANGELOG.md](CHANGELOG.md) for details.
 - Downloads (Windows, macOS, Linux, portable): the engine's update button downloads the new version, restarts and reloads the page. It is also in **Settings > Server**.
-- Desktop app: the same update button. The window itself is renewed by installing a newer desktop app over the old one.
+- Desktop app: the same update button. When the window itself has a newer version, the app asks to download and install it.
 - Android: remove the old app and install the new APK (see the note above).
 - Docker: `docker pull ghcr.io/molfarwav/molfar-vertep:latest`, then remove and recreate the container with the same volume.
 - From source: `git pull && bun install && (cd client-agent && bun install) && bun run build:client`, then restart.

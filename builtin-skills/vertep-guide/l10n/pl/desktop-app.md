@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # Aplikacja desktopowa
 
 Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
@@ -19,12 +19,16 @@ Pierwsze uruchomienie trwa dłużej niż kolejne.
 
 W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona pozostaje w zasobniku systemowym lub na pasku menu, a Twój telefon nadal może się z nim łączyć. W systemie Windows kliknij ikonę, aby przywrócić okno; kliknij ją prawym przyciskiem i wybierz „Stop and quit”, aby zatrzymać Molfar Vertep. Na Macu obie opcje znajdują się w menu ikony. W systemie Linux zamknięcie okna zatrzymuje go.
 
-## Twoje czaty są takie same
+## Twoje rozmowy
 
-Aplikacja desktopowa i wersja otwierana w przeglądarce mają jedno konto, te same czaty i te same ustawienia na tym komputerze. Możesz przechodzić z jednej do drugiej.
+Aplikacja desktopowa i wersja otwierana w przeglądarce współdzielą na tym komputerze jedno konto, te same rozmowy i te same ustawienia. Możesz przełączać się między nimi.
 
-## Aktualizacje
+Kopia uruchomiona plikiem `Molfar-Vertep.bat` trzyma swoje rozmowy we własnym folderze i aplikacja desktopowa ich nie widzi. Nie potrzebujesz tam aplikacji desktopowej: naciśnij 9 w menu `Molfar-Vertep.bat`, a ta kopia od tego momentu otworzy się we własnym oknie. Aby na dobre przejść na aplikację desktopową, użyj Ustawień, Kopii zapasowej.
 
-Molfar Vertep aktualizuje się za pomocą tego samego przycisku co zawsze. Tylko okno wokół niego nie aktualizuje się samo: od czasu do czasu zainstaluj nowszą aplikację desktopową, nadpisując starą. Twoje dane pozostają.
+## Aktualizacje i cofanie się
+
+Molfar Vertep aktualizuje się tym samym przyciskiem co zawsze. Samo okno zmienia się rzadko. Gdy pojawia się nowsze, aplikacja pyta przed jego pobraniem i ponownie przed zainstalowaniem. „Check for a newer window…” w menu ikony sprawdza od razu. W systemie Linux naciśnij Alt w oknie, aby zobaczyć menu.
+
+Jeśli aktualizacja Molfar Vertep poszła źle, wybierz „Go back to the previous version…” w tym samym menu. Twoje rozmowy zostają.
 
 Zobacz też [[devices]] i [[first-steps]].

@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # Masaüstü uygulaması
 
 Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir programdır. Kendi penceresinde açılır ve tarayıcı gerektirmez. Tıklayacağın bir simge istiyor ama fazladan pencere istemiyorsan ya da tarayıcın sorun çıkarıyorsa bunu seç.
@@ -19,12 +19,16 @@ Sistem ilk seferde seni uyarır çünkü dosyanın ücretli bir imzası yoktur. 
 
 Windows ve macOS'ta pencereyi kapatmak Molfar Vertep'i durdurmaz. Tepside veya menü çubuğunda bir simge kalır ve telefonun ona hâlâ erişebilir. Windows'ta pencereyi geri getirmek için simgeye tıkla; durdurmak için simgeye sağ tıkla ve "Stop and quit"i seç. Mac'te her ikisi de simgenin menüsündedir. Linux'ta pencereyi kapatmak onu durdurur.
 
-## Sohbetlerin aynıdır
+## Sohbetlerin
 
-Masaüstü uygulaması ve tarayıcında açılan sürüm bu bilgisayarda tek bir hesabı, aynı sohbetleri ve aynı ayarları paylaşır. Birinden diğerine geçebilirsin.
+Masaüstü uygulaması ile tarayıcında açılan sürüm bu bilgisayarda aynı hesabı, aynı sohbetleri ve aynı ayarları paylaşır. Birinden diğerine geçebilirsin.
 
-## Güncellemeler
+`Molfar-Vertep.bat` ile başlatılan bir kopya sohbetlerini kendi klasöründe tutar ve masaüstü uygulaması onları görmez. Orada masaüstü uygulamasına ihtiyacın yok: `Molfar-Vertep.bat` menüsünde 9'a bas, o kopya o andan itibaren kendi penceresinde açılır. Tamamen masaüstü uygulamasına geçmek için Ayarlar, Yedek'i kullan.
 
-Molfar Vertep her zamanki düğmeyle güncellenir. Yalnızca çevresindeki pencere kendiliğinden güncellenmez: ara sıra eski sürümün üzerine daha yeni bir masaüstü uygulaması kur. Verilerin yerinde kalır.
+## Güncellemeler ve geri dönme
+
+Molfar Vertep her zamanki butonla güncellenir. Pencerenin kendisi nadiren değişir. Yenisi çıktığında uygulama indirmeden önce ve kurmadan önce bir daha sorar. Simge menüsündeki "Check for a newer window…" hemen bakar. Linux'ta menüyü görmek için pencerede Alt'e bas.
+
+Molfar Vertep'in bir güncellemesi ters giderse aynı menüden "Go back to the previous version…"i seç. Sohbetlerin kalır.
 
 Ayrıca bkz. [[devices]] ve [[first-steps]].

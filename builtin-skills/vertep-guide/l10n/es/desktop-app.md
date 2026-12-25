@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # La app de escritorio
 
 Molfar Vertep como un programa propio, para Windows, macOS y Linux. Se abre en su propia ventana y no necesita navegador. Tómala si quieres un icono al que hacer clic y sin ventanas extra, o si tu navegador te da problemas.
@@ -19,12 +19,16 @@ El primer arranque tarda más que los siguientes.
 
 En Windows y macOS cerrar la ventana no detiene Molfar Vertep. Un icono queda en la bandeja o en la barra de menús, y tu teléfono aún puede comunicarse con él. En Windows haz clic en el icono para recuperar la ventana; haz clic derecho en él y elige "Stop and quit" para detener Molfar Vertep. En un Mac ambas cosas están en el menú del icono. En Linux cerrar la ventana lo detiene.
 
-## Tus chats son los mismos
+## Tus chats
 
-La app de escritorio y la versión que se abre en tu navegador comparten una cuenta, los mismos chats y los mismos ajustes en este ordenador. Puedes pasar de una a la otra.
+La app de escritorio y la descarga que se abre en el navegador comparten una cuenta, los mismos chats y los mismos ajustes en este ordenador. Puedes pasar de una a la otra.
 
-## Actualizaciones
+Una copia iniciada con `Molfar-Vertep.bat` guarda sus chats en su propia carpeta, y la app de escritorio no los ve. Ahí no necesitas la app de escritorio: pulsa 9 en el menú de `Molfar-Vertep.bat`, y esa copia se abre en su propia ventana a partir de entonces. Para pasar definitivamente a la app de escritorio, usa Ajustes, Copia de seguridad.
 
-Molfar Vertep se actualiza con el mismo botón de siempre. Solo la ventana que lo rodea no se actualiza sola: de vez en cuando instala una app de escritorio más nueva sobre la antigua. Tus datos se conservan.
+## Actualizaciones y volver atrás
+
+Molfar Vertep se actualiza con el mismo botón de siempre. La ventana en sí cambia pocas veces. Cuando hay una más nueva, la app pregunta antes de descargarla y otra vez antes de instalarla. "Check for a newer window…" en el menú del icono lo comprueba en el momento. En Linux pulsa Alt en la ventana para ver el menú.
+
+Si una actualización de Molfar Vertep salió mal, elige "Go back to the previous version…" en el mismo menú. Tus chats se quedan.
 
 Consulta también [[devices]] y [[first-steps]].

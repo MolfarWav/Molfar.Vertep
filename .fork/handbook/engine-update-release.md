@@ -31,7 +31,7 @@ Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`, the i
 - `src/server/app.ts` `runAppUpdateHooks`: runs each enabled plugin's `onAppUpdate`.
 - `src/plugins/runtime.ts` `PLUGIN_HOOKS`: lists the plugin hooks, including `onAppUpdate`.
 - `Molfar-Vertep.bat` `MV_TARGET`: the release tag the launcher checks out by default.
-- `Molfar-Vertep.bat` `window`: opens the checkout in the desktop app's window instead of the browser (`engine-desktop.md`).
+- `Molfar-Vertep.bat` `window`: opens the checkout in the desktop app's window instead of the browser (`engine-desktop.md`); 9 in the menu makes it the choice for every start, `browser` undoes it for one.
 - `.github/workflows/release.yml` `merge-base`: refuses a tag that is not on main.
 
 ## Engine update

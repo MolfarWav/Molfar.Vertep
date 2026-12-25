@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # Die Desktop-App
 
 Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sich in einem eigenen Fenster und braucht keinen Browser. Nimm es, wenn du ein Symbol zum Klicken möchtest und keine zusätzlichen Fenster, oder wenn dein Browser Probleme macht.
@@ -19,12 +19,16 @@ Der erste Start dauert länger als die nächsten.
 
 Unter Windows und macOS beendet das Schließen des Fensters Molfar Vertep nicht. Ein Symbol bleibt im Tray bzw. in der Menüleiste, und dein Handy kann es weiterhin erreichen. Unter Windows klicke auf das Symbol, um das Fenster zurückzuholen; klicke mit der rechten Maustaste darauf und wähle „Stop and quit“, um Molfar Vertep zu beenden. Auf einem Mac findest du beides im Menü des Symbols. Unter Linux beendet das Schließen des Fensters das Programm.
 
-## Deine Chats sind dieselben
+## Deine Chats
 
-Die Desktop-App und die Version, die sich in deinem Browser öffnet, teilen sich auf diesem Computer ein Konto, dieselben Chats und dieselben Einstellungen. Du kannst zwischen beiden wechseln.
+Die Desktop-App und der Download, der sich im Browser öffnet, teilen sich auf diesem Computer ein Konto, dieselben Chats und dieselben Einstellungen. Du kannst zwischen beidem wechseln.
 
-## Updates
+Eine Kopie, die mit `Molfar-Vertep.bat` gestartet wurde, behält ihre Chats in ihrem eigenen Ordner, und die Desktop-App sieht sie nicht. Du brauchst die Desktop-App dort nicht: Drücke im Menü von `Molfar-Vertep.bat` die 9, und diese Kopie öffnet sich ab dann in ihrem eigenen Fenster. Wenn du dauerhaft zur Desktop-App wechseln möchtest, nutze Einstellungen, Backup.
 
-Molfar Vertep aktualisiert sich über dieselbe Schaltfläche wie immer. Nur das Fenster darum aktualisiert sich nicht von selbst: Installiere ab und zu eine neuere Desktop-App über die alte. Deine Daten bleiben erhalten.
+## Updates und zurückgehen
+
+Molfar Vertep aktualisiert sich wie immer über denselben Knopf. Das Fenster selbst ändert sich selten. Wenn es ein neueres gibt, fragt die App nach, bevor sie es herunterlädt, und nochmal, bevor sie es installiert. „Check for a newer window…“ im Menü des Symbols schaut sofort nach. Unter Linux drücke Alt im Fenster, um das Menü zu sehen.
+
+Wenn ein Update von Molfar Vertep schiefging, wähle „Go back to the previous version…“ im selben Menü. Deine Chats bleiben.
 
 Siehe auch [[devices]] und [[first-steps]].

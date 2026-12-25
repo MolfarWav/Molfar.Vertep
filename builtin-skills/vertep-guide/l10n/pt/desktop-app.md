@@ -1,4 +1,4 @@
-<!-- source: 1eb9376d997f -->
+<!-- source: 6f4d959bd1a1 -->
 # O app de desktop
 
 O Molfar Vertep como um programa próprio, para Windows, macOS e Linux. Ele abre em sua própria janela e não precisa de navegador. Pegue-o se você quiser um ícone para clicar e sem janelas extras, ou se o seu navegador te dá problemas.
@@ -19,12 +19,16 @@ A primeira inicialização demora mais do que as próximas.
 
 No Windows e no macOS, fechar a janela não para o Molfar Vertep. Um ícone fica na bandeja ou na barra de menus, e o seu celular ainda pode alcançá-lo. No Windows, clique no ícone para trazer a janela de volta; clique com o botão direito e escolha "Stop and quit" para parar o Molfar Vertep. Em um Mac, ambos estão no menu do ícone. No Linux, fechar a janela o para.
 
-## Seus chats são os mesmos
+## Seus chats
 
-O app de desktop e a versão que abre no seu navegador compartilham uma conta, os mesmos chats e as mesmas configurações neste computador. Você pode ir de um para o outro.
+O app de desktop e o download que abre no navegador compartilham uma conta no computador: os mesmos chats e as mesmas configurações. Você pode ir de um para o outro.
 
-## Atualizações
+Uma cópia iniciada com `Molfar-Vertep.bat` guarda seus chats na própria pasta, e o app de desktop não os vê. Ali você não precisa do app de desktop: pressione 9 no menu do `Molfar-Vertep.bat`, e a partir daí essa cópia abre em sua própria janela. Para passar definitivamente ao app de desktop, use Configurações, Cópia de segurança.
 
-O Molfar Vertep atualiza com o mesmo botão de sempre. Só a janela ao redor dele não se atualiza sozinha: de vez em quando, instale um app de desktop mais novo sobre o antigo. Seus dados ficam.
+## Atualizações e voltar atrás
+
+O Molfar Vertep atualiza com o mesmo botão de sempre. A janela em si muda raramente. Quando há uma mais nova, o app pergunta antes de baixá-la e de novo antes de instalá-la. "Check for a newer window…" no menu do ícone verifica na hora. No Linux, pressione Alt na janela para ver o menu.
+
+Se uma atualização do Molfar Vertep deu errado, escolha "Go back to the previous version…" no mesmo menu. Seus chats ficam onde estão.
 
 Veja também [[devices]] e [[first-steps]].

@@ -18,12 +18,16 @@ The first start takes longer than the next ones.
 
 On Windows and macOS closing the window does not stop Molfar Vertep. An icon stays in the tray or the menu bar, and your phone can still reach it. On Windows click the icon to bring the window back; right-click it and choose "Stop and quit" to stop Molfar Vertep. On a Mac both are in the menu of the icon. On Linux closing the window stops it.
 
-## Your chats are the same
+## Your chats
 
-The desktop app and the version that opens in your browser share one account, the same chats and the same settings on this computer. You can go from one to the other.
+The desktop app and the download that opens in your browser share one account, the same chats and the same settings on this computer. You can go from one to the other.
 
-## Updates
+A copy started with `Molfar-Vertep.bat` keeps its chats in its own folder, and the desktop app does not see them. You do not need the desktop app there: press 9 in the menu of `Molfar-Vertep.bat`, and that copy opens in its own window from then on. To move to the desktop app for good, use Settings, Backup.
 
-Molfar Vertep updates with the same button as always. Only the window around it does not update by itself: now and then install a newer desktop app over the old one. Your data stays.
+## Updates and going back
+
+Molfar Vertep updates with the same button as always. The window itself changes rarely. When there is a newer one, the app asks before it downloads it and again before it installs it. "Check for a newer window…" in the icon's menu looks right away. On Linux press Alt in the window to see the menu.
+
+If an update of Molfar Vertep went wrong, choose "Go back to the previous version…" in the same menu. Your chats stay.
 
 See also [[devices]] and [[first-steps]].
