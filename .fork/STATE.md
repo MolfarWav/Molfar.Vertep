@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Soul tab crash; the card's scenario (2026-12-25, Roleplay branch claude/soul-crash-scenario, NOT merged, NOT released: waits for the owner's word)
+- The Soul tab closed with "Maximum update depth exceeded" on the first edit of a saved soul, since 4.210.0: `useT()` gave a new function on every render, and the effect that reports unsaved edits depended on it. Fixed in both places: `useT` is steady until the language changes, and `useSideReport` in `soul-tab.tsx`.
+- The Scenario field was never removed: it stood last in Core, under all greetings. It now stands above First message (a layout the user arranged keeps its own order). New under it: "Where it goes" (`studio.scenarioPlace`) and "Fill it" (`POST /profile/scenario`). Handbook: `roleplay-prompt-assembly.md`, `roleplay-personas-profile.md`.
+- Found on the way: a card's Depth prompt never reaches the model (#722, open, not touched here).
+- Checked: types, the whole suite in four parts (7199 pass; 2 failures from Windows line endings, both files pass after their sync script and its result has no diff), the crash reproduced in the app on 4.226.0 and gone on the branch, the scenario in a browser with a fake model (dark 1440, light 1440, 390 px dark, 390 px light in Ukrainian). `rp-recall-mrr-bench` alone: 5 pass.
+- NOT checked: a real model on "Fill it", a real chat with a moved scenario.
+
 ## New character wizard (#629, 2026-12-25, the owner's word: merge and release; Roleplay 4.226.0)
 - Roleplay PR 331 MERGED (`b51b313`), released as 4.226.0 with one What's new tip and the guide page in all languages. No engine change.
 - Owner chose variant A for the character wizard, the persona wizard and the Personas screen, and agreed to the prompt changes except "the world goes on without the player" (the Dashboard does that). "A persona for one story" is not decided and not built. On 2026-12-25 the owner sent the first build back: it did not look like the approved mock-up. It was rebuilt from the mock-up. Plan and the differences left on purpose: `.fork/handoff/creator-629/UI-PLAN.md`; handbook: `roleplay-creator.md`.
