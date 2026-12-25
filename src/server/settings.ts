@@ -45,7 +45,7 @@ export interface ServerSettingsOptions {
 
 /** Settings a person may change from Settings > Server. The data folder
  *  moves with the files in it, which only makes sense while stopped. */
-const EDITABLE = new Set(["port", "lan", "listenAddress", "allowedHosts", "ssl.enabled", "ssl.certPath", "ssl.keyPath", "openBrowser", "apps.packageDownloads", "agent.shell", "agent.shellTimeoutSeconds", "defaultModel"]);
+const EDITABLE = new Set(["port", "lan", "listenAddress", "allowedHosts", "ssl.enabled", "ssl.certPath", "ssl.keyPath", "openBrowser", "apps.packageDownloads", "agent.shell", "agent.shellTimeoutSeconds", "agent.shellDiskMb", "defaultModel"]);
 
 function getPath(obj: unknown, key: string): unknown {
   return key.split(".").reduce<unknown>((cur, seg) => (cur && typeof cur === "object" ? (cur as Record<string, unknown>)[seg] : undefined), obj);

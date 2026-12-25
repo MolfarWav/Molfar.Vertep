@@ -63,7 +63,7 @@ describe("config.yaml", () => {
     expect(loaded.config.lan).toBe(true);
     expect(loaded.config.allowedHosts).toEqual(["box.lan"]);
     expect(loaded.config.apps.packageDownloads).toBe(false);
-    expect(loaded.config.agent).toEqual({ shell: false, shellTimeoutSeconds: 60 });
+    expect(loaded.config.agent).toEqual({ shell: false, shellTimeoutSeconds: 60, shellDiskMb: 64 });
     expect(fs.existsSync(path.join(home, "data", "instance.json"))).toBe(false);
     expect(loaded.warnings[0]).toMatch(/moved the settings/);
   });

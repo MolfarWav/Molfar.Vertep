@@ -2020,7 +2020,7 @@ export function buildAdminTools(
     // approval goes through the same single ask card as admin_create_user
     ...(server.ask ? { executionMode: "sequential" as const } : {}),
     description:
-      "Read or change this Molfar Vertep server's settings (config.yaml): port, lan (other devices on the network), allowedHosts, ssl.enabled/certPath/keyPath, openBrowser, apps.packageDownloads, agent.shell, agent.shellTimeoutSeconds, defaultModel. action \"read\" shows the values, where the file is, and the addresses Molfar Vertep answers on. action \"change\" takes changes as { setting: value } and asks the user to approve before anything is saved; the user can decline.",
+      "Read or change this Molfar Vertep server's settings (config.yaml): port, lan (other devices on the network), allowedHosts, ssl.enabled/certPath/keyPath, openBrowser, apps.packageDownloads, agent.shell, agent.shellTimeoutSeconds, agent.shellDiskMb, defaultModel. action \"read\" shows the values, where the file is, and the addresses Molfar Vertep answers on. action \"change\" takes changes as { setting: value } and asks the user to approve before anything is saved; the user can decline.",
     parameters: Type.Object({
       action: Type.Union([Type.Literal("read"), Type.Literal("change")]),
       changes: Type.Optional(Type.Record(Type.String(), Type.Unknown(), { description: "For change: dotted setting name to new value, e.g. { \"lan\": true }" })),

@@ -7,6 +7,12 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **A broken python3 in the agent's shell no longer deletes workspace files.** After every command the engine asks the shell which files it has and deletes on disk what is not there any more. A command that broke python3 inside the shell (for example replaced `print`) made that list empty, and the empty list was taken for "everything was deleted": `.gitignore`, `AGENTS.md` and `models-shown.json` went, and the rest was kept only because the protected `persona.md` came next. Now a file is deleted only when the list is complete, comes from the same start of the shell and the shell's file system, asked directly, does not have the file either. Otherwise nothing is deleted, the shell restarts and the agent is told.
+
+- **The shell says what it does not see (#723).** It loads up to 64 MB of the workspace, and past that it left files out without a word, so the agent called them missing. The result of every command now names what was left out while that is so. Cloned repositories and pictures are left out first; before, it was whatever came last on disk. Files up to 8 MB are loaded (2 MB before), and `agent.shellDiskMb` in `config.yaml` sets the total (16 to 1024 MB; the first command waits for it to load, about 13 seconds for 64 MB on a laptop).
+
+- **More of what the shell does reaches the disk, and nothing it did not see is overwritten (#723).** A folder removed in the shell is removed on disk too when nothing is left in it. A command that writes or deletes more than 500 small files saves all of them (the ones past the 500th could be dropped). A new file is not written over one of the same name that the shell was never given. `date` in the shell tells the real time instead of 2026-01-01.
+
 - **Molfar can delete a memory entry (#731).** He could add and replace entries, and deleting one meant opening Memory and skills yourself. Now he can propose that too: a card shows the entry with Remove, Later and Keep, and nothing goes without Remove. When a phrase fits several entries, he has to name one more exactly before you are asked. The line under his reply counts it ("memory −1").
 
 - **A plugin route can name the file it sends (#728).** The answer of `handleRoute` takes `headers`: `Content-Disposition` (a file name in any alphabet), `Cache-Control` and `Last-Modified`. Cookies, security and redirect headers stay the engine's; one that was left out is named in the plugin log.
