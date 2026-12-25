@@ -13,7 +13,7 @@ export interface EngineConnection {
   baseUrl?: string
   /** builtin provider this connection proxies (reverse proxy connections) */
   proxyOf?: string
-  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean }> | "auto"
+  models?: Array<{ id: string; name?: string; contextWindow?: number; maxTokens?: number; reasoning?: boolean; vision?: boolean }> | "auto"
   /** text completion connections: "auto", a format id, or "custom" */
   promptFormat?: string
   promptFormatCustom?: PromptFormat

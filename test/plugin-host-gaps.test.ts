@@ -128,6 +128,16 @@ describe("host.fs.writeBase64 (#729)", () => {
     expect(fs.existsSync(path.join(appDir, "data", "bad.bin"))).toBe(false);
   });
 
+  it("the first write of an app makes its data folder", async () => {
+    plugin(WRITE);
+    fs.rmSync(path.join(appDir, "data"), { recursive: true });
+    expect(await write({ path: "a/b.bin", data: "AAAA" })).toEqual({ back: "AAAA" });
+    expect(fs.existsSync(path.join(appDir, "data", "a", "b.bin"))).toBe(true);
+    fs.rmSync(path.join(appDir, "data"), { recursive: true });
+    expect((await write({ path: "../out.bin", data: "AAAA" })).error).toContain("escapes");
+    expect(fs.existsSync(path.join(appDir, "out.bin"))).toBe(false);
+  });
+
   it("keeps the jail and the size limit of write", async () => {
     plugin(WRITE);
     expect((await write({ path: "../manifest.json", data: "AAAA" })).error).toContain("escapes");

@@ -9,16 +9,23 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Leftovers of #723 to #731 (2026-12-25, branch `claude/plugin-manifest-merge`, on top of PR 734 and 735; not released)
+- #724: a plugin manifest takes the update's `origin`/`source` stamp before the text merge (`sameStamp` in `src/apps/update.ts`), so a user's `limits` beside the stamp no longer conflict. The issue's claim that the manifest is skipped by the merge did not reproduce.
+- #725: `image_look` (`src/agent/image-look.ts`) and the tick "sees images" on a connection's model. Attached pictures were already sent to a model that sees; a text model now gets their address instead of nothing.
+- The first write of a plugin makes the app's `data/` folder.
+- Checked with a real text model and a real vision model in a browser: a picture read right, a memory entry deleted behind the card, and a `print` broken in the shell restarted it with only the file that was asked for deleted. NOT checked: an update of an installed app in the browser (tests only), a real phone. Translations of the guide pages `models` and `molfar` wait for the release.
+- Trap: `timeout N bun script.mjs` kills Chrome a moment before the script, and Playwright reports "Page crashed". It is not the page.
+
 ## Plugin host and memory gaps: #728 to #731 (2026-12-25, PR 735, on main, not released)
 - #728 `headers` on a route's answer (`src/plugins/route-headers.ts`: content-disposition, cache-control, last-modified, nothing else). #729 `host.fs.writeBase64`. #730 one meaning of `networkHosts` (`src/plugins/network-hosts.ts`); a bare `*` is NOT accepted as the issue asked, because the list is what the user reads before allowing the network; the refusal explains the rule. #731 `memory_propose` with `replaces` and no `entry` removes the entry behind a Remove / Later / Keep card.
-- Left out: a route still answers text or JSON, not bytes (a picture goes as base64 in JSON). Known, not fixed: the first `host.fs.write` fails with a misleading "symlink?" when an app has no `data/` folder.
-- Checked: `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`, `test/memory-topics.test.ts`; a browser with a fake model (download from an app frame, the card dark and light at 390 px). The full suite: the 3 laptop failures `main` has too, and A4 bcrypt, a timing test under load. NOT checked: a real model.
+- Left out: a route still answers text or JSON, not bytes (a picture goes as base64 in JSON).
+- Checked: `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`, `test/memory-topics.test.ts`; a browser with a fake model (download from an app frame, the card dark and light at 390 px). The full suite: the 3 laptop failures `main` has too, and A4 bcrypt, a timing test under load.
 
 ## The agent's shell cannot delete files by mistake; #723 (2026-12-25, PR 734 MERGED, not released)
 - Found while checking #723: an empty file list from the shell's python3 was read as "everything was deleted". Reproduced in a browser on `main`: one command removed `.gitignore`, `AGENTS.md` and `models-shown.json`; the protected `persona.md` stopped the rest by chance. A deletion now needs a complete list, the same start of the sandbox and a second answer from its file system.
 - #723: the result of `bash` names what the shell does not see, `agent.shellDiskMb`, 8 MB a file, text before pictures, removed folders, all files of a big batch, no overwriting of a file the shell never got, a real `date`. The total stays 64 MB: 128 MB doubled the wait for the first command (27 s against 13 s).
 - Handbook: `engine-shell-sandbox.md` (new). Not taken from the issue: the false " D" of `git status` (it reads the real disk, so a partial mount cannot cause it; not reproduced).
-- Checked: `test/sandbox-sync.test.ts` (a real wasmsh session and a real folder), a browser with a fake model on 5 and 150 MB. The full suite: 4 failures on the laptop, 3 of them the same on `main` (`app-git`, `bug-solution`, `git-cli`), the fourth (A4 bcrypt) passes alone. NOT checked: a phone, a real model.
+- Checked: `test/sandbox-sync.test.ts` (a real wasmsh session and a real folder), a browser with a fake model on 5 and 150 MB. The full suite: 4 failures on the laptop, 3 of them the same on `main` (`app-git`, `bug-solution`, `git-cli`), the fourth (A4 bcrypt) passes alone. NOT checked: a phone.
 - #724, #726 and #727 did not reproduce.
 
 ## Depth prompt reaches the model (#722, 2026-12-25, the owner's word: release without a real model; Roleplay 4.228.0)
@@ -248,16 +255,6 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Checked: typecheck, `bun run test` 1542 pass 0 fail, `build:client`; handbook cross pages up to date, check-handbook 38 missing (already there, not this release's).
 - pi stays at 1.5.2: npm has 1.10.0 (2026-12-11); not upgraded in a release, it breaks its API in minor versions.
 - The tag is Sergey's to push after the merge (`git tag v1.27.0 origin/main && git push origin v1.27.0`).
-
-## Roleplay 4.201.0 (2026-12-20, Sergey's ask: sprite behind the text on a phone, then a release)
-- Released (Roleplay PR 287, merge `7e8b751`): on a phone the sprite window's gear shows "Windows are" with In front and Behind the text plus Text backing; `reserve` shows in front on a phone (`phoneVisiblePlace`). The same version ships the wardrobe slots 2A and 2B (Roleplay PRs 285, 286, merged without a bump). No engine release needed for Roleplay.
-- Checked: typecheck, `bun test test/` 6124 pass, 3 fail (the same 3 as main). The Roleplay repo has no CI runs (Actions never ran there). NOT checked: a real phone or any browser. The `sprites` translations were refreshed for 4.207.0.
-- Engine main still has PR 666 (peer pictures) Unreleased.
-
-## Peer pictures for app reads (2026-12-19, MERGED as PR 666, in CHANGELOG Unreleased, not released)
-- Pass 1A of the card plan (Sergey's word "Почни з дозволу в рушії"; the plan is outside the repo). A `reads` entry may add `assets: true` (`parseReads` keeps only a literal `true`; an entry may ask for pictures only). The grant record keeps `assets`; `readState` treats a grant without it as "ask". `assetPeers` (reads.ts) feeds `assetVisibleTo`'s new `peers` argument in `GET /v1/assets/:id` only; the list route is unchanged. The peer's pictures count by the store's `apps` owner field, so pictures with no recorded owner stay hidden from peers.
-- Shell: `GET /v1/apps/:id/reads` returns `assets`; the consent prompt and the Home panel add "Also the pictures saved by {peer}." (14 locales). Handbook `engine-apps-bridge.md`, `engine-shell-client.md`, guide page `apps.md`, CHANGELOG Unreleased.
-- Checked: typecheck, full `bun run test` (1542 pass), `build:client`; lint adds one `noNonNullAssertion` in a test, same style as the file. NOT checked: the prompt in a real browser (one conditional text line in an existing dialog); Roleplay does not declare `assets` yet and Social does not ask for it yet (passes 1B and 1D).
 
 ## A sync keeps an app's code whole (2026-12-24, #682, branch `claude/sync-app-code`)
 - Cause seen in a real workspace: Roleplay 4.205.0 here, 4.204.2 pushed from a phone, "take the synced one" for all: 28 older code files over the newer ones, the Profile tab crashed.

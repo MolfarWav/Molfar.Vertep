@@ -11,6 +11,7 @@ import { batchParameters, createBatchReader } from "./batch.js";
 import { batchWriteParameters, createBatchWriter } from "./batch-write.js";
 import { createTwoFilesPatch } from "diff";
 import type { AgentTool } from "@earendil-works/pi-agent-core";
+import { getAsset } from "../assets/store.js";
 import type { UserPaths } from "../paths.js";
 import { agentReadDenied, agentWriteDenied, safeResolve } from "../paths.js";
 import { allow, areasInCommand, isAllowed, protectedArea, protectedRefusal, readProtectedPaths, type ProtectedArea } from "./protect.js";
@@ -19,6 +20,7 @@ import { guardedGitHttp, readSandboxSettings } from "../sandbox/network.js";
 import { makePathGuard } from "../sandbox/workspace.js";
 import * as git from "../git.js";
 import { GIT_COMMANDS, runGitCli } from "./git-cli.js";
+import { imageLookTool, type LookModel } from "./image-look.js";
 import { applyEdits, detectStyle, getAt, type JsonEdit, parsePointer, serialize, showPath, viewValue, BIG_JSON_CHARS, bigJsonView } from "./json-edit.js";
 import { createAppSkeleton, readApp } from "../apps/manager.js";
 import { hasPackages, installApp, uninstallApp } from "../apps/packages.js";
@@ -46,6 +48,8 @@ export interface AgentToolOptions {
   mode?: "normal" | "accept" | "plan";
   /** The chat these tools serve: write results name another working chat that changed the same file. */
   sessionId?: string;
+  /** image_look: who looks at a picture (agent.ts). Absent = no such tool. */
+  look?: LookModel;
 }
 
 /** Tools that mutate state — stripped in plan mode (read-only investigation). */
@@ -63,6 +67,9 @@ export const WRITE_TOOLS = new Set([
   "checkpoint",
   "chats",
 ]);
+
+/** Not worth loading into memory: image_look refuses far smaller ones (image-look.ts). */
+const PICTURE_READ_MAX = 50 * 1024 * 1024;
 
 const parsesAsJson = (text: string): boolean => {
   try {
@@ -1102,5 +1109,21 @@ export function buildUserTools(username: string, p: UserPaths, opts: AgentToolOp
       }
     : bash;
 
-  return [readFile, writeFile, editFile, jsonGet, jsonBatch, jsonSet, jsonBatchSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser];
+  // a picture by the rules of read_file, or one from the asset store
+  const readPicture = (rel: string): Buffer => {
+    const asset = /^\/?v1\/assets\/([^/?#]+)$/.exec(rel)?.[1];
+    if (asset) {
+      const found = getAsset(p, asset);
+      if (!found) throw new Error(`No picture at ${rel}`);
+      return found.bytes;
+    }
+    const abs = readablePath(rel);
+    const stat = fs.statSync(abs);
+    if (!stat.isFile()) throw new Error(`${rel} is a folder`);
+    if (stat.size > PICTURE_READ_MAX) throw new Error(`${rel} is too large to look at (${Math.round(stat.size / 1024 / 1024)} MB)`);
+    return fs.readFileSync(abs);
+  };
+  const look = opts.look ? [imageLookTool(opts.look, readPicture, opts.ask)] : [];
+
+  return [readFile, writeFile, editFile, jsonGet, jsonBatch, jsonSet, jsonBatchSet, grepFiles, gitTool, appCreate, appDeps, appCheck, appRebuild, appConsole, shell, askUser, ...look];
 }
