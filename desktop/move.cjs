@@ -272,7 +272,7 @@ async function clearOld(plan, trash) {
 }
 
 /** Folders for chats put aside that hold nothing: tries that did not work
- *  left them (1.31.0's test builds). rmdir takes only an empty one. */
+ *  left them (the test builds before 1.32.0). rmdir takes only an empty one. */
 async function clearEmpty(home) {
   for (const name of await fsp.readdir(home).catch(() => [])) if (/^before-move-[\d-]+$/.test(name)) await fsp.rmdir(path.join(home, name)).catch(() => {});
 }

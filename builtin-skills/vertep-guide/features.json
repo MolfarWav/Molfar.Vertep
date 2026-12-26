@@ -243,6 +243,9 @@
         "установка"
       ]
     },
+    "an-app-with-many-plugins-answers-faster": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
     "an-embeddings-model-on-this-computer-one-click": {
       "pages": [
         "settings"
@@ -743,6 +746,24 @@
     },
     "the-build-failed-card-tells-a-first-build": {
       "skip": "a fix: no new screen or option"
+    },
+    "phone-and-other-devices-the-way-to-your": {
+      "pages": [
+        "moving"
+      ],
+      "name": "Phone and other devices",
+      "uk": [
+        "телефон",
+        "пристрої",
+        "компʼютер",
+        "перенести"
+      ],
+      "ru": [
+        "телефон",
+        "устройства",
+        "компьютер",
+        "перенести"
+      ]
     },
     "the-desktop-app-moves-in-the-chats-that": {
       "pages": [

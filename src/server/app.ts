@@ -9,6 +9,7 @@ import path from "node:path";
 import nodeCrypto from "node:crypto";
 import { PluginStoreService } from "../plugins/store.js";
 import { cleanHosts, hostAllowed as pluginHostAllowed } from "../plugins/network-hosts.js";
+import { wantsRoute } from "../plugins/route-paths.js";
 import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcome, runPluginRoute, runPluginTool, readPluginExport, syncSchedules, stopSchedules, invalidatePluginCache, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, mergeToolBridges, type LoadedPlugin, type PluginRuntimeDeps, type PluginToolBridge } from "../plugins/runtime.js";
 import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
 import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
@@ -6580,8 +6581,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
   /** Why nothing answered an app route. A plugin that cannot load, or that
    *  waits for a permission, fails silently otherwise, and every request of
    *  the app reads as a missing route. */
-  const noRouteReason = (p: UserPaths, appId: string): string => {
+  const noRouteReason = (p: UserPaths, appId: string, rel: string): string => {
     const reasons: string[] = [];
+    const notAsked: string[] = [];
     let dirs: string[] = [];
     try { dirs = fs.readdirSync(path.join(p.apps, appId, "plugins")); } catch { /* no plugins */ }
     const loaded = new Map(discoverAppPlugins(p.apps, appId).map((pl) => [pl.id, pl]));
@@ -6595,8 +6597,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       else if (disabled.has(pid) || pl.replacedBy) continue;
       else if (pl.manifest.permissions.some((x) => x === "routes" || x === "register:routes") && !pluginGranted(pl, pl.manifest.permissions.includes("routes") ? "routes" : "register:routes", grants)) {
         reasons.push(`plugin ${dir} is waiting for its routes permission to be approved`);
-      }
+      } else if (!wantsRoute(pl.manifest.routes, rel)) notAsked.push(dir);
     }
+    if (notAsked.length) reasons.push(`not asked, because "routes" in their manifest.json does not cover this path: ${notAsked.join(", ")}`);
     return reasons.length ? `no route: ${reasons.join("; ")}` : "no route";
   };
 
@@ -6625,7 +6628,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       }
     }
     const got = await dispatchAppRoute(u, appId, c.req.method, rel, query, body);
-    if (got === null) return c.json({ error: noRouteReason(c.get("paths"), appId) }, 404);
+    if (got === null) return c.json({ error: noRouteReason(c.get("paths"), appId, rel) }, 404);
     if (typeof got.payload === "string") {
       const ct = got.contentType ?? "text/plain; charset=utf-8";
       // response-level sandbox on EVERY text response: even if the app (or

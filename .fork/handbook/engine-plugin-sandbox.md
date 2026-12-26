@@ -1,5 +1,5 @@
 # App plugins: the sandbox, the host API, hooks and limits
-Verified at: route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
+Verified at: the manifest's `routes` (`wantsRoute`) at branch claude/plugin-route-paths; route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
 
 ## What it does
 An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, inside an app folder. Each call evaluates the current source in a QuickJS runtime owned by a pooled worker thread. The plugin asks for models and the network through `host`, and the engine does that work between passes. A call that fails or overruns ends its worker. Manifest permissions gate each capability.
@@ -9,6 +9,7 @@ An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, insi
 - `src/plugins/runtime.ts` `discoverAppPlugins`: ids become `<app>__<id>`; file scope is the app's `data/` dir.
 - `src/plugins/runtime.ts` `hasCapAny`: permission check; only imported plugins need a grant.
 - `src/plugins/runtime.ts` `runPluginRoute`: route pass loop; a failure becomes a 500.
+- `src/plugins/route-paths.ts` `routePaths`, `wantsRoute`: the paths a manifest names in `routes`; a plugin is not run for any other.
 - `src/plugins/runtime.ts` `hookPasses`: hook pass loop; a failure returns `ok: false`.
 - `src/plugins/runtime.ts` `runPassRequests`: runs embed, net, script and llm requests host-side.
 - `src/plugins/runtime.ts` `syncSchedules`: arms `onTick` timers.
@@ -74,10 +75,10 @@ The execution limit is a wall clock from the start of the script, so it counts m
 
 ## Flow
 1. The app page calls `/v1/apps/<app>/...`. The `app.all` handler in `src/server/app.ts` reads the body (8 MB cap) and calls `dispatchAppRoute`.
-2. `dispatchAppRoute` takes the enabled plugins from `discoverAppPlugins` and calls `runPluginRoute` on each until one answers. The agent's `app_request` adds `from: "agent"` (and `confirmed: true` after the user's yes) to the request; a page's request never carries them, whatever its body or query say (#632).
+2. `dispatchAppRoute` takes the enabled plugins from `discoverAppPlugins` and calls `runPluginRoute` on each, in the order of their folder names, until one answers. A plugin whose manifest names its paths (`"routes": ["/chat"]`, whole segments) is skipped for every other path before the sandbox is touched; one without the list, or with an entry that is not a path, is asked about everything. The agent's `app_request` adds `from: "agent"` (and `confirmed: true` after the user's yes) to the request; a page's request never carries them, whatever its body or query say (#632).
 3. `runPluginRoute` checks `routes`. Each pass calls `sandbox.eval` with hook `__route`; `harnessCode` imports `plugin.js` and calls `handleRoute(ctx, host)`.
 4. Model call: the plugin calls `host.llm.request("draft", ...)` and returns `__llmPending` with a `stash`. `runPassRequests` runs the call in the engine; keys never enter the sandbox. The next pass reads `host.llm.results.draft`, and the route returns `{status, json | text, contentType?, headers?}`. `routeHeaders` (`src/plugins/route-headers.ts`, #728) lets through `content-disposition`, `cache-control` (never `public` or `s-maxage`; `private` is added) and `last-modified`; anything else is left out and named in the plugin log, because the answer comes from the engine's own origin.
-5. Writes with a status below 400 are committed by `queueRouteCommit`. With no answer, the app returns 404 from `noRouteReason`.
+5. Writes with a status below 400 are committed by `queueRouteCommit`. With no answer, the app returns 404 from `noRouteReason`, which also names the plugins skipped because of `routes`.
 6. Crash: an exception in plugin code comes back as `ok: false`. The worker stays, and the route returns 500 naming the plugin, method, path and error.
 7. Timeout: the `call` timer resolves with "sandbox call timed out". `POISONED` matches, and `evalAttempt` condemns and disposes the worker. Calls queued behind it come back as bystanders and run again elsewhere only for GET and HEAD routes. The timed-out call itself is not retried.
 
@@ -94,6 +95,7 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 
 ## Traps
 - A full pool queues a call on the least loaded worker, and the worker's message handler is async: the two calls take turns on its one thread in small slices, and each one's clock runs for both. Measured with one worker: two calls of 1.5 s of work each both took 5.6 s. Calls of one app with `fs` cannot meet this way during a write (the gate gives a write the data folder alone), but reads of one app can, and so can calls of different apps or without `fs`.
+- Every plugin that is asked costs an evaluation of its whole source (30 to 70 ms on the laptop for 50 to 270 KB), also when it only returns null. Social with 20 plugins and no `routes` lists took 0.7 to 1.1 s for a route.
 - Clocks apply per pass. A route with three model rounds makes three worker calls, and `runPluginRoute` sets no overall limit.
 - Store writes from a failed pass still apply: `applyStoreWrites` runs before the `!r.ok` check. Files written before a crash stay on disk, and a 500 queues no commit.
 - `insertCeiling` checks for a `hooks` grant. Imported plugins get no `hooks` from the approve defaults or `declaredPermissions`, so the hook silently does not run. Confirmed on `main` at 8310b23: a test in `test/plugins.test.ts` (`it.failing`, branch `claude/handbook-findings`, d8ef627) pins it. The Roleplay repository's manifests say `origin: "local"`, but installing or updating an app from its repository rewrites every bundled plugin to `imported` (`src/apps/store.ts`, `src/server/app.ts`), so installed Roleplay plugins are imported too; whether their `insertCeiling` runs depends on the grants an official install gives ("granted roleplay's bundled plugins the permissions they declare" in the log): not checked. The `llmRequest` loop gates on a declared `hooks` plus a granted `llm`; the proposed fix is the same gate here. Not changed: security code, waiting for review.
@@ -104,6 +106,7 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 ## Tests that guard it
 - `test/plugins.test.ts`: discovery, timeouts and memory isolation, two-phase llm and net, limits, sibling tools, `insertCeiling`, `llmRequest` hooks, grants, timers.
 - `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`: route headers, byte writes, host entries.
+- `test/plugin-route-paths.test.ts`: which plugins are run for a path, and the 404 text.
 - `test/malicious-plugin.test.ts`: a hostile plugin with all permissions.
 - `test/atomic-write.test.ts`, `test/llm-pace.test.ts`, `test/plugin-images.test.ts`, `test/script-box.test.ts`.
 

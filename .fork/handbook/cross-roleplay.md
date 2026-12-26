@@ -469,7 +469,9 @@ Traps:
 ## From `roleplay-ui-shell.md`
 
 Change X, touch Y:
+- Any look or layout: `.claude/skills/ui-design/references/roleplay-vertep.md` (engine repo) says how it is built and what the owner decided.
 - Add a section: `SECTIONS` in `sections.ts`, `ViewKey` in `store.ts`, `renderView`, `RAIL_HUES`, `DRAWER_VIEWS` if a drawer, `HUBS` in `app-shell.tsx` with its `nav.hub.<id>` line, and both languages.
+- Colours: `cta` acts (button, tick, slider, link), an open tab is tonal, `primary` is the brand only (`test/ui-colour-roles.test.ts` lists its places), `destructive` is deletion and errors (`docs/UI-CATALOG.md` 2.4). Text is 12 px or larger; `test/type-scale.test.ts` counts the hand-written sizes, and its number only goes down.
 - Add a settings tab: `SECTIONS` or `navItems` in `settings-view.tsx`.
 - Change a palette token: `globals.css` `:root` and `.dark`, and `ThemeApplier`'s key list.
 - Add or move a section between tiers: `tier` in `sections.ts` (the drawer tone and chip follow it); add a row to the Backstage menu in `backstage-targets.ts` and `useBackstageRows`.
@@ -488,8 +490,11 @@ Traps:
 - DM and World share the key `world`; the drawer and page keep the title "World" on the DM tab (`sectionItemOf` has no tab argument). A rail click on World or DM switches the tab without the World view's unsaved-profile guard.
 - `ViewKey` also holds `connections` (shows Home) and `chat`; neither is in `SECTIONS`.
 - On desktop a persisted section view becomes a drawer over Home; `drawer` is not persisted.
-- Settings nav mixes hard-coded English labels with translated ones.
+- Provider names of speech and the like (`tts.*`) are translated on the screen; the stored value stays English.
 - `ThemeApplier`'s doc comment sits above `PROSE_FONTS`, not the component.
+
+- Chats are never deleted at start-up any more. A chat without a line of the player's is "not started" (`src/lib/chat-list.ts` `isNotStarted`); the engine plugin reports `hasUser: true` for a chat it cannot read, so that such a chat is not offered for deletion.
+- `test/ui-no-literals.test.ts` checks every screen; a proper name that stays English goes into its `ALLOWED` set. Texts of the built-in plugins (manifest name, description, Tools panel) are shown through `src/lib/plugin-text.ts` `pluginText`, which finds the `pt.*` key by the English text; `test/rp-plugin-text.test.ts` fails when one has no key.
 
 
 ## From `roleplay-world-dm.md`

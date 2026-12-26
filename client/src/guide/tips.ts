@@ -13,7 +13,7 @@ export const TIPS: Tip[] = [
   // ---- What's new ----
   {
     id: "new.moving",
-    since: "1.31.0",
+    since: "1.32.0",
     target: "menu.moving",
     open: { view: "home", menu: "account" },
     help: "start",

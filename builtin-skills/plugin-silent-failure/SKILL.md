@@ -25,6 +25,7 @@ You cannot read the engine log, but `plugin_log` shows every plugin's `host.log`
 | `insertCeiling` | `hooks` |
 | `host.net.*` | `network` AND the host in `networkHosts` (an exact name or `*.name`; a bare `*` matches nothing) |
 
+- A manifest with `"routes": ["/chat"]` gets only requests under those paths (`/chat`, `/chat/x`). A new route of the plugin outside them is a 404 that says "not asked": add its path to the list.
 - `origin: "imported"` needs the user's grant for each permission in Settings. `origin: "local"` is trusted.
 - `host.fs` exists only in app-bundled plugins, scoped to that app's `data/`. A top-level plugin has no fs, even with the permission.
 

@@ -11,6 +11,10 @@ understands is not done, however well the code works. This applies to the
 shell (`client/`), the agent page (`client-agent/`), the Roleplay app, plugin
 panels and anything new.
 
+How a screen is built (looks, shared pieces, each app's decided style) is the skill
+`ui-design` (`.claude/skills/ui-design/`): read it, and the app's reference in it, before
+drawing. This skill is the check.
+
 Run it twice: section 1 before writing the UI, sections 2-9 before calling it
 done (together with `browser-check`). Report the result in the reply as a short
 "UX check" block: what you checked, what you changed because of it, what is

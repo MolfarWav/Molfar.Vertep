@@ -20,7 +20,7 @@ gotchas.
 ## App layout
 - `manifest.json` `{ name, version, kind, origin }`
 - `package.json`, `index.html`, `src/`: the UI, built in the user's browser on save; the open tab hot-updates.
-- `plugins/<id>/`: `manifest.json` `{ permissions, schedule?, priority?, networkHosts? }` + `plugin.js`.
+- `plugins/<id>/`: `manifest.json` `{ permissions, routes?, schedule?, priority?, networkHosts? }` + `plugin.js`.
 - `data/`: the app's files (git-tracked). `_name.json` files are AI-only templates: copy one to a real name with the same field shape.
 - `node_modules/`, `dist/`: derived, outside git. `dist/.molfar-build.json` holds the last build's errors.
 - New app: `app_create` (UI scaffolded), `app_deps`, then plugins, `src/` and seed data. `app_create` is what registers the app (its `manifest.json`): a folder made by hand, or a page run with node or a dev server, never shows in the app switcher and nothing serves it. Tell the user to pick the app in the app switcher (or New Tab), not to open a localhost address.
@@ -37,6 +37,9 @@ Exports the engine calls:
   `/v1/apps/<activeApp>/<path>` (permission `routes`). `req = { method, path, query, body }`.
   Every bundled plugin gets the same app-scoped path (the plugin id is NOT in the
   URL) and the first plugin that responds wins: prefix your routes (`chats/…`).
+  Name the prefixes in the manifest too, `"routes": ["/chats"]` (engine 1.31.0 and later; an older one ignores it):
+  the engine then runs the plugin only for `/chats` and `/chats/…`. Without the list it is run for every request of
+  the app, and an app with many plugins is slow. A new prefix goes into the list too, or its requests are a 404.
   When the built-in agent calls a route (`app_request`), `req.from` is `"agent"`; a page's request never has it.
   A write that should wait for the user's yes answers `{ status: 428, json: { confirm: { question, detail?, yes?, no? } } }`
   to such a call: the engine shows that card and, on yes only, sends the same request again with `req.confirmed: true`

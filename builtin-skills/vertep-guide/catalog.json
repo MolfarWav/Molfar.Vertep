@@ -5,7 +5,7 @@
     {
       "key": "molfar-vertep-in-its-own-window-a-desktop",
       "name": "Desktop app in its own window",
-      "since": "Unreleased",
+      "since": "1.32.0",
       "issues": [],
       "pages": [
         "desktop-app"
@@ -37,9 +37,40 @@
       }
     },
     {
+      "key": "phone-and-other-devices-the-way-to-your",
+      "name": "Phone and other devices",
+      "since": "1.32.0",
+      "issues": [],
+      "pages": [
+        "moving"
+      ],
+      "terms": {
+        "en": [
+          "phone",
+          "devices",
+          "chats",
+          "asked",
+          "plain",
+          "words"
+        ],
+        "uk": [
+          "телефон",
+          "пристрої",
+          "компʼютер",
+          "перенести"
+        ],
+        "ru": [
+          "телефон",
+          "устройства",
+          "компьютер",
+          "перенести"
+        ]
+      }
+    },
+    {
       "key": "the-desktop-app-moves-in-the-chats-that",
       "name": "Move chats here from another copy",
-      "since": "Unreleased",
+      "since": "1.32.0",
       "issues": [],
       "pages": [
         "moving",
