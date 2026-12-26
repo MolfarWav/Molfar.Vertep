@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # De desktop-app
 
 Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in een eigen venster en heeft geen browser nodig. Neem het als je een pictogram wilt om op te klikken zonder extra vensters, of als je browser problemen geeft.
@@ -7,7 +7,7 @@ Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in 
 
 Op de releasepagina op GitHub neem je het bestand met "Desktop" in de naam.
 
-- **Windows:** het bestand dat op `.exe` eindigt. Dubbelklik erop.
+- **Windows:** het bestand dat op `.exe` eindigt. Dubbelklik erop en kies de map waar Molfar Vertep komt te wonen, op elke schijf. Het programma, je gesprekken en je instellingen blijven allemaal in die map.
 - **macOS:** het bestand dat op `.dmg` eindigt, `arm64` voor Apple silicon en `x64` voor Intel. Open het en sleep Molfar Vertep naar Programma's.
 - **Linux:** het `.deb`-bestand voor Ubuntu en Debian, de `.AppImage` voor anderen.
 
@@ -21,9 +21,9 @@ Op Windows en macOS stopt het sluiten van het venster Molfar Vertep niet. Er bli
 
 ## Je gesprekken
 
-De desktop-app en de download die in je browser opent, delen één account, dezelfde gesprekken en dezelfde instellingen op deze computer. Je kunt van de ene naar de andere gaan.
+Op Windows staan je gesprekken in de map die je koos bij het installeren van de app. Als je de app verwijdert, blijven ze daar: installeer hem opnieuw in dezelfde map en ze zijn terug. Om alles te verwijderen, verwijder je die map. Op macOS en Linux delen de desktop-app en het download dat in je browser opent één account en dezelfde gesprekken.
 
-Een copy gestart met `Molfar-Vertep.bat` bewaart zijn gesprekken in zijn eigen map. Bij zijn eerste start vindt de desktop-app ze en biedt aan ze naar zichzelf te verhuizen; de oude plek wordt daarna geleegd. Later doet “Move chats here from another copy…” in het menu van het pictogram hetzelfde. Je kunt ook bij `Molfar-Vertep.bat` blijven: druk op 9 in zijn menu, en die copy opent vanaf dan in zijn eigen venster. Andere manieren om te verhuizen staan in [[moving]].
+Bij zijn eerste start op Windows zoekt de desktop-app naar gesprekken die al op deze computer staan: van een kopie die met `Molfar-Vertep.bat` is gestart, of van het download dat in je browser opent. Hij biedt aan ze naar zijn eigen map te verhuizen; de oude plek wordt daarna leeggemaakt. Later doet “Move chats here from another copy…” in het menu van het pictogram hetzelfde. Je kunt ook bij `Molfar-Vertep.bat` blijven: druk op 9 in zijn menu, en die kopie opent vanaf dan in zijn eigen venster. Andere manieren om te verhuizen staan in [[moving]].
 
 ## Updates en terug gaan
 

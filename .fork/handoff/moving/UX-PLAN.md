@@ -22,6 +22,7 @@ Left out: a wizard that runs the sync itself (two devices are needed; the Sync t
 ## 2. The desktop app moves in the chats that are already on this computer
 Changed on 2026-12-26 by the owner: working with the launcher's folder in place ("chats there, the app here") is confusing. The chats move into the app and leave the old place.
 - First start, no chats yet, and the launcher's folder has an account: "Move your chats into this app?" with the folder and what will happen; "Move my chats" (default) or "Start empty".
+- Where the chats go is the person's choice (the owner, 2026-12-26: not C: when they live on D:). The Windows installer has one question, the folder; it holds the program, the chats and everything the app writes, and its page says so. The question about moving names both places, from and to.
 - Menu of the icon: "Move chats here from another copy…": pick a folder, the same question, the same move.
 - States: the other copy is running (asks to stop it), progress in per cent, not enough room (both numbers), a file written meanwhile, a folder held open, a cut in the middle (goes on at the next start), a newer data format ("Put the chats back"), the app has chats already (put aside, the place is shown), done (what happened to the old copy).
 - The launcher afterwards opens the same chats, so the old shortcut is no dead end.

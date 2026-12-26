@@ -8,7 +8,8 @@
  * any download. After an update the process started here stays as the parent
  * of the new version, so this file sees one process either way.
  *
- * Settings and data are the engine's usual ones, shared with a download.
+ * Settings and data are the engine's usual ones, shared with a download; on
+ * Windows they are in the folder chosen in the installer.
  */
 "use strict";
 const { spawn, execFile } = require("node:child_process");
@@ -64,9 +65,10 @@ class Engine {
    * packed    folder of the packed engine, or null
    * command   { file, args, cwd } to run instead (a source checkout)
    * token     first-run token; opens the account form without a typed code
+   * home      folder for settings and data; null for the engine's usual one
    */
-  constructor({ profile, packed, command, token }) {
-    Object.assign(this, { profile, packed, command, token });
+  constructor({ profile, packed, command, token, home = null }) {
+    Object.assign(this, { profile, packed, command, token, home });
     this.statusFile = path.join(profile, "engine-status.json");
     this.child = null;
     this.output = "";
@@ -83,6 +85,7 @@ class Engine {
     const env = { ...process.env };
     delete env.ELECTRON_RUN_AS_NODE;
     return {
+      ...(this.home ? { MOLFAR_VERTEP_HOME: this.home } : {}),
       ...env,
       MOLFAR_VERTEP_OPEN_BROWSER: "false",
       MOLFAR_VERTEP_EXIT_ON_STDIN_CLOSE: "1",

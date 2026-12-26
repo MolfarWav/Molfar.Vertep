@@ -1,4 +1,4 @@
-<!-- source: 2aa9671d2a50 -->
+<!-- source: ffcd17a35ea9 -->
 # Transportez vos conversations et jouez sur un téléphone
 
 Quelle voie choisir quand vous voulez vos conversations sur un téléphone, sur un autre ordinateur ou dans une autre copie de Molfar Vertep. Les mêmes questions se trouvent dans le menu du compte, « Téléphone et autres appareils ».
@@ -38,7 +38,7 @@ Faites l’étape 4 avant d’installer des apps dans la nouvelle copie : alors 
 
 ## De Molfar-Vertep.bat vers l’app de bureau
 
-Au premier démarrage, l’app de bureau trouve la copie que vous lancez avec `Molfar-Vertep.bat` et propose de déplacer ses conversations. Arrêtez d’abord cette copie, puis choisissez « Move my chats ». Votre compte, vos conversations, vos personnages, vos apps, vos paramètres et vos clés sont déplacés dans l’app. Si cette copie est sur un autre disque, cela peut prendre plusieurs minutes.
+Au premier démarrage, l’app de bureau trouve la copie que vous lancez avec `Molfar-Vertep.bat` et propose de déplacer ses conversations. Arrêtez d’abord cette copie, puis choisissez « Move my chats ». Votre compte, vos conversations, vos personnages, vos apps, vos paramètres et vos clés sont déplacés dans l’app. Ils vont dans le dossier que vous avez choisi en installant l’app. Si ce dossier est sur le même disque que l’ancienne copie, cela prend quelques secondes ; sur un autre disque, cela peut prendre plusieurs minutes.
 
 L’app vérifie chaque fichier et ouvre les conversations au nouvel endroit. Ce n’est qu’ensuite qu’elle vide l’ancien. S’il était sur un autre disque, l’ancienne copie va dans la Corbeille sous forme d’un dossier nommé « Molfar Vertep old chats ». Videz la corbeille quand vous constatez que tout y est. Si quelque chose se passe mal en route, vos conversations restent là où elles étaient.
 

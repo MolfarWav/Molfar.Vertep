@@ -9,7 +9,7 @@ import lib from "../desktop/lib.cjs";
 // @ts-expect-error the same
 import { WindowUpdate } from "../desktop/update.cjs";
 
-const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS } = lib;
+const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS } = lib;
 const here = "http://127.0.0.1:8788";
 
 describe("desktop app", () => {
@@ -104,6 +104,19 @@ describe("desktop app", () => {
     expect(of("/vertep")).toBe("/vertep");
     expect(of("/vertep/data")).toBe("/vertep"); // they opened the folder one step too far
     for (const no of ["/", "/other", "/vertep/data/users"]) expect(of(no)).toBeNull();
+  });
+
+  test("the folder chosen in the Windows installer holds everything", () => {
+    const of = (execPath: string, packaged = true, platform = "win32") => chosenFolder({ platform, packaged, execPath }, path.win32);
+    expect(of("D:\\Molfar Vertep\\program\\Molfar Vertep.exe")).toBe("D:\\Molfar Vertep");
+    expect(of("D:\\repo\\desktop\\node_modules\\electron\\dist\\electron.exe", false)).toBeNull();
+    expect(of("D:\\out\\win-unpacked\\Molfar Vertep.exe")).toBeNull();
+    expect(of("/opt/program/x", true, "linux")).toBeNull();
+    // the uninstaller deletes its own folder whole: it must be this one, under
+    // the program's own name, never a folder somebody already had
+    const nsh = fs.readFileSync(path.join(import.meta.dir, "../desktop/installer.nsh"), "utf8");
+    expect(nsh).toContain('StrCpy $INSTDIR "$INSTDIR\\program"');
+    expect(nsh).toContain('StrCmp $0 "\\${APP_FILENAME}\\program" mvDone');
   });
 
   test("the engine's status file and paths output are read", () => {

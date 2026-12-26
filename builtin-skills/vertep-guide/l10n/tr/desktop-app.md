@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # Masaüstü uygulaması
 
 Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir programdır. Kendi penceresinde açılır ve tarayıcı gerektirmez. Tıklayacağın bir simge istiyor ama fazladan pencere istemiyorsan ya da tarayıcın sorun çıkarıyorsa bunu seç.
@@ -7,7 +7,7 @@ Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir progr
 
 GitHub'daki sürümler sayfasından adında "Desktop" geçen dosyayı al.
 
-- **Windows:** Uzantısı `.exe` olan dosya. Çift tıkla.
+- **Windows:** Uzantısı `.exe` olan dosya. Çift tıkla ve Molfar Vertep’in duracağı klasörü seç; hangi diskte olduğu fark etmez. Program, sohbetlerin ve ayarların hep o klasörde kalır.
 - **macOS:** Uzantısı `.dmg` olan dosya; Apple silicon için `arm64`, Intel için `x64`. Aç ve Molfar Vertep'i Uygulamalar'a sürükle.
 - **Linux:** Ubuntu ve Debian için `.deb` dosyası, diğerleri için `.AppImage`.
 
@@ -21,9 +21,9 @@ Windows ve macOS'ta pencereyi kapatmak Molfar Vertep'i durdurmaz. Tepside veya m
 
 ## Sohbetlerin
 
-Masaüstü uygulaması ile tarayıcında açılan sürüm bu bilgisayarda aynı hesabı, aynı sohbetleri ve aynı ayarları paylaşır. Birinden diğerine geçebilirsin.
+Windows’ta sohbetlerin, uygulamayı kurarken seçtiğin klasördedir. Uygulamayı kaldırırsan orada kalırlar: aynı klasöre yeniden kur, geri gelirler. Her şeyi silmek için o klasörü sil. macOS ve Linux’ta masaüstü uygulaması ile tarayıcında açılan sürüm aynı hesabı ve aynı sohbetleri paylaşır.
 
-`Molfar-Vertep.bat` ile başlatılan bir kopya sohbetlerini kendi klasöründe tutar. Masaüstü uygulaması ilk açılışında onları bulur ve kendi içine taşımayı önerir; ardından eski yer boşaltılır. Daha sonra simgenin menüsündeki “Move chats here from another copy…” aynısını yapar. `Molfar-Vertep.bat` ile de kalabilirsin: menüsünde 9’a bas, o kopya bundan sonra kendi penceresinde açılır. Diğer taşıma yolları [[moving]] sayfasında.
+Masaüstü uygulaması Windows’ta ilk açılışında bu bilgisayarda zaten bulunan sohbetleri arar: `Molfar-Vertep.bat` ile başlatılan bir kopyadan ya da tarayıcında açılan sürümden. Onları kendi klasörüne taşımayı önerir; ardından eski yer boşaltılır. Daha sonra simgenin menüsündeki “Move chats here from another copy…” aynısını yapar. `Molfar-Vertep.bat` ile de kalabilirsin: menüsünde 9’a bas, o kopya bundan sonra kendi penceresinde açılır. Diğer taşıma yolları [[moving]] sayfasında.
 
 ## Güncellemeler ve geri dönme
 

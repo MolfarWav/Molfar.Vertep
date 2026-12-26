@@ -77,6 +77,14 @@ function desktopAsset(assets, { version, platform, arch, deb, downloads }) {
   return { name, url: a.browser_download_url, size: a.size, sha256 };
 }
 
+/** The folder a person chose in the Windows installer: it holds the program in
+ *  "program" (desktop/installer.nsh) and, beside it, everything else. Null for
+ *  a program that was not installed that way. */
+function chosenFolder({ platform, packaged, execPath }, { basename, dirname }) {
+  const program = dirname(execPath);
+  return platform === "win32" && packaged && basename(program).toLowerCase() === "program" ? dirname(program) : null;
+}
+
 /** The folder that keeps settings and data, from a folder a person points at:
  *  itself, or the one above when they opened its "data". `exists` tells
  *  whether a path is there; null when no account was ever made in it. */
@@ -123,7 +131,7 @@ const STRINGS = {
     bring: "Move chats here from another copy…", bringPick: "The folder of the other Molfar Vertep",
     bringNone: "There is no Molfar Vertep account in this folder", bringNoneMore: "Choose the folder with Molfar-Vertep.bat in it, or the program's folder if you unpacked it. It has a folder named “data” inside.",
     bringOwn: "These chats are already in this app",
-    move: "Move your chats into this app?", moveFrom: "They are now in another copy of Molfar Vertep on this computer:",
+    move: "Move your chats into this app?", moveFrom: "They are now in another copy of Molfar Vertep on this computer:", moveTo: "They go to:",
     moveHow: "Your account, chats, characters, apps, settings and keys move here. The app checks every file first and only then clears the old place. If it is on another disk, this can take several minutes, and the old copy goes to the Recycle Bin.",
     moveAside: "This app already has chats of its own. They are not mixed: they are put aside in a separate folder, and the app tells you where.",
     moveYes: "Move my chats", moveNo: "Start empty",
@@ -162,7 +170,7 @@ const STRINGS = {
     bring: "Перенести сюди чати з іншої копії…", bringPick: "Папка іншої копії Molfar Vertep",
     bringNone: "У цій папці немає облікового запису Molfar Vertep", bringNoneMore: "Оберіть папку, де лежить Molfar-Vertep.bat, або папку програми, якщо ви її розпаковували. Усередині є папка «data».",
     bringOwn: "Ці чати вже в цьому застосунку",
-    move: "Перенести ваші чати в цей застосунок?", moveFrom: "Зараз вони в іншій копії Molfar Vertep на цьому комп’ютері:",
+    move: "Перенести ваші чати в цей застосунок?", moveFrom: "Зараз вони в іншій копії Molfar Vertep на цьому комп’ютері:", moveTo: "Вони переїдуть сюди:",
     moveHow: "Сюди переїдуть обліковий запис, чати, персонажі, застосунки, налаштування й ключі. Програма спершу перевірить кожен файл і лише тоді звільнить старе місце. Якщо воно на іншому диску, це може тривати кілька хвилин, а стара копія піде в Кошик.",
     moveAside: "У цьому застосунку вже є свої чати. Вони не змішаються: програма відкладе їх в окрему папку й покаже, де вона.",
     moveYes: "Перенести мої чати", moveNo: "Почати з порожнього",
@@ -186,4 +194,4 @@ const STRINGS = {
 };
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS };
+module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS };

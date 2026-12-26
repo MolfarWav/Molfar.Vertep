@@ -6,7 +6,7 @@ Molfar Vertep as a program of its own, for Windows, macOS and Linux. It opens in
 
 On the releases page on GitHub, take the file with "Desktop" in its name.
 
-- **Windows:** the file ending in `.exe`. Double-click it.
+- **Windows:** the file ending in `.exe`. Double-click it and choose the folder where Molfar Vertep will live, on any disk. The program, your chats and your settings all stay in that folder.
 - **macOS:** the file ending in `.dmg`, `arm64` for Apple silicon and `x64` for Intel. Open it and drag Molfar Vertep to Applications.
 - **Linux:** the `.deb` file for Ubuntu and Debian, the `.AppImage` for others.
 
@@ -20,9 +20,9 @@ On Windows and macOS closing the window does not stop Molfar Vertep. An icon sta
 
 ## Your chats
 
-The desktop app and the download that opens in your browser share one account, the same chats and the same settings on this computer. You can go from one to the other.
+On Windows your chats are in the folder you chose when you installed the app. If you remove the app, they stay there: install it into the same folder again and they are back. To delete everything, delete that folder. On macOS and Linux the desktop app and the download that opens in your browser share one account and the same chats.
 
-A copy started with `Molfar-Vertep.bat` keeps its chats in its own folder. On its first start the desktop app finds them and offers to move them into itself; the old place is then cleared. Later, "Move chats here from another copy…" in the icon's menu does the same. You can also stay with `Molfar-Vertep.bat`: press 9 in its menu, and that copy opens in its own window from then on. Other ways to move are in [[moving]].
+On its first start on Windows the desktop app looks for chats that are already on this computer: from a copy started with `Molfar-Vertep.bat`, or from the download that opens in your browser. It offers to move them into its own folder; the old place is then cleared. Later, "Move chats here from another copy…" in the icon's menu does the same. You can also stay with `Molfar-Vertep.bat`: press 9 in its menu, and that copy opens in its own window from then on. Other ways to move are in [[moving]].
 
 ## Updates and going back
 

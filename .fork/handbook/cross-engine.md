@@ -87,7 +87,7 @@ Traps:
 - electron-builder run by Bun never finished on Windows; it runs under Node.
 - On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
 - electron-updater is not used: its Mac half needs a paid signature.
-- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the usual folders.
+- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the folder it was installed into.
 
 
 ## From `engine-mcp-inbound.md`

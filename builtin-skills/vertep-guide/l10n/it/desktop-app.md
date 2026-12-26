@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # L'app desktop
 
 Molfar Vertep come programma a sé, per Windows, macOS e Linux. Si apre in una finestra propria e non richiede un browser. Sceglilo se vuoi un'icona da cliccare e nessuna finestra extra, o se il tuo browser ti dà problemi.
@@ -7,7 +7,7 @@ Molfar Vertep come programma a sé, per Windows, macOS e Linux. Si apre in una f
 
 Dalla pagina delle release su GitHub, prendi il file con "Desktop" nel nome.
 
-- **Windows:** il file che termina in `.exe`. Fai doppio clic su di esso.
+- **Windows:** il file che finisce in `.exe`. Aprilo con un doppio clic e scegli la cartella dove vivrà Molfar Vertep, su qualunque disco. Il programma, le tue chat e le tue impostazioni restano tutti in quella cartella.
 - **macOS:** il file che termina in `.dmg`, `arm64` per Apple silicon e `x64` per Intel. Aprilo e trascina Molfar Vertep in Applicazioni.
 - **Linux:** il file `.deb` per Ubuntu e Debian, l'`.AppImage` per gli altri.
 
@@ -21,9 +21,9 @@ Su Windows e macOS chiudere la finestra non arresta Molfar Vertep. Un'icona rest
 
 ## Le tue chat
 
-L'app desktop e il download che si apre nel browser condividono un solo account, le stesse chat e le stesse impostazioni su questo computer. Puoi passare dall'una all'altro.
+Su Windows le tue chat si trovano nella cartella che hai scelto quando hai installato l'app. Se rimuovi l'app, restano lì: installala di nuovo nella stessa cartella e tornano indietro. Per cancellare tutto, elimina quella cartella. Su macOS e Linux l'app desktop e lo scaricabile che si apre nel browser condividono un solo account e le stesse chat.
 
-Una copia avviata con `Molfar-Vertep.bat` tiene le sue chat nella propria cartella. Al primo avvio l'app desktop le trova e ti propone di spostarle dentro di sé; il vecchio posto viene poi svuotato. Più tardi, «Move chats here from another copy…» nel menu dell'icona fa la stessa cosa. Puoi anche restare con `Molfar-Vertep.bat`: premi 9 nel suo menu e da quel momento quella copia si apre in una finestra sua. Altri modi per spostare le chat sono in [[moving]].
+Al primo avvio su Windows l'app desktop cerca le chat che sono già su questo computer: da una copia avviata con `Molfar-Vertep.bat`, o dallo scaricabile che si apre nel browser. Ti propone di spostarle nella sua cartella; il vecchio posto viene poi svuotato. Più tardi, «Move chats here from another copy…» nel menu dell'icona fa la stessa cosa. Puoi anche restare con `Molfar-Vertep.bat`: premi 9 nel suo menu, e da quel momento quella copia si apre in una finestra tutta sua. Gli altri modi per spostare sono in [[moving]].
 
 ## Aggiornamenti e ritorno indietro
 

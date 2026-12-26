@@ -18,14 +18,17 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health, servedBy } = require("./engine.cjs");
-const { homeOf, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { chosenFolder, homeOf, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
 const { applyRenames, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
 const isMac = process.platform === "darwin";
 app.setName("Molfar Vertep");
 app.setAppUserModelId("io.github.molfarwav.vertep.desktop");
-app.setPath("userData", process.env.MOLFAR_VERTEP_DESKTOP_PROFILE || path.join(app.getPath("appData"), "MolfarVertepDesktop"));
+/** Windows: the folder chosen in the installer, for the chats and for all this
+ *  program writes, so nothing of it grows on the system disk. */
+const root = chosenFolder({ platform: process.platform, packaged: app.isPackaged, execPath: process.execPath }, path);
+app.setPath("userData", process.env.MOLFAR_VERTEP_DESKTOP_PROFILE || (root ? path.join(root, "runtime") : path.join(app.getPath("appData"), "MolfarVertepDesktop")));
 
 const profile = app.getPath("userData");
 const stateFile = path.join(profile, "window.json");
@@ -273,14 +276,34 @@ function readMove() {
   }
 }
 
-/** The folder Molfar-Vertep.bat remembers, when it has an account. */
-function launcherFolder() {
-  if (process.platform !== "win32" || !process.env.LOCALAPPDATA) return null;
+/** Chats that are already on this Windows computer, or null: where this
+ *  program was before it was installed into another folder, the copy that
+ *  Molfar-Vertep.bat remembers, and the usual folder of a download. */
+function nearbyChats() {
+  const local = process.platform === "win32" && process.env.LOCALAPPDATA;
+  if (!local) return null;
+  const remembered = (name) => {
+    try {
+      return fs.readFileSync(path.join(local, "Molfar Vertep", name), "utf8").trim();
+    } catch {
+      return "";
+    }
+  };
+  const places = [remembered(PLACE), remembered("app-path.txt"), ...(root ? [path.join(local, "MolfarVertep"), path.join(local, "Chrysalis")] : [])];
+  const own = root && path.resolve(root).toLowerCase();
+  return places.filter(Boolean).map(chatsIn).find((home) => home && path.resolve(home).toLowerCase() !== own) ?? null;
+}
+
+/** Written once the chats are here: the uninstaller leaves them, and the next
+ *  install may go to another folder. */
+const PLACE = "desktop-path.txt";
+function rememberPlace() {
+  if (!root || !process.env.LOCALAPPDATA || !hasChats(root)) return;
   try {
-    return chatsIn(fs.readFileSync(path.join(process.env.LOCALAPPDATA, "Molfar Vertep", "app-path.txt"), "utf8").trim());
-  } catch {
-    return null;
-  }
+    const dir = path.join(process.env.LOCALAPPDATA, "Molfar Vertep");
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, PLACE), `${root}\r\n`);
+  } catch { /* only a hint for a later install */ }
 }
 
 /** Before the engine starts: finish a move that was cut off, or once, on the
@@ -291,15 +314,15 @@ async function findChats() {
   if (cut?.opened) return;
   if (cut) return applyRenames(cut.renames).catch(() => Promise.reject(new Error(t.moveCut)));
   if (state.homeAsked) return;
-  const found = launcherFolder();
+  const found = nearbyChats();
   const own = found && (await engine.folders());
   if (!own || hasChats(own.home)) return;
-  if (!(await askMove(found, false))) return saveState({ homeAsked: true });
+  if (!(await askMove(found, own.home, false))) return saveState({ homeAsked: true });
   await move(found, own);
 }
 
-async function askMove(from, had) {
-  const detail = [`${t.moveFrom}\n${from}`, t.moveHow, had && t.moveAside].filter(Boolean).join("\n\n");
+async function askMove(from, to, had) {
+  const detail = [`${t.moveFrom}\n${from}`, `${t.moveTo}\n${to}`, t.moveHow, had && t.moveAside].filter(Boolean).join("\n\n");
   return (await tell({ type: "question", message: t.move, detail, buttons: [t.moveYes, had ? t.no : t.moveNo], defaultId: 0, cancelId: 1 })).response === 0;
 }
 
@@ -344,6 +367,7 @@ async function move(from, own) {
 /** After the engine has opened the chats in their new place: clear the old
  *  one and say how it went. */
 async function endMove() {
+  rememberPlace();
   const plan = readMove();
   if (!plan || !origin) return;
   const accounts = await session.defaultSession.fetch(`${origin}/v1/auth/users`).then((r) => r.json()).catch(() => null);
@@ -370,7 +394,7 @@ async function bringChats() {
   restarting = true;
   try {
     show();
-    const near = launcherFolder();
+    const near = nearbyChats();
     const options = { title: t.bringPick, properties: ["openDirectory"], ...(near ? { defaultPath: near } : {}) };
     const { filePaths } = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options));
     if (!filePaths[0]) return;
@@ -378,7 +402,7 @@ async function bringChats() {
     const own = await engine.folders();
     if (!from) return void (await tell({ type: "warning", message: t.bringNone, detail: `${filePaths[0]}\n\n${t.bringNoneMore}`, buttons: [t.ok] }));
     if (!own || fs.realpathSync(from) === fs.realpathSync(own.home)) return void (await tell({ type: "info", message: t.bringOwn, buttons: [t.ok] }));
-    if (!(await askMove(from, hasChats(own.home))) || quitting) return;
+    if (!(await askMove(from, own.home, hasChats(own.home))) || quitting) return;
     origin = null;
     await splash(t.movingLast);
     await engine.stop();
@@ -554,7 +578,7 @@ else {
     const packed = process.env.MOLFAR_VERTEP_DESKTOP_ENGINE || (app.isPackaged ? path.join(process.resourcesPath, "engine") : null);
     const source = path.resolve(__dirname, "..");
     engine = new Engine({
-      profile, packed, token: state.token,
+      profile, packed, token: state.token, home: root,
       command: packed ? null : { file: process.platform === "win32" ? "bun.exe" : "bun", args: ["run", path.join(source, "src", "index.ts")], cwd: source },
     });
     engine.onExit = () => void engineStopped(engine.output.trim().split("\n").slice(-6).join("\n"));

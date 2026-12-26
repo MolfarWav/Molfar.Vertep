@@ -15,7 +15,8 @@ npmRebuild: false
 publish: null
 icon: icon.png
 win: { target: [nsis] }
-nsis: { oneClick: true, perMachine: false, deleteAppDataOnUninstall: false }
+# installer.nsh (found by its name) adds what the folder page needs
+nsis: { oneClick: false, perMachine: false, allowElevation: false, allowToChangeInstallationDirectory: true, deleteAppDataOnUninstall: false }
 mac:
   target: [dmg]
   category: public.app-category.entertainment

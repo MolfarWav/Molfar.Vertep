@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # O app de desktop
 
 O Molfar Vertep como um programa próprio, para Windows, macOS e Linux. Ele abre em sua própria janela e não precisa de navegador. Pegue-o se você quiser um ícone para clicar e sem janelas extras, ou se o seu navegador te dá problemas.
@@ -7,7 +7,7 @@ O Molfar Vertep como um programa próprio, para Windows, macOS e Linux. Ele abre
 
 Na página de versões no GitHub, pegue o arquivo com "Desktop" no nome.
 
-- **Windows:** o arquivo terminado em `.exe`. Dê um duplo clique nele.
+- **Windows:** o arquivo que termina em `.exe`. Clique duas vezes nele e escolha a pasta onde o Molfar Vertep vai morar, em qualquer disco. O programa, seus chats e suas configurações ficam todos nessa pasta.
 - **macOS:** o arquivo terminado em `.dmg`, `arm64` para Apple silicon e `x64` para Intel. Abra-o e arraste o Molfar Vertep para Aplicativos.
 - **Linux:** o arquivo `.deb` para Ubuntu e Debian, o `.AppImage` para os outros.
 
@@ -21,9 +21,9 @@ No Windows e no macOS, fechar a janela não para o Molfar Vertep. Um ícone fica
 
 ## Seus chats
 
-O app de desktop e o download que abre no navegador compartilham uma conta no computador: os mesmos chats e as mesmas configurações. Você pode ir de um para o outro.
+No Windows, seus chats ficam na pasta que você escolheu quando instalou o app. Se você remover o app, eles continuam lá: instale de novo na mesma pasta e eles voltam. Para apagar tudo, apague essa pasta. No macOS e no Linux, o app de desktop e o download que abre no navegador compartilham uma conta e os mesmos chats.
 
-Uma cópia iniciada com `Molfar-Vertep.bat` guarda seus chats na própria pasta. No primeiro início, o app de desktop os encontra e oferece movê-los para dentro de si; o lugar antigo é então esvaziado. Depois, “Move chats here from another copy…” no menu do ícone faz o mesmo. Você também pode continuar com o `Molfar-Vertep.bat`: pressione 9 no menu dele, e essa cópia passa a abrir em janela própria. Outras formas de mover estão em [[moving]].
+No primeiro início no Windows, o app de desktop procura chats que já estão neste computador: de uma cópia iniciada com `Molfar-Vertep.bat`, ou do download que abre no navegador. Ele oferece movê-los para dentro da própria pasta; o lugar antigo é então esvaziado. Depois, “Move chats here from another copy…” no menu do ícone faz o mesmo. Você também pode continuar com o `Molfar-Vertep.bat`: pressione 9 no menu dele e essa cópia abre em sua própria janela a partir de então. Outras formas de mudar estão em [[moving]].
 
 ## Atualizações e voltar atrás
 

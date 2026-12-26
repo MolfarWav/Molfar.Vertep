@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # Die Desktop-App
 
 Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sich in einem eigenen Fenster und braucht keinen Browser. Nimm es, wenn du ein Symbol zum Klicken möchtest und keine zusätzlichen Fenster, oder wenn dein Browser Probleme macht.
@@ -7,7 +7,7 @@ Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sic
 
 Auf der Release-Seite auf GitHub nimm die Datei mit „Desktop“ im Namen.
 
-- **Windows:** die Datei mit der Endung `.exe`. Doppelklicke sie.
+- **Windows:** die Datei mit der Endung `.exe`. Doppelklicke darauf und wähle den Ordner, in dem Molfar Vertep leben soll, auf einer beliebigen Festplatte. Programm, Chats und Einstellungen bleiben alle in diesem Ordner.
 - **macOS:** die Datei mit der Endung `.dmg`, `arm64` für Apple Silicon und `x64` für Intel. Öffne sie und ziehe Molfar Vertep in den Ordner „Programme“.
 - **Linux:** die `.deb`-Datei für Ubuntu und Debian, die `.AppImage`-Datei für andere.
 
@@ -21,9 +21,9 @@ Unter Windows und macOS beendet das Schließen des Fensters Molfar Vertep nicht.
 
 ## Deine Chats
 
-Die Desktop-App und der Download, der sich im Browser öffnet, teilen sich auf diesem Computer ein Konto, dieselben Chats und dieselben Einstellungen. Du kannst zwischen beidem wechseln.
+Auf Windows liegen deine Chats in dem Ordner, den du bei der Installation der App gewählt hast. Entfernst du die App, bleiben sie dort: Installiere sie wieder in denselben Ordner, und sie sind zurück. Um alles zu löschen, lösche diesen Ordner. Auf macOS und Linux teilen sich die Desktop-App und der Download, der im Browser geöffnet wird, ein Konto und dieselben Chats.
 
-Eine mit `Molfar-Vertep.bat` gestartete Kopie behält ihre Chats in ihrem eigenen Ordner. Beim ersten Start findet die Desktop-App sie und bietet an, sie zu sich zu holen; der alte Ort wird danach geleert. Später erledigt „Move chats here from another copy…“ im Menü des Symbols dasselbe. Du kannst auch bei `Molfar-Vertep.bat` bleiben: Drücke in seinem Menü die 9, und diese Kopie öffnet von da an in ihrem eigenen Fenster. Weitere Wege zum Umziehen stehen in [[moving]].
+Beim ersten Start auf Windows sucht die Desktop-App nach Chats, die schon auf diesem Computer sind: aus einer Kopie, die mit `Molfar-Vertep.bat` gestartet wurde, oder aus dem Download, der im Browser geöffnet wird. Sie bietet an, sie in ihren eigenen Ordner zu übernehmen; der alte Ort wird danach geleert. Später macht „Move chats here from another copy…“ im Menü des Symbols dasselbe. Du kannst auch bei `Molfar-Vertep.bat` bleiben: Drücke dort 9 im Menü, und diese Kopie öffnet von da an in ihrem eigenen Fenster. Weitere Wege zum Umziehen findest du unter [[moving]].
 
 ## Updates und zurückgehen
 

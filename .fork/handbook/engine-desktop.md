@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
+Verified at: branch `claude/desktop-app` (2026-12-26).
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -36,10 +36,13 @@ Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
 - The menu's "Go back to the previous version" stops the engine and runs its own `rollback`. `prepare` keeps the engine an installer replaces under the same `.old` names.
 
 ## Where things are
-- Profile (window size, cookies, the engine copy, a waiting installer): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: see "Whose chats".
+- Windows: one folder the person chooses in the installer (the owner, 2026-12-26: nothing on C: when the app is on D:). `program/` is the installed program, `runtime/` the profile (window size, cookies, the engine copy, a waiting installer), `data/`, `config.yaml` and `certs/` the engine's home. `chosenFolder` in `desktop/lib.cjs` recognises it by the name `program`; `Engine` passes it on as `MOLFAR_VERTEP_HOME`. The usual place `%LOCALAPPDATA%\Programs` is laid out the same.
+- `desktop/installer.nsh` puts the program into `<folder>\Molfar Vertep\program`, for this person only, and allows the root of a disk. **The uninstaller deletes its own folder whole, on every update too: nothing of the person's may ever be under `program/`.**
+- `%LOCALAPPDATA%\Molfar Vertep\desktop-path.txt` remembers the folder that has the chats, for a later install elsewhere.
+- macOS, Linux and a source checkout: the profile is `MolfarVertepDesktop` in the system's app-data folder, settings and data are the engine's usual ones.
 
 ## Whose chats
-- The engine's usual folder, shared with a download, and no other: one program, one place (the owner, 2026-12-26: opening the launcher's folder in place was confusing). A source copy (`Molfar-Vertep.bat`) and a portable one keep theirs in their own folder, so their chats are moved in: `desktop/move.cjs`, asked by `findChats` on a first start without an account (the folder of `app-path.txt`, Windows) and by `bringChats` ("Move chats here from another copy…" in the menu).
+- One program, one place (the owner, 2026-12-26: opening the launcher's folder in place was confusing): the chosen folder on Windows, the engine's usual one, shared with a download, elsewhere. A source copy (`Molfar-Vertep.bat`) and a portable one keep theirs in their own folder, so their chats are moved in: `desktop/move.cjs`, asked by `findChats` on a first start without an account (Windows: `nearbyChats` looks at an earlier install, `app-path.txt` and a download's folder) and by `bringChats` ("Move chats here from another copy…" in the menu).
 - What moves: `data/`, `config.yaml`, `certs/`. Where a rename works it is a rename. Otherwise a copy into `chats-arriving/`, compared by SHA-256, and the old folder listed again: anything written meanwhile stops the move.
 - The last step is a list of renames kept in `move.json` in the profile (`applyRenames`): run again after a cut, it finishes; it names only what was there when it was made, or a second run would take the chats that had just arrived.
 - The old folder goes in `endMove`, after the engine answered with an account: only when its fingerprint is unchanged, renamed to `Molfar Vertep old chats` and given to the system's bin. An engine that refuses the chats (a newer data format) offers "Put the chats back" (`undoMove`).
@@ -64,7 +67,8 @@ Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
 - electron-builder run by Bun never finished on Windows; it runs under Node.
 - On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
 - electron-updater is not used: its Mac half needs a paid signature.
-- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the usual folders.
+- The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the folder it was installed into.
+- Windows does not always say where programs go: `$INSTDIR` was once `\Molfar Vertep`, the root of the current disk. `mvUsualFolder` in `installer.nsh` catches it.
 
 ## Not built
 - Paid signatures: Windows SmartScreen and macOS Gatekeeper warn.

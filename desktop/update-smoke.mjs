@@ -46,7 +46,14 @@ base = `http://127.0.0.1:${server.address().port}`;
 
 // The Windows installer opens the program through the desktop, without this
 // environment, so there everything runs in the folders a person would have.
-const profile = win ? path.join(process.env.APPDATA, "MolfarVertepDesktop") : path.join(dir, "profile");
+// <folder>\program\<the program>: chats and the profile are beside it
+const chosen = path.resolve(program, "..", "..");
+const profile = win ? path.join(chosen, "runtime") : path.join(dir, "profile");
+const kept = path.join(chosen, "data", "a-chat.txt");
+if (win) {
+  fs.mkdirSync(path.dirname(kept), { recursive: true });
+  fs.writeFileSync(kept, "still here");
+}
 const env = { ...process.env, MOLFAR_VERTEP_DESKTOP_RELEASES: base };
 if (!win) Object.assign(env, { MOLFAR_VERTEP_HOME: path.join(dir, "home"), MOLFAR_VERTEP_DESKTOP_PROFILE: profile, MOLFAR_VERTEP_PORT: String(20000 + Math.floor(Math.random() * 20000)) });
 delete env.ELECTRON_RUN_AS_NODE;
@@ -82,6 +89,10 @@ try {
   // Windows lets go of it only when the installer has ended
   for (const end = Date.now() + 30_000; Date.now() < end && fs.existsSync(path.join(profile, "update")); ) await sleep(500);
   check(!fs.existsSync(path.join(profile, "update")), "the installer is not left behind");
+  if (win) {
+    check(fs.readFileSync(kept, "utf8") === "still here" && fs.existsSync(program), "same folder, and the chats in it are untouched");
+    for (const place of [[process.env.LOCALAPPDATA, "MolfarVertep"], [process.env.APPDATA, "MolfarVertepDesktop"], [process.env.LOCALAPPDATA, "Programs", "Molfar Vertep"], [process.env.LOCALAPPDATA, "molfar-vertep-desktop-updater"]]) check(!fs.existsSync(path.join(...place)), `nothing in ${place.slice(1).join("\\")} on the system disk`);
+  }
 } catch (e) {
   failed = true;
   console.error(`FAILED  ${e.message}`);

@@ -1,4 +1,4 @@
-<!-- source: 05c9b8f90edd -->
+<!-- source: cac640d1edab -->
 # Aplikacja desktopowa
 
 Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
@@ -7,7 +7,7 @@ Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we w�
 
 Na stronie wydań na GitHubie pobierz plik z „Desktop” w nazwie.
 
-- **Windows:** plik z końcówką `.exe`. Kliknij go dwukrotnie.
+- **Windows:** plik z końcówką `.exe`. Kliknij go dwukrotnie i wybierz folder, w którym będzie mieszkał Molfar Vertep, na dowolnym dysku. Program, twoje czaty i twoje ustawienia zostają w tym folderze.
 - **macOS:** plik z końcówką `.dmg`, `arm64` dla Apple silicon i `x64` dla Intela. Otwórz go i przeciągnij Molfar Vertep do folderu Aplikacje.
 - **Linux:** plik `.deb` dla Ubuntu i Debiana, `.AppImage` dla innych.
 
@@ -21,9 +21,9 @@ W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona
 
 ## Twoje rozmowy
 
-Aplikacja desktopowa i wersja otwierana w przeglądarce współdzielą na tym komputerze jedno konto, te same rozmowy i te same ustawienia. Możesz przełączać się między nimi.
+Na Windows twoje czaty są w folderze, który wybrałeś przy instalacji aplikacji. Jeśli usuniesz aplikację, tam zostają: zainstaluj ją ponownie w tym samym folderze i wrócą. Żeby usunąć wszystko, usuń ten folder. Na macOS i Linuxie program komputerowy oraz wersja pobierana, która otwiera się w przeglądarce, dzielą jedno konto i te same czaty.
 
-Kopia uruchamiana przez `Molfar-Vertep.bat` trzyma swoje czaty we własnym folderze. Przy pierwszym uruchomieniu program komputerowy je znajduje i proponuje przenieść do siebie; stare miejsce zostaje wtedy wyczyszczone. Później robi to samo „Move chats here from another copy…” w menu ikony. Możesz też zostać przy `Molfar-Vertep.bat`: naciśnij 9 w jego menu, a od tej chwili ta kopia otwiera się we własnym oknie. Inne sposoby przenoszenia opisane są w [[moving]].
+Przy pierwszym uruchomieniu na Windows program komputerowy szuka czatów, które są już na tym komputerze: z kopii uruchamianej przez `Molfar-Vertep.bat` albo z wersji pobieranej, która otwiera się w przeglądarce. Proponuje przenieść je do własnego folderu; stare miejsce zostaje wtedy wyczyszczone. Później „Move chats here from another copy…” w menu ikony robi to samo. Możesz też zostać przy `Molfar-Vertep.bat`: naciśnij 9 w jego menu, a od tej chwili ta kopia otwiera się we własnym oknie. Inne sposoby przenosienia opisuje [[moving]].
 
 ## Aktualizacje i cofanie się
 

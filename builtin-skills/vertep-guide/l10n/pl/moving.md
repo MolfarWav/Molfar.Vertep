@@ -1,4 +1,4 @@
-<!-- source: 2aa9671d2a50 -->
+<!-- source: ffcd17a35ea9 -->
 # Przenieś swoje czaty i graj na telefonie
 
 Którą drogę wybrać, gdy chcesz mieć swoje czaty na telefonie, na innym komputerze lub w innej kopii Molfar Vertep. Te same pytania są w menu konta, „Telefon i inne urządzenia”.
@@ -38,7 +38,7 @@ Zrób krok 4, zanim zainstalujesz aplikacje w nowej kopii: wtedy nie pyta cię o
 
 ## Z Molfar-Vertep.bat do programu komputerowego
 
-Przy pierwszym uruchomieniu program komputerowy znajduje kopię, którą uruchamiasz przez `Molfar-Vertep.bat`, i proponuje przenieść jej czaty. Najpierw zatrzymaj tę kopię, potem wybierz „Move my chats”. Twoje konto, czaty, postacie, aplikacje, ustawienia i klucze przenoszą się do programu. Jeśli ta kopia jest na innym dysku, może to potrwać kilka minut.
+Przy pierwszym uruchomieniu program komputerowy znajduje kopię, którą uruchamiasz przez `Molfar-Vertep.bat`, i proponuje przenieść jej czaty. Najpierw zatrzymaj tę kopię, potem wybierz „Move my chats”. Twoje konto, czaty, postacie, aplikacje, ustawienia i klucze przenoszą się do programu. Trafią do folderu, który wybrałeś przy instalacji aplikacji. Jeśli ten folder jest na tym samym dysku co stara kopia, trwa to sekundy; na innym dysku może potrwać kilka minut.
 
 Program sprawdza każdy plik i otwiera czaty w nowym miejscu. Dopiero potem czyści stare. Jeśli było ono na innym dysku, stara kopia trafia do Kosza jako folder o nazwie „Molfar Vertep old chats”. Opróżnij Kosz, gdy zobaczysz, że wszystko jest na miejscu. Jeśli coś pójdzie nie tak po drodze, twoje czaty zostają tam, gdzie były.
 

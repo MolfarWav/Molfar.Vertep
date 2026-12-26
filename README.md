@@ -146,7 +146,7 @@ New. It needs no browser and shows no console window, and it looks the same on e
 
 | System | Download | Install it |
 | --- | --- | --- |
-| Windows | `Molfar-Vertep-Desktop-<version>-win-x64.exe` | Double-click |
+| Windows | `Molfar-Vertep-Desktop-<version>-win-x64.exe` | Double-click, choose a folder on any disk |
 | macOS (Apple silicon) | `Molfar-Vertep-Desktop-<version>-mac-arm64.dmg` | Open, drag to Applications |
 | macOS (Intel) | `Molfar-Vertep-Desktop-<version>-mac-x64.dmg` | Open, drag to Applications |
 | Ubuntu, Debian | `Molfar-Vertep-Desktop-<version>-linux-amd64.deb` (or `-arm64`) | `sudo apt install ./<file>` |
@@ -154,7 +154,7 @@ New. It needs no browser and shows no console window, and it looks the same on e
 
 The installers carry no paid signature, so the system warns the first time. On Windows choose **More info > Run anyway**. On macOS open the app once, close the warning, then press **Open Anyway** in System Settings > Privacy & Security.
 
-It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one. On its first start the desktop app offers to move the launcher's chats into itself, checks every file and clears the old place; **Move chats here from another copy…** in the icon's menu does it for any other copy. Or stay with the launcher: 9 in its menu opens that copy in the window.
+On Windows the folder you choose in the installer holds everything: the program, your chats, settings and updates. Removing the app leaves the chats there. On macOS and Linux it keeps settings and data where the downloads below keep them, so you can go from one to the other. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one. On its first start on Windows the desktop app finds the chats of the launcher's copy or of a download and offers to move them into its folder, checks every file and clears the old place; **Move chats here from another copy…** in the icon's menu does it for any other copy. Or stay with the launcher: 9 in its menu opens that copy in the window.
 
 For a phone or another computer, open **Phone and other devices** in the account menu: it asks what you want and shows the steps.
 
