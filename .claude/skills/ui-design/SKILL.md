@@ -1,6 +1,6 @@
 ---
 name: ui-design
-description: How the interface of Molfar Vertep's apps is built - the shared rules, and each app's own look, pieces and owner's decisions (Roleplay has its reference). Use before drawing, building, restyling or reviewing any screen, panel, popup, window, button, menu, setting, help text or mock-up, also when asked "зроби екран", "намалюй макети", "варіанти", "переробити панель", "додай кнопку", "redesign", "make it look better". Goes with ux-review, which is the check before and after.
+description: How the interface of Molfar Vertep's apps is built - the shared rules, and each app's own look, pieces and owner's decisions (Roleplay and Social City have a reference). Use before drawing, building, restyling or reviewing any screen, panel, popup, window, button, menu, setting, help text or mock-up, also when asked "зроби екран", "намалюй макети", "варіанти", "переробити панель", "додай кнопку", "redesign", "make it look better". Goes with ux-review, which is the check before and after.
 ---
 
 # UI design: one grammar, a voice per app
@@ -14,6 +14,7 @@ Order: read this, write the UI plan of `ux-review` section 1, draw if needed, bu
 | App | Reference | State |
 |---|---|---|
 | Roleplay | `references/roleplay-vertep.md` | written after the audit of 2026-12, checked against Roleplay 4.229.0 |
+| Social City | `references/social-city.md` | written after the audit of 2026-12, checked against Social 0.25.1 |
 | any other app, the shell, a plugin panel | none yet | the rules below, the app's own tokens and the nearest screen; ask the owner where taste decides |
 
 When two sources disagree: the owner's word in this conversation, then the app's reference, then this file, then
