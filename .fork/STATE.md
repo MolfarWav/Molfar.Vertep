@@ -9,7 +9,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, prepared as 1.32.0 on 2026-12-26, NOT merged: waits for the owner's word)
+## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
 - `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, notes `.fork/release-notes/1.32.0.md`.
 - The window updates itself (`desktop/update.cjs`, only an installed program): offered when `shell` or Electron in `desktop/package.json` at the newest release's tag is newer, never for an engine release alone. "Go back to the previous version" in the icon's menu runs the engine's own rollback.
