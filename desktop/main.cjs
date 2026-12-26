@@ -431,7 +431,7 @@ const unasked = process.env.MOLFAR_VERTEP_DESKTOP_RELEASES;
  *  the download, or to installing one that is already here. `asked` is a click
  *  in the menu; without it nothing is said unless there is something to do. */
 async function windowUpdate(asked) {
-  if (!updates || quitting) return;
+  if (!updates || quitting || restarting) return; // not in the middle of a move either
   if (updating) {
     if (asked && updates.progress !== null) await tell({ type: "info", message: t.loading.replace("{n}", String(Math.floor(updates.progress * 100))), buttons: [t.ok] });
     return;
