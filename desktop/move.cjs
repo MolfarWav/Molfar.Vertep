@@ -35,8 +35,9 @@ class MoveError extends Error {
   }
 }
 
-/** Every file, link and folder of a copy, except the lock of its last run. */
-async function listChats(home) {
+/** Every file, link and folder of a copy, except the lock of its last run.
+ *  `onFile(n)` hears how many files were seen. */
+async function listChats(home, onFile = () => {}) {
   const files = [];
   const dirs = [];
   const links = [];
@@ -47,7 +48,7 @@ async function listChats(home) {
     else if (s.isDirectory()) {
       dirs.push(rel);
       queue.push(rel);
-    } else if (s.isFile() && rel !== path.join("data", "engine.lock")) files.push({ rel, size: s.size, time: s.mtimeMs, atime: s.atimeMs });
+    } else if (s.isFile() && rel !== path.join("data", "engine.lock")) onFile(files.push({ rel, size: s.size, time: s.mtimeMs, atime: s.atimeMs }));
   };
   for (const item of ITEMS) if (fs.existsSync(path.join(home, item))) await add(item);
   while (queue.length) {
@@ -82,17 +83,20 @@ async function hash(file) {
 }
 
 /** Copies a list of files beside the final place and compares each one. */
-async function copyChats(from, to, list, onPart) {
+async function copyChats(from, to, list, onStep) {
   for (const dir of [...list.dirs].sort()) await fsp.mkdir(path.join(to, dir), { recursive: true });
-  let done = 0;
+  let [files, bytes] = [0, 0];
+  const [allFiles, allBytes] = [list.files.length, list.bytes];
   await each(list.files, async (f) => {
     const [a, b] = [path.join(from, f.rel), path.join(to, f.rel)];
     await fsp.copyFile(a, b);
     if ((await hash(a)) !== (await hash(b))) throw new MoveError("changed", { file: f.rel });
     // a read-only file refuses a new date on Windows; the date is not worth a stop
     await fsp.utimes(b, f.atime / 1000, f.time / 1000).catch(() => {});
-    done += f.size + 4096;
-    onPart(Math.min(1, done / (list.bytes + list.files.length * 4096)));
+    files++;
+    bytes += f.size;
+    // a small file costs time too, not only its bytes
+    onStep({ step: "copy", part: (bytes + files * 4096) / (allBytes + allFiles * 4096), files, allFiles, bytes, allBytes });
   });
   for (const l of list.links) {
     const inside = path.isAbsolute(l.to) && !path.relative(from, l.to).startsWith("..") && !path.isAbsolute(path.relative(from, l.to));
@@ -143,12 +147,13 @@ const inOrIs = (child, parent) => {
 /**
  * Moves the chats of `from` into `to`; both are folders that hold data/.
  *   write(plan)  keeps the plan (null forgets it) where a next start finds it
- *   onPart(n)    0..1 while files are copied
+ *   onStep(s)    what is going on: { step: "count" | "copy" | "check", files,
+ *                allFiles }, and while copying part (0..1), bytes, allBytes
  *   copy         copy even where a rename would do (tests)
  * Returns the plan. The old copy is still there when `plan.fingerprint` is
  * set: clearOld() takes it away once the engine has opened the new one.
  */
-async function moveChats({ from, to, write, onPart = () => {}, copy = false }) {
+async function moveChats({ from, to, write, onStep = () => {}, copy = false }) {
   if (inOrIs(to, path.join(from, "data"))) throw new MoveError("inside");
   await fsp.mkdir(to, { recursive: true });
   const staging = path.join(to, STAGING);
@@ -167,21 +172,25 @@ async function moveChats({ from, to, write, onPart = () => {}, copy = false }) {
     try {
       await applyRenames(plan.renames);
     } catch (e) {
-      if (!e.unfinished) write(null);
+      if (!e.unfinished) {
+        write(null);
+        await fsp.rmdir(aside).catch(() => {}); // made for nothing
+      }
       throw e;
     }
     return plan;
   }
-  const list = await listChats(from);
+  const list = await listChats(from, (files) => onStep({ step: "count", files }));
   const disk = await fsp.statfs(to);
   const free = disk.bavail * disk.bsize;
   // small files take a whole block each, and the system needs room to live
   const need = list.bytes + list.files.length * 4096 + 500e6;
   if (free < need) throw new MoveError("space", { need, free });
   try {
-    await copyChats(from, staging, list, onPart);
+    await copyChats(from, staging, list, onStep);
     plan.fingerprint = fingerprint(list);
-    if (fingerprint(await listChats(from)) !== plan.fingerprint) throw new MoveError("changed");
+    const again = await listChats(from, (files) => onStep({ step: "check", files, allFiles: list.files.length }));
+    if (fingerprint(again) !== plan.fingerprint) throw new MoveError("changed");
     plan.renames = [...away, ...pairs(staging, to)];
     write(plan);
     await applyRenames(plan.renames);
@@ -189,6 +198,7 @@ async function moveChats({ from, to, write, onPart = () => {}, copy = false }) {
     if (!e.unfinished) {
       write(null);
       await fsp.rm(staging, { recursive: true, force: true }).catch(() => {});
+      await fsp.rmdir(aside).catch(() => {});
     }
     throw e;
   }
@@ -261,4 +271,10 @@ async function clearOld(plan, trash) {
   return plan.fingerprint && fs.existsSync(old) ? old : "gone";
 }
 
-module.exports = { moveChats, clearOld, undoMove, applyRenames, hasChats, listChats, fingerprint, MoveError, NOTE, OLD };
+/** Folders for chats put aside that hold nothing: tries that did not work
+ *  left them (1.31.0's test builds). rmdir takes only an empty one. */
+async function clearEmpty(home) {
+  for (const name of await fsp.readdir(home).catch(() => [])) if (/^before-move-[\d-]+$/.test(name)) await fsp.rmdir(path.join(home, name)).catch(() => {});
+}
+
+module.exports = { clearEmpty, moveChats, clearOld, undoMove, applyRenames, hasChats, listChats, fingerprint, MoveError, NOTE, OLD };

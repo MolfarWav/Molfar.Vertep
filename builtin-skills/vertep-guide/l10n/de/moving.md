@@ -1,4 +1,4 @@
-<!-- source: ffcd17a35ea9 -->
+<!-- source: 6827b22e7288 -->
 # Nimm deine Chats mit und spiel auf dem Handy
 
 Welcher Weg der richtige ist, wenn du deine Chats auf einem Handy, auf einem anderen Computer oder in einer anderen Kopie von Molfar Vertep nutzen willst. Dieselben Fragen findest du im Kontomenü unter „Handy und andere Geräte“.
@@ -38,7 +38,7 @@ Mache Schritt 4, bevor du Apps in der neuen Kopie installierst: Dann fragt es di
 
 ## Von Molfar-Vertep.bat zur Desktop-App
 
-Beim ersten Start findet die Desktop-App die Kopie, die du mit `Molfar-Vertep.bat` startest, und bietet an, deren Chats zu übernehmen. Beende diese Kopie zuerst und wähle dann „Move my chats“. Dein Konto, deine Chats, Charaktere, Apps, Einstellungen und Schlüssel wandern in die App. Sie kommen in den Ordner, den du bei der Installation gewählt hast. Liegt dieser Ordner auf derselben Festplatte wie die alte Kopie, dauert es Sekunden; auf einer anderen Festplatte kann es mehrere Minuten dauern.
+Beim ersten Start findet die Desktop-App die Kopie, die du mit `Molfar-Vertep.bat` startest, und bietet an, deren Chats zu übernehmen. Beende diese Kopie zuerst und wähle dann „Move my chats“. Dein Konto, deine Chats, Charaktere, Apps, Einstellungen und Schlüssel wandern in die App. Sie kommen in den Ordner, den du bei der Installation gewählt hast. Bei vielen Chats kann das einige Minuten dauern, am längsten, wenn der Ordner auf einer anderen Festplatte liegt. Das Fenster zeigt, wie weit es ist.
 
 Die App prüft jede Datei und öffnet die Chats am neuen Ort. Erst danach leert sie den alten. Lag dieser auf einer anderen Festplatte, kommt die alte Kopie als Ordner namens „Molfar Vertep old chats“ in den Papierkorb. Leere den Papierkorb erst, wenn du siehst, dass alles da ist. Wenn unterwegs etwas schiefgeht, bleiben deine Chats dort, wo sie waren.
 

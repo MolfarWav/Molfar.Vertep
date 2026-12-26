@@ -9,7 +9,7 @@ import path from "node:path";
 // @ts-expect-error: plain CommonJS for Electron, no types
 import * as mover from "../desktop/move.cjs";
 
-const { applyRenames, clearOld, fingerprint, listChats, moveChats, undoMove, NOTE, OLD } = mover;
+const { applyRenames, clearEmpty, clearOld, fingerprint, listChats, moveChats, undoMove, NOTE, OLD } = mover;
 
 let base: string;
 let from: string;
@@ -115,6 +115,25 @@ test("a second run never takes the chats that have just arrived", async () => {
   expect(tree(to)).toMatchObject(CHATS);
 });
 
+test("every step is told, the copy up to the end", async () => {
+  const steps: any[] = [];
+  await moveChats({ from, to, write, copy: true, onStep: (x: any) => steps.push(x) });
+  expect([...new Set(steps.map((x) => x.step))]).toEqual(["count", "copy", "check"]);
+  const last = steps.findLast((x) => x.step === "copy");
+  expect(last).toMatchObject({ part: 1, files: last.allFiles, bytes: last.allBytes });
+});
+
+test("a try that did not work leaves no empty folder", async () => {
+  // a folder without a file is in the way of nothing, one with a file is
+  const kept = path.join(to, "before-move-2026-01-01-00-00-00");
+  put(kept, "data/users.json", "somebody's");
+  fs.mkdirSync(path.join(to, "before-move-2026-01-02-00-00-00"));
+  await clearEmpty(to);
+  expect(fs.readdirSync(to).filter((x) => x.startsWith("before-move"))).toEqual([path.basename(kept)]);
+  await expect(moveChats({ from, to, write, copy: true, onStep: ({ step }: { step: string }) => step === "copy" && put(from, "data/users/я/new.jsonl", "late") })).rejects.toThrow();
+  expect(fs.readdirSync(to).filter((x) => x.startsWith("before-move"))).toEqual([path.basename(kept)]);
+});
+
 test("a rename that fails puts the others back", async () => {
   const blocked = path.join(base, "file", "x");
   put(base, "file", "not a folder");
@@ -141,7 +160,7 @@ test("a bin that refuses leaves the folder and names it", async () => {
 
 test("a chat written while files are copied stops the move", async () => {
   const before = tree(to);
-  await expect(moveChats({ from, to, write, copy: true, onPart: () => put(from, "data/users/я/new.jsonl", "late") })).rejects.toMatchObject({ code: "changed" });
+  await expect(moveChats({ from, to, write, copy: true, onStep: ({ step }: { step: string }) => step === "copy" && put(from, "data/users/я/new.jsonl", "late") })).rejects.toMatchObject({ code: "changed" });
   expect(plan).toBeNull();
   expect(tree(to)).toEqual(before);
   expect(fs.readdirSync(to).sort()).toEqual(["config.yaml", "data"]);

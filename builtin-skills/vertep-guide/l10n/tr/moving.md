@@ -1,4 +1,4 @@
-<!-- source: ffcd17a35ea9 -->
+<!-- source: 6827b22e7288 -->
 # Sohbetlerini taşı ve telefonda oyna
 
 Sohbetlerini telefonda, başka bir bilgisayarda veya Molfar Vertep'in başka bir kopyasında istediğinde hangi yolu seçeceğin. Aynı sorular hesap menüsündeki "Telefon ve diğer cihazlar" bölümünde de var.
@@ -38,7 +38,7 @@ O andan sonra kaldığın yerde "Gönder", devam ettiğin yerde "Çek"e basarsı
 
 ## Molfar-Vertep.bat'tan masaüstü uygulamasına
 
-Masaüstü uygulaması ilk açılışında `Molfar-Vertep.bat` ile başlattığın kopyayı bulur ve sohbetlerini taşımayı önerir. Önce o kopyayı durdur, sonra “Move my chats” seçeneğini seç. Hesabın, sohbetlerin, karakterlerin, uygulamaların, ayarların ve anahtarların uygulamaya taşınır. Uygulamayı kurarken seçtiğin klasöre giderler. Bu klasör eski kopyayla aynı diskteyse saniyeler sürer; başka bir diskteyse birkaç dakika sürebilir.
+Masaüstü uygulaması ilk açılışında `Molfar-Vertep.bat` ile başlattığın kopyayı bulur ve sohbetlerini taşımayı önerir. Önce o kopyayı durdur, sonra “Move my chats” seçeneğini seç. Hesabın, sohbetlerin, karakterlerin, uygulamaların, ayarların ve anahtarların uygulamaya taşınır. Uygulamayı kurarken seçtiğin klasöre giderler. Çok sohbetin varsa bu birkaç dakika sürebilir; en uzunu, klasör başka bir diskteyken. Pencere ne kadarının bittiğini gösterir.
 
 Uygulama her dosyayı denetler ve sohbetleri yeni yerinde açar. Eski yeri ancak ondan sonra boşaltır. Eski yer başka bir diskteyse eski kopya “Molfar Vertep old chats” adlı bir klasör olarak Geri Dönüşüm Kutusu’na gider. Her şeyin yerinde olduğunu görünce kutuyu boşalt. Yolda bir şey ters giderse sohbetlerin oldukları yerde kalır.
 

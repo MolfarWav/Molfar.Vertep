@@ -106,6 +106,15 @@
 !macroend
 
 !macro customInstall
+  # the id main.cjs gives its windows, or they are not the shortcut's own:
+  # no notifications, and a second button beside a pinned one
+  ${if} ${FileExists} "$newStartMenuLink"
+    WinShell::SetLnkAUMI "$newStartMenuLink" "MolfarWav.MolfarVertep"
+  ${endif}
+  ${if} ${FileExists} "$newDesktopLink"
+    WinShell::SetLnkAUMI "$newDesktopLink" "MolfarWav.MolfarVertep"
+  ${endif}
+
   # electron-builder keeps a copy of the installer (200 MB) on the system disk
   # for its own updater, which this program does not use
   Delete "$LOCALAPPDATA\${APP_INSTALLER_STORE_FILE}"

@@ -18,13 +18,16 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health, servedBy } = require("./engine.cjs");
-const { chosenFolder, homeOf, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
-const { applyRenames, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
+const { chosenFolder, homeOf, moveStep, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { applyRenames, clearEmpty, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
 const isMac = process.platform === "darwin";
 app.setName("Molfar Vertep");
-app.setAppUserModelId("io.github.molfarwav.vertep.desktop");
+// Windows keeps one taskbar icon per id. A window run from source is
+// electron.exe, and with the same id the installed program got its icon.
+// installer.nsh gives the shortcuts the installed one.
+app.setAppUserModelId(app.isPackaged ? "MolfarWav.MolfarVertep" : "MolfarWav.MolfarVertep.Source");
 /** Windows: the folder chosen in the installer, for the chats and for all this
  *  program writes, so nothing of it grows on the system disk. */
 const root = chosenFolder({ platform: process.platform, packaged: app.isPackaged, execPath: process.execPath }, path);
@@ -212,7 +215,13 @@ const trayMenu = (entries) => Menu.buildFromTemplate([
 
 // ---------- the engine ----------
 
-const splash = (text) => win?.loadFile(path.join(__dirname, "splash.html"), { hash: encodeURIComponent(text) }).catch(() => {});
+/** The window's own page while there is no engine to show. `more`: detail and
+ *  note (lines below), part (0..1 of a bar; without it the bar only moves) and
+ *  since (a time: the page counts from it, so a long wait never stands still). */
+const splash = (text, more = {}) => {
+  win?.setProgressBar(more.part ?? 2); // over 1: busy, without a number
+  return win?.loadFile(path.join(__dirname, "splash.html"), { hash: encodeURIComponent(JSON.stringify({ text, elapsed: t.elapsed, ...more })) }).catch(() => {});
+};
 
 async function firstPage() {
   // before any account exists, the token opens the account form
@@ -225,14 +234,17 @@ async function firstPage() {
 
 async function startEngine() {
   origin = null;
-  void splash(t.starting);
+  void splash(t.starting, { since: Date.now() });
   try {
-    await engine.prepare(() => void splash(t.preparing));
+    await engine.prepare(() => void splash(t.preparing, { since: Date.now() }));
     await findChats();
     if (quitting) return;
+    const arrived = readMove();
+    void (arrived && !arrived.opened ? splash(t.moveOpening, { detail: t.moveOpeningMore, note: t.moveStayOn, since: Date.now() }) : splash(t.starting, { since: Date.now() }));
     origin = (await engine.start()).origin;
     buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
+    win?.setProgressBar(-1);
     void endMove();
   } catch (e) {
     await engineStopped(e.message);
@@ -242,6 +254,7 @@ async function startEngine() {
 async function engineStopped(detail) {
   if (quitting) return;
   show();
+  win?.setProgressBar(-1);
   // chats this engine cannot open must not lock the person out
   const plan = readMove();
   const buttons = [t.again, ...(plan && !plan.opened ? [t.moveUndo] : []), t.close];
@@ -329,7 +342,7 @@ async function askMove(from, to, had) {
 /** Moves the chats of `from` into `own`; the engine must be stopped. */
 async function move(from, own) {
   const awake = powerSaveBlocker.start("prevent-app-suspension");
-  let shown = 0;
+  let [shown, step, began] = [0, "", 0];
   try {
     const other = await engine.folders(from);
     for (const [f, home] of [[other, from], [own, own.home]]) {
@@ -338,29 +351,36 @@ async function move(from, own) {
     while ((await servedBy(other.data)) || (await servedBy(own.data))) {
       if ((await tell({ type: "warning", message: t.moveRuns, detail: t.moveRunsMore, buttons: [t.go, t.no], defaultId: 0, cancelId: 1 })).response !== 0) return;
     }
-    await splash(t.movingLast);
-    await moveChats({
-      from, to: own.home, write: writeMove,
-      onPart: (part) => {
-        if (Date.now() - shown < 500) return;
-        shown = Date.now();
-        win?.setProgressBar(part);
-        void splash(t.moving.replace("{n}", String(Math.floor(part * 100))));
-      },
-    });
+    const onStep = (s) => {
+      const now = Date.now();
+      if (s.step !== step) [shown, step, began] = [0, s.step, now];
+      if (now - shown < 500) return;
+      shown = now;
+      void splash("", { ...moveStep(t, s, now - began), since: began });
+    };
+    for (;;) {
+      await splash(t.movingLast, { since: Date.now() });
+      try {
+        await moveChats({ from, to: own.home, write: writeMove, onStep });
+        break;
+      } catch (e) {
+        // the usual reason, and one the person can take away
+        if (e.code !== "busy" || e.unfinished) throw e;
+        const { response } = await tell({ type: "warning", message: t.moveFailed, detail: `${t.moveBusy}\n${e.file}\n\n${t.moveBusyMore}\n\n${t.moveSame}`, buttons: [t.retry, t.no], defaultId: 0, cancelId: 1 });
+        if (response !== 0 || quitting) return;
+      }
+    }
     saveState({ homeAsked: true });
   } catch (e) {
     const gb = (n) => (n / 1e9).toFixed(1);
     const why = {
       space: () => t.moveSpace.replace("{need}", gb(e.need)).replace("{free}", gb(e.free)),
-      changed: () => t.moveChanged, busy: () => `${t.moveBusy}\n${e.file}`, elsewhere: () => `${t.moveElsewhere}\n${e.file}`,
+      changed: () => t.moveChanged, elsewhere: () => `${t.moveElsewhere}\n${e.file}`,
     }[e.code]?.() ?? e.message;
     if (e.unfinished) throw new Error(t.moveCut);
     await tell({ type: "warning", message: t.moveFailed, detail: `${why}\n\n${t.moveSame}`, buttons: [t.ok] });
   } finally {
     powerSaveBlocker.stop(awake);
-    win?.setProgressBar(-1);
-    void splash(t.starting);
   }
 }
 
@@ -368,6 +388,7 @@ async function move(from, own) {
  *  one and say how it went. */
 async function endMove() {
   rememberPlace();
+  if (root) void clearEmpty(root);
   const plan = readMove();
   if (!plan || !origin) return;
   const accounts = await session.defaultSession.fetch(`${origin}/v1/auth/users`).then((r) => r.json()).catch(() => null);

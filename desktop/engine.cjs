@@ -184,8 +184,10 @@ class Engine {
       end();
     });
     child.on("exit", end);
-    // the first start of a large data folder migrates and packs it first
-    for (const until = Date.now() + 180_000; Date.now() < until; await sleep(100)) {
+    // the first start of a large data folder goes through it first: a minute
+    // for 3 GB on a hard disk. Ending the engine in the middle of it helps
+    // nobody, and one that fails ends by itself
+    for (const until = Date.now() + 900_000; Date.now() < until; await sleep(100)) {
       const s = await engineAt(this.statusFile);
       if (s) {
         up = true;

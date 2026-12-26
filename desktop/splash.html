@@ -8,8 +8,17 @@
   body { margin: 0; height: 100vh; display: grid; place-content: center; justify-items: center; gap: 20px; background: #0a0b10; color: #d9d5cc; font: 15px system-ui, sans-serif }
   img { width: 96px; height: 96px; animation: glow 2.4s ease-in-out infinite }
   @keyframes glow { 50% { opacity: .45 } }
-  @media (prefers-reduced-motion: reduce) { img { animation: none } }
+  main { display: grid; justify-items: center; gap: 10px; width: min(560px, 90vw); text-align: center }
+  #text { font-size: 17px; text-wrap: balance }
+  #detail, #note, #time { color: #a39f95; line-height: 1.5; font-variant-numeric: tabular-nums }
+  #detail { white-space: pre-line }
+  #detail:empty, #note:empty, #time:empty { display: none }
+  #bar { width: 320px; max-width: 80vw; height: 6px; margin: 6px 0; border-radius: 3px; background: #23252f; overflow: hidden }
+  #fill { height: 100%; border-radius: 3px; background: #c2434a; transition: width .4s }
+  #bar:not([aria-valuenow]) #fill { width: 30%; animation: slide 1.6s ease-in-out infinite alternate }
+  @keyframes slide { from { transform: translateX(-20%) } to { transform: translateX(255%) } }
+  @media (prefers-reduced-motion: reduce) { img, #bar:not([aria-valuenow]) #fill { animation: none } }
 </style>
 </head>
-<body><img src="icon.png" alt="" /><div id="text" role="status"></div><script src="splash.js"></script></body>
+<body><img src="icon.png" alt="" /><main><div id="text" role="status"></div><div id="bar" role="progressbar" aria-labelledby="text"><div id="fill"></div></div><div id="detail"></div><div id="note"></div><div id="time"></div></main><script src="splash.js"></script></body>
 </html>

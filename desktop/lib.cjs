@@ -135,11 +135,15 @@ const STRINGS = {
     moveHow: "Your account, chats, characters, apps, settings and keys move here. The app checks every file first and only then clears the old place. If it is on another disk, this can take several minutes, and the old copy goes to the Recycle Bin.",
     moveAside: "This app already has chats of its own. They are not mixed: they are put aside in a separate folder, and the app tells you where.",
     moveYes: "Move my chats", moveNo: "Start empty",
-    moving: "Moving your chats: {n}%. Please do not turn the computer off…", movingLast: "Moving your chats…",
+    locale: "en", gb: "GB", mb: "MB",
+    moving: "Moving your chats: {n}%", movingLast: "Moving your chats…", moveStayOn: "Please do not turn the computer off.",
+    moveCount: "Looking through your chats…", moveCheck: "Everything is copied. Checking the old place once more…",
+    moveFiles: "{n} files", moveFilesOf: "{n} of {all} files", moveOf: "{n} of {all}", moveSpeed: "{n} per second", moveLeft: "about {n} min left", moveSoon: "less than a minute left", elapsed: "Time so far: {n}",
+    moveOpening: "Your chats have moved. Opening them in the new place…", moveOpeningMore: "The first time takes longer: with many chats it can be a few minutes.",
     moveRuns: "Molfar Vertep is still running with these chats", moveRunsMore: "Stop it first: close its black window with text, or choose “Stop and quit” in its icon's menu. Then press “Continue”.", go: "Continue",
     moveFailed: "Your chats were not moved", moveSame: "Nothing was lost: they are where they were.",
     moveSpace: "There is not enough room on the disk of this app: {need} GB is needed, {free} GB is free.", moveChanged: "Something was still writing to them. Close the other Molfar Vertep and try again.",
-    moveBusy: "Another program is holding this folder open:", moveElsewhere: "Its settings keep the chats in another folder. Move them with “Sync devices” in the account menu:",
+    moveBusy: "Another program is holding this folder open:", moveBusyMore: "Close the other Molfar Vertep, its black window and any window that shows this folder. Then press “Try again”.", retry: "Try again", moveElsewhere: "Its settings keep the chats in another folder. Move them with “Sync devices” in the account menu:",
     moveCut: "The move stopped halfway. Close other programs and start Molfar Vertep again: it goes on from there.", moveUndo: "Put the chats back",
     moved: "Your chats are in this app now", movedMore: "Sign in with the same name and password.",
     movedBin: "The old copy is in the Recycle Bin. Once you see that everything is here, empty it to free the space.",
@@ -174,11 +178,15 @@ const STRINGS = {
     moveHow: "Сюди переїдуть обліковий запис, чати, персонажі, застосунки, налаштування й ключі. Програма спершу перевірить кожен файл і лише тоді звільнить старе місце. Якщо воно на іншому диску, це може тривати кілька хвилин, а стара копія піде в Кошик.",
     moveAside: "У цьому застосунку вже є свої чати. Вони не змішаються: програма відкладе їх в окрему папку й покаже, де вона.",
     moveYes: "Перенести мої чати", moveNo: "Почати з порожнього",
-    moving: "Переношу ваші чати: {n}%. Не вимикайте комп’ютер…", movingLast: "Переношу ваші чати…",
+    locale: "uk", gb: "ГБ", mb: "МБ",
+    moving: "Переношу ваші чати: {n}%", movingLast: "Переношу ваші чати…", moveStayOn: "Не вимикайте комп’ютер.",
+    moveCount: "Переглядаю ваші чати…", moveCheck: "Усе скопійовано. Ще раз перевіряю старе місце…",
+    moveFiles: "файлів: {n}", moveFilesOf: "файлів: {n} з {all}", moveOf: "{n} з {all}", moveSpeed: "{n} за секунду", moveLeft: "лишилося близько {n} хв", moveSoon: "лишилося менше хвилини", elapsed: "Минуло {n}",
+    moveOpening: "Чати вже переїхали. Відкриваю їх на новому місці…", moveOpeningMore: "Уперше це довше: якщо чатів багато, може минути кілька хвилин.",
     moveRuns: "Molfar Vertep ще працює з цими чатами", moveRunsMore: "Спершу зупиніть його: закрийте чорне вікно з текстом або оберіть «Зупинити й вийти» в меню значка. Потім натисніть «Далі».", go: "Далі",
     moveFailed: "Чати не перенесено", moveSame: "Нічого не втрачено: вони там, де й були.",
     moveSpace: "На диску цього застосунку замало місця: треба {need} ГБ, вільно {free} ГБ.", moveChanged: "У них ще хтось писав. Закрийте іншу копію Molfar Vertep і спробуйте знову.",
-    moveBusy: "Цю папку тримає відкритою інша програма:", moveElsewhere: "За її налаштуваннями чати лежать в іншій папці. Перенесіть їх через «Синхронізувати пристрої» в меню облікового запису:",
+    moveBusy: "Цю папку тримає відкритою інша програма:", moveBusyMore: "Закрийте іншу копію Molfar Vertep, її чорне вікно й усі вікна, де відкрито цю папку. Потім натисніть «Спробувати ще раз».", retry: "Спробувати ще раз", moveElsewhere: "За її налаштуваннями чати лежать в іншій папці. Перенесіть їх через «Синхронізувати пристрої» в меню облікового запису:",
     moveCut: "Перенесення зупинилося на півдорозі. Закрийте інші програми й запустіть Molfar Vertep знову: він продовжить із того самого місця.", moveUndo: "Повернути чати назад",
     moved: "Ваші чати тепер у цьому застосунку", movedMore: "Увійдіть із тим самим іменем і паролем.",
     movedBin: "Стара копія лежить у Кошику. Коли побачите, що все на місці, очистьте його, щоб звільнити диск.",
@@ -192,6 +200,26 @@ const STRINGS = {
     cut: "Вирізати", copy: "Копіювати", paste: "Вставити", selectAll: "Виділити все", copyLink: "Копіювати посилання", copyImage: "Копіювати зображення", saveImage: "Зберегти зображення як…",
   },
 };
+/** What the window says while chats are moved (a step of move.cjs moveChats),
+ *  `ms` after that step began. */
+function moveStep(t, { step, part, files, allFiles, bytes, allBytes }, ms) {
+  const num = (n, digits = 0) => n.toLocaleString(t.locale, { maximumFractionDigits: digits });
+  const size = (n) => (n >= 1e9 ? `${num(n / 1e9, 1)} ${t.gb}` : `${num(n / 1e6, n < 1e7 ? 1 : 0)} ${t.mb}`);
+  if (step === "count") return { text: t.moveCount, detail: t.moveFiles.replace("{n}", num(files)) };
+  if (step === "check") return { text: t.moveCheck, detail: t.moveFilesOf.replace("{n}", num(files)).replace("{all}", num(allFiles)), note: t.moveStayOn };
+  const left = (ms * (1 - part)) / part / 60_000;
+  // the first seconds say nothing about the rest
+  const known = ms > 5000 && part > 0.01;
+  return {
+    text: t.moving.replace("{n}", String(Math.floor(part * 100))), part,
+    detail: [
+      `${t.moveOf.replace("{n}", size(bytes)).replace("{all}", size(allBytes))} · ${t.moveFilesOf.replace("{n}", num(files)).replace("{all}", num(allFiles))}`,
+      known && `${t.moveSpeed.replace("{n}", size((bytes / ms) * 1000))} · ${left < 1 ? t.moveSoon : t.moveLeft.replace("{n}", num(Math.ceil(left)))}`,
+    ].filter(Boolean).join("\n"),
+    note: t.moveStayOn,
+  };
+}
+
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS };
+module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };

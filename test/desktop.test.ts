@@ -9,7 +9,7 @@ import lib from "../desktop/lib.cjs";
 // @ts-expect-error the same
 import { WindowUpdate } from "../desktop/update.cjs";
 
-const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS } = lib;
+const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS } = lib;
 const here = "http://127.0.0.1:8788";
 
 describe("desktop app", () => {
@@ -117,6 +117,23 @@ describe("desktop app", () => {
     const nsh = fs.readFileSync(path.join(import.meta.dir, "../desktop/installer.nsh"), "utf8");
     expect(nsh).toContain('StrCpy $INSTDIR "$INSTDIR\\program"');
     expect(nsh).toContain('StrCmp $0 "\\${APP_FILENAME}\\program" mvDone');
+  });
+
+  test("the installed window and its shortcuts have one id, a source window another", () => {
+    const read = (f: string) => fs.readFileSync(path.join(import.meta.dir, "../desktop", f), "utf8");
+    const [, installed, source] = /setAppUserModelId\(app\.isPackaged \? "([^"]+)" : "([^"]+)"\)/.exec(read("main.cjs"))!;
+    expect(source).not.toBe(installed);
+    expect([...read("installer.nsh").matchAll(/SetLnkAUMI "[^"]+" "([^"]+)"/g)].map((m) => m[1])).toEqual([installed, installed]);
+  });
+
+  test("a move says how much is done, how fast and how long", () => {
+    const at = (part: number, ms: number) => moveStep(STRINGS.en, { step: "copy", part, files: 12_000, allFiles: 48_000, bytes: 800e6, allBytes: 3.2e9 }, ms);
+    expect(at(0.25, 100_000)).toMatchObject({ text: "Moving your chats: 25%", part: 0.25, detail: "800 MB of 3.2 GB · 12,000 of 48,000 files\n8 MB per second · about 5 min left" });
+    expect(at(0.9, 100_000).detail).toEndWith("less than a minute left");
+    // no guess from the first seconds
+    expect(at(0.25, 2000).detail).toBe("800 MB of 3.2 GB · 12,000 of 48,000 files");
+    expect(moveStep(STRINGS.uk, { step: "count", files: 512 }, 9)).toEqual({ text: "Переглядаю ваші чати…", detail: "файлів: 512" });
+    for (const t of [STRINGS.en, STRINGS.uk]) for (const step of ["count", "copy", "check"]) expect(JSON.stringify(moveStep(t, { step, part: 0.5, files: 1, allFiles: 2, bytes: 1e6, allBytes: 2e6 }, 9000))).not.toMatch(/undefined|NaN|[{][a-z]+[}]/);
   });
 
   test("the engine's status file and paths output are read", () => {

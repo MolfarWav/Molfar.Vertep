@@ -37,7 +37,7 @@ Do step 4 before you install apps in the new copy: then it asks you nothing. If 
 
 ## From Molfar-Vertep.bat to the desktop app
 
-On its first start the desktop app finds the copy you start with `Molfar-Vertep.bat` and offers to move its chats. Stop that copy first, then choose "Move my chats". Your account, chats, characters, apps, settings and keys move into the app. They go to the folder you chose when you installed the app. If that folder is on the same disk as the old copy, it takes seconds; on another disk it can take several minutes.
+On its first start the desktop app finds the copy you start with `Molfar-Vertep.bat` and offers to move its chats. Stop that copy first, then choose "Move my chats". Your account, chats, characters, apps, settings and keys move into the app. They go to the folder you chose when you installed the app. With many chats this can take several minutes, longest when the folder is on another disk. The window shows how far it is.
 
 The app checks every file and opens the chats in the new place. Only then it clears the old one. If that was on another disk, the old copy goes to the Recycle Bin as a folder named "Molfar Vertep old chats". Empty the bin once you see that everything is there. If something goes wrong on the way, your chats stay where they were.
 
