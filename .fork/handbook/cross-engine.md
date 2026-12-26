@@ -81,7 +81,7 @@ Change X, touch Y:
 Traps:
 - **Names of the installers.** Older copies choose their update by the end of the file name (`pickAsset`), so a `.zip` or `.tar.gz` ending in `-windows-x64` would replace a plain engine with this program. `test/desktop.test.ts` checks the names.
 - **The input pipe after an update.** On Windows a child that inherits a pipe its parent is reading hangs. `mirror` in `src/self-update.ts` gives the new version its own pipe. An engine up to 1.29.0 as the packed one still hangs after its first update.
-- **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
+- **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers to MOVE it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
 - **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.

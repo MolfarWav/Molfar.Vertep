@@ -9,7 +9,7 @@ import lib from "../desktop/lib.cjs";
 // @ts-expect-error the same
 import { WindowUpdate } from "../desktop/update.cjs";
 
-const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, dataDirOf, strings, STRINGS } = lib;
+const { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS } = lib;
 const here = "http://127.0.0.1:8788";
 
 describe("desktop app", () => {
@@ -109,7 +109,8 @@ describe("desktop app", () => {
   test("the engine's status file and paths output are read", () => {
     expect(parseStatus(JSON.stringify({ pid: 1, instance: "a", url: `${here}/`, startedAt: 1 }))).toEqual({ origin: here, instance: "a", pid: 1 });
     for (const bad of ["", "{", JSON.stringify({ url: here }), JSON.stringify({ url: "file:///x", instance: "a" })]) expect(parseStatus(bad)).toBeNull();
-    expect(dataDirOf("config: C:\\a b\\config.yaml\r\ndata:   C:\\a b\\data\r\nlog:    x")).toBe("C:\\a b\\data");
+    expect(foldersOf("config: C:\\a b\\config.yaml\r\ndata:   D:\\c d\\data\r\nlog:    x", path.win32.dirname)).toEqual({ home: "C:\\a b", data: "D:\\c d\\data" });
+    expect(foldersOf("error: no such command", path.win32.dirname)).toBeNull();
   });
 
   test("both languages have every text", () => {

@@ -229,6 +229,26 @@ if not exist "%MV_STATE%" mkdir "%MV_STATE%" >nul 2>nul
 rem a copy cloned before the repository was renamed follows it under its new name
 git remote set-url origin "%MV_REPO%" >nul 2>nul
 
+rem ---------- chats that moved into the desktop app ----------
+rem It leaves a note with their folder in data\: this copy then opens the same
+rem chats from there, never a new empty copy (desktop/move.cjs).
+if defined MOLFAR_VERTEP_HOME goto chats_known
+if not exist "data\moved-to.txt" goto chats_known
+if exist "data\users.json" goto chats_known
+set "MV_CHATS="
+set /p MV_CHATS=<"data\moved-to.txt"
+if not defined MV_CHATS goto chats_known
+if not exist "%MV_CHATS%\data\users.json" goto chats_gone
+set "MOLFAR_VERTEP_HOME=%MV_CHATS%"
+echo %MV_D%Your chats moved into the Molfar Vertep app. Opening them from there:%MV_0%
+echo %MV_D%  %MV_CHATS%%MV_0%
+goto chats_known
+:chats_gone
+echo %MV_W%Your chats moved into the Molfar Vertep app, but they are not there now:%MV_0%
+echo %MV_D%  %MV_CHATS%%MV_0%
+echo %MV_W%This copy starts empty.%MV_0%
+:chats_known
+
 rem ---------- start menu ----------
 rem One key picks what to do; with none it starts after a few seconds, so the
 rem desktop shortcut still just starts Molfar Vertep. Options skip the menu.
@@ -523,8 +543,9 @@ if not exist "client\dist\index.html" set "MV_NEED_R=1"
 if exist "client-agent\dist\index.html" echo %MV_G%  Agent page: built.%MV_0%
 if not exist "client-agent\dist\index.html" echo %MV_E%  Agent page: NOT BUILT.%MV_0%
 if not exist "client-agent\dist\index.html" set "MV_NEED_R=1"
-if exist "data\" echo %MV_G%  Your data folder: found.%MV_0%
-if not exist "data\" echo   Your data folder: not created yet ^(the first start creates it^).
+if defined MOLFAR_VERTEP_HOME echo %MV_G%  Your data folder: %MOLFAR_VERTEP_HOME%\data%MV_0%
+if not defined MOLFAR_VERTEP_HOME if exist "data\" echo %MV_G%  Your data folder: found.%MV_0%
+if not defined MOLFAR_VERTEP_HOME if not exist "data\" echo   Your data folder: not created yet ^(the first start creates it^).
 if defined MV_BUN_OLD echo %MV_W%  Bun is older than 1.4.0: "Molfar-Vertep.bat tools" updates it.%MV_0%
 echo.
 if defined MV_NEED_R echo   7 in the menu installs the packages and builds the interface.

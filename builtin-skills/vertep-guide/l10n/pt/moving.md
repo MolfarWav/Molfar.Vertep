@@ -1,4 +1,4 @@
-<!-- source: 5725482e0136 -->
+<!-- source: 2aa9671d2a50 -->
 # Leve seus chats e jogue no celular
 
 Qual caminho escolher quando você quer seus chats em um celular, em outro computador ou em outra cópia do Molfar Vertep. As mesmas perguntas estão no menu da conta, "Celular e outros dispositivos".
@@ -8,7 +8,7 @@ Qual caminho escolher quando você quer seus chats em um celular, em outro compu
 - **Jogar em um celular, com o computador ligado:** Abra o Molfar Vertep do computador no celular. Nada é movido.
 - **Jogar em um celular Android sem o computador:** Instale o app Android e use a Sincronização.
 - **Mudar para outro computador:** Use a Sincronização.
-- **Sair do `Molfar-Vertep.bat` para o app de desktop:** O app de desktop abre os mesmos chats. Nada é movido.
+- **Sair do `Molfar-Vertep.bat` para o app de desktop:** O app de desktop move seus chats para dentro de si.
 - **Guardar uma cópia para o caso de algo quebrar:** Exporte um arquivo de cópia de segurança.
 
 ## Em um celular, com o computador ligado
@@ -38,9 +38,13 @@ Faça o passo 4 antes de instalar apps na cópia nova: assim ela não pergunta n
 
 ## Do Molfar-Vertep.bat para o app de desktop
 
-No primeiro início, o app de desktop encontra a cópia que você inicia com `Molfar-Vertep.bat` e oferece abrir seus chats. Nada é copiado: as duas formas de iniciar passam a trabalhar com a mesma pasta. Inicie de um jeito por vez.
+No primeiro início, o app de desktop encontra a cópia que você inicia com `Molfar-Vertep.bat` e oferece mover seus chats. Pare essa cópia primeiro e depois escolha “Move my chats”. Sua conta, chats, personagens, apps, configurações e chaves mudam para dentro do app. Se aquela cópia estiver em outro disco, isso pode levar vários minutos.
 
-Se você escolheu "Start empty", ou sua cópia está em outro lugar, clique com o botão direito no ícone ao lado do relógio e escolha "Folder with my chats…". Ali você também pode voltar à pasta de sempre.
+O app verifica cada arquivo e abre os chats no novo lugar. Só então ele esvazia o antigo. Se ele estiver em outro disco, a cópia antiga vai para a Lixeira como uma pasta chamada “Molfar Vertep old chats”. Esvazie a Lixeira quando vir que tudo está lá. Se algo der errado no caminho, seus chats ficam onde estavam.
+
+Depois da mudança, o `Molfar-Vertep.bat` abre esses mesmos chats. Uma versão mais antiga dele mostra um Molfar Vertep vazio até se atualizar.
+
+Se você escolheu “Start empty”, ou sua cópia está em outro lugar, clique com o botão direito no ícone ao lado do relógio e escolha “Move chats here from another copy…”. Chats que o app já tem não se misturam com os novos: eles são postos de lado, em uma pasta separada, e o app mostra onde. O mesmo item do menu os traz de volta.
 
 ## Um arquivo de cópia de segurança
 

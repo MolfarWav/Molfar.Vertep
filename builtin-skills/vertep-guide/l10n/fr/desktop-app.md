@@ -1,4 +1,4 @@
-<!-- source: 430c9599f8d1 -->
+<!-- source: 05c9b8f90edd -->
 # L’application de bureau
 
 Molfar Vertep existe aussi comme programme à part, pour Windows, macOS et Linux. Il s’ouvre dans sa propre fenêtre et n’a pas besoin de navigateur. Prenez-le si vous voulez une icône à cliquer sans fenêtres en plus, ou si votre navigateur vous cause des soucis.
@@ -23,7 +23,7 @@ Sur Windows et macOS, fermer la fenêtre n’arrête pas Molfar Vertep. Une icô
 
 L’application de bureau et le téléchargement qui s’ouvre dans votre navigateur partagent un même compte, les mêmes discussions et les mêmes réglages sur cet ordinateur. Vous pouvez passer de l’un à l’autre.
 
-Une copie lancée avec `Molfar-Vertep.bat` conserve ses conversations dans son propre dossier. Au premier démarrage, l'application de bureau trouve ce dossier et propose de l'ouvrir. Plus tard, « Folder with my chats… » dans le menu de l'icône affiche le dossier utilisé et vous permet d'en choisir un autre. Vous pouvez aussi rester avec `Molfar-Vertep.bat` : appuyez sur 9 dans son menu, et cette copie s'ouvre alors dans sa propre fenêtre. D'autres façons de déménager sont dans [[moving]].
+Une copie lancée avec `Molfar-Vertep.bat` garde ses conversations dans son propre dossier. Au premier démarrage, l’app de bureau les trouve et propose de les déplacer dans l’app ; l’ancien emplacement est alors vidé. Plus tard, « Move chats here from another copy… » dans le menu de l’icône fait la même chose. Vous pouvez aussi rester avec `Molfar-Vertep.bat` : appuyez sur 9 dans son menu, et cette copie s’ouvre ensuite dans sa propre fenêtre. Les autres façons de déplacer se trouvent dans [[moving]].
 
 ## Mises à jour et retour en arrière
 

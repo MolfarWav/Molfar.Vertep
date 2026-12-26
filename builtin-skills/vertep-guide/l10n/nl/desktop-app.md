@@ -1,4 +1,4 @@
-<!-- source: 430c9599f8d1 -->
+<!-- source: 05c9b8f90edd -->
 # De desktop-app
 
 Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in een eigen venster en heeft geen browser nodig. Neem het als je een pictogram wilt om op te klikken zonder extra vensters, of als je browser problemen geeft.
@@ -23,7 +23,7 @@ Op Windows en macOS stopt het sluiten van het venster Molfar Vertep niet. Er bli
 
 De desktop-app en de download die in je browser opent, delen één account, dezelfde gesprekken en dezelfde instellingen op deze computer. Je kunt van de ene naar de andere gaan.
 
-Een exemplaar dat gestart is met `Molfar-Vertep.bat` bewaart zijn gesprekken in zijn eigen map. Bij de eerste start vindt de desktopapp die map en stelt voor om hem te openen. Later laat “Folder with my chats…” in het menu van het pictogram zien welke map in gebruik is en kun je een andere kiezen. Je kunt ook bij `Molfar-Vertep.bat` blijven: druk op 9 in het menu, en dat exemplaar opent vanaf dan in zijn eigen venster. Andere manieren om te verhuizen vind je in [[moving]].
+Een copy gestart met `Molfar-Vertep.bat` bewaart zijn gesprekken in zijn eigen map. Bij zijn eerste start vindt de desktop-app ze en biedt aan ze naar zichzelf te verhuizen; de oude plek wordt daarna geleegd. Later doet “Move chats here from another copy…” in het menu van het pictogram hetzelfde. Je kunt ook bij `Molfar-Vertep.bat` blijven: druk op 9 in zijn menu, en die copy opent vanaf dan in zijn eigen venster. Andere manieren om te verhuizen staan in [[moving]].
 
 ## Updates en terug gaan
 

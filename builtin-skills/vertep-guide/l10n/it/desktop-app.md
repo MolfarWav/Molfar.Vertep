@@ -1,4 +1,4 @@
-<!-- source: 430c9599f8d1 -->
+<!-- source: 05c9b8f90edd -->
 # L'app desktop
 
 Molfar Vertep come programma a sé, per Windows, macOS e Linux. Si apre in una finestra propria e non richiede un browser. Sceglilo se vuoi un'icona da cliccare e nessuna finestra extra, o se il tuo browser ti dà problemi.
@@ -23,7 +23,7 @@ Su Windows e macOS chiudere la finestra non arresta Molfar Vertep. Un'icona rest
 
 L'app desktop e il download che si apre nel browser condividono un solo account, le stesse chat e le stesse impostazioni su questo computer. Puoi passare dall'una all'altro.
 
-Una copia avviata con `Molfar-Vertep.bat` tiene le sue chat nella propria cartella. Al primo avvio l'app desktop trova quella cartella e propone di aprirla. In seguito, "Folder with my chats…" nel menu dell'icona mostra la cartella in uso e permette di sceglierne un'altra. Puoi anche restare con `Molfar-Vertep.bat`: premi 9 nel suo menu, e da quel momento quella copia si apre in una finestra propria. Altri modi per spostarti sono in [[moving]].
+Una copia avviata con `Molfar-Vertep.bat` tiene le sue chat nella propria cartella. Al primo avvio l'app desktop le trova e ti propone di spostarle dentro di sé; il vecchio posto viene poi svuotato. Più tardi, «Move chats here from another copy…» nel menu dell'icona fa la stessa cosa. Puoi anche restare con `Molfar-Vertep.bat`: premi 9 nel suo menu e da quel momento quella copia si apre in una finestra sua. Altri modi per spostare le chat sono in [[moving]].
 
 ## Aggiornamenti e ritorno indietro
 

@@ -19,11 +19,12 @@ Where it opens from:
 
 Left out: a wizard that runs the sync itself (two devices are needed; the Sync tab already shows progress and choices).
 
-## 2. The desktop app opens the chats that are already on this computer
-A copy started with `Molfar-Vertep.bat` keeps its data in its own folder.
-- First start, no account yet, and the launcher's folder has accounts: a question with that folder, "Open these chats" (default) or "Start empty". Nothing is copied.
-- Menu of the icon: "Folder with my chats…" shows the folder, lets the person choose another or go back to the usual one.
-- States: the folder is gone (says so, asks; never makes an empty copy in its place), no Molfar Vertep in the chosen folder (says so), the engine does not start there (the error offers the usual folder), the launcher is running there (its engine is used, as today).
+## 2. The desktop app moves in the chats that are already on this computer
+Changed on 2026-12-26 by the owner: working with the launcher's folder in place ("chats there, the app here") is confusing. The chats move into the app and leave the old place.
+- First start, no chats yet, and the launcher's folder has an account: "Move your chats into this app?" with the folder and what will happen; "Move my chats" (default) or "Start empty".
+- Menu of the icon: "Move chats here from another copy…": pick a folder, the same question, the same move.
+- States: the other copy is running (asks to stop it), progress in per cent, not enough room (both numbers), a file written meanwhile, a folder held open, a cut in the middle (goes on at the next start), a newer data format ("Put the chats back"), the app has chats already (put aside, the place is shown), done (what happened to the old copy).
+- The launcher afterwards opens the same chats, so the old shortcut is no dead end.
 
 ## 3. Guide
 A page "Move your chats, play on a phone" that starts from the same questions; the pages about devices, the desktop app and first steps point to it.

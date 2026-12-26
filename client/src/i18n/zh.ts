@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "这里不会删除任何东西。此后每份副本各自有新的聊天记录，直到再次同步。",
   "Bring my chats here": "把我的聊天搬到这里",
   "From another device or another copy of Molfar Vertep.": "从另一台设备或 Molfar Vertep 的另一份副本。",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "聊天记录在这台电脑上、在用 Molfar-Vertep.bat 启动的副本里？那就什么都不用搬：右键点击时钟旁的 Molfar Vertep 图标，选择“Folder with my chats…”。",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "聊天记录在这台电脑上、在用 Molfar-Vertep.bat 启动的副本里吗？请右键点击时钟旁的 Molfar Vertep 图标，选择“Move chats here from another copy…”。应用会自动把它们移过来。",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "在聊天记录所在的地方，打开账户菜单里的“{devices}”。用 Google 登录并按“{push}”。",
   "Here, open “{sync}” and sign in with the same Google account.": "在这里打开“{sync}”，用同一个 Google 账户登录。",
   "Press “{pull}”. Your apps, chats and settings appear here.": "按“{pull}”。你的应用、聊天和设置就会出现在这里。",

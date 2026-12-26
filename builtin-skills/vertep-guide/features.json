@@ -744,12 +744,12 @@
     "the-build-failed-card-tells-a-first-build": {
       "skip": "a fix: no new screen or option"
     },
-    "the-desktop-app-opens-the-chats-that-are": {
+    "the-desktop-app-moves-in-the-chats-that": {
       "pages": [
         "moving",
         "desktop-app"
       ],
-      "name": "Folder with my chats",
+      "name": "Move chats here from another copy",
       "uk": [
         "папка",
         "чати",

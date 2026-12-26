@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "ここから削除されるものはありません。それ以降、同期するまで各コピーにそれぞれ新しいチャットができます。",
   "Bring my chats here": "チャットをここへ持ってくる",
   "From another device or another copy of Molfar Vertep.": "別のデバイスやMolfar Vertepの別コピーから。",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "チャットがこのパソコンの、Molfar-Vertep.batで起動するコピーにあるなら、移す必要はありません。時計の横のMolfar Vertepアイコンを右クリックして「Folder with my chats…」を選んでください。",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "チャットがこのパソコンの、Molfar-Vertep.batで起動するコピーにありますか？時計の横にあるMolfar Vertepのアイコンを右クリックし、「Move chats here from another copy…」を選んでください。アプリが自動で移動します。",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "チャットのある側でアカウントメニューの「{devices}」を開き、Googleでサインインして「{push}」を押してください。",
   "Here, open “{sync}” and sign in with the same Google account.": "ここで「{sync}」を開き、同じGoogleアカウントでサインインしてください。",
   "Press “{pull}”. Your apps, chats and settings appear here.": "「{pull}」を押してください。アプリ、チャット、設定がここに現れます。",

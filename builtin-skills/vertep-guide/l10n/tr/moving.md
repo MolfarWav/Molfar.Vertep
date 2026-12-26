@@ -1,4 +1,4 @@
-<!-- source: 5725482e0136 -->
+<!-- source: 2aa9671d2a50 -->
 # Sohbetlerini taşı ve telefonda oyna
 
 Sohbetlerini telefonda, başka bir bilgisayarda veya Molfar Vertep'in başka bir kopyasında istediğinde hangi yolu seçeceğin. Aynı sorular hesap menüsündeki "Telefon ve diğer cihazlar" bölümünde de var.
@@ -8,7 +8,7 @@ Sohbetlerini telefonda, başka bir bilgisayarda veya Molfar Vertep'in başka bir
 - **Telefonda oyna, bilgisayar açık kalsın:** Bilgisayardaki Molfar Vertep'i telefonda aç. Hiçbir şey taşınmaz.
 - **Bilgisayar olmadan Android telefonda oyna:** Android uygulamasını kur, sonra Eşitleme'yi kullan.
 - **Başka bir bilgisayara taşın:** Eşitleme'yi kullan.
-- **`Molfar-Vertep.bat`'tan masaüstü uygulamasına geç:** Masaüstü uygulaması aynı sohbetleri açar. Hiçbir şey taşınmaz.
+- **`Molfar-Vertep.bat` dosyasından masaüstü uygulamasına geçmek:** Masaüstü uygulaması sohbetlerini kendi içine taşır.
 - **Bir şey bozulursa diye bir kopya tut:** Bir yedek dosyası dışa aktar.
 
 ## Telefonda, bilgisayar açıkken
@@ -38,9 +38,13 @@ O andan sonra kaldığın yerde "Gönder", devam ettiğin yerde "Çek"e basarsı
 
 ## Molfar-Vertep.bat'tan masaüstü uygulamasına
 
-Masaüstü uygulaması ilk başlayışında `Molfar-Vertep.bat` ile başlattığın kopyayı bulur ve onun sohbetlerini açmayı önerir. Hiçbir şey kopyalanmaz: iki başlatma biçimi de aynı klasörle çalışır. Bir seferde yalnızca bir yolla başlat.
+Masaüstü uygulaması ilk açılışında `Molfar-Vertep.bat` ile başlattığın kopyayı bulur ve sohbetlerini taşımayı önerir. Önce o kopyayı durdur, sonra “Move my chats” seçeneğini seç. Hesabın, sohbetlerin, karakterlerin, uygulamaların, ayarların ve anahtarların uygulamaya taşınır. O kopya başka bir diskteyse bu birkaç dakika sürebilir.
 
-"Start empty"yi seçtiysen veya kopyan başka bir yerdeyse, saat yanındaki simgeye sağ tıkla ve "Folder with my chats…"yi seç. Oradan her zamanki klasöre geri de dönebilirsin.
+Uygulama her dosyayı denetler ve sohbetleri yeni yerinde açar. Eski yeri ancak ondan sonra boşaltır. Eski yer başka bir diskteyse eski kopya “Molfar Vertep old chats” adlı bir klasör olarak Geri Dönüşüm Kutusu’na gider. Her şeyin yerinde olduğunu görünce kutuyu boşalt. Yolda bir şey ters giderse sohbetlerin oldukları yerde kalır.
+
+Taşımadan sonra `Molfar-Vertep.bat` aynı sohbetleri açar. Eski bir sürümü, güncellenene kadar boş bir Molfar Vertep gösterir.
+
+“Start empty” seçtiysen ya da kopyan başka bir yerdeyse saatin yanındaki simgeye sağ tıkla ve “Move chats here from another copy…” seçeneğini seç. Uygulamada zaten bulunan sohbetler yenilerle karışmaz: ayrı bir klasöre kaldırılır ve uygulama yerini gösterir. Aynı menü seçeneği onları geri getirir.
 
 ## Bir yedek dosyası
 

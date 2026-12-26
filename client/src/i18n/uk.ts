@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "Тут нічого не зникає. Відтоді кожна копія має свої нові чати, доки ви не синхронізуєте їх знову.",
   "Bring my chats here": "Перенести мої чати сюди",
   "From another device or another copy of Molfar Vertep.": "З іншого пристрою або з іншої копії Molfar Vertep.",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "Чати на цьому комп’ютері, у копії, яку ви запускаєте через Molfar-Vertep.bat? Тоді нічого не переносьте: клацніть правою кнопкою значок Molfar Vertep біля годинника й оберіть «Папка з моїми чатами…».",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "Чати на цьому комп’ютері, у копії, яку ви запускаєте через Molfar-Vertep.bat? Натисніть правою кнопкою на значок Molfar Vertep біля годинника й оберіть «Перенести сюди чати з іншої копії…». Програма перенесе їх сама.",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "Там, де чати зараз, відкрийте меню облікового запису, «{devices}». Увійдіть через Google і натисніть «{push}».",
   "Here, open “{sync}” and sign in with the same Google account.": "Тут відкрийте «{sync}» і увійдіть у той самий обліковий запис Google.",
   "Press “{pull}”. Your apps, chats and settings appear here.": "Натисніть «{pull}». Ваші застосунки, чати й налаштування з’являться тут.",

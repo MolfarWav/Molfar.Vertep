@@ -7,7 +7,7 @@ Which way to choose when you want your chats on a phone, on another computer or 
 - **Play on a phone, the computer stays on:** Open the computer's Molfar Vertep on the phone. Nothing is moved.
 - **Play on an Android phone without the computer:** Install the Android app, then use Sync.
 - **Move to another computer:** Use Sync.
-- **Go from `Molfar-Vertep.bat` to the desktop app:** The desktop app opens the same chats. Nothing is moved.
+- **Go from `Molfar-Vertep.bat` to the desktop app:** The desktop app moves your chats into itself.
 - **Keep a copy in case something breaks:** Export a backup file.
 
 ## On a phone, while the computer is on
@@ -37,9 +37,13 @@ Do step 4 before you install apps in the new copy: then it asks you nothing. If 
 
 ## From Molfar-Vertep.bat to the desktop app
 
-On its first start the desktop app finds the copy you start with `Molfar-Vertep.bat` and offers to open its chats. Nothing is copied: both ways of starting then work with the same folder. Start it one way at a time.
+On its first start the desktop app finds the copy you start with `Molfar-Vertep.bat` and offers to move its chats. Stop that copy first, then choose "Move my chats". Your account, chats, characters, apps, settings and keys move into the app. If that copy is on another disk, this can take several minutes.
 
-If you chose "Start empty", or your copy is somewhere else, right-click the icon by the clock and choose "Folder with my chats…". There you can also go back to the usual folder.
+The app checks every file and opens the chats in the new place. Only then it clears the old one. If that was on another disk, the old copy goes to the Recycle Bin as a folder named "Molfar Vertep old chats". Empty the bin once you see that everything is there. If something goes wrong on the way, your chats stay where they were.
+
+After the move `Molfar-Vertep.bat` opens these same chats. An older version of it shows an empty Molfar Vertep until it updates.
+
+If you chose "Start empty", or your copy is somewhere else, right-click the icon by the clock and choose "Move chats here from another copy…". Chats that the app already has are not mixed with the new ones: they are put aside in a separate folder, and the app shows where. The same menu item takes them back.
 
 ## A backup file
 

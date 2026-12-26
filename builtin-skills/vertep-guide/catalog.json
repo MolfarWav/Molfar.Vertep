@@ -37,8 +37,8 @@
       }
     },
     {
-      "key": "the-desktop-app-opens-the-chats-that-are",
-      "name": "Folder with my chats",
+      "key": "the-desktop-app-moves-in-the-chats-that",
+      "name": "Move chats here from another copy",
       "since": "Unreleased",
       "issues": [],
       "pages": [
@@ -49,7 +49,7 @@
         "en": [
           "desktop",
           "app",
-          "opens",
+          "moves",
           "chats",
           "already",
           "computer"

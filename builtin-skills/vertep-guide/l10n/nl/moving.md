@@ -1,4 +1,4 @@
-<!-- source: 5725482e0136 -->
+<!-- source: 2aa9671d2a50 -->
 # Neem je gesprekken mee en speel op een telefoon
 
 Welke weg je kiest als je je gesprekken op een telefoon, op een andere computer of in een andere copy van Molfar Vertep wilt. Dezelfde vragen staan in het accountmenu, "Telefoon en andere apparaten".
@@ -8,7 +8,7 @@ Welke weg je kiest als je je gesprekken op een telefoon, op een andere computer 
 - **Spelen op een telefoon, de computer blijft aan:** Open Molfar Vertep van de computer op de telefoon. Er gaat niets verplaatst.
 - **Spelen op een Android-telefoon zonder de computer:** Installeer de Android-app en gebruik daarna Sync.
 - **Verhuizen naar een andere computer:** Gebruik Sync.
-- **Van `Molfar-Vertep.bat` naar de desktop-app:** De desktop-app opent dezelfde gesprekken. Er gaat niets verplaatst.
+- **Ga van `Molfar-Vertep.bat` naar de desktop-app:** De desktop-app verhuist je gesprekken naar zichzelf.
 - **Een copy bewaren voor het geval iets stukgaat:** Exporteer een back-upbestand.
 
 ## Op een telefoon, terwijl de computer aanstaat
@@ -38,9 +38,13 @@ Doe stap 4 voordat je apps installeert in de nieuwe copy: dan vraagt die je niet
 
 ## Van Molfar-Vertep.bat naar de desktop-app
 
-Bij zijn eerste start vindt de desktop-app de copy waarmee je met `Molfar-Vertep.bat` begint en biedt aan diens gesprekken te openen. Er wordt niets gekopieerd: beide manieren van starten werken daarna met dezelfde map. Start het per keer op één manier.
+Bij zijn eerste start vindt de desktop-app de copy waarmee je met `Molfar-Vertep.bat` begint en biedt aan diens gesprekken te verhuizen. Stop die copy eerst, en kies dan “Move my chats”. Je account, gesprekken, personages, apps, instellingen en sleutels verhuizen naar de app. Als die copy op een andere schijf staat, kan dit enkele minuten duren.
 
-Als je "Start empty" koos, of je copy staat ergens anders, klik dan met de rechtermuisknop op het pictogram bij de klok en kies "Folder with my chats…". Daar kun je ook teruggaan naar de gebruikelijke map.
+De app controleert elk bestand en opent de gesprekken op de nieuwe plek. Pas daarna maakt die de oude plek leeg. Als die op een andere schijf stond, gaat de oude copy naar de prullenbak als een map met de naam “Molfar Vertep old chats”. Leeg de prullenbak als je ziet dat alles er is. Als er onderweg iets misgaat, blijven je gesprekken gewoon waar ze waren.
+
+Na de verhuizing opent `Molfar-Vertep.bat` dezelfde gesprekken. Een oudere versie daarvan laat een lege Molfar Vertep zien totdat die bijwerkt.
+
+Als je “Start empty” koos, of je copy staat ergens anders, klik dan met de rechtermuisknop op het pictogram bij de klok en kies “Move chats here from another copy…”. Gesprekken die de app al heeft worden niet gemengd met de nieuwe: die worden apart gezet in een eigen map, en de app laat zien waar. Hetzelfde menu-item haalt ze terug.
 
 ## Een back-upbestand
 

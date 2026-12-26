@@ -1,4 +1,4 @@
-<!-- source: 430c9599f8d1 -->
+<!-- source: 05c9b8f90edd -->
 # Masaüstü uygulaması
 
 Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir programdır. Kendi penceresinde açılır ve tarayıcı gerektirmez. Tıklayacağın bir simge istiyor ama fazladan pencere istemiyorsan ya da tarayıcın sorun çıkarıyorsa bunu seç.
@@ -23,7 +23,7 @@ Windows ve macOS'ta pencereyi kapatmak Molfar Vertep'i durdurmaz. Tepside veya m
 
 Masaüstü uygulaması ile tarayıcında açılan sürüm bu bilgisayarda aynı hesabı, aynı sohbetleri ve aynı ayarları paylaşır. Birinden diğerine geçebilirsin.
 
-`Molfar-Vertep.bat` ile başlatılan bir kopya, sohbetlerini kendi klasöründe tutar. Masaüstü uygulaması ilk açılışında bu klasörü bulur ve açmayı önerir. Daha sonra simge menüsündeki "Folder with my chats…", kullanımdaki klasörü gösterir ve başka bir klasör seçmene izin verir. `Molfar-Vertep.bat` ile de devam edebilirsin: menüsünde 9'a bas, o kopya o andan itibaren kendi penceresinde açılır. Taşınmanın diğer yolları [[moving]] sayfasında.
+`Molfar-Vertep.bat` ile başlatılan bir kopya sohbetlerini kendi klasöründe tutar. Masaüstü uygulaması ilk açılışında onları bulur ve kendi içine taşımayı önerir; ardından eski yer boşaltılır. Daha sonra simgenin menüsündeki “Move chats here from another copy…” aynısını yapar. `Molfar-Vertep.bat` ile de kalabilirsin: menüsünde 9’a bas, o kopya bundan sonra kendi penceresinde açılır. Diğer taşıma yolları [[moving]] sayfasında.
 
 ## Güncellemeler ve geri dönme
 

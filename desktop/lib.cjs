@@ -98,9 +98,10 @@ function parseStatus(text) {
   }
 }
 
-/** The data folder from the output of `molfar-vertep paths`. */
-function dataDirOf(output) {
-  return /^data:\s+(.+?)\s*$/m.exec(output)?.[1] ?? null;
+/** The folders in the output of `molfar-vertep paths`; null when it is not one. */
+function foldersOf(output, parent) {
+  const [config, data] = ["config", "data"].map((name) => new RegExp(`^${name}:\\s+(.+?)\\s*$`, "m").exec(output)?.[1]);
+  return config && data ? { home: parent(config), data } : null;
 }
 
 const STRINGS = {
@@ -119,14 +120,26 @@ const STRINGS = {
     password: "Your system will ask for your password.", install: "Install now",
     loading: "Downloading the newer window: {n}%", installing: "Installing the newer window…",
     newest: "You have the newest window", noAnswer: "Could not look for a newer window", notInstalled: "The newer window was not installed",
-    folder: "Folder with my chats…", folderNow: "Your chats and settings are in this folder:",
-    folderMore: "You can open the chats of another copy of Molfar Vertep on this computer. Nothing is copied or deleted: this app then works with that folder.",
-    folderOther: "Choose another folder…", folderUsual: "Use the usual folder", folderPick: "The folder of the other Molfar Vertep",
-    folderNone: "There is no Molfar Vertep account in this folder", folderNoneMore: "Choose the folder with Molfar-Vertep.bat in it, or the program's folder if you unpacked it. It has a folder named “data” inside.",
-    folderGone: "The folder with your chats is not there", folderGoneMore: "It may be on a drive that is not connected, or it was moved:",
-    found: "Open the chats you already have?", foundMore: "There is a Molfar Vertep with your account on this computer, started with Molfar-Vertep.bat:",
-    foundWhy: "This app can work with the same folder: the same account, chats and settings. Nothing is copied. Start it one way at a time.",
-    foundYes: "Open my chats", foundNo: "Start empty",
+    bring: "Move chats here from another copy…", bringPick: "The folder of the other Molfar Vertep",
+    bringNone: "There is no Molfar Vertep account in this folder", bringNoneMore: "Choose the folder with Molfar-Vertep.bat in it, or the program's folder if you unpacked it. It has a folder named “data” inside.",
+    bringOwn: "These chats are already in this app",
+    move: "Move your chats into this app?", moveFrom: "They are now in another copy of Molfar Vertep on this computer:",
+    moveHow: "Your account, chats, characters, apps, settings and keys move here. The app checks every file first and only then clears the old place. If it is on another disk, this can take several minutes, and the old copy goes to the Recycle Bin.",
+    moveAside: "This app already has chats of its own. They are not mixed: they are put aside in a separate folder, and the app tells you where.",
+    moveYes: "Move my chats", moveNo: "Start empty",
+    moving: "Moving your chats: {n}%. Please do not turn the computer off…", movingLast: "Moving your chats…",
+    moveRuns: "Molfar Vertep is still running with these chats", moveRunsMore: "Stop it first: close its black window with text, or choose “Stop and quit” in its icon's menu. Then press “Continue”.", go: "Continue",
+    moveFailed: "Your chats were not moved", moveSame: "Nothing was lost: they are where they were.",
+    moveSpace: "There is not enough room on the disk of this app: {need} GB is needed, {free} GB is free.", moveChanged: "Something was still writing to them. Close the other Molfar Vertep and try again.",
+    moveBusy: "Another program is holding this folder open:", moveElsewhere: "Its settings keep the chats in another folder. Move them with “Sync devices” in the account menu:",
+    moveCut: "The move stopped halfway. Close other programs and start Molfar Vertep again: it goes on from there.", moveUndo: "Put the chats back",
+    moved: "Your chats are in this app now", movedMore: "Sign in with the same name and password.",
+    movedBin: "The old copy is in the Recycle Bin. Once you see that everything is here, empty it to free the space.",
+    movedLeft: "The Recycle Bin did not take the old copy. The app can delete it for good, everything in it is already here:",
+    movedDelete: "Delete for good", movedKeep: "Keep it for now", movedStays: "The old copy was not deleted",
+    movedChanged: "The old copy was left as it is: something in it changed after the move, or it could not be cleared. Look into it before you delete anything:",
+    movedAside: "The chats this app had before are kept here:",
+    movedBat: "Molfar-Vertep.bat opens these same chats from now on.", movedOldBat: "Start only this app from now on. Molfar-Vertep.bat shows an empty Molfar Vertep until it updates.",
     back: "Go back to the previous version…", backAsk: "Go back to the version before the last update?",
     backMore: "Molfar Vertep restarts with the version from before the last update. Your chats stay.", backYes: "Go back", backFailed: "Could not go back",
     cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select all", copyLink: "Copy link", copyImage: "Copy image", saveImage: "Save image as…",
@@ -146,14 +159,26 @@ const STRINGS = {
     password: "Система попросить ваш пароль.", install: "Встановити зараз",
     loading: "Завантажую новіше вікно: {n}%", installing: "Встановлюю новіше вікно…",
     newest: "У вас найновіше вікно", noAnswer: "Не вдалося перевірити, чи є новіше вікно", notInstalled: "Новіше вікно не встановилося",
-    folder: "Папка з моїми чатами…", folderNow: "Ваші чати й налаштування лежать у цій папці:",
-    folderMore: "Можна відкрити чати іншої копії Molfar Vertep на цьому комп’ютері. Нічого не копіюється й не видаляється: застосунок просто працюватиме з тією папкою.",
-    folderOther: "Обрати іншу папку…", folderUsual: "Повернути звичайну папку", folderPick: "Папка іншої копії Molfar Vertep",
-    folderNone: "У цій папці немає облікового запису Molfar Vertep", folderNoneMore: "Оберіть папку, де лежить Molfar-Vertep.bat, або папку програми, якщо ви її розпаковували. Усередині є папка «data».",
-    folderGone: "Папки з вашими чатами немає на місці", folderGoneMore: "Можливо, вона на диску, який зараз не під’єднано, або її перенесли:",
-    found: "Відкрити чати, які у вас уже є?", foundMore: "На цьому комп’ютері є Molfar Vertep з вашим обліковим записом, який запускає Molfar-Vertep.bat:",
-    foundWhy: "Застосунок може працювати з тією самою папкою: той самий обліковий запис, чати й налаштування. Нічого не копіюється. Запускайте щось одне.",
-    foundYes: "Відкрити мої чати", foundNo: "Почати з порожнього",
+    bring: "Перенести сюди чати з іншої копії…", bringPick: "Папка іншої копії Molfar Vertep",
+    bringNone: "У цій папці немає облікового запису Molfar Vertep", bringNoneMore: "Оберіть папку, де лежить Molfar-Vertep.bat, або папку програми, якщо ви її розпаковували. Усередині є папка «data».",
+    bringOwn: "Ці чати вже в цьому застосунку",
+    move: "Перенести ваші чати в цей застосунок?", moveFrom: "Зараз вони в іншій копії Molfar Vertep на цьому комп’ютері:",
+    moveHow: "Сюди переїдуть обліковий запис, чати, персонажі, застосунки, налаштування й ключі. Програма спершу перевірить кожен файл і лише тоді звільнить старе місце. Якщо воно на іншому диску, це може тривати кілька хвилин, а стара копія піде в Кошик.",
+    moveAside: "У цьому застосунку вже є свої чати. Вони не змішаються: програма відкладе їх в окрему папку й покаже, де вона.",
+    moveYes: "Перенести мої чати", moveNo: "Почати з порожнього",
+    moving: "Переношу ваші чати: {n}%. Не вимикайте комп’ютер…", movingLast: "Переношу ваші чати…",
+    moveRuns: "Molfar Vertep ще працює з цими чатами", moveRunsMore: "Спершу зупиніть його: закрийте чорне вікно з текстом або оберіть «Зупинити й вийти» в меню значка. Потім натисніть «Далі».", go: "Далі",
+    moveFailed: "Чати не перенесено", moveSame: "Нічого не втрачено: вони там, де й були.",
+    moveSpace: "На диску цього застосунку замало місця: треба {need} ГБ, вільно {free} ГБ.", moveChanged: "У них ще хтось писав. Закрийте іншу копію Molfar Vertep і спробуйте знову.",
+    moveBusy: "Цю папку тримає відкритою інша програма:", moveElsewhere: "За її налаштуваннями чати лежать в іншій папці. Перенесіть їх через «Синхронізувати пристрої» в меню облікового запису:",
+    moveCut: "Перенесення зупинилося на півдорозі. Закрийте інші програми й запустіть Molfar Vertep знову: він продовжить із того самого місця.", moveUndo: "Повернути чати назад",
+    moved: "Ваші чати тепер у цьому застосунку", movedMore: "Увійдіть із тим самим іменем і паролем.",
+    movedBin: "Стара копія лежить у Кошику. Коли побачите, що все на місці, очистьте його, щоб звільнити диск.",
+    movedLeft: "Кошик не прийняв стару копію. Програма може видалити її назавжди: усе з неї вже тут.",
+    movedDelete: "Видалити назавжди", movedKeep: "Поки лишити", movedStays: "Стару копію не видалено",
+    movedChanged: "Стару копію програма не чіпала: після перенесення в ній щось змінилося або її не вдалося прибрати. Перегляньте її, перш ніж щось видаляти:",
+    movedAside: "Чати, які були в цьому застосунку раніше, лежать тут:",
+    movedBat: "Molfar-Vertep.bat відтепер відкриває ці самі чати.", movedOldBat: "Відтепер запускайте лише цей застосунок. Molfar-Vertep.bat показуватиме порожній Molfar Vertep, доки не оновиться.",
     back: "Повернутися до попередньої версії…", backAsk: "Повернутися до версії перед останнім оновленням?",
     backMore: "Molfar Vertep перезапуститься з версією, яка була до останнього оновлення. Ваші чати лишаться.", backYes: "Повернутися", backFailed: "Не вдалося повернутися",
     cut: "Вирізати", copy: "Копіювати", paste: "Вставити", selectAll: "Виділити все", copyLink: "Копіювати посилання", copyImage: "Копіювати зображення", saveImage: "Зберегти зображення як…",
@@ -161,4 +186,4 @@ const STRINGS = {
 };
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, dataDirOf, strings, STRINGS };
+module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, homeOf, engineAction, parseStatus, foldersOf, strings, STRINGS };

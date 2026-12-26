@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "Buradan hiçbir şey silinmez. Ondan sonra her kopyanın kendi yeni sohbetleri olur; yeniden eşitleyene dek.",
   "Bring my chats here": "Sohbetlerimi buraya getir",
   "From another device or another copy of Molfar Vertep.": "Başka bir cihazdan ya da Molfar Vertep'in başka bir kopyasından.",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "Sohbetler bu bilgisayarda mı, Molfar-Vertep.bat ile başlattığın bir kopyada mı? O zaman hiçbir şey taşıma: saatin yanındaki Molfar Vertep simgesine sağ tıkla ve “Folder with my chats…” seçeneğini seç.",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "Sohbetler bu bilgisayarda, Molfar-Vertep.bat ile başlattığın bir kopyada mı? Saatin yanındaki Molfar Vertep simgesine sağ tıkla ve “Move chats here from another copy…” seçeneğini seç. Uygulama onları kendisi taşır.",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "Sohbetlerin olduğu yerde hesap menüsündeki “{devices}”i aç. Google ile giriş yap ve “{push}”ya bas.",
   "Here, open “{sync}” and sign in with the same Google account.": "Burada “{sync}”i aç ve aynı Google hesabıyla giriş yap.",
   "Press “{pull}”. Your apps, chats and settings appear here.": "“{pull}”a bas. Uygulamaların, sohbetlerin ve ayarların burada belirir.",

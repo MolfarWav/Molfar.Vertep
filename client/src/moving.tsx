@@ -130,7 +130,7 @@ export function MovingHost(props: { isAdmin: boolean; onSettings: (tab: "sync" |
       <Row key="bring" {...row("bring")} title={tr("Bring my chats here")} summary={tr("From another device or another copy of Molfar Vertep.")}>
         {inDesktopApp ? (
           <p className="rounded-md border border-line bg-panel p-2.5">
-            {tr("Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.")}
+            {tr("Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.")}
           </p>
         ) : null}
         <Steps steps={[

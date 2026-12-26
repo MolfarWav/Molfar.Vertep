@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "Aquí no se borra nada. Desde entonces, cada copia tendrá sus propios chats nuevos, hasta que vuelvas a sincronizar.",
   "Bring my chats here": "Traer mis chats aquí",
   "From another device or another copy of Molfar Vertep.": "Desde otro dispositivo u otra copia de Molfar Vertep.",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "¿Están los chats en este ordenador, en una copia que empiezas con Molfar-Vertep.bat? Entonces no muevas nada: haz clic derecho en el icono de Molfar Vertep junto al reloj y elige “Folder with my chats…”.",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "¿Están los chats en este ordenador, en una copia que abres con Molfar-Vertep.bat? Haz clic derecho en el icono de Molfar Vertep junto al reloj y elige “Move chats here from another copy…”. La aplicación los traslada sola.",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "Donde están ahora tus chats, abre el menú de la cuenta, «{devices}». Inicia sesión con Google y pulsa «{push}».",
   "Here, open “{sync}” and sign in with the same Google account.": "Aquí, abre «{sync}» e inicia sesión con la misma cuenta de Google.",
   "Press “{pull}”. Your apps, chats and settings appear here.": "Pulsa «{pull}». Tus apps, chats y ajustes aparecerán aquí.",

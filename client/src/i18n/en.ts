@@ -1117,7 +1117,7 @@ const en = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "",
   "Bring my chats here": "",
   "From another device or another copy of Molfar Vertep.": "",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "",
   "Here, open “{sync}” and sign in with the same Google account.": "",
   "Press “{pull}”. Your apps, chats and settings appear here.": "",

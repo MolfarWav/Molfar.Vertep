@@ -13,12 +13,13 @@
  *                                   install it without questions (tests)
  */
 "use strict";
-const { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, net, Notification, screen, session, shell, Tray } = require("electron");
+const { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, net, Notification, powerSaveBlocker, screen, session, shell, Tray } = require("electron");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const { Engine, health } = require("./engine.cjs");
+const { Engine, health, servedBy } = require("./engine.cjs");
 const { homeOf, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { applyRenames, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
 const isMac = process.platform === "darwin";
@@ -177,7 +178,7 @@ function buildMenus() {
   canGoBack = !!engine.child && engine.hasPrevious;
   const entries = () => [
     { label: t.restart, click: () => void restart() },
-    { label: t.folder, visible: ownHome, click: () => void chooseFolder() },
+    { label: t.bring, visible: ownHome, click: () => void bringChats() },
     { label: t.check, visible: !!updates, click: () => void windowUpdate(true) },
     { label: t.back, visible: !!engine.packed, enabled: canGoBack, click: () => void goBack() },
     { label: t.quit, click: () => app.quit() },
@@ -229,6 +230,7 @@ async function startEngine() {
     origin = (await engine.start()).origin;
     buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
+    void endMove();
   } catch (e) {
     await engineStopped(e.message);
   }
@@ -237,15 +239,16 @@ async function startEngine() {
 async function engineStopped(detail) {
   if (quitting) return;
   show();
-  // a folder this engine cannot open must not lock the person out
-  const buttons = [t.again, ...(engine.home ? [t.folderUsual] : []), t.close];
+  // chats this engine cannot open must not lock the person out
+  const plan = readMove();
+  const buttons = [t.again, ...(plan && !plan.opened ? [t.moveUndo] : []), t.close];
   const { response } = await tell({ type: "error", message: t.stopped, detail, buttons, defaultId: 0, cancelId: buttons.length - 1 });
   if (buttons[response] === t.close) return app.quit();
-  if (buttons[response] === t.folderUsual) useFolder(null);
+  if (buttons[response] === t.moveUndo) await undoMove(plan).then(() => writeMove(null), () => {});
   return startEngine();
 }
 
-// ---------- whose chats ----------
+// ---------- chats of another copy ----------
 
 /** A copy started with Molfar-Vertep.bat, or a portable one, keeps its data in
  *  its own folder; the installed engine alone would never show it. This is the
@@ -254,9 +257,20 @@ async function engineStopped(detail) {
 const ownHome = (app.isPackaged || !!process.env.MOLFAR_VERTEP_DESKTOP_ENGINE) && !process.env.MOLFAR_VERTEP_HOME;
 const chatsIn = (dir) => homeOf(dir, fs.existsSync, path.join, path.dirname);
 
-function useFolder(home) {
-  engine.home = home;
-  saveState({ home: home ?? undefined, homeAsked: true });
+/** The move that is not finished: move.cjs says what a start has to do. */
+const moveFile = path.join(profile, "move.json");
+function writeMove(plan) {
+  if (!plan) return fs.rmSync(moveFile, { force: true });
+  const fresh = `${moveFile}.new`;
+  fs.writeFileSync(fresh, JSON.stringify(plan), { flush: true });
+  fs.renameSync(fresh, moveFile);
+}
+function readMove() {
+  try {
+    return JSON.parse(fs.readFileSync(moveFile, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 /** The folder Molfar-Vertep.bat remembers, when it has an account. */
@@ -269,49 +283,111 @@ function launcherFolder() {
   }
 }
 
-/** Before the engine starts: the chosen folder, or once, on the first start,
- *  the question about chats that are already on this computer. */
+/** Before the engine starts: finish a move that was cut off, or once, on the
+ *  first start, ask about chats that are already on this computer. */
 async function findChats() {
   if (!ownHome) return;
-  engine.home = state.home ?? null;
-  // a missing folder is never replaced by an empty copy without a word
-  while (engine.home && !chatsIn(engine.home)) {
-    show();
-    const { response } = await tell({ type: "warning", message: t.folderGone, detail: `${t.folderGoneMore}\n${engine.home}`, buttons: [t.again, t.folderOther, t.folderUsual, t.close], defaultId: 0, cancelId: 3 });
-    if (response === 1) await pickFolder();
-    else if (response === 2) useFolder(null);
-    else if (response === 3) return app.quit();
-  }
-  if (engine.home || state.homeAsked) return;
+  const cut = readMove();
+  if (cut?.opened) return;
+  if (cut) return applyRenames(cut.renames).catch(() => Promise.reject(new Error(t.moveCut)));
+  if (state.homeAsked) return;
   const found = launcherFolder();
-  const own = found && (await engine.dataDir());
-  if (!found || !own || fs.existsSync(path.join(own, "users.json"))) return;
-  const { response } = await tell({ type: "question", message: t.found, detail: `${t.foundMore}\n${found}\n\n${t.foundWhy}`, buttons: [t.foundYes, t.foundNo], defaultId: 0, cancelId: 1 });
-  useFolder(response === 0 ? found : null);
+  const own = found && (await engine.folders());
+  if (!own || hasChats(own.home)) return;
+  if (!(await askMove(found, false))) return saveState({ homeAsked: true });
+  await move(found, own);
 }
 
-/** Lets the person point at a folder; true when one with an account was chosen. */
-async function pickFolder() {
-  const options = { title: t.folderPick, properties: ["openDirectory"], ...(launcherFolder() ? { defaultPath: launcherFolder() } : {}) };
-  const { filePaths } = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options));
-  if (!filePaths[0]) return false;
-  const home = chatsIn(filePaths[0]);
-  if (home) useFolder(home);
-  else await tell({ type: "warning", message: t.folderNone, detail: `${filePaths[0]}\n\n${t.folderNoneMore}`, buttons: [t.ok] });
-  return !!home;
+async function askMove(from, had) {
+  const detail = [`${t.moveFrom}\n${from}`, t.moveHow, had && t.moveAside].filter(Boolean).join("\n\n");
+  return (await tell({ type: "question", message: t.move, detail, buttons: [t.moveYes, had ? t.no : t.moveNo], defaultId: 0, cancelId: 1 })).response === 0;
 }
 
-async function chooseFolder() {
-  if (restarting || quitting) return;
-  show();
-  const now = engine.home ?? path.dirname((await engine.dataDir()) ?? "");
-  const buttons = [t.folderOther, ...(engine.home ? [t.folderUsual] : []), t.no];
-  const { response } = await tell({ type: "question", message: t.folderNow, detail: `${now}\n\n${t.folderMore}`, buttons, defaultId: buttons.length - 1, cancelId: buttons.length - 1 });
-  if (buttons[response] === t.folderOther) {
-    if (!(await pickFolder())) return;
-  } else if (buttons[response] === t.folderUsual) useFolder(null);
-  else return;
-  await restart();
+/** Moves the chats of `from` into `own`; the engine must be stopped. */
+async function move(from, own) {
+  const awake = powerSaveBlocker.start("prevent-app-suspension");
+  let shown = 0;
+  try {
+    const other = await engine.folders(from);
+    for (const [f, home] of [[other, from], [own, own.home]]) {
+      if (!f || path.resolve(f.data) !== path.resolve(home, "data")) throw new MoveError("elsewhere", { file: f?.data ?? home });
+    }
+    while ((await servedBy(other.data)) || (await servedBy(own.data))) {
+      if ((await tell({ type: "warning", message: t.moveRuns, detail: t.moveRunsMore, buttons: [t.go, t.no], defaultId: 0, cancelId: 1 })).response !== 0) return;
+    }
+    await splash(t.movingLast);
+    await moveChats({
+      from, to: own.home, write: writeMove,
+      onPart: (part) => {
+        if (Date.now() - shown < 500) return;
+        shown = Date.now();
+        win?.setProgressBar(part);
+        void splash(t.moving.replace("{n}", String(Math.floor(part * 100))));
+      },
+    });
+    saveState({ homeAsked: true });
+  } catch (e) {
+    const gb = (n) => (n / 1e9).toFixed(1);
+    const why = {
+      space: () => t.moveSpace.replace("{need}", gb(e.need)).replace("{free}", gb(e.free)),
+      changed: () => t.moveChanged, busy: () => `${t.moveBusy}\n${e.file}`, elsewhere: () => `${t.moveElsewhere}\n${e.file}`,
+    }[e.code]?.() ?? e.message;
+    if (e.unfinished) throw new Error(t.moveCut);
+    await tell({ type: "warning", message: t.moveFailed, detail: `${why}\n\n${t.moveSame}`, buttons: [t.ok] });
+  } finally {
+    powerSaveBlocker.stop(awake);
+    win?.setProgressBar(-1);
+    void splash(t.starting);
+  }
+}
+
+/** After the engine has opened the chats in their new place: clear the old
+ *  one and say how it went. */
+async function endMove() {
+  const plan = readMove();
+  if (!plan || !origin) return;
+  const accounts = await session.defaultSession.fetch(`${origin}/v1/auth/users`).then((r) => r.json()).catch(() => null);
+  if (!accounts || accounts.setup) return; // not the chats that were moved: the old ones stay
+  writeMove({ ...plan, opened: true });
+  const left = await clearOld(plan, (dir) => shell.trashItem(dir)).catch(() => "changed");
+  writeMove(null);
+  const refused = left !== "gone" && left !== "changed";
+  const bat = path.join(plan.from, "Molfar-Vertep.bat");
+  const detail = [
+    t.movedMore,
+    left === "changed" ? `${t.movedChanged}\n${plan.from}` : refused ? `${t.movedLeft}\n${left}` : plan.fingerprint && t.movedBin,
+    left !== "changed" && fs.existsSync(bat) && (fs.readFileSync(bat, "utf8").includes(NOTE) ? t.movedBat : t.movedOldBat),
+    plan.had && `${t.movedAside}\n${plan.aside}`,
+  ].filter(Boolean).join("\n\n");
+  const { response } = await tell({ type: "info", message: t.moved, detail, buttons: refused ? [t.movedDelete, t.movedKeep] : [t.ok], defaultId: refused ? 1 : 0, cancelId: refused ? 1 : 0 });
+  if (!refused || response !== 0) return;
+  await fs.promises.rm(left, { recursive: true, force: true, maxRetries: 5 }).catch((e) => tell({ type: "warning", message: t.movedStays, detail: `${left}\n\n${e.message}`, buttons: [t.ok] }));
+}
+
+/** The menu's way: the person points at the other copy. */
+async function bringChats() {
+  if (restarting || quitting || updating || readMove()) return;
+  restarting = true;
+  try {
+    show();
+    const near = launcherFolder();
+    const options = { title: t.bringPick, properties: ["openDirectory"], ...(near ? { defaultPath: near } : {}) };
+    const { filePaths } = await (win ? dialog.showOpenDialog(win, options) : dialog.showOpenDialog(options));
+    if (!filePaths[0]) return;
+    const from = chatsIn(filePaths[0]);
+    const own = await engine.folders();
+    if (!from) return void (await tell({ type: "warning", message: t.bringNone, detail: `${filePaths[0]}\n\n${t.bringNoneMore}`, buttons: [t.ok] }));
+    if (!own || fs.realpathSync(from) === fs.realpathSync(own.home)) return void (await tell({ type: "info", message: t.bringOwn, buttons: [t.ok] }));
+    if (!(await askMove(from, hasChats(own.home))) || quitting) return;
+    origin = null;
+    await splash(t.movingLast);
+    await engine.stop();
+    const failed = await move(from, own).then(() => null, (e) => e);
+    if (failed) await engineStopped(failed.message);
+    else await startEngine();
+  } finally {
+    restarting = false;
+  }
 }
 
 let restarting = false;

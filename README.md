@@ -154,7 +154,7 @@ New. It needs no browser and shows no console window, and it looks the same on e
 
 The installers carry no paid signature, so the system warns the first time. On Windows choose **More info > Run anyway**. On macOS open the app once, close the warning, then press **Open Anyway** in System Settings > Privacy & Security.
 
-It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one. On its first start the desktop app offers to open the launcher's folder, and **Folder with my chats…** in the icon's menu opens any other. Or stay with the launcher: 9 in its menu opens that copy in the window.
+It keeps settings and data where the downloads below keep them, so you can go from one to the other and your chats are there. A copy run from source (`Molfar-Vertep.bat`) keeps its data in its own folder, and so does a portable one. On its first start the desktop app offers to move the launcher's chats into itself, checks every file and clears the old place; **Move chats here from another copy…** in the icon's menu does it for any other copy. Or stay with the launcher: 9 in its menu opens that copy in the window.
 
 For a phone or another computer, open **Phone and other devices** in the account menu: it asks what you want and shows the steps.
 

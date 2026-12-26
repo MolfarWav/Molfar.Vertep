@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "여기서는 아무것도 지워지지 않아요. 다시 동기화하기 전까지 각 사본은 자기만의 새 채팅을 갖습니다.",
   "Bring my chats here": "채팅을 여기로 가져오기",
   "From another device or another copy of Molfar Vertep.": "다른 기기나 다른 Molfar Vertep 사본에서요.",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "채팅이 이 컴퓨터에 있고 Molfar-Vertep.bat로 시작하는 사본인가요? 그럼 옮기지 마세요: 시계 옆의 Molfar Vertep 아이콘을 오른쪽 클릭하고 “Folder with my chats…”를 고르세요.",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "채팅이 이 컴퓨터에 있고 Molfar-Vertep.bat으로 시작하는 사본에 들어 있나요? 시계 옆의 Molfar Vertep 아이콘을 마우스 오른쪽 버튼으로 누르고 “Move chats here from another copy…”를 선택하세요. 앱이 알아서 옮깁니다.",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "채팅이 있는 곳에서 계정 메뉴의 “{devices}”를 여세요. Google로 로그인하고 “{push}”를 누르세요.",
   "Here, open “{sync}” and sign in with the same Google account.": "여기서 “{sync}”를 열고 같은 Google 계정으로 로그인하세요.",
   "Press “{pull}”. Your apps, chats and settings appear here.": "“{pull}”을 누르세요. 앱, 채팅, 설정이 여기 나타납니다.",

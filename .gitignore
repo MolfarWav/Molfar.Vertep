@@ -1,6 +1,7 @@
 node_modules/
 dist/
 /data/
+/Molfar Vertep old chats/
 *.log
 .env
 .env.*

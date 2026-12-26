@@ -17,7 +17,7 @@ const http = require("node:http");
 const https = require("node:https");
 const path = require("node:path");
 const { promisify } = require("node:util");
-const { dataDirOf, engineAction, parseStatus } = require("./lib.cjs");
+const { engineAction, foldersOf, parseStatus } = require("./lib.cjs");
 
 const run = promisify(execFile);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,6 +55,9 @@ async function engineAt(file) {
   return s && (await health(s.origin))?.instance === s.instance ? s : null;
 }
 
+/** The engine that works with this data folder right now, or null. */
+const servedBy = (data) => engineAt(path.join(data, "engine.lock"));
+
 class Engine {
   /**
    * profile   the shell's own folder
@@ -68,8 +71,6 @@ class Engine {
     this.child = null;
     this.output = "";
     this.stopping = false;
-    /** another folder with settings and data, chosen by the person */
-    this.home = null;
     /** called when the engine ends without being asked to */
     this.onExit = () => {};
   }
@@ -85,7 +86,6 @@ class Engine {
       ...env,
       MOLFAR_VERTEP_OPEN_BROWSER: "false",
       MOLFAR_VERTEP_EXIT_ON_STDIN_CLOSE: "1",
-      ...(this.home ? { MOLFAR_VERTEP_HOME: this.home } : {}),
       MOLFAR_VERTEP_SETUP_TOKEN: this.token,
       MOLFAR_VERTEP_STATUS_FILE: this.statusFile,
     };
@@ -199,19 +199,21 @@ class Engine {
     throw new Error(this.output.trim().split("\n").slice(-6).join("\n") || "the engine did not start");
   }
 
-  /** The data folder, as the engine itself names it. */
-  async dataDir() {
+  /** The folder with the settings and the one with the data, as the engine
+   *  itself names them; its own, or those of the copy in `home`. */
+  async folders(home) {
     try {
       const { file, args, cwd } = this.command;
-      return dataDirOf((await run(file, [...args, "paths"], { cwd, env: this.env(), windowsHide: true, timeout: 20_000 })).stdout);
+      const env = { ...this.env(), ...(home ? { MOLFAR_VERTEP_HOME: home } : {}) };
+      return foldersOf((await run(file, [...args, "paths"], { cwd, env, windowsHide: true, timeout: 20_000 })).stdout, path.dirname);
     } catch {
       return null;
     }
   }
 
   async alreadyRunning() {
-    const dir = await this.dataDir();
-    return dir ? engineAt(path.join(dir, "engine.lock")) : null;
+    const own = await this.folders();
+    return own ? servedBy(own.data) : null;
   }
 
   /** Where the engine is now: another address after a port change, another
@@ -235,4 +237,4 @@ class Engine {
   }
 }
 
-module.exports = { Engine, health };
+module.exports = { Engine, health, servedBy };

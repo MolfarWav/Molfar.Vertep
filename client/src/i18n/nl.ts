@@ -1115,7 +1115,7 @@ const dict = {
   "Nothing is removed here. From then on each copy has its own new chats, until you sync again.": "Hier wordt niets weggehaald. Daarna heeft elk exemplaar zijn eigen nieuwe gesprekken, tot je weer synchroniseert.",
   "Bring my chats here": "Mijn gesprekken hierheen brengen",
   "From another device or another copy of Molfar Vertep.": "Van een ander apparaat of een ander exemplaar van Molfar Vertep.",
-  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Then move nothing: right-click the Molfar Vertep icon by the clock and choose “Folder with my chats…”.": "Staan de gesprekken op deze computer, in een exemplaar dat je start met Molfar-Vertep.bat? Verplaats dan niets: rechtsklik op het Molfar Vertep-pictogram naast de klok en kies “Folder with my chats…”.",
+  "Are the chats on this computer, in a copy you start with Molfar-Vertep.bat? Right-click the Molfar Vertep icon by the clock and choose “Move chats here from another copy…”. The app moves them itself.": "Staan de gesprekken op deze computer, in een kopie die je met Molfar-Vertep.bat start? Klik met de rechtermuisknop op het pictogram van Molfar Vertep bij de klok en kies “Move chats here from another copy…”. De app verplaatst ze zelf.",
   "Where your chats are now, open the account menu, “{devices}”. Sign in with Google and press “{push}”.": "Open waar je gesprekken nu zijn het accountmenu, “{devices}”. Log in met Google en druk op “{push}”.",
   "Here, open “{sync}” and sign in with the same Google account.": "Open hier “{sync}” en log in met hetzelfde Google-account.",
   "Press “{pull}”. Your apps, chats and settings appear here.": "Druk op “{pull}”. Je apps, gesprekken en instellingen verschijnen hier.",

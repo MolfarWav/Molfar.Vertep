@@ -39,9 +39,12 @@ Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
 - Profile (window size, cookies, the engine copy, a waiting installer): `MolfarVertepDesktop` in the system's app-data folder. Settings and data: see "Whose chats".
 
 ## Whose chats
-- The engine's usual folder is the default, shared with a download. A source copy (`Molfar-Vertep.bat`) and a portable one keep theirs in their own folder, so `desktop/main.cjs` can work with another: `home` in `window.json`, given to the engine as `MOLFAR_VERTEP_HOME`. Nothing is copied.
-- `findChats`: a first start without an account, on Windows, looks into the folder of `app-path.txt`; when that has an account, the person is asked once (`homeAsked`). `chooseFolder`: "Folder with my chats…" in the menu. `homeOf` in `lib.cjs` accepts the folder or its `data`, only when `data/users.json` is there.
-- A chosen folder that is gone (an unplugged disk) is a question, never a new empty copy in its place.
+- The engine's usual folder, shared with a download, and no other: one program, one place (the owner, 2026-12-26: opening the launcher's folder in place was confusing). A source copy (`Molfar-Vertep.bat`) and a portable one keep theirs in their own folder, so their chats are moved in: `desktop/move.cjs`, asked by `findChats` on a first start without an account (the folder of `app-path.txt`, Windows) and by `bringChats` ("Move chats here from another copy…" in the menu).
+- What moves: `data/`, `config.yaml`, `certs/`. Where a rename works it is a rename. Otherwise a copy into `chats-arriving/`, compared by SHA-256, and the old folder listed again: anything written meanwhile stops the move.
+- The last step is a list of renames kept in `move.json` in the profile (`applyRenames`): run again after a cut, it finishes; it names only what was there when it was made, or a second run would take the chats that had just arrived.
+- The old folder goes in `endMove`, after the engine answered with an account: only when its fingerprint is unchanged, renamed to `Molfar Vertep old chats` and given to the system's bin. An engine that refuses the chats (a newer data format) offers "Put the chats back" (`undoMove`).
+- Chats the app had are put aside in `before-move-<time>/` beside its data and can be moved in again.
+- The old copy gets `data/moved-to.txt`; `Molfar-Vertep.bat` reads it and sets `MOLFAR_VERTEP_HOME`, so it opens the same chats. A launcher from before 1.31 does not know it and starts empty; `endMove` says which one it is.
 
 ## In a release
 - `release.yml` `desktop` runs after `publish`: the release is out first, each system adds its files when its own check passes. A Mac that GitHub cancels holds nobody back; "Re-run failed jobs" on the release's run page adds its files later.
@@ -55,7 +58,7 @@ Verified at: branch `claude/desktop-app` at db69db60 (2026-12-25).
 ## Traps
 - **Names of the installers.** Older copies choose their update by the end of the file name (`pickAsset`), so a `.zip` or `.tar.gz` ending in `-windows-x64` would replace a plain engine with this program. `test/desktop.test.ts` checks the names.
 - **The input pipe after an update.** On Windows a child that inherits a pipe its parent is reading hangs. `mirror` in `src/self-update.ts` gives the new version its own pipe. An engine up to 1.29.0 as the packed one still hangs after its first update.
-- **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
+- **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers to MOVE it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
 - **A test engine on PATH.** The first start of a downloaded engine puts `molfar-vertep` on the user's PATH. A test writes `data/.cli-linked` first.
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.
