@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **An app with many plugins answers faster.** For every request the engine asked the app's plugins one after another, and each question loads that plugin's whole code. A plugin can now name its paths in its manifest, `"routes": ["/chat"]`, and is left alone for all others. A plugin that names none is asked about everything, as before, so older apps work unchanged. When no plugin answers, the error names the ones that were not asked.
+
 ## 1.30.0 (2026-12-25)
 
 - **A broken python3 in the agent's shell no longer deletes workspace files.** After every command the engine asks the shell which files it has and deletes on disk what is not there any more. A command that broke python3 inside the shell (for example replaced `print`) made that list empty, and the empty list was taken for "everything was deleted": `.gitignore`, `AGENTS.md` and `models-shown.json` went, and the rest was kept only because the protected `persona.md` came next. Now a file is deleted only when the list is complete, comes from the same start of the shell and the shell's file system, asked directly, does not have the file either. Otherwise nothing is deleted, the shell restarts and the agent is told.

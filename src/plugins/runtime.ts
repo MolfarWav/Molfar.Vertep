@@ -52,6 +52,7 @@ import { pacerFor, readLimits, routeExecutionMs, runLimited, type PluginLimits }
 import type { PeerMount } from "../apps/reads.js";
 import { hostAllowed, hostRefusal } from "./network-hosts.js";
 import { routeHeaders } from "./route-headers.js";
+import { wantsRoute } from "./route-paths.js";
 
 /** Exports the engine calls on its own (routes and tools are dispatched by
  *  request, not from here). Only these names fire — a plugin exporting
@@ -944,6 +945,7 @@ export async function runPluginRoute(
   deps: PluginRuntimeDeps,
 ): Promise<PluginRouteResponse | null> {
   if (!hasCapAny(plugin, "routes", deps)) return null;
+  if (!wantsRoute(plugin.manifest.routes, req.path)) return null;
   const MAX_ROUTE_PASSES = passLimit(plugin);
   const caps = passCaps(plugin, deps);
   /** Every path this route wrote/removed, across passes: the dispatcher's commit. */
@@ -1110,6 +1112,10 @@ export interface PluginManifest {
   /** Cross-plugin hook order (llmRequest): lower runs first, higher runs
    *  later so its patch wins on conflicts. Default 0; ties break by id. */
   priority?: number;
+  /** The paths handleRoute answers, whole segments: "/chat" covers "/chat" and "/chat/x". The plugin is not run for
+   *  any other request of its app, which keeps an app with many plugins quick. Absent, or with an entry that is not
+   *  a path: asked about every request (route-paths.ts). */
+  routes?: string[];
   /** Optional host allowlist for the "network" permission: exact hostnames or
    *  "*.example.com" suffixes. Absent/empty = no network at all; egress is
    *  default-deny for every plugin, trusted or imported. */
