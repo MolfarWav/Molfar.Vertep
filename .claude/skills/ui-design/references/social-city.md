@@ -1,6 +1,6 @@
 # Social City: how its interface is built
 
-Verified at: molfar.vertep-social 2e3091c (main, Social 0.25.1) and its PR 75 (the last deletions ask through `Ask`). Paths are in the Social repository. The long form of the owner's
+Verified at: molfar.vertep-social d89c230 (main, Social 0.25.2). Paths are in the Social repository. The long form of the owner's
 decisions is `docs/CITY-UI-DECISIONS.md` there; when it and this page disagree, the later date wins. What each file does:
 `.skills/handbook/pages/shell-ui.md` there.
 
