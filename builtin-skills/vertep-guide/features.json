@@ -243,6 +243,9 @@
         "установка"
       ]
     },
+    "an-app-with-many-plugins-answers-faster": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
     "an-embeddings-model-on-this-computer-one-click": {
       "pages": [
         "settings"
