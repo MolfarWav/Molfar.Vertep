@@ -46,6 +46,11 @@ Date: 2026-11-05.
 - **Why / history:** no issue number in the constants. The Roleplay #245 fix depends on this clock.
 - **Trap:** a plugin route's exact clock is UNVERIFIED: no route-level constant was found, and the comment at `CALL_TIMEOUT_MS` says the sandbox "caps at 10s". Changing `CALL_OVERHEAD_MS` changes the wall clock of every plugin call, and no test fails for it.
 
+### A plugin call's memory
+- **Touches:** `memoryLimitBytes` default in `src/plugins/sandbox-worker.mjs` (what applies) and `MEMORY_BYTES` in `src/plugins/sandbox.ts` (what the error says); `builtin-skills/app-authoring/SKILL.md`, "Limits of a route".
+- **Must stay true:** both numbers are the same, and 10 million characters of JSON fit in an answer.
+- **Fails in:** `test/plugin-answer-size.test.ts` (#727).
+
 ### Where Roleplay comes from and when it is official
 - **Touches:** `OFFICIAL_SOURCES` and `isOfficialSource` (`src/apps/store.ts`); the catalog entry `roleplay` (`src/apps/store.ts`, the Roleplay repo URL); the redirect of the old upstream URL to the fork (`src/apps/store.ts`); `officialApp` (`src/server/app.ts`, sets `trusted` for an app frame); the install and update code in `src/apps/manager.ts` and `src/apps/update.ts` (named here, not read in detail); the Store list `MolfarWav/Molfar.Vertep-Store` (`apps.json`, read by the store code).
 - **Must stay true:** only sources under `https://github.com/MolfarWav/` are official. An official app gets the `trusted` flag, which lets it do more through the relay (for example `mcp` writes in `appBridgeAllows`). The old upstream Roleplay URL is redirected to the fork.

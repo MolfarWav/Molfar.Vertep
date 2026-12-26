@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## The size of a plugin's answer (#727, 2026-12-26, branch `claude/plugin-answer-size-727`, NOT merged: waits for the owner's word)
+- The reported gateway error (400 KB of base64, 1.26.x) does not reproduce on main or on the code of 1.26.0, and the reporter no longer sees it on 1.30.0. Where it came from is unknown.
+- No cap exists; the plugin's 64 MB is the limit. Measured numbers: handbook `engine-plugin-sandbox.md`, "Limits". The app-authoring skill promises 10 million characters of JSON (`test/plugin-answer-size.test.ts`), and "out of memory" now explains itself (`noteLimits` in `src/plugins/sandbox.ts`).
+- Left out: a streamed answer, a `maxResponseBytes` in the manifest, raw bytes from a route. Not checked: a phone (the same 64 MB, less memory around it).
+
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
 - `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, notes `.fork/release-notes/1.32.0.md`.
