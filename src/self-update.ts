@@ -30,6 +30,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { Unzip, UnzipInflate } from "fflate";
 import { ENGINE_VERSION, INSTALL_KIND, IN_CONTAINER } from "./install.js";
+import { readEnv } from "./env.js";
 import { readLock } from "./lock.js";
 import { log } from "./logger.js";
 import type { ReleaseAsset } from "./updates.js";
@@ -474,14 +475,28 @@ export interface ReplacementOptions {
 }
 
 /** Run the program in this process's place and mirror its life: its exit
- *  code becomes ours, and Ctrl+C and termination pass through. */
+ *  code becomes ours, and Ctrl+C and termination pass through. So does the
+ *  end of our input, when a launcher stops the engine that way. */
 function mirror(
   opts: Required<Omit<ReplacementOptions, "dataDir" | "proveMs">>,
   env: NodeJS.ProcessEnv,
   onExit: (code: number | null, signal: NodeJS.Signals | null, stopRequested: boolean) => void,
 ): ChildProcess {
-  const child = spawn(opts.command, opts.args, { stdio: "inherit", env });
+  // A launcher holds our input as a pipe that we are reading. A child that
+  // inherits a pipe with a read waiting on it hangs on Windows at its first
+  // look at it, so it gets a pipe of its own, closed when ours is.
+  const launcherPipe = readEnv("EXIT_ON_STDIN_CLOSE", env) === "1";
+  const child = spawn(opts.command, opts.args, { stdio: launcherPipe ? ["pipe", "inherit", "inherit"] : "inherit", env });
   let stopRequested = false;
+  if (launcherPipe) {
+    const close = () => {
+      stopRequested = true;
+      child.stdin?.end();
+    };
+    child.stdin?.on("error", () => { /* it ended first */ });
+    if (process.stdin.readableEnded) close();
+    else process.stdin.on("end", close).resume();
+  }
   if (opts.forwardSignals) {
     for (const sig of ["SIGINT", "SIGTERM"] as const) {
       process.removeAllListeners(sig);

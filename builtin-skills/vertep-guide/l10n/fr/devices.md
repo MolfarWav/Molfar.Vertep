@@ -1,7 +1,7 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: afd7b7a26dbf -->
 # Appareils, synchronisation et sauvegardes
 
-Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l’installer comme une app et déménager vers un nouvel ordinateur.
+Comment utiliser Molfar Vertep sur un téléphone, transporter vos histoires entre appareils, l'installer comme une application et passer à un nouvel ordinateur. Vous ne savez pas lesquels vous besoin ? Commencez par [[moving]].
 
 ## L’ouvrir depuis un téléphone
 
@@ -9,7 +9,7 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 
 ## L’installer comme une app
 
-« Installer l’app » dans le menu du compte place Molfar Vertep sur votre écran d’accueil ou dans la liste d’apps de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre du navigateur. Sur un iPhone, il indique où Safari le garde : Partager, puis Sur l’écran d’accueil. Un téléphone qui ouvre votre ordinateur à une adresse http a d’abord besoin de https, et la boîte de dialogue explique comment. Une app ouverte propose aussi « Plein écran », qui l’ouvre dans son propre onglet de navigateur que vous pouvez installer.
+« Installer l’app » dans le menu du compte place Molfar Vertep sur votre écran d’accueil ou dans la liste d’apps de votre ordinateur. Il s’ouvre alors dans sa propre fenêtre, sans la barre du navigateur, mais le navigateur tourne toujours en dessous. Sur un ordinateur, il existe aussi un programme qui n’a pas besoin de navigateur : [[desktop-app]]. Sur un iPhone, il indique où Safari le garde : Partager, puis Sur l’écran d’accueil. Un téléphone qui ouvre votre ordinateur à une adresse http a d’abord besoin de https, et la boîte de dialogue explique comment. Une app ouverte propose aussi « Plein écran », qui l’ouvre dans son propre onglet de navigateur que vous pouvez installer.
 
 ## Synchro
 
@@ -26,7 +26,7 @@ Dans Paramètres, Serveur, « Autoriser les autres appareils de mon réseau » p
 
 Paramètres, Sauvegarde exporte tout votre profil : les apps avec leurs données, la mémoire et les chats de Molfar. Appuyez sur « Exporter le profil ». Ajoutez un mot de passe pour inclure vos clés API, chiffrées ; sans mot de passe, la sauvegarde ne contient aucune clé et vous les saisissez de nouveau. L’import affiche d’abord son contenu. Quand vous appuyez sur « Remplacer mon profil », votre profil actuel est enregistré avant d’être remplacé.
 
-Utilisez la Sauvegarde pour déménager une fois vers un nouvel ordinateur. Utilisez la Synchro pour faire des allers-retours souvent.
+Un seul fichier de sauvegarde contient un profil pouvant atteindre 512 Mo. Pour un profil plus volumineux, et pour des allers-retours fréquents, utilisez « Synchro ».
 
 ## Une seule app
 

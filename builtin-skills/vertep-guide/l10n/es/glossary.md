@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Glosario
 
 Las palabras de Molfar Vertep que más se confunden, una entrada corta cada una. El resto de la guía las usa exactamente así.
 
 ## El programa
 
-**Molfar Vertep** es todo el programa: lo que arrancas en tu ordenador y abres en un navegador. Contiene tu cuenta, tus apps, tus conexiones de modelos y a Molfar.
+**Molfar Vertep** es todo el programa: lo que arrancas en tu ordenador y abres en un navegador o en su propia ventana. Contiene tu cuenta, tus apps, tus conexiones de modelos y a Molfar.
 
 **El shell** es el marco alrededor de todo: la página de inicio, las pestañas de arriba, el menú de cuenta arriba a la derecha y el diálogo de Ajustes. No es una app. Cuando esta guía dice «Ajustes», se refiere a los Ajustes del shell.
 

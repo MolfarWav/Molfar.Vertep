@@ -5,6 +5,7 @@ import { Icon, IconSmall } from "./ui/icon"
 import { cn } from "./ui/cn"
 import { tr, getLocale } from "./i18n/index"
 import { Pane, inputClass } from "./settings"
+import { MovingLink } from "./moving"
 import { ConflictPanel, type ConflictGroup } from "./sync-conflicts"
 
 type Scope = { agent: boolean; media: boolean; secrets: boolean }
@@ -425,6 +426,7 @@ export function SyncTab(props: { isAdmin: boolean }) {
         {success && <div className="text-12 text-success break-words">{success}</div>}
         {reloading && <div className="text-12 text-ink-faint">{tr("Reloading…")}</div>}
 
+        {view.target === null ? <MovingLink /> : null}
         {view.target === null ? (
           <div className="rounded-lg border border-line p-3 flex flex-col gap-2">
             <div className="flex flex-col gap-1">

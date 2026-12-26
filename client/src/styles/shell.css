@@ -123,3 +123,7 @@ body {
 .molfar-accept-mode [data-component="prompt-input"] {
   border-color: #fbbf24;
 }
+
+/* the tips' card lies over the lower half of a phone's screen: not while a
+   person reads the steps in "Phone and other devices" */
+body:has([data-moving]) [aria-labelledby="guide-card-title"] { display: none; }

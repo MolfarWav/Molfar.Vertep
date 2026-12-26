@@ -26,6 +26,7 @@ import { MolfarAvatar } from "./molfar-avatar"
 import { GuideHost } from "./guide/guide-host"
 import { NOTICE_KINDS, type NoticeKind } from "./notice-rules"
 import { askPermissionOnce, askPermissionOnFirstGesture, closeNotices, showNotice } from "./notice"
+import { MovingHost, openMoving } from "./moving"
 import { GUIDE_MENU_EVENT, GUIDE_STORE_EVENT, openHelp } from "./guide/events"
 import { GuidePlace, useGuidePlace } from "./guide/place"
 import { elapsedOf, isBuilding, setAppBuild, useAppBuild, useNow, type AppBuildEntry } from "./build-state"
@@ -793,6 +794,7 @@ function Shell(props: { theme: ThemeControl }) {
           }}
           onClose={appNotices.dismiss}
         />
+        <MovingHost isAdmin={user.role === "admin"} onSettings={(tab) => openSettings(tab)} />
         <ModalDialog open={settingsOpen} onClose={() => setSettingsOpen(false)}>
           <SettingsBody onClose={() => setSettingsOpen(false)} me={user} initialTab={settingsTab} initialModel={settingsModel} appSettings={appSettings} onOpenAppSettings={openAppSettings} onLogout={() => { setSettingsOpen(false); void logout() }} />
         </ModalDialog>
@@ -1026,6 +1028,20 @@ function UserMenu(props: {
                 <IconSmall name="sync" />
               </span>
               {tr("Sync devices")}
+            </button>
+            <button
+              role="menuitem"
+              data-guide="menu.moving"
+              className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-13 transition-colors hover:bg-hover"
+              onClick={() => {
+                setOpen(false)
+                openMoving()
+              }}
+            >
+              <span className="flex size-4 shrink-0 items-center justify-center">
+                <IconSmall name="outline-square-arrow" />
+              </span>
+              {tr("Phone and other devices")}
             </button>
             {installWay !== "installed" ? <button
                 role="menuitem"
@@ -1669,6 +1685,17 @@ function LaunchPicker(props: {
           <h1 className="text-20 font-medium text-ink">{welcome ? tr("Welcome to Molfar Vertep") : tr("Where to?")}</h1>
         </div>
         {welcome ? <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <button
+              type="button"
+              className="mx-auto mb-4 flex w-full max-w-lg cursor-pointer items-center gap-3 rounded-lg border border-line bg-panel px-4 py-3 text-left transition-colors hover:bg-hover"
+              onClick={() => openMoving("bring")}
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-14 font-medium text-ink">{tr("I already have chats somewhere else")}</span>
+                <span className="block text-12 leading-4 text-ink-muted">{tr("Bring them here first: from another device or another copy on this computer.")}</span>
+              </span>
+              <span className="shrink-0 text-ink"><Icon name="chevron-right" /></span>
+            </button>
             <WelcomeApps
               store={store}
               onBrowse={() => setBrowsing(true)}

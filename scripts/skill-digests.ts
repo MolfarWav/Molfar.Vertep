@@ -16,6 +16,14 @@ const git = (...args: string[]): string => {
   return r.stdout;
 };
 
+// most files are the same in most commits: each content is read once
+const blobs = new Map<string, string>();
+const blob = (id: string): string => {
+  let text = blobs.get(id);
+  if (text === undefined) blobs.set(id, (text = git("cat-file", "blob", id)));
+  return text;
+};
+
 const out: Record<string, string[]> = {};
 for (const name of fs.readdirSync(skillsDir).sort()) {
   const dir = path.join(skillsDir, name);
@@ -23,8 +31,9 @@ for (const name of fs.readdirSync(skillsDir).sort()) {
   const digests = new Set<string>();
   for (const commit of git("log", "--format=%H", "--", `builtin-skills/${name}`).split("\n").filter(Boolean)) {
     const files = new Map<string, string>();
-    for (const rel of git("ls-tree", "-r", "--name-only", commit, "--", `builtin-skills/${name}/`).split("\n").filter(Boolean)) {
-      files.set(rel.slice(`builtin-skills/${name}/`.length), git("show", `${commit}:${rel}`));
+    for (const line of git("ls-tree", "-r", commit, "--", `builtin-skills/${name}/`).split("\n").filter(Boolean)) {
+      const [meta = "", rel = ""] = line.split("\t");
+      files.set(rel.slice(`builtin-skills/${name}/`.length), blob(meta.split(" ")[2] ?? ""));
     }
     if (files.size) digests.add(skillTreeDigest(files));
   }

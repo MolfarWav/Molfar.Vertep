@@ -1,7 +1,7 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: afd7b7a26dbf -->
 # Apparaten, sync en back-ups
 
-Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen tussen apparaten meeneemt, het als een app installeert en naar een nieuwe computer verhuist.
+Hoe je Molfar Vertep op een telefoon gebruikt, je verhalen meeneemt tussen apparaten, het als app installeert en naar een nieuwe computer verhuist. Weet je niet zeker welke hiervan je nodig hebt? Begin met [[moving]].
 
 ## Het openen vanaf een telefoon
 
@@ -9,7 +9,7 @@ In Instellingen, Server, laat "Andere apparaten in mijn netwerk toestaan" een te
 
 ## Installeer het als een app
 
-"App installeren" in het accountmenu zet Molfar Vertep op je beginscherm of in de applijst van je computer. Het opent dan in een eigen venster, zonder de balk van de browser. Op een iPhone toont het waar Safari het bewaart: Deel en dan 'Zet op beginscherm'. Een telefoon die je computer op een http-adres opent, heeft eerst https nodig en de dialoog legt uit hoe. Een geopende app heeft ook "Volledig scherm", waarmee die in een eigen browsertabblad opent dat je kunt installeren.
+"App installeren" in het accountmenu zet Molfar Vertep op je beginscherm of in de applijst van je computer. Het opent dan in een eigen venster, zonder de balk van de browser, maar de browser draait eronderdoor nog wel. Op een computer is er ook een programma dat geen browser nodig heeft: [[desktop-app]]. Op een iPhone toont het waar Safari het bewaart: Deel en dan 'Zet op beginscherm'. Een telefoon die je computer op een http-adres opent, heeft eerst https nodig en de dialoog legt uit hoe. Een geopende app heeft ook "Volledig scherm", waarmee die in een eigen browsertabblad opent dat je kunt installeren.
 
 ## Sync
 
@@ -26,7 +26,7 @@ In Instellingen, Server, laat "Andere apparaten in mijn netwerk toestaan" een te
 
 Instellingen, Back-up exporteert je hele profiel: apps met hun gegevens, Molfars geheugen en chats. Druk op "Profiel exporteren". Voeg een wachtwoord toe om je API-sleutels versleuteld mee te nemen; zonder wachtwoord bevat de back-up geen sleutels en voer je ze opnieuw in. Importeren toont eerst wat erin zit. Wanneer je op "Mijn profiel vervangen" drukt, wordt je huidige profiel opgeslagen voordat het wordt vervangen.
 
-Gebruik Back-up om één keer naar een nieuwe computer te verhuizen. Gebruik Sync om vaak heen en weer te gaan.
+Eén back-upbestand bevat een profiel tot 512 MB. Voor een groter profiel, en om vaak heen en weer te wisselen, gebruik je Sync.
 
 ## Eén app alleen
 

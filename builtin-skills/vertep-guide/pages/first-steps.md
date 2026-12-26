@@ -4,11 +4,13 @@ How to get from nothing to your first chat. Read this once, in order.
 
 ## 1. Install and start
 
-Download the file for your system from the releases page on GitHub, unpack it and start it. Windows, macOS, Linux, Android and Docker are supported. The release page says which file to take. When it starts, your browser opens a one-time setup page. If it does not, the link is printed in the window where Molfar Vertep started.
+Download the file for your system from the releases page on GitHub, unpack it and start it. Windows, macOS, Linux, Android and Docker are supported. The release page says which file to take. The one with "Desktop" in its name installs like any other program and opens in its own window; the others open in your browser. See [[desktop-app]]. When it starts, a one-time setup page opens. If your browser does not show it, the link is printed in the window where Molfar Vertep started.
 
 ## 2. Create your account
 
 On the setup page, create the first account. It is local and never leaves your machine. This first account is the administrator and can add other people later in Settings, Users. Each person gets a separate workspace.
+
+If you already have chats on another device or in another copy, press "I already have chats somewhere else" on the welcome screen before you install anything: [[moving]].
 
 ## 3. Connect a model
 
@@ -31,5 +33,5 @@ Open his tab with the "Molfar" row on the start page. Ask for anything about you
 ## Useful next stops
 
 - A short tour starts the first time you open each screen. Help in the account menu has searchable answers: [[help-and-bugs]].
-- Moving to a phone or another computer: [[devices]].
+- Moving to a phone or another computer: [[moving]].
 - Words you do not know: [[glossary]].

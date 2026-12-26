@@ -1,11 +1,11 @@
-<!-- source: 556f4028c29c -->
+<!-- source: a7cb4e69c8be -->
 # Glossar
 
 Die Wörter in Molfar Vertep, die am häufigsten verwechselt werden, jeweils mit einem kurzen Eintrag. Der Rest des Leitfadens verwendet sie genau so.
 
 ## Das Programm
 
-**Molfar Vertep** ist das ganze Programm: das, was du auf deinem Computer startest und im Browser öffnest. Es enthält dein Konto, deine Apps, deine Modellverbindungen und Molfar.
+**Molfar Vertep** ist das ganze Programm: das, was du auf deinem Computer startest und im Browser oder in einem eigenen Fenster öffnest. Es enthält dein Konto, deine Apps, deine Modellverbindungen und Molfar.
 
 **Die Shell** ist der Rahmen um alles: die Startseite, die Tabs oben, das Kontomenü oben rechts und das Einstellungsfenster. Sie ist keine App. Wenn dieser Leitfaden „Einstellungen“ sagt, meint er die Einstellungen der Shell.
 

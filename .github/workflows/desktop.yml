@@ -1,0 +1,75 @@
+# Packs and checks the desktop app (desktop/) on every system when it changes.
+# A release makes its own installers with the same desktop-pack.yml; the files
+# of this run stay artifacts.
+name: Desktop app
+
+on:
+  push:
+    branches: ["claude/desktop-*"]
+    # notes and docs do not repack five systems
+    paths:
+      - "desktop/**"
+      - "scripts/desktop.ts"
+      - "scripts/dist.ts"
+      - "src/self-update.ts"
+      - ".github/workflows/desktop*.yml"
+  pull_request:
+    paths:
+      - "desktop/**"
+      - "scripts/desktop.ts"
+      - "scripts/dist.ts"
+      - "src/self-update.ts"
+      - ".github/workflows/desktop*.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  engine:
+    name: Build the engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - run: bun install --frozen-lockfile
+      - run: bun install --frozen-lockfile
+        working-directory: client-agent
+      - run: bun run dist windows-x64 macos-arm64 macos-x64 linux-x64 linux-arm64
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: downloads
+          path: |
+            out/dist/*.zip
+            out/dist/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  desktop:
+    name: ${{ matrix.target }}
+    needs: engine
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: windows-x64, os: windows-latest }
+          - { target: macos-arm64, os: macos-latest }
+          - { target: macos-x64, os: macos-15-intel }
+          - { target: linux-x64, os: ubuntu-latest }
+          - { target: linux-arm64, os: ubuntu-24.04-arm }
+    uses: ./.github/workflows/desktop-pack.yml
+    with:
+      target: ${{ matrix.target }}
+      os: ${{ matrix.os }}

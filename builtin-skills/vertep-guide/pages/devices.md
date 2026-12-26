@@ -1,6 +1,6 @@
 # Devices, sync and backups
 
-How to use Molfar Vertep on a phone, carry your stories between devices, install it like an app and move to a new computer.
+How to use Molfar Vertep on a phone, carry your stories between devices, install it like an app and move to a new computer. Not sure which of these you need? Start with [[moving]].
 
 ## Opening it from a phone
 
@@ -8,7 +8,7 @@ In Settings, Server, "Allow other devices on my network" lets a phone or another
 
 ## Install it as an app
 
-"Install app" in the account menu puts Molfar Vertep on your home screen or in your computer's app list. It then opens in its own window, without the browser's bar. On an iPhone it shows where Safari keeps it: Share, then Add to Home Screen. A phone that opens your computer at an http address needs https first, and the dialog explains how. An open app also has "Fullscreen", which opens it in its own browser tab that you can install.
+"Install app" in the account menu puts Molfar Vertep on your home screen or in your computer's app list. It then opens in its own window, without the browser's bar, but the browser still runs underneath. On a computer there is also a program that needs no browser: [[desktop-app]]. On an iPhone it shows where Safari keeps it: Share, then Add to Home Screen. A phone that opens your computer at an http address needs https first, and the dialog explains how. An open app also has "Fullscreen", which opens it in its own browser tab that you can install.
 
 ## Sync
 
@@ -25,7 +25,7 @@ In Settings, Server, "Allow other devices on my network" lets a phone or another
 
 Settings, Backup exports your whole profile: apps with their data, Molfar's memory and chats. Press "Export profile". Add a password to include your API keys, encrypted; without one the backup has no keys and you enter them again. Import first shows what is inside. When you press "Replace my profile", your current profile is saved before it is replaced.
 
-Use Backup to move to a new computer once. Use Sync to move back and forth often.
+One backup file holds a profile of up to 512 MB. For a larger one, and to move back and forth often, use Sync.
 
 ## One app only
 

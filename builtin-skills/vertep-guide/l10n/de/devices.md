@@ -1,7 +1,7 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: afd7b7a26dbf -->
 # Geräte, Synchronisierung und Backups
 
-So nutzt du Molfar Vertep auf dem Handy, nimmst deine Geschichten zwischen Geräten mit, installierst es wie eine App und ziehst auf einen neuen Computer um.
+So benutzt du Molfar Vertep auf einem Handy, trägst deine Geschichten zwischen Geräten mit dir, installierst es wie eine App und ziehst auf einen neuen Computer um. Nicht sicher, was davon du brauchst? Beginne mit [[moving]].
 
 ## Vom Handy aus öffnen
 
@@ -9,7 +9,7 @@ Unter Einstellungen, Server erlaubt „Andere Geräte in meinem Netzwerk erlaube
 
 ## Als App installieren
 
-„App installieren“ im Kontomenü legt Molfar Vertep auf deinen Home-Bildschirm oder in die App-Liste deines Computers. Es öffnet sich dann in einem eigenen Fenster, ohne die Leiste des Browsers. Auf einem iPhone zeigt es, wo Safari es ablegt: Teilen, dann „Zum Home-Bildschirm“. Ein Handy, das deinen Computer unter einer http-Adresse öffnet, braucht zuerst https; der Dialog erklärt, wie. Eine offene App hat außerdem „Vollbild“ – das öffnet sie in einem eigenen Browser-Tab, den du installieren kannst.
+„App installieren“ im Kontomenü legt Molfar Vertep auf deinen Home-Bildschirm oder in die App-Liste deines Computers. Es öffnet sich dann in einem eigenen Fenster, ohne die Leiste des Browsers, aber der Browser läuft darunter weiter. Auf einem Computer gibt es auch ein Programm, das keinen Browser braucht: [[desktop-app]]. Auf einem iPhone zeigt es, wo Safari es ablegt: Teilen, dann „Zum Home-Bildschirm“. Ein Handy, das deinen Computer unter einer http-Adresse öffnet, braucht zuerst https; der Dialog erklärt, wie. Eine offene App hat außerdem „Vollbild“ – das öffnet sie in einem eigenen Browser-Tab, den du installieren kannst.
 
 ## Synchronisierung
 
@@ -26,7 +26,7 @@ Unter Einstellungen, Server erlaubt „Andere Geräte in meinem Netzwerk erlaube
 
 Einstellungen, Backup exportiert dein ganzes Profil: Apps mit ihren Daten, Molfars Gedächtnis und Chats. Drücke „Profil exportieren“. Mit einem Passwort nimmst du deine API-Schlüssel verschlüsselt mit; ohne eines enthält das Backup keine Schlüssel, und du gibst sie erneut ein. Der Import zeigt zuerst, was darin steckt. Wenn du „Mein Profil ersetzen“ drückst, wird dein aktuelles Profil gesichert, bevor es ersetzt wird.
 
-Nutze Backup, um einmalig auf einen neuen Computer umzuziehen. Nutze Synchronisierung, um oft hin und her zu wechseln.
+Eine Backup-Datei fasst ein Profil von bis zu 512 MB. Für ein größeres Profil – und um oft zwischen Geräten zu wechseln – benutze die Synchronisierung.
 
 ## Nur eine App
 

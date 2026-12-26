@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-25.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-26.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,20 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
+- The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
+- `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, notes `.fork/release-notes/1.32.0.md`.
+- The window updates itself (`desktop/update.cjs`, only an installed program): offered when `shell` or Electron in `desktop/package.json` at the newest release's tag is newer, never for an engine release alone. "Go back to the previous version" in the icon's menu runs the engine's own rollback.
+- `Molfar-Vertep.bat`: 9 in the menu switches between the browser and the window and remembers it; updates and going back are unchanged. On Windows the installer asks for a folder and everything stays in it (`program/`, `runtime/`, `data/`). A source or portable copy keeps its data in its own folder; the installed app offers to MOVE those chats in (`desktop/move.cjs`; the owner, 2026-12-26: one place, not a shared folder), and the launcher then opens them from there.
+- "Phone and other devices" (`client/src/moving.tsx`, guide page `moving`): the owner's ask that people see how to move chats and play on a phone. Plan: `.fork/handoff/moving/UX-PLAN.md`. Measured with an invented 700 MB profile: Backup refuses it (512 MB limit), Sync through a folder carried all 658 files (push 31 s, pull 16 s).
+- Moving chats in was checked in the real window on Windows with invented data: from another disk (20,000 files in about 3 minutes from a hard disk), on one disk, with the other copy still running, an app that has chats already, chats of a newer version put back, a cut after every step (tests), a path over 260 letters (the bin refuses it, the app offers to delete). NOT checked: macOS and Linux by hand, a full disk, a power cut on a real machine, the whole launcher file after a move (only its new step was run).
+- A release adds the installers itself: `release.yml` `desktop` runs after `publish`, one system at a time through `desktop-pack.yml`. The step that uploads to a release has never run: the first tag is its test.
+- Engine fix found on the way (`src/self-update.ts` `mirror`): under a launcher's input pipe the new version froze on Windows right after an update, and a stop within 15 seconds rolled it back.
+- Checked on the laptop: the packed program from an empty folder, an export from an app's frame, the window hidden by X with the engine still running, Roleplay 4.228.0 in it, a live update of the engine 1.28.9 (this code) to 1.29.0 in the open window and a second start on 1.29.0, source mode, an engine that was already running, 9 in the launcher's menu and a plain start after it, going back 1.30.1 to 1.30.0 with two real builds. On GitHub's machines, installed from the installer, and then replaced by the program's own update (deb and AppImage too): all five systems pass whole (Windows x64, Linux x64 and arm64, macOS Intel and Apple silicon).
+- The chosen folder (2026-12-26): GitHub's Windows machine installs into a folder of its choice, updates there with the chats untouched, finds nothing on the system disk and uninstalls with the chats left. On the laptop: the root of a disk, odd names, a folder called "program" that is somebody else's. The owner got a test installer 1.30.0 packed with `shell` 0.9.0 (not committed), so that 1.32.0 offers itself as a newer window; he moved his real chats with it (3 GB, one disk, 2026-12-26). From that: progress on the screen, "Try again" for a held folder (his first three tries met one; what held it is unknown) and an id of its own for the taskbar icon.
+- NOT checked: Sync through Google and a real phone with the new steps, the tray icon's menu and the "keeps running" note by hand, notifications, the warnings of Windows and macOS on a downloaded file, a real desktop session on macOS or Linux, Roleplay for long, a phone connected to it, an update of the window from a real GitHub release (the test serves its own).
+- Open: paid signatures.
 
 ## A plugin is run only for its own paths (2026-12-26, PR 740, released in 1.31.0 on the owner's word)
 - Found while testing the update Social 0.23.0 to 0.24.0 (10 plugins became 20): every route took 0.4 to 1.1 s instead of 0.14 to 0.28 s. The dispatcher asks the plugins in turn, and each question evaluates the plugin's whole source.
@@ -29,7 +43,6 @@ When this file passes about 60 KB again, move the sections older than a week the
 - `rp-groups-section.test.ts` can fail when the suite is split so that a file which leaves `window` behind runs before it; main does the same.
 - The tails (2026-12-25): **released as Roleplay 4.229.0** (https://github.com/MolfarWav/Molfar.Vertep-Roleplay/pull/335, merge `aa75a418`). Every screen in Ukrainian (about 1550 new keys, a test walks every screen), no text under 12 px, plain words on the Plugins tab, `cta` for everything picked (`test/ui-colour-roles.test.ts`), the short personality in Core, the Worlds tab opens on a world. Checked: typecheck, lint, the whole suite (7662 pass), the recall bench, a browser (dark and light, 1440 and 390 px; after the last commit only Home, Worlds, Characters, Groups and the card). Not checked: a real phone, a real model. In part: `P37`, `U-03`.
 - The skill is written: `.claude/skills/ui-design/` (core with rules C1 to C23, `references/roleplay-vertep.md`). Two external models solved three tasks from its text alone; what they read two ways (what waits for Save, one loud button per surface, "i" or "?") was made exact. Next: Social City, then Freemarch, each with its own reference in its own private repository.
-
 
 ## Release 1.30.0 (2026-12-25, the owner's word: merge and release)
 - PRs 734, 735 and 737: the issues #723, #724, #725 and #728 to #731. #726 and #727 did not reproduce: questions for the reporter are in both, a proxy on their side is only a guess.
@@ -214,16 +227,6 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Eight guide pages refreshed in 13 languages, only the paragraphs whose English changed (the English page a translation was made from is found in git by its `source` hash). Trap found on the way: a model translates interface labels too, though the app has them only in English and Ukrainian, so the labels were compared with `src/lib/i18n.ts` and put back.
 - Checked: typecheck, the whole suite in parts, the release build in a browser (the Summary: desktop, phone, a cast card). Not walked again in the release build: "Scene and story" and the group settings.
 - GitHub Support has a ticket from the owner (2026-12-24) to take both repositories out of the ProjectChrysalis fork network and keep issues and PRs. Nothing is agreed yet: before they start, make a full copy of both repositories with issues and PRs. Never press "Leave fork network" (it erases them).
-
-## Open issues that need no decision (2026-12-23, #641, #642, #644, #649 RELEASED as Roleplay 4.204.2; #561 here, PR open)
-- Owner's ask: go through the open issues and take what can be solved alone. Roleplay 4.204.2 (PR 300, merge `d01b1bb0`; no engine release needed), engine branch `claude/open-repo-issues-9b11f4`.
-- #641: a lorebook Cooldown without Sticky starts at the firing (as in SillyTavern); a swipe of the same reply fires the entry again. Books that carry a Cooldown and no Sticky fire less often from now on. #642: regex keys ignore Case sensitive. #644: the hints for Max recursion, Context % and Overflow alert, and DATA-FORMATS, say what the code does. #649: `useComposer` also watches the message list, so the map button moves down when a group's bars load.
-- #561: `bun run test` is green on Windows (1542 pass, 6 skip, 0 fail). Skipped there: POSIX modes, starting a shell script as the program, sandbox git (the runtime's Node helper gets a path with the drive twice), and the symlink tests on an account without that right (`test/fixtures/can-symlink.ts`; never skipped off Windows). The per-test limit is 20 s: under `--parallel` Windows passed Bun's 5 s.
-- #455 was already shipped (engine 1.18.0): closed.
-- Checked: Roleplay typecheck, full suite in three parts (6217 pass; 2 `onImageError` tests failed in their part and pass alone), the new tests fail on the old code, browser at 390 px dark (a group chat: the old code opens the map on a tap at the turn-style button, the new one opens the turn style). Without symlink rights: simulated with a preload, 180 pass, 11 skip.
-- Not checked: a real phone, a real model, the laptop. Guide: `lorebook-entries` is translated in all 13 locales; characters, dashboard, litopys, soul, sprites and world-dm were stale then and are fresh since 4.207.0 (78 files, 14 changed lines per locale; the line counts match, so only those lines need translating).
-- External models on 2026-12-23: the NanoGPT key answers 401 "Invalid session", Nous and Gemini have no credit, only OpenRouter free answered.
-- `test/rp-world-stage2.test.ts` in Roleplay does not load alone or under `--parallel` (needs a `location` another file sets).
 
 ## A sync keeps an app's code whole (2026-12-24, #682, branch `claude/sync-app-code`)
 - Cause seen in a real workspace: Roleplay 4.205.0 here, 4.204.2 pushed from a phone, "take the synced one" for all: 28 older code files over the newer ones, the Profile tab crashed.

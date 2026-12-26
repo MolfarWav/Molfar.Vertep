@@ -300,8 +300,13 @@ async function linkCli(dataDir: string): Promise<boolean> {
   return true;
 }
 
-/** The .cmd a Windows shim holds: run this program with the same arguments. */
-const shimBody = (): string => `@echo off\r\n"${process.execPath}" %*\r\n`;
+/** The .cmd a Windows shim holds: run this program with the same arguments,
+ *  and in the folder a launcher gave it (the desktop app does): a terminal
+ *  does not have that variable. */
+const shimBody = (): string => {
+  const home = readEnv("HOME");
+  return `@echo off\r\n${home ? `setlocal\r\nif not defined MOLFAR_VERTEP_HOME set "MOLFAR_VERTEP_HOME=${path.resolve(home)}"\r\n` : ""}"${process.execPath}" %*\r\n`;
+};
 
 /** Add a folder to the account's PATH, read-modify-write through the
  *  registry. */

@@ -1,7 +1,7 @@
-<!-- source: bffb37226cc7 -->
+<!-- source: afd7b7a26dbf -->
 # Dispositivos, sincronização e backups
 
-Como usar o Molfar Vertep em um celular, levar suas histórias entre dispositivos, instalá-lo como um app e mudar para um computador novo.
+Como usar o Molfar Vertep no celular, levar suas histórias entre dispositivos, instalá-lo como um app e migrar para um computador novo. Não sabe qual dessas opções você precisa? Comece por [[moving]].
 
 ## Abrindo pelo celular
 
@@ -9,7 +9,7 @@ Em Configurações, Servidor, "Permitir outros dispositivos da minha rede" deixa
 
 ## Instale como um app
 
-"Instalar app" no menu da conta coloca o Molfar Vertep na sua tela inicial ou na lista de apps do computador. Ele então abre em sua própria janela, sem a barra do navegador. Em um iPhone, mostra onde o Safari guarda: Compartilhar e depois Adicionar à Tela de Início. Um celular que abre seu computador em um endereço http precisa de https primeiro, e a caixa de diálogo explica como. Um app aberto também tem "Tela cheia", que o abre em uma aba própria do navegador que você pode instalar.
+"Instalar app" no menu da conta coloca o Molfar Vertep na sua tela inicial ou na lista de apps do computador. Ele então abre em sua própria janela, sem a barra do navegador, mas o navegador continua rodando por baixo. Em um computador também há um programa que não precisa de navegador: [[desktop-app]]. Em um iPhone, mostra onde o Safari guarda: Compartilhar e depois Adicionar à Tela de Início. Um celular que abre seu computador em um endereço http precisa de https primeiro, e a caixa de diálogo explica como. Um app aberto também tem "Tela cheia", que o abre em uma aba própria do navegador que você pode instalar.
 
 ## Sincronização
 
@@ -26,7 +26,7 @@ Em Configurações, Servidor, "Permitir outros dispositivos da minha rede" deixa
 
 Configurações, Cópia de segurança exporta todo o seu perfil: apps com seus dados, a memória do Molfar e os chats. Pressione "Exportar perfil". Adicione uma senha para incluir suas chaves de API, cifradas; sem ela, o backup não tem chaves e você as digita de novo. A importação primeiro mostra o que há dentro. Quando você pressiona "Substituir o meu perfil", seu perfil atual é salvo antes de ser substituído.
 
-Use o Backup para mudar para um computador novo uma vez. Use a Sincronização para ir e voltar com frequência.
+Um arquivo de cópia de segurança guarda um perfil de até 512 MB. Para um perfil maior, e para mover de um lado para o outro com frequência, use Sincronização.
 
 ## Apenas um app
 

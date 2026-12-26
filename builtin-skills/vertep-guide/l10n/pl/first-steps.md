@@ -1,15 +1,17 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: b9619f092619 -->
 # Pierwsze kroki
 
 Jak przejść od zera do pierwszego czatu. Przeczytaj to raz, po kolei.
 
 ## 1. Zainstaluj i uruchom
 
-Pobierz plik dla swojego systemu ze strony wydań na GitHubie, rozpakuj go i uruchom. Obsługiwane są Windows, macOS, Linux, Android i Docker. Strona wydań mówi, który plik wybrać. Po uruchomieniu przeglądarka otwiera jednorazową stronę konfiguracji. Jeśli się nie otworzy, link jest wypisany w oknie, w którym uruchomiono Molfar Vertep.
+Pobierz plik dla swojego systemu ze strony wydań na GitHubie, rozpakuj go i uruchom. Obsługiwane są Windows, macOS, Linux, Android i Docker. Strona wydań mówi, który plik wybrać. Ten z „Desktop” w nazwie instaluje się jak każdy inny program i otwiera się we własnym oknie; pozostałe otwierają się w przeglądarce. Zobacz [[desktop-app]]. Po uruchomieniu otwiera się jednorazowa strona konfiguracji. Jeśli przeglądarka jej nie pokaże, link jest wypisany w oknie, w którym uruchomiono Molfar Vertep.
 
 ## 2. Utwórz konto
 
 Na stronie konfiguracji utwórz pierwsze konto. Jest lokalne i nigdy nie opuszcza Twojego komputera. To pierwsze konto jest administratorem i może później dodawać inne osoby w Ustawieniach, Użytkownicy. Każda osoba dostaje oddzielną przestrzeń roboczą.
+
+Jeśli masz już czaty na innym urządzeniu albo w innej kopii, naciśnij „Mam już czaty gdzie indziej” na ekranie powitalnym, zanim cokolwiek zainstalujesz: [[moving]].
 
 ## 3. Podłącz model
 
@@ -32,5 +34,5 @@ Otwórz jego kartę wierszem „Molfar” na stronie głównej. Pytaj o cokolwie
 ## Przydatne kolejne przystanki
 
 - Krótka wycieczka zaczyna się, gdy pierwszy raz otwierasz każdy ekran. Pomoc w menu konta ma odpowiedzi z wyszukiwarką: [[help-and-bugs]].
-- Przenoszenie na telefon lub inny komputer: [[devices]].
+- Przenoszenie na telefon lub inny komputer: [[moving]].
 - Słowa, których nie znasz: [[glossary]].

@@ -1,0 +1,34 @@
+<!-- source: cac640d1edab -->
+# Aplikacja desktopowa
+
+Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
+
+## Instalacja
+
+Na stronie wydań na GitHubie pobierz plik z „Desktop” w nazwie.
+
+- **Windows:** plik z końcówką `.exe`. Kliknij go dwukrotnie i wybierz folder, w którym będzie mieszkał Molfar Vertep, na dowolnym dysku. Program, twoje czaty i twoje ustawienia zostają w tym folderze.
+- **macOS:** plik z końcówką `.dmg`, `arm64` dla Apple silicon i `x64` dla Intela. Otwórz go i przeciągnij Molfar Vertep do folderu Aplikacje.
+- **Linux:** plik `.deb` dla Ubuntu i Debiana, `.AppImage` dla innych.
+
+System ostrzega Cię za pierwszym razem, ponieważ plik nie ma płatnego podpisu. W systemie Windows kliknij „Więcej informacji”, a potem „Uruchom mimo to”. Na Macu otwórz raz aplikację, zamknij ostrzeżenie, a następnie kliknij „Otwórz mimo to” w Ustawieniach systemowych, w sekcji Prywatność i bezpieczeństwo.
+
+Pierwsze uruchomienie trwa dłużej niż kolejne.
+
+## Zamykanie i zatrzymywanie
+
+W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona pozostaje w zasobniku systemowym lub na pasku menu, a Twój telefon nadal może się z nim łączyć. W systemie Windows kliknij ikonę, aby przywrócić okno; kliknij ją prawym przyciskiem i wybierz „Stop and quit”, aby zatrzymać Molfar Vertep. Na Macu obie opcje znajdują się w menu ikony. W systemie Linux zamknięcie okna zatrzymuje go.
+
+## Twoje rozmowy
+
+Na Windows twoje czaty są w folderze, który wybrałeś przy instalacji aplikacji. Jeśli usuniesz aplikację, tam zostają: zainstaluj ją ponownie w tym samym folderze i wrócą. Żeby usunąć wszystko, usuń ten folder. Na macOS i Linuxie program komputerowy oraz wersja pobierana, która otwiera się w przeglądarce, dzielą jedno konto i te same czaty.
+
+Przy pierwszym uruchomieniu na Windows program komputerowy szuka czatów, które są już na tym komputerze: z kopii uruchamianej przez `Molfar-Vertep.bat` albo z wersji pobieranej, która otwiera się w przeglądarce. Proponuje przenieść je do własnego folderu; stare miejsce zostaje wtedy wyczyszczone. Później „Move chats here from another copy…” w menu ikony robi to samo. Możesz też zostać przy `Molfar-Vertep.bat`: naciśnij 9 w jego menu, a od tej chwili ta kopia otwiera się we własnym oknie. Inne sposoby przenosienia opisuje [[moving]].
+
+## Aktualizacje i cofanie się
+
+Molfar Vertep aktualizuje się tym samym przyciskiem co zawsze. Samo okno zmienia się rzadko. Gdy pojawia się nowsze, aplikacja pyta przed jego pobraniem i ponownie przed zainstalowaniem. „Check for a newer window…” w menu ikony sprawdza od razu. W systemie Linux naciśnij Alt w oknie, aby zobaczyć menu.
+
+Jeśli aktualizacja Molfar Vertep poszła źle, wybierz „Go back to the previous version…” w tym samym menu. Twoje rozmowy zostają.
+
+Zobacz też [[devices]] i [[first-steps]].

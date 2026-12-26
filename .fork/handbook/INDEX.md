@@ -20,6 +20,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | The chain of chats, the archive, backstory, the Data Bank, snapshot books, vectors | `roleplay-memory-chain.md` |
 | A plugin's host API, hooks, permissions, time limits, the sandbox worker | `engine-plugin-sandbox.md` |
 | Engine self-update, app install and update, the launcher, CI, the release procedure | `engine-update-release.md` |
+| The desktop app (Electron window, tray, installers) | `engine-desktop.md` |
 | Letters from characters, Roleplay's inbox, the engine mailbox (two different things) | `roleplay-letters-mailbox.md` |
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
 | Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |
@@ -130,6 +131,13 @@ model").
 - Social stories are worded by the forum's model, not the messenger's.
 - Two token counts: Roleplay's prompt peek and the engine inspector estimate tokens differently,
   so their totals for one prompt differ (reported by the crawl, not confirmed).
+
+## Stale pages
+Found by the full check before engine 1.32.0 (2026-12-26, Roleplay 4.229.0, Social 0.24.0): these pages name
+files or identifiers that are not on `main` of their repository. Fix a page with the next change to its system.
+- `roleplay-places-map.md` (17), `roleplay-rpg-handoff.md` (10), `roleplay-dashboard.md` (8), `roleplay-ui-shell.md` (4),
+  `roleplay-personas-profile.md` (2), `roleplay-world-dm.md` (2), `roleplay-card-ops.md` (1), `roleplay-import.md` (1).
+- `social-life.md` (2).
 
 ## Coverage and upkeep
 Every system named in issue #303 has a page. Not covered on purpose: the user guide, single UI

@@ -12,6 +12,13 @@ const put = (root: string, rel: string, text: string): void => {
 };
 const SKILL = (name: string): string => `---\nname: ${name}\ndescription: test\n---\nbody\n`;
 
+it("the guide has no tables: the reader shows them as raw text", () => {
+  const dir = path.join(import.meta.dir, "..", "builtin-skills", "vertep-guide");
+  const pages = fs.readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".md"));
+  expect(pages.length).toBeGreaterThan(100);
+  expect(pages.filter((f) => /^\|/m.test(fs.readFileSync(path.join(dir, f), "utf8")))).toEqual([]);
+});
+
 describe("guide books", () => {
   let tmp: string;
   let builtin: string;

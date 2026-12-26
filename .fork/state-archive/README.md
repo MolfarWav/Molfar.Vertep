@@ -7,6 +7,7 @@ had reached 488 KB). One file per period, newest first inside each. Nothing here
 
 | File | Covers |
 | --- | --- |
+| `2026-12-23.md` | 2026-12-23: open issues that needed no decision (#641, #642, #644, #649, #561) |
 | `2026-12-22-to-12-23.md` | 2026-12-22 to 2026-12-23: engine 1.27.1 (#669), Roleplay 4.204.1 to 4.205.0, app downloads (PR 677), Summary (#678), "How they changed" replaces, World DM events, who is heard |
 | `2026-12-20.md` | 2026-12-19 to 2026-12-20: peer pictures for app reads (PR 666), Roleplay 4.201.0, release 1.27.0 |
 | `2026-12-18.md` | 2026-12-18: Firefox app-frame downloads (#660), engine 1.26.0, a name and portrait for the built-in agent (#662) |

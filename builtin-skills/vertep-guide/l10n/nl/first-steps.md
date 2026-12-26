@@ -1,15 +1,17 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: b9619f092619 -->
 # Eerste stappen
 
 Hoe je van niets naar je eerste chat gaat. Lees dit één keer, in volgorde.
 
 ## 1. Installeren en starten
 
-Download het bestand voor je systeem van de releasepagina op GitHub, pak het uit en start het. Windows, macOS, Linux, Android en Docker worden ondersteund. Op de releasepagina staat welk bestand je moet nemen. Wanneer het start, opent je browser een eenmalige installatiepagina. Gebeurt dat niet, dan staat de link in het venster waar Molfar Vertep is gestart.
+Download het bestand voor je systeem van de releasepagina op GitHub, pak het uit en start het. Windows, macOS, Linux, Android en Docker worden ondersteund. Op de releasepagina staat welk bestand je moet nemen. Het bestand met "Desktop" in de naam installeert als elk ander programma en opent in een eigen venster; de anderen openen in je browser. Zie [[desktop-app]]. Wanneer het start, opent een eenmalige installatiepagina. Laat je browser die niet zien, dan staat de link in het venster waar Molfar Vertep is gestart.
 
 ## 2. Maak je account aan
 
 Maak op de installatiepagina het eerste account aan. Het is lokaal en verlaat je machine nooit. Dit eerste account is de beheerder en kan later in Instellingen, Gebruikers andere mensen toevoegen. Elke persoon krijgt een eigen werkruimte.
+
+Als je al gesprekken hebt op een ander apparaat of in een ander exemplaar, druk dan op “I already have chats somewhere else” op het welkomscherm voordat je iets installeert: [[moving]].
 
 ## 3. Verbind een model
 
@@ -32,5 +34,5 @@ Open zijn tabblad via de rij "Molfar" op de startpagina. Vraag hem alles over je
 ## Handige volgende stappen
 
 - Een korte rondleiding start de eerste keer dat je elk scherm opent. Help in het accountmenu heeft doorzoekbare antwoorden: [[help-and-bugs]].
-- Verhuizen naar een telefoon of een andere computer: [[devices]].
+- Verhuizen naar een telefoon of een andere computer: [[moving]].
 - Woorden die je niet kent: [[glossary]].

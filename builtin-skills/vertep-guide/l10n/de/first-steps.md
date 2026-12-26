@@ -1,15 +1,17 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: b9619f092619 -->
 # Erste Schritte
 
 So kommst du vom Nichts zu deinem ersten Chat. Lies das einmal in dieser Reihenfolge.
 
 ## 1. Installieren und starten
 
-Lade auf der Release-Seite auf GitHub die Datei für dein System herunter, entpacke sie und starte sie. Unterstützt werden Windows, macOS, Linux, Android und Docker. Die Release-Seite sagt, welche Datei du nehmen sollst. Beim Start öffnet dein Browser eine einmalige Einrichtungsseite. Falls nicht, steht der Link in dem Fenster, in dem Molfar Vertep gestartet wurde.
+Lade auf der Release-Seite auf GitHub die Datei für dein System herunter, entpacke sie und starte sie. Unterstützt werden Windows, macOS, Linux, Android und Docker. Die Release-Seite sagt, welche Datei du nehmen sollst. Die Datei mit „Desktop“ im Namen wird wie jedes andere Programm installiert und öffnet sich in einem eigenen Fenster; die anderen öffnen sich in deinem Browser. Siehe [[desktop-app]]. Beim Start öffnet sich eine einmalige Einrichtungsseite. Falls dein Browser sie nicht anzeigt, steht der Link in dem Fenster, in dem Molfar Vertep gestartet wurde.
 
 ## 2. Konto erstellen
 
 Erstelle auf der Einrichtungsseite das erste Konto. Es ist lokal und verlässt deinen Rechner nie. Dieses erste Konto ist der Administrator und kann später unter Einstellungen, Benutzer weitere Personen hinzufügen. Jede Person bekommt einen eigenen Arbeitsbereich.
+
+Wenn du schon Chats auf einem anderen Gerät oder in einer anderen Kopie hast, drücke auf dem Willkommensbildschirm „Ich habe meine Chats schon irgendwo anders“, bevor du irgendetwas installierst: [[moving]].
 
 ## 3. Ein Modell verbinden
 
@@ -32,5 +34,5 @@ Wähle in Roleplay einen Charakter und beginne einen Chat. Wie Karten, Personas 
 ## Nützliche nächste Stationen
 
 - Beim ersten Öffnen jedes Bildschirms startet ein kurzer Rundgang. Die Hilfe im Kontomenü hat durchsuchbare Antworten: [[help-and-bugs]].
-- Umzug auf ein Handy oder einen anderen Computer: [[devices]].
+- Umzug auf ein Handy oder einen anderen Computer: [[moving]].
 - Wörter, die du nicht kennst: [[glossary]].

@@ -219,6 +219,37 @@ describe("self-update", () => {
     expect(fs.existsSync(path.join(data, ".update-snapshot", "users.json"))).toBe(true);
     fs.rmSync(root, { recursive: true, force: true });
   }, 30_000);
+
+  // the desktop app stops the engine by closing its input
+  it("answers under a launcher's pipe, and a stop right after an update is not a failed one", async () => {
+    const { root, dir, data } = updatedFolder();
+    const fresh = path.join(root, "fresh.js");
+    fs.writeFileSync(fresh, `
+      const fs = require("node:fs");
+      const server = Bun.serve({ port: 0, fetch: () => Response.json({ ok: true }) });
+      process.stdin.on("end", () => process.exit(0));
+      process.stdin.resume();
+      fs.writeFileSync(process.argv[2] + "/address", "http://127.0.0.1:" + server.port);
+    `);
+    const old = path.join(root, "old.ts");
+    fs.writeFileSync(old, `
+      import { runReplacement } from ${JSON.stringify(path.resolve(import.meta.dir, "../src/self-update.ts"))};
+      // the engine reads its input from its start
+      process.stdin.on("end", () => {});
+      process.stdin.resume();
+      setTimeout(() => runReplacement({ dataDir: ${JSON.stringify(data)}, dir: ${JSON.stringify(dir)}, exe: "chrysalis", command: process.execPath, args: [${JSON.stringify(fresh)}, ${JSON.stringify(data)}] }), 300);
+    `);
+    const engine = Bun.spawn([process.execPath, old], { stdin: "pipe", stdout: "ignore", stderr: "ignore", env: { ...process.env, MOLFAR_VERTEP_EXIT_ON_STDIN_CLOSE: "1" } });
+    const address = path.join(data, "address");
+    for (let i = 0; i < 100 && !fs.existsSync(address); i++) await Bun.sleep(100);
+    await Bun.sleep(300);
+    const res = await fetch(fs.readFileSync(address, "utf8"), { signal: AbortSignal.timeout(5000) });
+    expect(await res.json()).toEqual({ ok: true });
+    await engine.stdin.end();
+    expect(await engine.exited).toBe(0);
+    expect(fs.readFileSync(path.join(dir, "chrysalis"), "utf8")).toBe("new");
+    fs.rmSync(root, { recursive: true, force: true });
+  }, 30_000);
 });
 
 describe("data format", () => {

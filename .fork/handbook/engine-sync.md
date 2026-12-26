@@ -36,7 +36,7 @@ Verified at: molfar.vertep 51770d5, released as 1.22.1 (what is not asked, one c
 - `src/server/app.ts` `syncCtx`, `setSyncTarget`, `agentBusy`: helpers the sync routes use.
 - `src/sync/manifest.ts` `areaOf`, `DATA_KINDS`: the section (`app:<id>`, `molfar`, `engine`) and folder of a conflict group.
 - `src/sync/engine.ts` `titled`, `linkedName`: the app's name, and the thing's name from its own JSON or from the chat, group, profile or card its id points to.
-- `client/src/sync-settings.tsx` `SyncTab`: the settings tab.
+- `client/src/sync-settings.tsx` `SyncTab`: the settings tab. Without a target it links to "Phone and other devices" (`client/src/moving.tsx`), which says when to use Sync.
 - `client/src/sync-conflicts.tsx` `ConflictPanel`: the choice list, sections with closed folders; the folder words live here.
 
 ## What is synced and what is not

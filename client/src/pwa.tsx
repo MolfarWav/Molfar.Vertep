@@ -41,9 +41,11 @@ export function setupPwa(): void {
   }
 }
 
-/** True when the shell runs as an installed app (its own window, no browser bar). */
+/** True when the shell runs as an installed app (its own window, no browser bar)
+ *  or in the desktop app (desktop/), which is that window already. */
 export function runningInstalled(): boolean {
   if (typeof window === "undefined") return false
+  if (/ Electron\//.test(navigator.userAgent)) return true
   const standalone = ["standalone", "fullscreen", "minimal-ui"].some((m) => window.matchMedia?.(`(display-mode: ${m})`).matches)
   return standalone || (navigator as Navigator & { standalone?: boolean }).standalone === true
 }

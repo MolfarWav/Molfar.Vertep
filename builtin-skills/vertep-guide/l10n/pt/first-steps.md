@@ -1,15 +1,17 @@
-<!-- source: 43b8239efc45 -->
+<!-- source: b9619f092619 -->
 # Primeiros passos
 
 Como ir do zero ao seu primeiro chat. Leia isto uma vez, em ordem.
 
 ## 1. Instale e inicie
 
-Baixe o arquivo do seu sistema na página de versões no GitHub, descompacte e inicie. Windows, macOS, Linux, Android e Docker são suportados. A página de versões diz qual arquivo pegar. Quando iniciar, seu navegador abre uma página de configuração única. Se não abrir, o link aparece na janela onde o Molfar Vertep iniciou.
+Baixe o arquivo do seu sistema na página de versões no GitHub, descompacte e inicie. Windows, macOS, Linux, Android e Docker são suportados. A página de versões diz qual arquivo pegar. O que tem "Desktop" no nome instala como qualquer outro programa e abre em sua própria janela; os outros abrem no seu navegador. Veja [[desktop-app]]. Quando iniciar, uma página de configuração única abre. Se o seu navegador não a mostrar, o link aparece na janela onde o Molfar Vertep iniciou.
 
 ## 2. Crie sua conta
 
 Na página de configuração, crie a primeira conta. Ela é local e nunca sai da sua máquina. Essa primeira conta é o administrador e pode adicionar outras pessoas depois em Configurações, Usuários. Cada pessoa recebe um espaço de trabalho separado.
+
+Se você já tem chats em outro dispositivo ou em outra cópia, pressione "I already have chats somewhere else" na tela de boas-vindas antes de instalar qualquer coisa: [[moving]].
 
 ## 3. Conecte um modelo
 
@@ -32,5 +34,5 @@ Abra a aba dele com a linha "Molfar" na página inicial. Peça qualquer coisa so
 ## Próximas paradas úteis
 
 - Um tour curto começa na primeira vez que você abre cada tela. A Ajuda no menu da conta tem respostas pesquisáveis: [[help-and-bugs]].
-- Passar para um celular ou outro computador: [[devices]].
+- Migrando para um celular ou outro computador: [[moving]].
 - Palavras que você não conhece: [[glossary]].
