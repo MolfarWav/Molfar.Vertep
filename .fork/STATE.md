@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## A plugin is run only for its own paths (2026-12-26, PR 740, released in 1.31.0 on the owner's word)
+- Found while testing the update Social 0.23.0 to 0.24.0 (10 plugins became 20): every route took 0.4 to 1.1 s instead of 0.14 to 0.28 s. The dispatcher asks the plugins in turn, and each question evaluates the plugin's whole source.
+- Manifest field `routes` (`src/plugins/route-paths.ts`, checked in `runPluginRoute`): path prefixes, whole segments. No list, or a list with an entry that is no path: asked about everything, as before. The 404 names the plugins that were not asked.
+- Social 0.24.0 (its PR 70) names the paths of all its plugins and goes out right after this release. Roleplay's plugins name none yet: the same gain is there to take.
+- Open: #741 (an app update can answer 500 at the last step, Social's repeated file reads, smaller things). pi stays at 1.5.2 in this release; newer versions exist and were not looked at.
+
 ## UI audit and the first fixes in Roleplay (2026-12-24, the owner's ask; PRs 314 and 315 released as Roleplay 4.210.0, merge `34b18f6`)
 - The audits of the three apps, the owner's decisions and how to continue: `docs/ui-audit/README.md` on branch `claude/ui-audit` of the private dev repository. Order: Roleplay first, one app at a time; the UI skills (one shared core, three thin app skills) come last.
 - PR 314 fixes the four places that lost work: Undo for deleted messages, soul edits in Save changes, a reset that keeps the user's things, a start-up clean-up that leaves branches and groups alone.
