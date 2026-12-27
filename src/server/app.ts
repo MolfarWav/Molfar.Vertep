@@ -224,7 +224,7 @@ export const armLookWatch = (username: string, appsDir: string, bus: EventBus): 
 
 /** Engine routes under /v1/apps/<id>/ that manage the app rather than
  *  being its API. */
-const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads"]);
+const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed"]);
 
 /** Providers whose sign-in asks more than a single key (project/location/ADC
  *  file, AWS profile, Cloudflare account ids); the settings panel runs the
@@ -5734,12 +5734,32 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     // honoured where implemented (Chromium ignores it; see app-bridge.js)
     "webrtc 'block'";
   const BRIDGE_TAG = '<script src="/client/app-bridge.js"></script>';
-  const withBridge = (html: string): string => {
+  const withBridge = (html: string, before = ""): string => {
     const m = /<head[^>]*>/i.exec(html);
-    if (!m || m.index < 0) return BRIDGE_TAG + html;
+    if (!m || m.index < 0) return before + BRIDGE_TAG + html;
     const at = m.index + m[0].length;
-    return html.slice(0, at) + BRIDGE_TAG + html.slice(at);
+    return html.slice(0, at) + before + BRIDGE_TAG + html.slice(at);
   };
+  // ---------- frame seeds (#755) ----------
+  // An app's storage reaches its frame in the frame URL's hash. Firefox
+  // refuses a URL over 1 MB (the app opened blank), so the shell hands a
+  // bigger snapshot to the engine instead (PUT /v1/apps/<id>/frame-seed, shell
+  // only) and the frame URL carries `?__seed=<token>`. The page then gets a
+  // script before the bridge that sets window.__molfarSeed, so the app reads
+  // its storage at once, as from the hash. One copy per user and app, in
+  // memory only: after a restart the frame says so and the shell seeds it
+  // again. The token is the only key to the copy (the frame route is public).
+  const FRAME_SEED_CAP = 8 * 1024 * 1024;
+  const frameSeeds = new Map<string, { token: string; text: string }>();
+  const frameSeedKey = (username: string, id: string) => `${username}\u0000${id}`;
+  const frameSeedFor = (username: string, id: string, token: string | undefined): { token: string; text: string } | null => {
+    const seed = token ? frameSeeds.get(frameSeedKey(username, id)) : undefined;
+    if (!seed || !token) return null;
+    const a = Buffer.from(token);
+    const b = Buffer.from(seed.token);
+    return a.length === b.length && nodeCrypto.timingSafeEqual(a, b) ? seed : null;
+  };
+  const seedTag = (prefix: string, token: string) => `<script src="${prefix}.molfar-seed.js?t=${encodeURIComponent(token)}"></script>`;
   // Every frame file carries the sandbox CSP, not just .html: an .svg (or any
   // other document type) opened top-level would otherwise run script on the
   // engine origin with the session cookie. Subresource loads ignore it.
@@ -5756,7 +5776,14 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       // it reads the app's plugin manifests)
       ...(ext === ".html" ? { "connection-allowlist": frameConnections(p, id) } : {}),
     };
-    if (ext === ".html") return c.body(withBridge(fs.readFileSync(full, "utf8")), 200, headers);
+    if (ext === ".html") {
+      // the seed's token is in this page's URL: no Referer carries it to a page the frame goes to
+      headers["referrer-policy"] = "no-referrer";
+      // the script answers null for a token the engine does not know: the frame then stops and asks again
+      const token = c.req.query("__seed");
+      const prefix = `/app/${encodeURIComponent(c.req.param("username") ?? "")}/${encodeURIComponent(id)}/`;
+      return c.body(withBridge(fs.readFileSync(full, "utf8"), token ? seedTag(prefix, token) : ""), 200, headers);
+    }
     return c.body(new Uint8Array(fs.readFileSync(full)), 200, headers);
   };
   /** The network an app frame may still reach: this engine (its bridge answers
@@ -5803,6 +5830,18 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (!c.req.path.startsWith(prefix)) return c.json({ error: "not found" }, 404);
     const rel = c.req.path.slice(prefix.length);
     const dist = path.resolve(p.apps, id, "dist");
+    if (rel === ".molfar-seed.js") {
+      const seed = frameSeedFor(username, id, c.req.query("t"));
+      return c.body(`window.__molfarSeed = ${seed ? seed.text : "null"};\n`, 200, {
+        "content-type": "text/javascript; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "access-control-allow-origin": "*",
+        "cross-origin-resource-policy": "cross-origin",
+        "referrer-policy": "no-referrer",
+        "content-security-policy": frameCsp(frameOriginOf(c)),
+      });
+    }
     if (rel === "manifest.webmanifest") {
       return c.json({
         name: app.manifest.name,
@@ -5885,6 +5924,31 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       }];
     });
   };
+
+  // the snapshot of an app's storage a frame starts from, when it is too big for the frame URL (#755)
+  app.put("/v1/apps/:id/frame-seed", async (c) => {
+    if (c.get("bridgeApp")) return c.json({ error: "only the shell answers this" }, 403);
+    const a = buildableApp(c);
+    if (!a) return c.json({ error: "app not found" }, 404);
+    const capped = await readCappedBody(c, FRAME_SEED_CAP);
+    if (!capped.ok) {
+      c.header("connection", "close");
+      return c.json({ error: capped.error }, 413);
+    }
+    const text = new TextDecoder().decode(capped.bytes);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      return c.json({ error: "bad json" }, 400);
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return c.json({ error: "the seed is an object" }, 400);
+    const key = frameSeedKey(c.get("user").username, a.id);
+    const token = frameSeeds.get(key)?.token ?? nodeCrypto.randomBytes(24).toString("base64url");
+    // JSON.stringify again: the page runs it as a script, so nothing but JSON goes in
+    frameSeeds.set(key, { token, text: JSON.stringify(parsed) });
+    return c.json({ token });
+  });
 
   app.post("/v1/apps/:id/client-errors", async (c) => {
     const a = buildableApp(c);
@@ -6159,7 +6223,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
   var hide = function () { if (!loaded) { loaded = true; boot.style.display = "none"; } };
   var fail = function (never) { bootmsg.textContent = never ? "The first build of this app failed, so there is nothing to show yet." : "The build failed. This window shows the app's last good build."; };
   MolfarBridgeHost.serve(frame, appId, username, ${officialApp(c.get("paths"), app)});
-  var load = function () { boot.style.display = "flex"; loaded = false; frame.src = MolfarBridgeHost.frameSrc(appId, username); };
+  var load = function () { boot.style.display = "flex"; loaded = false; MolfarBridgeHost.loadFrame(frame, appId, username); };
   // the same signal the shell's app pane waits for, plus a load fallback
   window.addEventListener("message", function (e) {
     var d = e.data;

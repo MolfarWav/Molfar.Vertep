@@ -936,6 +936,15 @@
     },
     "how-big-a-plugin-s-answer-may-be": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-update-could-answer-with-an-error": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-plugin-reads-a-file-once-per-call": {
+      "skip": "internal: no change a user sees"
+    },
+    "an-app-with-a-lot-of-saved-data": {
+      "skip": "a fix: no new screen or option"
     }
   }
 }

@@ -1190,13 +1190,14 @@ function AppCanvas(props: {
     let alive = true
     let w: { ready: Promise<void>; dispose: () => void } | undefined
     let readyTimer: number | undefined
-    // user-scoped, cookieless frame URL; the app's localStorage rides the hash.
+    // user-scoped, cookieless frame URL; the app's localStorage rides the hash (or the engine, when big).
     // The pane keeps its overlay up until the app says it painted (or the
     // frame loaded and stayed quiet: production bundles have no dev runtime).
     const load = () => {
       setLoaded(false)
       setRuntimeError(null)
-      frame.src = window.MolfarBridgeHost.frameSrc(props.tab.id, props.username)
+      // a snapshot too big for the URL goes through the engine first (#755)
+      void window.MolfarBridgeHost.loadFrame(frame, props.tab.id, props.username)
     }
     const onMessage = (e: MessageEvent) => {
       if (e.source !== frame.contentWindow) return

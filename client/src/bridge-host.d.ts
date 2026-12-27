@@ -4,6 +4,8 @@ declare global {
   interface Window {
     MolfarBridgeHost: {
       frameSrc(appId: string, username: string): string;
+      /** Open (or reopen) an app frame: the snapshot in the URL's hash, or through the engine when that URL would be too long (#755). Resolves true when seeded through the engine. */
+      loadFrame(iframe: HTMLIFrameElement, appId: string, username: string, hashOnly?: boolean): Promise<boolean>;
       serve(iframe: HTMLIFrameElement, appId: string, username: string, trusted?: boolean): () => void;
       allowedRequest(appId: string, method: string, path: string, trusted?: boolean): boolean;
       eventAllowed(appId: string, trusted: boolean, raw: string): boolean;

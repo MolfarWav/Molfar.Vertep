@@ -94,7 +94,7 @@
     }
     return false;
   }
-  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads"]);
+  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed"]);
 
   /** Bus events a frame may receive. The engine broadcasts every user-scope
    *  event on /v1/ws; without this filter an app would read the agent's
@@ -375,10 +375,15 @@
 
   /** One app's storage share of the shell origin's quota. localStorage is
    *  one budget for the shell and every app; an app filling it would break
-   *  everyone else's saves (and its snapshot rides the frame URL). */
+   *  everyone else's saves. */
   var MAX_APP_STORAGE = 2 * 1024 * 1024;
-  /** The most the frame's URL snapshot may carry once refused drafts are added. */
+  /** The most the frame's snapshot may carry once refused drafts are added. */
   var MAX_SEED = 1.5 * 1024 * 1024;
+  /** The longest frame URL every browser opens. Firefox refuses a URL over
+   *  1,048,576 characters (network.standard-url.max-length): the frame stays
+   *  blank with nothing in the console. Chromium takes 2 MB. A snapshot that
+   *  would make the URL longer goes through the engine instead (#755). */
+  var MAX_FRAME_URL = 960 * 1024;
   /** Apply one storage write; the frame learns the outcome (storage-ack) so
    *  a refused draft is not shown as saved. */
   function handleStorage(record, source, d) {
@@ -397,6 +402,8 @@
     else if (d.op === "clear") store[d.which === "session" ? "session" : "local"] = {};
     if (result.accepted && !writeStorage(record.username, record.appId, store)) result = { accepted: false, reason: "browser-quota" };
     trackOverflow(record, d, result);
+    // a frame seeded through the engine reloads itself from the engine's copy
+    if (record.seeded) refreshSeed(record);
     // an older bridge (a page cached across an update) sends no opId and expects no answer
     if (typeof d.opId === "number") {
       send(source, {
@@ -456,6 +463,16 @@
       handleStorage(record, e.source, d);
       return;
     }
+    // the frame was opened with a seed the engine no longer has (it restarted):
+    // it stopped before the app ran, so the shell seeds it again and reopens it.
+    // Twice in a minute is the most; after that the hash is all it gets.
+    if (d.type === "seed-missing") {
+      var now = Date.now();
+      record.seedMisses = (record.seedMisses || []).filter(function (t) { return now - t < 60000; });
+      record.seedMisses.push(now);
+      if (record.iframe) CH.loadFrame(record.iframe, record.appId, record.username, record.seedMisses.length > 2);
+      return;
+    }
     if (d.nonce !== record.nonce) return;
     if (d.type === "fetch") handleFetch(record, e.source, d);
     else if (d.type === "shell") handleShell(record, e.source, d);
@@ -470,9 +487,9 @@
     }
   });
 
-  /** Build the frame URL: user-scoped public path plus this app's storage
-   *  snapshot in the hash (the frame cannot read the shell's storage). */
-  CH.frameSrc = function (appId, username) {
+  /** This app's storage as a starting frame sees it: the shell's copy plus the
+   *  drafts the shell refused, marked unsaved. */
+  function seedStore(username, appId) {
     var store = readStorage(username, appId);
     // a draft the shell refused before a full reload of the shell comes back
     // in the snapshot as the frame's own value, listed unsaved
@@ -481,23 +498,84 @@
       Object.keys(overflow[w]).forEach(function (k) {
         var item = overflow[w][k];
         if (!item || typeof item.value !== "string") return;
-        // the snapshot rides the frame's URL (browsers refuse ~2 MB): a draft
-        // that would not fit stays in the frame's memory only
+        // a draft that would make the snapshot too big stays in the frame's memory only
         if (JSON.stringify(store).length + item.value.length > MAX_SEED) return;
         store[w][k] = item.value;
         if (!store.unsaved) store.unsaved = { local: {}, session: {} };
         store.unsaved[w][k] = typeof item.reason === "string" ? item.reason : "refused";
       });
     });
-    var hash = "__storage=" + encodeURIComponent(textToB64(JSON.stringify(store)));
-    return "/app/" + encodeURIComponent(username) + "/" + encodeURIComponent(appId) + "/#" + hash;
+    return store;
+  }
+  function frameBase(appId, username) {
+    return "/app/" + encodeURIComponent(username) + "/" + encodeURIComponent(appId) + "/";
+  }
+
+  /** Build the frame URL: user-scoped public path plus this app's storage
+   *  snapshot in the hash (the frame cannot read the shell's storage). Past
+   *  MAX_FRAME_URL use loadFrame, which seeds the frame through the engine. */
+  CH.frameSrc = function (appId, username) {
+    return frameBase(appId, username) + "#__storage=" + encodeURIComponent(textToB64(JSON.stringify(seedStore(username, appId))));
+  };
+
+  /** Hand the engine this app's snapshot; it answers with the token the frame
+   *  URL carries. The engine keeps it in memory, for this user only. */
+  function putSeed(appId, username) {
+    return fetch("/v1/apps/" + encodeURIComponent(appId) + "/frame-seed", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(seedStore(username, appId)),
+      credentials: "same-origin",
+    }).then(function (r) {
+      if (!r.ok) throw new Error("frame seed: HTTP " + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (!j || typeof j.token !== "string") throw new Error("frame seed: no token");
+      return j.token;
+    });
+  }
+  /** Keep the engine's copy current after each write, one request at a time:
+   *  the frame's own reload (a rebuild landing) starts from it. A write that
+   *  lands during a request is carried by the next one. */
+  function refreshSeed(record) {
+    if (record.seedBusy) { record.seedAgain = true; return; }
+    record.seedBusy = true;
+    putSeed(record.appId, record.username).catch(function () { /* the shell's copy settles it after the handshake */ }).then(function () {
+      record.seedBusy = false;
+      if (record.seedAgain) { record.seedAgain = false; refreshSeed(record); }
+    });
+  }
+  /** Open (or reopen) an app frame. A small snapshot rides the URL's hash as
+   *  before. A bigger one is handed to the engine and the URL carries only its
+   *  token (`?__seed=`); the page then loads it with a script before the
+   *  bridge, so the app still reads its storage at once (#755). `hashOnly`
+   *  skips the engine (a seed that keeps going missing). */
+  CH.loadFrame = function (iframe, appId, username, hashOnly) {
+    var record = frames.get(iframe.contentWindow);
+    if (record) record.iframe = iframe;
+    var src = CH.frameSrc(appId, username);
+    if (src.length <= MAX_FRAME_URL || hashOnly === true || typeof fetch !== "function") {
+      if (record) record.seeded = false;
+      iframe.src = src;
+      return Promise.resolve(false);
+    }
+    return putSeed(appId, username).then(function (token) {
+      if (record) record.seeded = true;
+      iframe.src = frameBase(appId, username) + "?__seed=" + encodeURIComponent(token);
+      return true;
+    }, function () {
+      // no engine copy: the long hash still opens in Chromium
+      if (record) record.seeded = false;
+      iframe.src = src;
+      return false;
+    });
   };
 
   /** Register an app iframe. The frame's messages are accepted only from its
    *  contentWindow and only with the nonce minted here. `trusted` = shipped
    *  by the engine (see allowedRequest/eventAllowed). */
   CH.serve = function (iframe, appId, username, trusted) {
-    var record = { appId: appId, username: username, nonce: randomNonce(), trusted: trusted === true };
+    var record = { appId: appId, username: username, nonce: randomNonce(), trusted: trusted === true, iframe: iframe };
     frames.set(iframe.contentWindow, record);
     return function unserve() { frames.delete(iframe.contentWindow); };
   };
