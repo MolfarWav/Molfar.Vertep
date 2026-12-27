@@ -14,6 +14,10 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Speed: the guest remembers `fs.read`/`readMany` within one call (`src/plugins/fs-cache.mjs`, `harnessCode`), `test/plugin-fs-cache.test.ts`. Social needs no change of its own for it.
 - Roleplay names `routes` in all 13 plugins (`test/plugin-routes.test.ts` there): 12 plugins asked for a path they do not own cost about 370 ms a request in the container, 0 now. Social: a chat says "Loading…" until it has loaded.
 - NOT checked: a real phone, a real model, real data, the engine release on Windows. The full Roleplay suite in one run has 6 failures that are on a clean main too (rp-composer-fill, rp-creator-wizard; they pass alone). The handbook check reports 47 missing anchors on a clean main too.
+## The size of a plugin's answer (#727, 2026-12-26, merged on the owner's word, goes out in 1.32.1)
+- The reported gateway error (400 KB of base64, 1.26.x) does not reproduce on main or on the code of 1.26.0, and the reporter no longer sees it on 1.30.0. Where it came from is unknown.
+- No cap exists; the plugin's 64 MB is the limit. Measured numbers: handbook `engine-plugin-sandbox.md`, "Limits". The app-authoring skill promises 10 million characters of JSON (`test/plugin-answer-size.test.ts`), and "out of memory" now explains itself (`noteLimits` in `src/plugins/sandbox.ts`).
+- Left out: a streamed answer, a `maxResponseBytes` in the manifest, raw bytes from a route. Not checked: a phone (the same 64 MB, less memory around it).
 
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.

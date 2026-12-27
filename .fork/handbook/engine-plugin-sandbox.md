@@ -1,5 +1,5 @@
 # App plugins: the sandbox, the host API, hooks and limits
-Verified at: the manifest's `routes` (`wantsRoute`) at branch claude/plugin-route-paths; route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the fs cache of one call (`FS_CACHE_CODE`) at branch claude/issue-741 (#741); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
+Verified at: the size of an answer (`noteLimits`, measured) at branch claude/plugin-answer-size-727; the manifest's `routes` (`wantsRoute`) at branch claude/plugin-route-paths; route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the fs cache of one call (`FS_CACHE_CODE`) at branch claude/issue-741 (#741); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
 
 ## What it does
 An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, inside an app folder. Each call evaluates the current source in a QuickJS runtime owned by a pooled worker thread. The plugin asks for models and the network through `host`, and the engine does that work between passes. A call that fails or overruns ends its worker. Manifest permissions gate each capability.
@@ -15,7 +15,7 @@ An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, insi
 - `src/plugins/runtime.ts` `syncSchedules`: arms `onTick` timers.
 - `src/plugins/sandbox.ts` `PluginSandbox`: worker pool, per-data-dir gate, retries in `evalAttempt`.
 - `src/plugins/sandbox.ts` `call`: wall clock per call; a timeout ends the worker.
-- `src/plugins/sandbox.ts` `noteTiming` and `src/plugins/sandbox-timing.ts`: where a call's time went; the slow-call log line and the note on a time-limit error (#422).
+- `src/plugins/sandbox.ts` `noteLimits` and `src/plugins/sandbox-timing.ts`: where a call's time went; the slow-call log line and the note on a time-limit error (#422). It also adds the note on an out-of-memory error (#727).
 - `src/plugins/sandbox-worker.mjs` `harnessCode`: wraps `plugin.js` and picks the hook.
 - `src/plugins/sandbox-worker.mjs` `fsSvc`: the `host.fs` jail.
 - `src/plugins/atomic-write.mjs` `writeFileAtomic(full, content, newFileMode?)`: temp file, then rename over the target; an existing file keeps its mode, `newFileMode` is for a new one (#440).
@@ -57,6 +57,7 @@ Every call gets `host` from `src/plugins/sandbox-worker.mjs`. Permission in brac
 - `CALL_TIMEOUT_MS` = 20 s: wall clock of a call with no own limit, boot included. `src/plugins/sandbox.ts`
 - `CALL_OVERHEAD_MS` = 10 s: added to an execution limit to make the wall clock. `src/plugins/sandbox.ts`
 - `executionTimeoutMs` = 10 s and `memoryLimitBytes` = 64 MB by default. `src/plugins/sandbox-worker.mjs`
+- A route's answer has no cap of its own (#727). It is in the guest twice, as the value and as JSON, inside the 64 MB with all the call holds. Measured over the engine's own route, the last size that passed, in characters of JSON: base64 or Latin text 44 million, Cyrillic 22 million, rows of small objects 24 million, a list of one-digit numbers 12 million; the same on 1.26.0 for base64 and Cyrillic. A base64 answer from `host.net` (`netResults`) passed at 30 million, more than its 20 MB maximum makes. The app-authoring skill promises 10 million whatever they are made of. Past the memory the route is a 500 with `out of memory` and the note from `memoryNote`; a GET is tried once more on a fresh worker first. The way to the page adds no cap (`client/public/app-bridge-host.js` limits only the request).
 - `POOL_SIZE`: 2 to 4 workers by default; `MOLFAR_VERTEP_SANDBOX_WORKERS` up to 8. `src/plugins/sandbox.ts`
 - `IDLE_RETIRE_MS` = 5 min, `SETTLE_LIMIT_MS` = 10 s, `HEAP_RETIRE_BYTES` = 192 MB. `src/plugins/sandbox.ts`
 - Zip restore route: `zipLimits` 120 s and 512 MB; 200 MB payload; 60000 entries; 256 MB total (`MAX_TOTAL`). `src/plugins/runtime.ts`, `src/plugins/sandbox-worker.mjs`
@@ -71,7 +72,7 @@ Every call gets `host` from `src/plugins/sandbox-worker.mjs`. Permission in brac
 - `UPGRADE_LIMITS`: 5 min, 512 MB; `SCHEDULE_SYNC_MS` = 10 s. `src/server/app.ts`
 
 ## Timing (#422)
-The execution limit is a wall clock from the start of the script, so it counts more than the plugin's own work. The worker measures each call (`activeCalls` in `src/plugins/sandbox-worker.mjs`): its run time, the CPU of the whole engine process meanwhile (`process.cpuUsage`, all threads), the stretches of 250 ms or more with no step of the script (`PAUSE_MS`, between calls of its own interrupt handler, which keeps the library's deadline), and how many other calls ran in the same worker. The host adds the wait for the data-folder gate and the wait for the worker (`queueMs`, starting a worker included: a cold worker took 6.7 s on a loaded laptop). `noteTiming` writes `[sandbox] slow call` (5 s or more in all, `SLOW_CALL_MS`) or `[sandbox] out of time` to the log, and appends to a time-limit error a note the user sees in the toast: run time, engine CPU, time the script stood still, and the likely cause (`timingCause`: little CPU, another call in the worker, or the plugin's own work). Waiting for the gate or a worker is not inside the limit; time on a shared worker and time with no CPU are.
+The execution limit is a wall clock from the start of the script, so it counts more than the plugin's own work. The worker measures each call (`activeCalls` in `src/plugins/sandbox-worker.mjs`): its run time, the CPU of the whole engine process meanwhile (`process.cpuUsage`, all threads), the stretches of 250 ms or more with no step of the script (`PAUSE_MS`, between calls of its own interrupt handler, which keeps the library's deadline), and how many other calls ran in the same worker. The host adds the wait for the data-folder gate and the wait for the worker (`queueMs`, starting a worker included: a cold worker took 6.7 s on a loaded laptop). `noteLimits` writes `[sandbox] slow call` (5 s or more in all, `SLOW_CALL_MS`) or `[sandbox] out of time` to the log, and appends to a time-limit error a note the user sees in the toast: run time, engine CPU, time the script stood still, and the likely cause (`timingCause`: little CPU, another call in the worker, or the plugin's own work). Waiting for the gate or a worker is not inside the limit; time on a shared worker and time with no CPU are.
 
 ## Flow
 1. The app page calls `/v1/apps/<app>/...`. The `app.all` handler in `src/server/app.ts` reads the body (8 MB cap) and calls `dispatchAppRoute`.
@@ -107,12 +108,13 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 ## Tests that guard it
 - `test/plugins.test.ts`: discovery, timeouts and memory isolation, two-phase llm and net, limits, sibling tools, `insertCeiling`, `llmRequest` hooks, grants, timers.
 - `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`: route headers, byte writes, host entries.
+- `test/plugin-answer-size.test.ts`: 10 million characters of five kinds arrive whole; past the memory, a JSON error and a working next request.
 - `test/plugin-route-paths.test.ts`: which plugins are run for a path, and the 404 text.
 - `test/malicious-plugin.test.ts`: a hostile plugin with all permissions.
 - `test/atomic-write.test.ts`, `test/llm-pace.test.ts`, `test/plugin-images.test.ts`, `test/script-box.test.ts`.
 
 ## Not verified
-- How the QuickJS runner applies `executionTimeout` and `memoryLimit`; the library behind `getRun` was not read, so the 10 s figure is the configured value, not a measurement.
+- How the QuickJS runner applies `executionTimeout` and `memoryLimit`: the library behind `getRun` was not read. What a call can hold was measured (#727, "Limits").
 - No test checks `CALL_TIMEOUT_MS` or `CALL_OVERHEAD_MS` directly.
 - Whether bundled app plugins set `origin`, and whether any code reads the `fs:` permission form.
 - Whether a later out-of-band commit records files a failed route left behind.
