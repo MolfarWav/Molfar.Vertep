@@ -149,6 +149,15 @@ export function gitBoundaryIgnored(relPath: string): boolean {
 /** Ensure the user's .gitignore covers every git-boundary path (idempotent,
  * appends missing entries — upgrades repos created before a boundary path
  * existed, e.g. agent session logs). */
+/**
+ * Folders that git's walk must not enter at all (#741). isomorphic-git tests a folder against .gitignore without
+ * a trailing slash, so a folder-only line ("apps/.staging/") does not stop it at the folder: it lists the folder
+ * and stats each child. A child deleted in between (an update's staging folder being discarded in the background)
+ * made `git.commitAll` throw ENOENT, and the app update answered 500. The same line without the slash stops the
+ * walk at the folder. node_modules is here because the walk stats every package in it on each commit.
+ */
+const WALK_STOPS = ["apps/.staging", "/projects/.staging", "node_modules"];
+
 export function ensureGitignoreEntries(root: string): boolean {
   const gi = path.join(root, ".gitignore");
   let cur = "";
@@ -158,7 +167,7 @@ export function ensureGitignoreEntries(root: string): boolean {
     cur = "";
   }
   const lines = cur.split("\n").map((l) => l.trim());
-  const needs = ["auth.json", "mcp.json", "agent/", "assets-store/", "store/", "node_modules/", "dist/", "/connections.json", "/speech.json", "apps/.staging/", "/repos/", "apps/*/.project/files/", "/projects/*/files/", "/projects/.staging/", "apps/*/data/.cache/", "/uploads/"].filter((e) => !lines.includes(e));
+  const needs = ["auth.json", "mcp.json", "agent/", "assets-store/", "store/", "node_modules/", "dist/", "/connections.json", "/speech.json", "apps/.staging/", "/repos/", "apps/*/.project/files/", "/projects/*/files/", "/projects/.staging/", "apps/*/data/.cache/", "/uploads/", ...WALK_STOPS].filter((e) => !lines.includes(e));
   if (needs.length === 0) return false;
   const head = cur ? cur.replace(/\n*$/, "\n") : "# runtime state + credentials never enter git\n";
   fs.writeFileSync(gi, head + needs.join("\n") + "\n", "utf8");
@@ -229,6 +238,10 @@ assets-store/
 store/
 # app imports and updates unpack a repository here before it is reviewed
 apps/.staging/
+# the same folders without the slash: git's walk stops at the folder itself (#741)
+apps/.staging
+/projects/.staging
+node_modules
 # project files (uploads) are kept by backups, never by git
 apps/*/.project/files/
 /projects/*/files/

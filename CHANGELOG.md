@@ -7,6 +7,11 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.32.1 (2026-12-27)
+
+- Fixed: **an app update could answer with an error although it had worked** (#741). The update put the new files in place, but the record of it in the history was not made and the page showed an error. The cause: the history walk went into the folder where the update had unpacked the new version while that folder was being deleted in the background. The workspace's ignore file now stops the walk at that folder (and at `node_modules`, which it used to look through on every save); old workspaces get the lines on the next start. A test reproduces the exact error without the fix.
+- Faster: **a plugin reads a file once per call** (#741). Within one call the engine remembers what a plugin read, so a file read through several helpers crosses into the engine once; a write keeps what was written, a delete forgets it, and the next call reads fresh. Social's forum home read its settings file 33 times in one request. Measured: 150 reads of one file take 14 ms instead of about 160 ms.
+
 ## 1.32.0 (2026-12-26)
 
 - **Molfar Vertep in its own window: a desktop app for Windows, macOS and Linux.** It starts the engine without a console window and shows it without a browser, with an icon in the tray or the menu bar. The window is the same Chromium on every system, so a page behaves the same whatever browser a person has. On Windows the installer asks for a folder, on any disk, and everything stays in it: the program, chats, settings and updates; removing the program leaves the chats. On macOS and Linux settings and data are the ones a download uses. The engine updates itself in it as usual. The window with its Chromium updates apart: the app asks before the download and before it closes to install, and only when a release brings another window. Its menu can also go back to the engine from before the last update. A release adds the installers (`Molfar-Vertep-Desktop-...`) a few minutes after it is out. From source on Windows: 9 in the menu of `Molfar-Vertep.bat` switches between the browser and the window and remembers it, with updates and going back in the same menu as before; `Molfar-Vertep.bat window` is for one start.
