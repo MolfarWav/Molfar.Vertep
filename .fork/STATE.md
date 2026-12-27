@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## #741 closed: the app update 500, Social's speed, the leftovers (2026-12-27, engine 1.32.1 prepared, Social 0.26.1, Roleplay 4.229.1)
+- The 500: isomorphic-git tests a folder against `.gitignore` without the slash, so `apps/.staging/` let `commitAll` stat each child of the staging folder while `discardDir` removed it (ENOENT). `src/paths.ts` `WALK_STOPS` adds `apps/.staging`, `/projects/.staging`, `node_modules` without the slash; `test/git.test.ts` reproduces the exact error without them.
+- Speed: the guest remembers `fs.read`/`readMany` within one call (`src/plugins/fs-cache.mjs`, `harnessCode`), `test/plugin-fs-cache.test.ts`. Social needs no change of its own for it.
+- Roleplay names `routes` in all 13 plugins (`test/plugin-routes.test.ts` there): 12 plugins asked for a path they do not own cost about 370 ms a request in the container, 0 now. Social: a chat says "Loading…" until it has loaded.
+- NOT checked: a real phone, a real model, real data, the engine release on Windows. The full Roleplay suite in one run has 6 failures that are on a clean main too (rp-composer-fill, rp-creator-wizard; they pass alone). The handbook check reports 47 missing anchors on a clean main too.
+
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
 - `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, notes `.fork/release-notes/1.32.0.md`.
