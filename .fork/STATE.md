@@ -9,9 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Social: the book of life (2026-12-27, #747, Social branch `claude/book-of-life-747`, not merged)
-- The owner's ask: a "Book of life" on the character that also takes memory from the diary as weekly summaries with dated entries. Built in Social only (engine has no change): a chapter per character per week, no cap on the book, budgets per surface in Settings > Life, a Book of life tab on the Life card with the character's own lore entries. Handbook `social-life.md`.
-- Checked: Social tests and typecheck. NOT checked: a real model, a browser (the cloud container could not download one), the 12 other languages (English until translated). Open in #747: promises between characters, older meetings recalled; months that fold the weeks (asked the owner).
+## Social: the book of life (2026-12-27, #747, released as Social 0.26.0 on the owner's word, PR MolfarWav/Molfar.Vertep-Social#77, merge `6651fcd`)
+- The owner's ask: a "Book of life" on the character that also takes memory from the diary as weekly summaries with dated entries, plus the character's own thoughts on its week (its point of view). Built in Social only (engine has no change): a chapter per character per week, no cap on the book, budgets per surface in Settings > Life, a Book of life tab on the Life card with the character's own lore entries and a token count per week and per surface. Handbook `social-life.md`.
+- The owner's decision (2026-12-27): weeks first; months or arcs that fold them are decided once he has seen what a week costs in tokens. Measured: a full Ukrainian chapter with its thoughts is about 200 tokens.
+- Checked: Social tests, typecheck, CI; all 14 languages and the guide translated. NOT checked: a real model, a browser (the cloud container could not download one). Open in #747: promises between characters, older meetings recalled, months or arcs.
 
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
