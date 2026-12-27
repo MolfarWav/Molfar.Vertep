@@ -30,6 +30,7 @@ import { parentPort } from "node:worker_threads";
 import fs from "node:fs";
 import path from "node:path";
 import { writeFileAtomic } from "./atomic-write.mjs";
+import { FS_CACHE_CODE } from "./fs-cache.mjs";
 import { unzipSync, zipSync } from "fflate";
 
 const utf8 = new TextDecoder("utf-8");
@@ -95,9 +96,10 @@ function reply(msg) {
 function harnessCode(hook) {
   // guard.js first: static imports evaluate in order, so `fetch` is already
   // neutralized before the plugin module's top-level code runs
-  const preamble = `import "guard.js";\nimport * as mod from "plugin.js";\n`;
+  const preamble = `import "guard.js";\nimport * as mod from "plugin.js";\n${FS_CACHE_CODE}\n`;
   const wrap = (body) => `${preamble}export default (async () => {
 try {
+const host = __withFsCache(env.host);
 ${body}
 if (out && typeof out.then === "function") out = await out;
 const json = JSON.stringify({ ok: true, value: out === undefined ? null : out });
@@ -115,15 +117,15 @@ return JSON.stringify({ ok: false, error: String((e && e.message) || e) });
   }
   if (hook === "__tool") {
     return wrap(`let out;
-if (typeof mod.handleTool === "function") { out = mod.handleTool(env.ctx.name, env.ctx.args, env.host); }`);
+if (typeof mod.handleTool === "function") { out = mod.handleTool(env.ctx.name, env.ctx.args, host); }`);
   }
   if (hook === "__route") {
     return wrap(`let out;
-if (typeof mod.handleRoute === "function") { out = mod.handleRoute(env.ctx, env.host); }`);
+if (typeof mod.handleRoute === "function") { out = mod.handleRoute(env.ctx, host); }`);
   }
   return wrap(`const fn = mod[${JSON.stringify(hook)}];
 let out;
-if (typeof fn === "function") { out = fn(env.ctx, env.host); }`);
+if (typeof fn === "function") { out = fn(env.ctx, host); }`);
 }
 
 /**

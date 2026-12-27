@@ -62,6 +62,46 @@ describe("git wrapper", () => {
     expect(left).toEqual([]);
   });
 
+  it("the walk of a commit never enters an update's staging folder or node_modules (#741)", async () => {
+    // An app update discards its staging folder in the background while the update commits. isomorphic-git
+    // used to list apps/.staging and stat each child; a child gone in between threw ENOENT and the update
+    // answered 500. With the workspace ignore lines the walk stops at the folder and stats nothing inside it.
+    await initRepo(dir);
+    ensureGitignoreEntries(dir);
+    for (const d of ["apps/.staging/social.update-1.discard-x", "projects/.staging/p1", "apps/social/node_modules/react"]) {
+      fs.mkdirSync(path.join(dir, d), { recursive: true });
+      fs.writeFileSync(path.join(dir, d, "f.txt"), "x");
+    }
+    const touched: string[] = [];
+    const inside = /(^|\/)(apps\/\.staging|projects\/\.staging|node_modules)\//;
+    const gone = (p: unknown) => {
+      touched.push(String(p));
+      const e = Object.assign(new Error(`ENOENT: no such file or directory, lstat '${String(p)}'`), { code: "ENOENT" });
+      throw e;
+    };
+    const watched = {
+      ...fs,
+      promises: {
+        ...fs.promises,
+        lstat: (p: fs.PathLike, ...r: unknown[]) => (inside.test(String(p).split(path.sep).join("/")) ? gone(p) : (fs.promises.lstat as (...a: unknown[]) => Promise<fs.Stats>)(p, ...r)),
+        stat: (p: fs.PathLike, ...r: unknown[]) => (inside.test(String(p).split(path.sep).join("/")) ? gone(p) : (fs.promises.stat as (...a: unknown[]) => Promise<fs.Stats>)(p, ...r)),
+      },
+    };
+    const rows = await isomorphicGit.statusMatrix({ fs: watched as unknown as typeof fs, dir });
+    expect(touched).toEqual([]);
+    expect(rows.map((r) => r[0])).not.toContain("apps/.staging/social.update-1.discard-x/f.txt");
+    // and a real commit next to a staging folder that disappears is fine
+    expect(await commitAll(dir, "alice", "with staging")).toBeTruthy();
+  });
+
+  it("an old workspace ignore file gets the walk stops once", () => {
+    fs.writeFileSync(path.join(dir, ".gitignore"), "apps/.staging/\nnode_modules/\n");
+    expect(ensureGitignoreEntries(dir)).toBe(true);
+    const lines = fs.readFileSync(path.join(dir, ".gitignore"), "utf8").split("\n");
+    for (const l of ["apps/.staging", "/projects/.staging", "node_modules", "apps/.staging/"]) expect(lines.filter((x) => x === l)).toHaveLength(1);
+    expect(ensureGitignoreEntries(dir)).toBe(false);
+  });
+
   it("restore (undo) recovers file content", async () => {
     await initRepo(dir);
     const oid1 = (await commitAll(dir, "alice", "v1"))!;

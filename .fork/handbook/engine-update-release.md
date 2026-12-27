@@ -1,6 +1,6 @@
 # Install, update and release: the engine, the apps, the Store
 
-Verified at: branch claude/desktop-app (`mirror`, the launcher's `window`, the installers in a release); molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit; `mergeTrees` line at branch claude/plugin-manifest-merge
+Verified at: the staging walk trap at branch claude/issue-741 (#741); branch claude/desktop-app (`mirror`, the launcher's `window`, the installers in a release); molfar.vertep 9b8c1fc (sections: Traps); the test list at branch claude/nervous-jang-3cfc6e; the rest at 2c6d4d0; app downloads (Owners, App install and update) at branch claude/install-time-limit; `mergeTrees` line at branch claude/plugin-manifest-merge
 
 ## What it does
 - A downloaded engine program replaces itself from its release archive. A source checkout runs `Molfar-Vertep.bat`, which checks out the newest release tag, or the newest work branch with `dev`.
@@ -100,6 +100,7 @@ Addons: Roleplay and Social bump their own version, CHANGELOG and merge in their
 - Tag format: the `v*` filter in `release.yml`, `MV_TARGET` in `Molfar-Vertep.bat`, `.fork/RELEASE.md`.
 
 ## Traps
+- The staging folders must stop git's walk (#741): isomorphic-git tests a folder against `.gitignore` without the trailing slash, so `apps/.staging/` alone let `commitAll` list the folder and stat each child, and a child the background `discardDir` removed in between threw ENOENT: the update answered 500 and made no commit. The workspace ignore file also carries `apps/.staging`, `/projects/.staging` and `node_modules` without the slash (`src/paths.ts` `WALK_STOPS`, added to old workspaces by `ensureGitignoreEntries`).
 - The launcher picks only tags of the form `vX.Y.Z` (`MV_TARGET` runs `git tag -l "v*"`); `0.1.0` is never picked. The in-app update check drops a leading `v`, so it reads both. `.fork/RELEASE.md` says so since d8ef627 (branch `claude/handbook-findings`).
 - CHANGELOG.md had no `## Unreleased` heading at 8310b23; d8ef627 adds an empty one. Keep it after each release (step 4).
 - Staging copies follow `staging-latest`. Its title must read `Staging <version>`.
