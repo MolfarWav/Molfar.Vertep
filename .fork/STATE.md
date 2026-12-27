@@ -9,7 +9,7 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## Big app storage in Firefox (#755), guide gaps (#749), the hook bug (#754) (2026-12-28, engine, goes out in 1.32.2)
+## Big app storage in Firefox (#755), guide gaps (#749), the hook bug (#754) (2026-12-28, engine 1.32.2: PR 756 merged `1159d6a`, the release PR merged on the owner's word; the tag `v1.32.2` on its merge commit is the owner's to push)
 - #755: Firefox refuses a URL over 1,048,576 characters, so an app whose storage JSON passed about 740 KB opened blank (Chromium takes 2 MB). `loadFrame` in `client/public/app-bridge-host.js` keeps the hash for anything under 960 KB of URL and otherwise PUTs the snapshot to `/v1/apps/<id>/frame-seed` (shell only, in memory, one token per user and app); the page loads `.molfar-seed.js` before the bridge. After an engine restart the frame stops itself before the app runs and the shell seeds it again. Handbook `engine-apps-bridge.md`, "Frame seed". Tests: `test/app-frame-seed.test.ts`, `test/app-bridge-storage.test.ts`.
 - NOT checked: a real Firefox or Chrome (no browser in the cloud container). `window.stop()` stopping the parser before the app's scripts is from the HTML spec, not a run.
 - #749: the two 1.32.1 bullets got skip marks in `features.json` (fixes with no screen); the Guide audit workflow closes the issue on the merge. #754 is #750 again, fixed in Roleplay 4.230.0.
