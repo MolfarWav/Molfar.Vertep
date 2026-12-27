@@ -30,6 +30,10 @@ Data or Reads and writes; When a model is called; Flow (numbered); What reaches 
 any); If you change X, also touch Y; Traps; Tests that guard it; Not verified.
 Limits: under 11 KB; plain sentences; only what was read in code or docs; anything else goes to
 "Not verified"; no model or vendor names in the prose. Add a row to the table in `INDEX.md`.
+In "Owners" the check looks a line's names up in the files the same line names, by their full path, in the
+repo the page is named for. A line about another repo starts with its word: "- engine: `src/...`". Code that
+is not in `main` (a branch held back) goes into a section of its own whose title does not start with
+"Owners", and the top of the page names the branch: the check skips it.
 A cheap model can draft the page from this description if it is told: never read a file over
 30 KB whole (grep a name, read 60 lines around it), and check every anchor with grep. The
 drafter's "surprising" findings are leads, not facts: about one in three was wrong in the first

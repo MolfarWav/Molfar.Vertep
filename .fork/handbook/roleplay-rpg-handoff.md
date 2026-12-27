@@ -1,10 +1,18 @@
 # RPG hand-over: a fight from a chat to the optional RPG app, and the result back
-HELD OUT OF `main` (2026-11-25): Roleplay's #203 was reverted in 4.155.2 (fe7b17ac) so the Fight button does not ship before the RPG app is in the Store; the code stays on branch `claude/rpg-handoff` (a8300fa2) and comes back by checking its files out again (a re-merge does nothing, the commits are already in the history). Verified at: molfar.vertep-roleplay a8300fa2 (branch claude/rpg-handoff, not merged); engine 0fda32c (branch claude/open-app-view, not merged); the RPG app at Molfar.Vertep-RPG bfcf24a (not checked by the script).
+NOT IN ROLEPLAY'S `main`: the Roleplay half of this page is code on the branch `origin/claude/rpg-handoff-test` (f5f732df, on top of 4.191.0), not in any release. It was merged once (#203) and reverted in 4.155.2 (fe7b17ac, 2026-11-25), so that no install gets a Fight button before the RPG app is in the Store; what is left is in issue #508. On that branch the button shows only when an app with the id `rpg` is installed. A plain re-merge of the first branch (`claude/rpg-handoff`, a8300fa2) does nothing, its commits are already in the history. The engine half (`openApp` with a view, PR #512) is in `main` and released since 1.21.1.
+
+Verified at: molfar.vertep-roleplay f5f732df (branch claude/rpg-handoff-test, not merged): every name of the Roleplay owners list is found there, the button's condition read in code (#718); molfar.vertep 7768922 (main) for Owners; the rest: molfar.vertep-roleplay a8300fa2 (branch claude/rpg-handoff); the RPG app at Molfar.Vertep-RPG bfcf24a (not checked by the script).
 
 ## What it does
 A **Fight** button in the chat header gathers the party, lets a model propose opponents from the scene, and writes an *encounter* file into Roleplay's own data. It then opens the RPG app on it with `openApp('rpg', id)`. The RPG app plays the fight with code (rules, dice, injuries) and writes a *result* file into its own data; it opens Roleplay on the same id, and a card in the chat shows the result and offers its summary as a stage direction. Neither app writes into the other's data. Contract version 0.1; the docs and example files are in the RPG repo (`docs/contract`), copies in `test/fixtures/rpg-contract/`.
 
 ## Owners
+- engine: `client/public/app-bridge-host.js` `shellRequest`: `open-app` takes an optional `view` (the `VIEW_NAME` rule); an invalid one refuses the whole request.
+- engine: `client/public/app-bridge.js` `molfarShell`: `openApp(id, view)`.
+- engine: `client/src/App.tsx` `onShellRequest`: after `openApp` it calls `MolfarBridgeHost.openView`, the hand-over the Settings entries already use.
+
+## On the branch, not in `main`: the Roleplay owners
+Kept apart from "Owners" because the check script looks those up in `main`. Move them back there when the branch is merged.
 - roleplay: `plugins/rpg/plugin.js` `handleRoute`: the routes below.
 - roleplay: `plugins/rpg/plugin.js` `gatherParty`: the persona as the hero, then the Dashboard's newest snapshot `present` names, at most four, with the Soul numbers from the card.
 - roleplay: `plugins/rpg/plugin.js` `buildEncounter`: the file written; every text cut, every number clamped, lists capped.
@@ -13,14 +21,11 @@ A **Fight** button in the chat header gathers the party, lets a model propose op
 - roleplay: `plugins/rpg/plugin.js` `cleanResult`: reads a result file; refuses an unknown major version in plain words.
 - roleplay: `plugins/rpg/plugin.js` `noteFromResult`: the line for the composer, in the chat's language.
 - roleplay: `plugins/rpg/plugin.js` `newEncounterId`: `enc-<time base 36>-<4 random>`, a view name that sorts by time.
-- roleplay: `src/lib/rpg.ts` `useRpgUi`: what the chat screen is asked to show (the Fight window, one result card).
+- roleplay: `src/lib/rpg.ts` `useRpgUi`: what the chat screen is asked to show (the Fight window, one result card); `rpgInstalled`: whether the button shows.
 - roleplay: `src/components/chat/rpg-fight.tsx` `RpgFight`: the header button, the Fight window and the result card.
 - roleplay: `src/components/shell/app-shell.tsx` `AppShell`: hears the id from the RPG app (`onShellView`), finds the chat (`GET /rpg/encounter?id=`), opens it and the card.
 - roleplay: `src/lib/shell-bridge.ts` `openShellApp`: `openApp(id, view?)`.
 - roleplay: `src/lib/store.ts` `ComposerFill`: kind `note` is the summary offered to the composer.
-- engine: `client/public/app-bridge-host.js` `shellRequest`: `open-app` takes an optional `view` (the `VIEW_NAME` rule); an invalid one refuses the whole request.
-- engine: `client/public/app-bridge.js` `molfarShell`: `openApp(id, view)`.
-- engine: `client/src/App.tsx` `onShellRequest`: after `openApp` it calls `MolfarBridgeHost.openView`, the hand-over the Settings entries already use.
 
 ## Data or Reads and writes
 - Writes `rpg-outbox/<id>.json` (the newest 20 kept) and `rpg/seen.json` (`{ v: 1, ids }`, the last 200) in Roleplay's data.

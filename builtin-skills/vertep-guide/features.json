@@ -933,6 +933,9 @@
         "картинка",
         "переименовать"
       ]
+    },
+    "how-big-a-plugin-s-answer-may-be": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
     }
   }
 }

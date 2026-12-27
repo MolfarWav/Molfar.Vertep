@@ -1,5 +1,5 @@
 # Import: character cards, chats, lorebooks, and a whole library from another app
-Verified at: the JanitorAI part at engine 1.29.0 and Roleplay 4.224.0; molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
+Verified at: molfar.vertep-roleplay branch `claude/audit-issues-1` (4.230.0) for the text log, read in code and by tests; the engine's `card-catch.ts` line at molfar.vertep 7768922 (main), read in code (#718); the JanitorAI part at engine 1.29.0 and Roleplay 4.224.0; molfar.vertep-roleplay 586f601 plus the zip-sprites change; the memory import lines (#495) at molfar.vertep-roleplay a3a2d043 (main, Roleplay 4.153.1); the backup zip lines (#519) at molfar.vertep-roleplay 58092233 (branch claude/issues-407-519)
 
 ## What it does
 - A character card (PNG, charx or JSON) is read in the browser and posted in batches of 25 to the studio-import plugin, which writes `characters/<id>/card.json` with any embedded lorebook, regex scripts and pictures.
@@ -18,13 +18,14 @@ Verified at: the JanitorAI part at engine 1.29.0 and Roleplay 4.224.0; molfar.ve
 - `plugins/studio-import/plugin.js` `writeCardWithBook`: writes the card, its lorebook, regex scripts and pictures.
 - `plugins/studio-import/plugin.js` `handleRoute`: all import routes, the zip phase order and the summary.
 - `plugins/studio-import/plugin.js` `writeChat`: writes a chat transcript and its meta.
+- `src/lib/chat-log-text.ts` `parseChatLog`: a plain text log into chat lines. `readByLabels` reads `Name: text`; only when no two labels come back, `readByNameLines` reads a name on its own line with the words below it, each name at least twice (#291).
 - `plugins/litopys/plugin.js` `previewImport` and `importChat`: a chat's candidates for a persona's or a world's memory, and the write (a card gives 404).
 - `src/lib/backup-assets.ts` `importBackupFile`: the browser side of Backup zip: puts the zip's pictures back, takes the sprite folders out, cuts the zip into parts and posts them one by one.
 - `src/lib/backup-assets.ts` `splitLibrary`: drops what the plugin does not read (media, and the unread folders of a SillyTavern user backup, #519), orders cards, then the other files by kind, then chats (with sidecars), and packs parts of `PART_BUDGET` (18 MB).
 - `src/lib/backup-assets.ts` `extractSprites`: `characters/<Name>/<emotion>.<img>` into the asset store; the plugin gets `body.sprites`.
 - `src/lib/janitor-card.ts` `readJanitorPrompt`, `restoreUser`, `janitorCard`: a JanitorAI chat prompt back into a card.
 - `src/components/character/janitor-import.tsx` `JanitorImportDialog`: the window (address, waiting, check, import).
-- engine `src/card-catch.ts` `CardCatcher`, `answerCatch`: the temporary public address; routes `/v1/apps/<app>/card-catch`.
+- engine: `src/card-catch.ts` `CardCatcher`, `answerCatch`: the temporary public address; official apps and an admin only. Routes, in `src/server/app.ts`: `/v1/apps/<app>/card-catch`.
 - `src/lib/import-progress.ts` `beginImport`: job store, units, steps and cancel.
 - `src/components/shell/import-progress-card.tsx` `ImportProgressCard`: the card on screen.
 

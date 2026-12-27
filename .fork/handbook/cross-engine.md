@@ -79,6 +79,7 @@ Change X, touch Y:
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.
 
 Traps:
+- **One taskbar icon per id.** Windows remembers the icon of an AppUserModelID. A source window (electron.exe) with the installed program's id gave it Electron's icon, whatever its own were. `main.cjs` has two ids, and `installer.nsh` writes the installed one into the shortcuts.
 - **Names of the installers.** Older copies choose their update by the end of the file name (`pickAsset`), so a `.zip` or `.tar.gz` ending in `-windows-x64` would replace a plain engine with this program. `test/desktop.test.ts` checks the names.
 - **The input pipe after an update.** On Windows a child that inherits a pipe its parent is reading hangs. `mirror` in `src/self-update.ts` gives the new version its own pipe. An engine up to 1.29.0 as the packed one still hangs after its first update.
 - **A test opens real chats.** `app-path.txt` on a developer's machine points to the real copy, and `findChats` offers to MOVE it. A test sets its own `LOCALAPPDATA` and `MOLFAR_VERTEP_DESKTOP_PROFILE`.
@@ -88,6 +89,7 @@ Traps:
 - On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
 - electron-updater is not used: its Mac half needs a paid signature.
 - The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the folder it was installed into.
+- Windows does not always say where programs go: `$INSTDIR` was once `\Molfar Vertep`, the root of the current disk. `mvUsualFolder` in `installer.nsh` catches it.
 
 
 ## From `engine-mcp-inbound.md`
