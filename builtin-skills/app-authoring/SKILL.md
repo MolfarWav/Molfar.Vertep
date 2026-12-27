@@ -81,6 +81,13 @@ Permissions: `routes`, `tools`, `llm`, `store`, `fs`, `zip`, `schedule`, `hooks`
 Imported plugins need grants; origin `local` is trusted. Plugins and manifests
 hot-reload by mtime: nothing to call.
 
+## Limits of a route
+- **Answer: up to 10 million characters of JSON always fit.** There is no cap on the answer itself. It has to fit, together with everything else the call holds, in the plugin's 64 MB of memory, and it is there twice: as your value and as JSON. So plain text such as base64 goes through to about 44 million characters, text in Cyrillic and other non-Latin letters to about 22 million, long lists of numbers to about 12 million. Past that the page gets status 500 with `{ error }` that says `out of memory` and names the 64 MB, and `plugin_log` has the same line.
+- Bigger than that goes in pieces, one request each: the route takes `?offset=`, answers `{ part, next, size }` and the page asks again until `next` is null. Keep the source in files of a few MB, because `host.fs.read` and `readBase64` load a whole file into the same 64 MB.
+- A route answers `json` or `text`, never raw bytes: a picture travels as base64 (a third bigger than its file).
+- Time: one pass may run 10 seconds. `"limits": { "executionMs": 30000 }` in the plugin's manifest raises it, 30000 at most. Waiting for `host.net` and `host.llm` is not counted.
+- Request body: 8 MB, 220 MB for paths under `/import/`; more is a 413.
+
 ## UI rules (React + tailwind)
 - `package.json` holds real deps. Add one: edit it, then `app_deps`. Remove: `app_deps { remove: ["name"] }`. Both run engine-side; the sandbox has no node or npm.
 - Tailwind v4 is built in; `src/app.css` starts with `@import "tailwindcss"`. Theme colors are CSS vars in `:root` + `@theme` (`bg-base`, `text-ink`, `text-accent`…).

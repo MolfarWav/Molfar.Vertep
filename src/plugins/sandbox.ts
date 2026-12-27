@@ -26,6 +26,8 @@ const WORKER_PATH =
   MOLFAR_VERTEP_SANDBOX_WORKER.startsWith("./") ? MOLFAR_VERTEP_SANDBOX_WORKER :
   path.join(import.meta.dir, MOLFAR_VERTEP_SANDBOX_WORKER);
 const CALL_TIMEOUT_MS = 20_000; // includes worker boot; sandbox itself caps at 10s
+/** Memory of a call that sets no `memoryLimitBytes` (the worker's own default, sandbox-worker.mjs). */
+const MEMORY_BYTES = 64 * 1024 * 1024;
 /** Room on top of a call's own execution limit for boot and the round trip. */
 const CALL_OVERHEAD_MS = 10_000;
 
@@ -126,10 +128,19 @@ export interface SandboxResponse {
  *  that memory comes back. */
 const HEAP_RETIRE_BYTES = 192 * 1024 * 1024;
 
+/** The whole error of a call that hit its memory limit. A plugin's own message that mentions memory (a picture
+ *  service's "CUDA out of memory") is not one. */
+const isMemoryLimitError = (error: string | undefined): boolean => /^(InternalError: )?out of memory$/i.test(error ?? "");
+
+/** "out of memory" alone reads as a full computer, and never as "the answer is too big" (#727). */
+const memoryNote = (bytes: number): string =>
+  `(this call of the plugin held more than its ${Math.round(bytes / 1024 / 1024)} MB at one time; what it read, its answer and the answer written as JSON all count, so a big answer goes in pieces)`;
+
 /** A slow call goes to the log with where its time went, and a call that ran out of time says it in its error,
  *  which reaches the user's toast: "a send failed" alone told nobody whether the plugin, the pool or the device
  *  was slow (#422). */
-function noteTiming(req: SandboxRequest, res: SandboxResponse, gateMs: number): SandboxResponse {
+function noteLimits(req: SandboxRequest, res: SandboxResponse, gateMs: number): SandboxResponse {
+  if (!res.ok && isMemoryLimitError(res.error)) res.error = `${res.error} ${memoryNote(req.memoryLimitBytes ?? MEMORY_BYTES)}`;
   const t = res.timing;
   if (!t) return res;
   t.gateMs = gateMs;
@@ -380,7 +391,7 @@ export class PluginSandbox {
     // pool it could: calls that may write a data dir take it alone, pure reads
     // share it. Different dirs (different apps) never wait for each other.
     const key = req.fsAllowed && req.fsRoot ? req.fsRoot : null;
-    if (!key) return noteTiming(req, await this.evalAttempt(req, req.retryOnPoison === true), 0);
+    if (!key) return noteLimits(req, await this.evalAttempt(req, req.retryOnPoison === true), 0);
     const exclusive = req.exclusive !== false;
     const gate = this.gates.get(key) ?? { readers: 0, writer: false, waiting: [] };
     this.gates.set(key, gate);
@@ -388,7 +399,7 @@ export class PluginSandbox {
     await this.enter(gate, exclusive);
     const gateMs = Date.now() - gateFrom;
     try {
-      return noteTiming(req, await this.evalAttempt(req, req.retryOnPoison === true), gateMs);
+      return noteLimits(req, await this.evalAttempt(req, req.retryOnPoison === true), gateMs);
     } finally {
       this.leave(key, gate, exclusive);
     }
