@@ -9,10 +9,19 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The size of a plugin's answer (#727, 2026-12-26, merged on the owner's word, goes out with the next engine release)
+## #741 closed: the app update 500, Social's speed, the leftovers (2026-12-27, engine 1.32.1 prepared, Social 0.26.1, Roleplay 4.229.1)
+- The 500: isomorphic-git tests a folder against `.gitignore` without the slash, so `apps/.staging/` let `commitAll` stat each child of the staging folder while `discardDir` removed it (ENOENT). `src/paths.ts` `WALK_STOPS` adds `apps/.staging`, `/projects/.staging`, `node_modules` without the slash; `test/git.test.ts` reproduces the exact error without them.
+- Speed: the guest remembers `fs.read`/`readMany` within one call (`src/plugins/fs-cache.mjs`, `harnessCode`), `test/plugin-fs-cache.test.ts`. Social needs no change of its own for it.
+- Roleplay names `routes` in all 13 plugins (`test/plugin-routes.test.ts` there): 12 plugins asked for a path they do not own cost about 370 ms a request in the container, 0 now. Social: a chat says "Loading…" until it has loaded.
+- NOT checked: a real phone, a real model, real data, the engine release on Windows. The full Roleplay suite in one run has 6 failures that are on a clean main too (rp-composer-fill, rp-creator-wizard; they pass alone). The handbook check reports 47 missing anchors on a clean main too.
+## The size of a plugin's answer (#727, 2026-12-26, merged on the owner's word, goes out in 1.32.1)
 - The reported gateway error (400 KB of base64, 1.26.x) does not reproduce on main or on the code of 1.26.0, and the reporter no longer sees it on 1.30.0. Where it came from is unknown.
 - No cap exists; the plugin's 64 MB is the limit. Measured numbers: handbook `engine-plugin-sandbox.md`, "Limits". The app-authoring skill promises 10 million characters of JSON (`test/plugin-answer-size.test.ts`), and "out of memory" now explains itself (`noteLimits` in `src/plugins/sandbox.ts`).
 - Left out: a streamed answer, a `maxResponseBytes` in the manifest, raw bytes from a route. Not checked: a phone (the same 64 MB, less memory around it).
+## Social: the book of life (2026-12-27, #747, released as Social 0.26.0 on the owner's word, PR MolfarWav/Molfar.Vertep-Social#77, merge `6651fcd`)
+- The owner's ask: a "Book of life" on the character that also takes memory from the diary as weekly summaries with dated entries, plus the character's own thoughts on its week (its point of view). Built in Social only (engine has no change): a chapter per character per week, no cap on the book, budgets per surface in Settings > Life, a Book of life tab on the Life card with the character's own lore entries and a token count per week and per surface. Handbook `social-life.md`.
+- The owner's decision (2026-12-27): weeks first; months or arcs that fold them are decided once he has seen what a week costs in tokens. Measured: a full Ukrainian chapter with its thoughts is about 200 tokens.
+- Checked: Social tests, typecheck, CI; all 14 languages and the guide translated. NOT checked: a real model, a browser (the cloud container could not download one). Open in #747: promises between characters, older meetings recalled, months or arcs.
 
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
