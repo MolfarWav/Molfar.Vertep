@@ -42,11 +42,28 @@ function makeShell(bus: Bus, kept: { local: Map<string, string>; session: Map<st
     setItem: (k: string, v: string) => { kept.session.set(k, v); },
     removeItem: (k: string) => { kept.session.delete(k); },
   };
+  // the engine's frame-seed route: one copy per app, a token that stays (#755)
+  const seeds = new Map<string, { token: string; text: string }>();
+  const puts: string[] = [];
+  const fetch = async (url: string, init: { method?: string; body?: string }) => {
+    const m = /^\/v1\/apps\/([^/]+)\/frame-seed$/.exec(url);
+    if (!m || init.method !== "PUT") return { ok: false, status: 404, json: async () => ({}) };
+    const app = decodeURIComponent(m[1]!);
+    puts.push(app);
+    const token = seeds.get(app)?.token ?? `tok-${app}`;
+    seeds.set(app, { token, text: JSON.stringify(JSON.parse(init.body ?? "{}")) });
+    return { ok: true, status: 200, json: async () => ({ token }) };
+  };
   vm.runInContext(HOST_SRC, vm.createContext({
     window: win, document: {}, localStorage, sessionStorage, crypto: { getRandomValues: (b: Uint8Array) => b }, location: { origin: "http://localhost:8788" },
-    WebSocket: class {}, TextEncoder, TextDecoder, btoa, atob, Map, Set, URL, Uint8Array, JSON,
+    WebSocket: class {}, TextEncoder, TextDecoder, btoa, atob, Map, Set, URL, Uint8Array, JSON, fetch, Promise, Date,
   }));
-  const host = win.MolfarBridgeHost as { serve: (f: unknown, a: string, u: string) => () => void; frameSrc: (a: string, u: string) => string; storageKey: (u: string, a: string) => string };
+  const host = win.MolfarBridgeHost as {
+    serve: (f: unknown, a: string, u: string) => () => void;
+    frameSrc: (a: string, u: string) => string;
+    loadFrame: (f: unknown, a: string, u: string) => Promise<boolean>;
+    storageKey: (u: string, a: string) => string;
+  };
   const deliver = (source: unknown, data: unknown) => bus.queue.push(() => { for (const l of listeners) l({ source, data: structuredClone(data) }); });
   return {
     host,
@@ -56,24 +73,39 @@ function makeShell(bus: Bus, kept: { local: Map<string, string>; session: Map<st
     /** What a full reload of the shell keeps: the browser's storages. */
     kept,
     saved: (app = "rp", user = "u") => JSON.parse(store.get(host.storageKey(user, app)) ?? '{"local":{},"session":{}}') as { local: Record<string, string> },
+    /** What the page of a frame URL gets from the engine as window.__molfarSeed. */
+    engineSeed: (app: string, token: string | null) => {
+      const seed = seeds.get(app);
+      return token && seed && seed.token === token ? JSON.parse(seed.text) : null;
+    },
+    /** The engine restarted: its copies are gone. */
+    engineRestart: () => seeds.clear(),
+    puts,
   };
 }
 
 /** One app frame: a fixed contentWindow (it survives in-frame reloads) whose current document runs
  *  the bridge from the URL hash. `refuseRewrites` makes history.replaceState throw. */
-function makeFrame(bus: Bus, shell: ReturnType<typeof makeShell>, opts: { app?: string } = {}) {
+function makeFrame(bus: Bus, shell: ReturnType<typeof makeShell>, opts: { app?: string; viaLoad?: boolean } = {}) {
   const app = opts.app ?? "rp";
   let doc: { listeners: Listener[]; events: unknown[]; win: Record<string, any>; clicks: Array<(e: unknown) => void> } | null = null;
-  let url = "http://localhost:8788" + shell.host.frameSrc(app, "u");
+  let url = opts.viaLoad ? "" : "http://localhost:8788" + shell.host.frameSrc(app, "u");
   let refuseRewrites = false;
   let reloads = 0;
+  let stopped = 0;
+  let loads = 0;
   const contentWindow = {
     postMessage: (data: unknown) => {
       const d = doc;
       bus.queue.push(() => { if (d) for (const l of d.listeners) l({ source: d.win.parent, data: structuredClone(data) }); });
     },
   };
-  shell.host.serve({ contentWindow }, app, "u");
+  const iframe = {
+    contentWindow,
+    set src(v: string) { url = "http://localhost:8788" + v; loads++; bus.queue.push(boot); },
+    get src() { return url; },
+  };
+  shell.host.serve(iframe, app, "u");
   const boot = () => {
     const listeners: Listener[] = [];
     const clicks: Array<(e: unknown) => void> = [];
@@ -87,6 +119,7 @@ function makeFrame(bus: Bus, shell: ReturnType<typeof makeShell>, opts: { app?: 
     const location = {
       get hash() { return url.includes("#") ? url.slice(url.indexOf("#")) : ""; },
       get href() { return url; },
+      get search() { const q = url.indexOf("?"); if (q < 0) return ""; const h = url.indexOf("#"); return url.slice(q, h < 0 ? undefined : h); },
       origin: "http://localhost:8788",
       protocol: "http:",
       host: "localhost:8788",
@@ -101,6 +134,10 @@ function makeFrame(bus: Bus, shell: ReturnType<typeof makeShell>, opts: { app?: 
     };
     class CustomEvent { constructor(public type: string, public init?: { detail?: unknown }) {} }
     class StorageEvent { constructor(public type: string, public init?: Record<string, unknown>) {} }
+    // the page's seed script (?__seed=<token>) ran before the bridge
+    const token = /[?&]__seed=([^&#]*)/.exec(url)?.[1];
+    if (token !== undefined) win.__molfarSeed = shell.engineSeed(app, decodeURIComponent(token));
+    win.stop = () => { stopped++; };
     Object.assign(win, { location, history, CustomEvent, StorageEvent, open: () => "native", document: { documentElement: null, cookie: "", addEventListener: (t: string, fn: (e: unknown) => void) => { if (t === "click") clicks.push(fn); } } });
     vm.runInContext(FRAME_SRC, vm.createContext(Object.assign(win, {
       TextEncoder, TextDecoder, btoa, atob, URL, URLSearchParams, Uint8Array, Proxy, Reflect, Object, JSON, Promise, Date, String, Error, Array,
@@ -108,8 +145,13 @@ function makeFrame(bus: Bus, shell: ReturnType<typeof makeShell>, opts: { app?: 
     })));
     doc = { listeners, events, win, clicks };
   };
-  boot();
+  if (opts.viaLoad) shell.host.loadFrame(iframe, app, "u");
+  else boot();
   return {
+    get booted() { return doc !== null; },
+    get stopped() { return stopped; },
+    get loads() { return loads; },
+    get url() { return url; },
     get ls(): Storage { return doc!.win.localStorage; },
     get win() { return doc!.win; },
     get events() { return doc!.events; },
@@ -443,5 +485,81 @@ describe("links to other sites open from the shell (#58)", () => {
     bus.flush();
     expect(shell.opened).toEqual([]);
   });
+});
 
+/** Lets the fake engine's answers (promises) land, then runs the message queue. */
+async function settle(bus: Bus) {
+  for (let i = 0; i < 5; i++) {
+    await new Promise((r) => setTimeout(r, 0));
+    bus.flush();
+  }
+}
+
+describe("a snapshot too big for the frame URL goes through the engine (#755)", () => {
+  const big = () => "x".repeat(800 * 1024);
+
+  it("a small snapshot still rides the hash and the engine is not asked", async () => {
+    const bus = makeBus();
+    const shell = makeShell(bus);
+    shell.kept.local.set(shell.host.storageKey("u", "rp"), JSON.stringify({ local: { a: "1" }, session: {} }));
+    const f = makeFrame(bus, shell, { viaLoad: true });
+    await settle(bus);
+    expect(f.url).toContain("#__storage=");
+    expect(f.url).not.toContain("__seed");
+    expect(shell.puts).toEqual([]);
+    expect(f.ls.getItem("a")).toBe("1");
+  });
+
+  it("800 KB of storage opens with a short URL and every value there at once", async () => {
+    const bus = makeBus();
+    const shell = makeShell(bus);
+    const value = big();
+    shell.kept.local.set(shell.host.storageKey("u", "rp"), JSON.stringify({ local: { big: value, small: "s" }, session: {} }));
+    // the hash would be over Firefox's 1,048,576 characters
+    expect(shell.host.frameSrc("rp", "u").length).toBeGreaterThan(1048576);
+    const f = makeFrame(bus, shell, { viaLoad: true });
+    await settle(bus);
+    expect(f.url.length).toBeLessThan(200);
+    expect(f.url).toContain("?__seed=tok-rp");
+    expect(f.ls.getItem("big")).toBe(value);
+    expect(f.ls.getItem("small")).toBe("s");
+    expect(f.reloads).toBe(0);
+    expect(f.stopped).toBe(0);
+  });
+
+  it("writes keep the engine's copy current, so the frame's own reload starts from them; the hash stays small", async () => {
+    const bus = makeBus();
+    const shell = makeShell(bus);
+    shell.kept.local.set(shell.host.storageKey("u", "rp"), JSON.stringify({ local: { big: big() }, session: {} }));
+    const f = makeFrame(bus, shell, { viaLoad: true });
+    await settle(bus);
+    f.ls.setItem("draft", "typed");
+    await settle(bus);
+    expect(shell.saved().local.draft).toBe("typed");
+    expect(f.rewritesOf().length).toBeLessThan(400);
+    f.reload();
+    await settle(bus);
+    expect(f.ls.getItem("draft")).toBe("typed");
+    expect(f.ls.getItem("big")!.length).toBe(800 * 1024);
+    expect(f.reloads).toBe(0);
+  });
+
+  it("a seed the engine lost (a restart) stops the page, sends no write, and the shell opens it again", async () => {
+    const bus = makeBus();
+    const shell = makeShell(bus);
+    shell.kept.local.set(shell.host.storageKey("u", "rp"), JSON.stringify({ local: { big: big(), keep: "me" }, session: {} }));
+    const f = makeFrame(bus, shell, { viaLoad: true });
+    await settle(bus);
+    expect(f.loads).toBe(1);
+    shell.engineRestart();
+    f.reload();
+    // the app's scripts would have run with nothing: whatever it saves is not sent
+    expect(f.stopped).toBe(1);
+    f.ls.setItem("keep", "");
+    await settle(bus);
+    expect(shell.saved().local.keep).toBe("me");
+    expect(f.loads).toBe(2);
+    expect(f.ls.getItem("keep")).toBe("me");
+    expect(f.ls.getItem("big")!.length).toBe(800 * 1024);
+  });
 });

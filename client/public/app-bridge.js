@@ -138,7 +138,10 @@
       ready = true;
       applyShellTheme(d.theme);
       if (d.view) deliverView(d.view);
-      if (d.storage && typeof d.storage === "object") reconcileStorage(d.storage);
+      // a frame whose seed the engine no longer had stopped before the app ran:
+      // the shell seeds it again and reopens it
+      if (seedMissing) post({ type: "seed-missing" });
+      else if (d.storage && typeof d.storage === "object") reconcileStorage(d.storage);
       var q = initQueue;
       initQueue = [];
       for (var i = 0; i < q.length; i++) q[i]();
@@ -363,12 +366,29 @@
   try { Object.defineProperty(window, "webkitRTCPeerConnection", { value: undefined, configurable: true }); } catch { /* frozen */ }
 
   // ---------- storage ----------
+  // A snapshot too big for a URL comes from the engine (#755): the URL carries
+  // only its token (?__seed=), and the page set window.__molfarSeed with a
+  // script before this one. The hash then holds only the reload guard.
+  var seeded = /[?&]__seed=/.test(location.search || "");
+  var seedMissing = false;
+  function hashSnapshot() {
+    var raw = new URLSearchParams(location.hash.slice(1)).get("__storage");
+    return raw ? JSON.parse(b64ToText(decodeURIComponent(raw))) : null;
+  }
   function snapshot() {
     var seed = { local: {}, session: {} };
     try {
-      var raw = new URLSearchParams(location.hash.slice(1)).get("__storage");
-      if (raw) seed = JSON.parse(b64ToText(decodeURIComponent(raw))) || seed;
+      if (seeded) {
+        var given = window.__molfarSeed;
+        if (given && typeof given === "object") seed = given;
+        else seedMissing = true;
+        var guard = hashSnapshot();
+        if (guard && typeof guard.resync === "number") seed.resync = guard.resync;
+      } else {
+        seed = hashSnapshot() || seed;
+      }
     } catch { /* empty */ }
+    try { delete window.__molfarSeed; } catch { /* kept */ }
     if (!seed || typeof seed !== "object") seed = { local: {}, session: {} };
     if (!seed.local || typeof seed.local !== "object") seed.local = {};
     if (!seed.session || typeof seed.session !== "object") seed.session = {};
@@ -376,6 +396,12 @@
     return seed;
   }
   var seed = snapshot();
+  // Without its seed the app would start from empty storage and could save
+  // that over the user's data: stop the page before the app's scripts run.
+  // Nothing it writes is sent; the shell reopens the frame (see init).
+  if (seedMissing) {
+    try { window.stop(); } catch { /* not in this browser */ }
+  }
   // The snapshot in the hash is what a reload of THIS frame starts from: the
   // app's own location.reload() reloads the URL the shell built when it made
   // the frame. Left stale, a reload dropped every write since then (a draft
@@ -385,8 +411,11 @@
   // Each write rewrites at once while under 150 rewrites in 10 s (Chromium
   // ignores replaceState past ~200 calls in 10 s; typing stays well under);
   // past that, writes wait for the window and land as one trailing rewrite.
-  // The hash can still be behind (that trailing window, a refused rewrite):
-  // the shell's copy settles it after the handshake, see reconcileStorage.
+  // The hash can still be behind (that trailing window, a refused rewrite:
+  // Firefox refuses a URL over 1 MB, the shell then seeds the next frame
+  // through the engine): the shell's copy settles it after the handshake, see
+  // reconcileStorage. A frame seeded through the engine keeps only the reload
+  // guard here; the engine's copy follows the shell's (app-bridge-host.js).
   var liveStores = {};
   var snapTimer = 0;
   var snapTimes = [];
@@ -396,8 +425,8 @@
     snapTimes.push(Date.now());
     try {
       var params = new URLSearchParams(location.hash.slice(1));
-      var snap = { local: liveStores.local || {}, session: liveStores.session || {} };
-      if (unsavedCount()) snap.unsaved = unsaved;
+      var snap = seeded ? { local: {}, session: {} } : { local: liveStores.local || {}, session: liveStores.session || {} };
+      if (unsavedCount() && !seeded) snap.unsaved = unsaved;
       if (resyncAt) snap.resync = resyncAt;
       params.set("__storage", textToB64(JSON.stringify(snap)));
       history.replaceState(history.state, "", location.href.split("#")[0] + "#" + params.toString());
@@ -523,6 +552,7 @@
     // reload used to sit in a queue that died with the frame, losing the
     // write (and looping any reload guard built on it). The host accepts
     // storage before the nonce for this reason.
+    if (seedMissing) return;
     var opId = ++opSeq;
     if (op === "clear") {
       cleared[which] = true;

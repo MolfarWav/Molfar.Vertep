@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-26.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-28.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Big app storage in Firefox (#755), guide gaps (#749), the hook bug (#754) (2026-12-28, engine, goes out in 1.32.2)
+- #755: Firefox refuses a URL over 1,048,576 characters, so an app whose storage JSON passed about 740 KB opened blank (Chromium takes 2 MB). `loadFrame` in `client/public/app-bridge-host.js` keeps the hash for anything under 960 KB of URL and otherwise PUTs the snapshot to `/v1/apps/<id>/frame-seed` (shell only, in memory, one token per user and app); the page loads `.molfar-seed.js` before the bridge. After an engine restart the frame stops itself before the app runs and the shell seeds it again. Handbook `engine-apps-bridge.md`, "Frame seed". Tests: `test/app-frame-seed.test.ts`, `test/app-bridge-storage.test.ts`.
+- NOT checked: a real Firefox or Chrome (no browser in the cloud container). `window.stop()` stopping the parser before the app's scripts is from the HTML spec, not a run.
+- #749: the two 1.32.1 bullets got skip marks in `features.json` (fixes with no screen); the Guide audit workflow closes the issue on the merge. #754 is #750 again, fixed in Roleplay 4.230.0.
 ## #741 closed: the app update 500, Social's speed, the leftovers (2026-12-27, engine 1.32.1 prepared, Social 0.26.1, Roleplay 4.229.1)
 - The 500: isomorphic-git tests a folder against `.gitignore` without the slash, so `apps/.staging/` let `commitAll` stat each child of the staging folder while `discardDir` removed it (ENOENT). `src/paths.ts` `WALK_STOPS` adds `apps/.staging`, `/projects/.staging`, `node_modules` without the slash; `test/git.test.ts` reproduces the exact error without them.
 - Speed: the guest remembers `fs.read`/`readMany` within one call (`src/plugins/fs-cache.mjs`, `harnessCode`), `test/plugin-fs-cache.test.ts`. Social needs no change of its own for it.

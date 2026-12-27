@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Fixed: **an app with a lot of saved data opens in Firefox and Zen again** (#755). An app's saved data rode in the address of its frame, and Firefox refuses an address over 1 MB, so once an app kept about 740 KB (a few pictures are enough) it opened as an empty area with no error, while Chrome and Edge showed it. Data that big now goes to the engine first and the address carries only a short key; the app still reads everything at once when it starts. Nothing changes for an app with less data.
+
 ## 1.32.1 (2026-12-27)
 
 - Fixed: **an app update could answer with an error although it had worked** (#741). The update put the new files in place, but the record of it in the history was not made and the page showed an error. The cause: the history walk went into the folder where the update had unpacked the new version while that folder was being deleted in the background. The workspace's ignore file now stops the walk at that folder (and at `node_modules`, which it used to look through on every save); old workspaces get the lines on the next start. A test reproduces the exact error without the fix.

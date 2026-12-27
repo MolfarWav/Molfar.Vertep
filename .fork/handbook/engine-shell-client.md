@@ -1,5 +1,5 @@
 # Engine shell client: screens, settings, languages, themes, app framing
-Verified at: molfar.vertep 32fc4f6 (the `assets` line of `AppReadsPanel` at branch claude/peer-assets-grant; the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a; the name, portrait and theme-menu lines at branch claude/agent-identity-662 (#662); "Phone and other devices" at branch claude/desktop-app
+Verified at: molfar.vertep 32fc4f6 (the `loadFrame` lines at branch claude/issues-749-755; the `assets` line of `AppReadsPanel` at branch claude/peer-assets-grant; the cache lifetime lines on the cache branch; the updates-panel and BuildErrors lines read at 2c6d4d0); the Images line (RunPod) at branch claude/batch-471 (#471); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the `open-settings` message at branch claude/molfar-redesign-a; the name, portrait and theme-menu lines at branch claude/agent-identity-662 (#662); "Phone and other devices" at branch claude/desktop-app
 
 ## What it does
 The shell is the signed-in browser page in `client/src`. It shows a tab strip (the Molfar agent page, app tabs, new-tab launch screens) and hosts each app in a sandboxed iframe. `Shell` mounts the Settings dialog, the update dialogs, the bug report and the install dialog; the launch screen mounts the Store. UI preferences (theme, language, tab strip, split size) live in the browser's localStorage through `prefs`, not on the server. The agent page is a separate app in `client-agent/` with no i18n folder.
@@ -30,7 +30,7 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - `client/src/bug-report.tsx` `BugReportDialog`: the report form and recent client errors.
 - `client/src/pwa.tsx` `setupPwa`: registers the service worker (public/sw.js) and keeps the install offer.
 - `client/src/guide/guide-host.tsx` `GuideHost`: help guide and tours; `tipText` in `client/src/guide/guide.ts` picks the tip language.
-- `client/public/app-bridge-host.js` `frameSrc`: builds an app's frame URL and storage snapshot; `pushTheme` tells frames about a theme change.
+- `client/public/app-bridge-host.js` `frameSrc`: builds an app's frame URL and storage snapshot; `loadFrame` opens a frame with it (through the engine when the URL would be too long, #755); `pushTheme` tells frames about a theme change.
 - `client/public/app-bridge.js` `applyShellTheme`: the frame side of the theme handshake.
 - `client/public/sw.js` `CACHE`: offline cache keyed by engine version.
 - `src/themes.ts` `listShellThemes`: reads the workspace's `themes/*.json`; `createShellTheme` writes a new one for `POST /v1/themes` (the account menu's "New theme from this one", which sends the colours read back by `shownColors` in `client/src/theme.ts`).
@@ -50,7 +50,7 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - Store (`StoreDialog`, mounted by `LaunchPicker`), install (`InstallDialog`), bug report (`BugReportDialog`) and the guide (`GuideHost`, mounted by `Shell`).
 
 ## How an app is framed and themed
-`AppCanvas` renders an iframe with `sandbox="allow-scripts allow-popups allow-downloads allow-forms"`, so the app has an opaque origin and cannot read shell storage. `frameSrc` returns `/app/<username>/<appId>/` with a base64 storage snapshot in the hash (`__storage=`). The frame's messages are accepted only when `e.source` is its own window and carry `__molfarRuntime: 1`. The frame gets the shell's theme with the handshake and again on each change (`pushTheme`). An app follows it through `window.molfarShell.theme()`, the `molfar:shell-theme` event, or the `data-shell-theme` and `data-shell-scheme` attributes.
+`AppCanvas` renders an iframe with `sandbox="allow-scripts allow-popups allow-downloads allow-forms"`, so the app has an opaque origin and cannot read shell storage. `frameSrc` returns `/app/<username>/<appId>/` with a base64 storage snapshot in the hash (`__storage=`); `loadFrame` sets it, or, when that URL would pass `MAX_FRAME_URL` (960 KB, under Firefox's 1,048,576-character limit), hands the snapshot to the engine and opens `/app/<username>/<appId>/?__seed=<token>` instead (engine-apps-bridge.md, "Frame seed"). The frame's messages are accepted only when `e.source` is its own window and carry `__molfarRuntime: 1`. The frame gets the shell's theme with the handshake and again on each change (`pushTheme`). An app follows it through `window.molfarShell.theme()`, the `molfar:shell-theme` event, or the `data-shell-theme` and `data-shell-scheme` attributes.
 
 ## Languages
 - Fourteen locales (`LOCALES`): English plus de, es, fr, it, ja, ko, nl, pl, pt, ru, tr, uk, zh. Each has one dictionary file in `client/src/i18n/`.
