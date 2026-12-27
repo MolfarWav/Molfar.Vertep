@@ -58,7 +58,7 @@ The Updates dialog list is `GET /v1/apps/updates`: every app with an install sou
 
 Update (`POST /v1/apps/:id/update`, which calls `updateApp`):
 1. Refused with 400 unless the app has a recorded install source.
-2. The repository is cloned at its ref into `apps/.staging/<id>.update-<time>`.
+2. The repository is cloned at its ref into `apps/.staging/<id>.update-<time>`. When it is no longer needed, `discardDir` moves it out of the workspace, to `.discard/<user>` in the data folder (`UserPaths.discard`), and deletes it there in the background: the commit at the end walks the whole workspace, and a folder that vanishes under that walk failed it (#741). `sweepDiscarded` clears leftovers at the start.
 3. The incoming `manifest.json` must be valid. Its `version` is compared with the installed one.
 4. Version check: the incoming `engine` range must satisfy `APP_API_VERSION`, or the update stops with 409 ("Update the engine first"). An unreadable range counts as not satisfied.
 5. Third-party apps: new packages and new plugin permissions must be reviewed. The confirm must send the reviewed commit (`head`), or 409. Official apps skip this.

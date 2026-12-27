@@ -19,6 +19,9 @@ export interface UserPaths {
   /** Baseline copies of installed apps, one per app: the version each was
    *  installed or last updated from. Updates merge against them. */
   appUpstream: string;
+  /** Where folders of the workspace go to be deleted in the background (discardDir). Outside the
+   *  workspace: a commit walks the whole of it, and a folder that vanishes under the walk fails it. */
+  discard: string;
   /** What each app was allowed to read of other apps (apps/reads.ts). Outside the workspace: an app must not grant itself access. */
   appReads: string;
   /** The agent sandbox's settings (internet access). */
@@ -191,6 +194,7 @@ export function userPaths(dataDir: string, username: string): UserPaths {
     // Outside the workspace for the same reason: a baseline rewritten to match
     // the user's edits would make the next update replace them without asking.
     appUpstream: path.join(dataDir, "credentials", username, "app-upstream"),
+    discard: path.join(dataDir, ".discard", username),
     appReads: path.join(dataDir, "credentials", username, "app-reads.json"),
     // The agent could otherwise switch its own internet access back on.
     sandbox: path.join(dataDir, "credentials", username, "sandbox.json"),

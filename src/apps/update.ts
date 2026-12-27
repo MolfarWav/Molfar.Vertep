@@ -536,12 +536,19 @@ export function discardDir(dir: string, onError: (message: string) => void = () 
 
 /** Leftover update staging folders of an app (from an update that stopped
  *  halfway, or a delete that is still retrying), removed in the background. */
-export function discardStaleStaging(stagingRoot: string, prefix: string, onError?: (message: string) => void): void {
+export function discardStaleStaging(stagingRoot: string, prefix: string, onError?: (message: string) => void, asideIn?: string): void {
   let names: string[] = [];
   try {
     names = fs.readdirSync(stagingRoot);
   } catch {
     return;
   }
-  for (const name of names) if (name.startsWith(prefix)) discardDir(path.join(stagingRoot, name), onError);
+  for (const name of names) if (name.startsWith(prefix)) discardDir(path.join(stagingRoot, name), onError, asideIn);
+}
+
+/** What an earlier run moved aside and did not finish deleting. */
+export function sweepDiscarded(asideIn: string, onError: (message: string) => void = () => {}): void {
+  void fs.promises
+    .rm(asideIn, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 })
+    .catch((e) => onError(`could not remove ${asideIn}: ${(e as Error).message}`));
 }

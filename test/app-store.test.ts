@@ -3,7 +3,7 @@
  * official status from where the engine installed an app, and adopting
  * installs of apps earlier engines shipped.
  */
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -457,6 +457,28 @@ describe("installing from the store", () => {
     const applied = (await (await call(`/v1/apps/${id}/update`, { method: "POST", body: "{}" })).json()) as { status: string };
     expect(applied.status).toBe("applied");
     for (const f of ["index.html", ".molfar-build.json", "dev/graph.json", "dev/meta.json", "dev/deps-abc.js"]) expect(fs.existsSync(path.join(dist, f))).toBe(true);
+  }, 60_000);
+
+  it("deletes an update's staging folder outside the workspace, which the commit after it walks (#741)", async () => {
+    const url = await publish("swept", { name: "Swept", version: "1.0.0", kind: "app" });
+    const id = await importApp(url);
+    const p = userPaths(dataDir, "alice");
+    // a leftover of an update that stopped halfway takes the same way out
+    fs.mkdirSync(path.join(p.apps, ".staging", `${id}.update-old`), { recursive: true });
+    await republish("swept", (work) => fs.writeFileSync(path.join(work, "README.md"), "new\n"));
+    const removed: string[] = [];
+    const rm = spyOn(fs.promises, "rm").mockImplementation(async (target) => { removed.push(String(target)); });
+    try {
+      const applied = (await (await call(`/v1/apps/${id}/update`, { method: "POST", body: "{}" })).json()) as { status: string };
+      expect(applied.status).toBe("applied");
+    } finally {
+      rm.mockRestore();
+    }
+    const folders = removed.filter((x) => x.includes(`${id}.update-`) && fs.existsSync(x));
+    expect(folders.length).toBe(2);
+    for (const x of folders) expect(path.dirname(x)).toBe(p.discard);
+    expect(p.discard.startsWith(p.root + path.sep)).toBe(false);
+    expect(fs.readdirSync(path.join(p.apps, ".staging")).filter((n) => n.startsWith(`${id}.`))).toEqual([]);
   }, 60_000);
 
   it("asks before a community update points a networked plugin at a new host", async () => {

@@ -24,6 +24,7 @@ import { initRepo, untrackBoundary, commitAll as gitCommitAll, commitPaths as gi
 import { renameAppDir } from "./apps/manager.js";
 import { gcRepoIfChunky } from "./apps/git.js";
 import { adoptForkedApps, adoptFormerlyShipped } from "./apps/store.js";
+import { sweepDiscarded } from "./apps/update.js";
 import { buildApp } from "./server/app.js";
 import { CardCatcher } from "./card-catch.js";
 import { EventBus } from "./server/ws.js";
@@ -749,6 +750,7 @@ async function prepareAccounts(users: UserService, dataDir: string): Promise<voi
       await gitCommitAll(p.root, u.username, `app(${id}): updates now come from ${repository}`);
       log.info(`${u.username}/${id} now updates from ${repository}`);
     }
+    sweepDiscarded(p.discard, (m) => log.warn(`${u.username}: ${m}`));
     // abandoned import previews: a cancelled two-phase import leaves its
     // staging clone on disk forever. Drop any older than a week (a live
     // preview is minutes old, so nothing in-flight can be hit)

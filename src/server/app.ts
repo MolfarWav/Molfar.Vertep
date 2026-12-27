@@ -5188,7 +5188,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         if (restoredChecks.get(key)?.key === stamp) return "differs";
         const stagingRoot = path.join(p.apps, ".staging");
         const warn = (m: string) => log.warn(`[apps] ${key}: ${m}`);
-        discardStaleStaging(stagingRoot, `${info.id}.verify-`, warn);
+        discardStaleStaging(stagingRoot, `${info.id}.verify-`, warn, p.discard);
         const staging = path.join(stagingRoot, `${info.id}.verify-${Date.now().toString(36)}`);
         try {
           const cloned = await gitClone(source.git, staging, source.ref);
@@ -5209,7 +5209,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
           warn(`could not check against its repository: ${(e as Error).message}`);
           return "unchecked";
         } finally {
-          discardDir(staging, warn);
+          discardDir(staging, warn, p.discard);
         }
       })().finally(() => restoredRuns.delete(key));
       restoredRuns.set(key, run);
@@ -5384,20 +5384,21 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     // delete here ever runs on the main thread
     const stagingRoot = path.join(p.apps, ".staging");
     const warnDiscard = (m: string) => log.warn(`[apps] ${u.username}/${id}: ${m}`);
-    discardDir(path.join(stagingRoot, `${id}-update`), warnDiscard); // the name earlier versions used
-    discardStaleStaging(stagingRoot, `${id}.update-`, warnDiscard);
+    discardDir(path.join(stagingRoot, `${id}-update`), warnDiscard, p.discard); // the name earlier versions used
+    discardStaleStaging(stagingRoot, `${id}.update-`, warnDiscard, p.discard);
     const staging = path.join(stagingRoot, `${id}.update-${Date.now().toString(36)}`);
+    // out of the workspace: the commit below walks it while the delete still runs (#741)
+    const dropStaging = () => discardDir(staging, warnDiscard, p.discard);
     let head: string;
     try {
       head = await gitClone(source.git, staging, source.ref);
       stripVcs(staging);
       stampPluginSources(staging, source.git, head);
     } catch (e) {
-      discardDir(staging, warnDiscard);
+      dropStaging();
       return c.json({ error: `clone failed: ${(e as Error).message}` }, 502);
     }
     const incoming = staging;
-    const dropStaging = () => discardDir(staging, warnDiscard);
     const incomingManifest = readStaged(incoming)?.manifest;
     if (!incomingManifest) {
       dropStaging();

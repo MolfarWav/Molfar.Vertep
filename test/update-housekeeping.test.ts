@@ -9,7 +9,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { pruneUnchangedSkillCopies, setBuiltinSkillsDir, skillTreeDigest } from "../src/agent/memory.js";
-import { discardDir, discardStaleStaging } from "../src/apps/update.js";
+import { discardDir, discardStaleStaging, sweepDiscarded } from "../src/apps/update.js";
 
 const until = async (check: () => boolean, ms = 5000): Promise<void> => {
   const end = Date.now() + ms;
@@ -67,6 +67,17 @@ describe("discardDir", () => {
     expect(gitBoundaryIgnored("apps/roleplay/dist.discard-mv01ktgjthji/assets/noto.woff")).toBe(true);
     expect(isDiscardDir("dist.discard-mv01ktgjthji")).toBe(true);
     expect(isDiscardDir("discard-notes")).toBe(false);
+  });
+
+  it("sweepDiscarded clears what an earlier run did not finish, and a missing folder is not an error", async () => {
+    const errors: string[] = [];
+    const aside = path.join(base, ".discard", "alice");
+    sweepDiscarded(aside, (m) => errors.push(m));
+    fs.mkdirSync(path.join(aside, "roleplay.update-x.discard-abc", "src"), { recursive: true });
+    fs.writeFileSync(path.join(aside, "roleplay.update-x.discard-abc", "src", "a.ts"), "x");
+    sweepDiscarded(aside, (m) => errors.push(m));
+    await until(() => !fs.existsSync(aside));
+    expect(errors).toEqual([]);
   });
 
   it("discardStaleStaging removes only that app's update folders", async () => {
