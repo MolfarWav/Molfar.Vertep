@@ -46,7 +46,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Social clubs, chatter and stories | `social-clubs-chatter-stories.md` |
 | Social journal: posts, expired stories filed in a journal | `social-journal.md` |
 | Social city: places, homes, who is where by rules | `social-city.md` |
-| A fight from a chat in the optional RPG app, the encounter and result files, the shell hand-over of an id | `roleplay-rpg-handoff.md` |
+| A fight from a chat in the optional RPG app (Roleplay's half is on a branch, not released), the encounter and result files, the shell hand-over of an id | `roleplay-rpg-handoff.md` |
 | Meanwhile: off-screen events, when a pass runs, what it reads, how events reach a reply | `roleplay-meanwhile.md` |
 | Every trap and every "change X, touch Y" of one repo on one page | `cross-engine.md`, `cross-roleplay.md`, `cross-social.md` |
 
@@ -133,11 +133,8 @@ model").
   so their totals for one prompt differ (reported by the crawl, not confirmed).
 
 ## Stale pages
-Found by the full check before engine 1.32.0 (2026-12-26, Roleplay 4.229.0, Social 0.24.0): these pages name
-files or identifiers that are not on `main` of their repository. Fix a page with the next change to its system.
-- `roleplay-places-map.md` (17), `roleplay-rpg-handoff.md` (10), `roleplay-dashboard.md` (8), `roleplay-ui-shell.md` (4),
-  `roleplay-personas-profile.md` (2), `roleplay-world-dm.md` (2), `roleplay-card-ops.md` (1), `roleplay-import.md` (1).
-- `social-life.md` (2).
+None: the full check of 2026-12-27 (Roleplay 4.229.0, Social 0.26.0) finds every anchor (#718).
+`roleplay-rpg-handoff.md` describes Roleplay code on a branch, not in `main`; it says so at its top.
 
 ## Coverage and upkeep
 Every system named in issue #303 has a page. Not covered on purpose: the user guide, single UI

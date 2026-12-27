@@ -125,7 +125,7 @@ Traps:
 - `writeChat` keeps the newest 500 messages; the note is stored apart.
 - A chat with a pending reply is never folded; a failed chat keeps `pending`, so its note waits for a retry or a new conversation.
 - A failed reply is not retried by the tick; a lost call is asked again after 5 minutes; a failed fold is silent.
-- The forum and clubs read only the public facts (`private === false`) through `publicFacts`, never the note (M3, #446); they do not write facts (M4 is not built). `factsShare` in Settings cuts the readers off.
+- The forum, the clubs and live scenes read only the public facts (`private === false`) through `publicFacts`, never the note (M3, #446). Since 0.24.0 the forum and the clubs also write (M4): what the user said openly in a quiet topic or club goes to `forum/facts/` and `clubs/facts/`, one file per character and persona, never into the chat's ledger. `publicFacts` joins those files with the chat's public facts; the messenger sends only the learned ones, as a block of their own (`skipChat`). `factsShare` in Settings cuts the readers and the learning off; `factsLearn` stops only new learning, and what was noted is still read.
 - Writing first has no `used`; the forum and clubs do not read pinned messages. Stem overlap in `factsFor` is a stand-in for "nearest in meaning" (the recall vectors are not used for facts).
 - Pictures are drawn by the open Social page only (`docs/DECISIONS.md`).
 - Recalled text is data: `recallText` turns angle brackets into spaces and double quotes into single quotes.

@@ -1,6 +1,6 @@
 # Card operations: field reads and edits of a card, its lorebooks and its habits
 
-Verified at: roleplay branch claude/profile-summary (the Summary lines), by tests; the rest: roleplay branch claude/card-ops-631-633 (#631, #632, #633), engine branch claude/card-ops-631-633
+Verified at: the engine's `appRequestTool` line at molfar.vertep 7768922 (main), read in code (#718); roleplay branch claude/profile-summary (the Summary lines), by tests; the rest: roleplay branch claude/card-ops-631-633 (#631, #632, #633), engine branch claude/card-ops-631-633
 
 ## What it does
 - The built-in agent changes one thing on a card, a lorebook or a card's habits without reading or writing the whole file.
@@ -19,7 +19,7 @@ Verified at: roleplay branch claude/profile-summary (the Summary lines), by test
   (`cardsUsing`, `othersUsing`), the confirmation card (`confirmFor`). `GET /card-ops/catalogue` names the readable
   fields for external apps (`engine-mcp-inbound.md`).
 - `scripts/sync-card-ops.ts` `generatedBlock`: builds `card-ops.ts` into the plugin.
-- Engine `src/agent/run-tools.ts` `appRequestTool`: shows a route's 428 `confirm` card and repeats the request,
+- engine: `src/agent/run-tools.ts` `appRequestTool`: shows a route's 428 `confirm` card and repeats the request,
   confirmed, on yes. Engine `src/server/app.ts` `dispatchAppRoute`: sets `req.from`/`req.confirmed` for the agent only.
 
 ## Reads and writes
