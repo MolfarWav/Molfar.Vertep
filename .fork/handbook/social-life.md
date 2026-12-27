@@ -1,6 +1,6 @@
 # Social: the Life plugin and the profile's daily life
 
-Verified at: molfar.vertep-social 7587013; the #452 and #453 lines at f28fc28 (main, Social 0.18.0); news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
+Verified at: molfar.vertep-social 7587013; the book of life section at branch claude/book-of-life-747 (#747); the #452 and #453 lines at f28fc28 (main, Social 0.18.0); news from Roleplay (#449 M4) at molfar.vertep-social branch claude/rumours-449
 
 ## What it does
 The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (rules plus one model call), a list of people each character has met, one shared news feed per day from fixed hosts, and the user's weather place. Schedule and status live on the profile; Life does not enforce them.
@@ -48,6 +48,12 @@ The Life plugin (`plugins/life/plugin.js`) writes a daily diary per character (r
 - **User entries.** `PUT /life/diary/<id>/entry/<id or new>` saves with `by: "you"`, and editing an entry makes it the user's. `DELETE` removes one entry. `PUT .../state` sets mood and plan. `DELETE /life/diary/<id>` forgets everything.
 - **Manual write.** `POST /life/diary/<id>/write` uses the result key `day` and a stash. `onTick` files only `d:` keys, so the route files its own result.
 - **Readers.** The messenger and forum put the last four entries into prompts (`recentDays`), and topic choice uses the last three days. Stories and chatter also read the diary file.
+
+## The book of life (#747, Social branch claude/book-of-life-747)
+- `plugins/life/plugin.js` `bookDue`, `bookUser`, `parseChapter`, `fileChapter`, `keepLoose`, `bookRoute`: a chapter per character per finished week (Monday to Sunday, from Monday 06:00), one model call each, key `bk:<id>:<monday>`, from the diary, the lines that left it, and the character's public journal posts. Never scenes or chats.
+- `life/book/<profileId>.json` {chapters, through, loose, failedAt}: chapters without a cap; `loose` (300 at most) holds diary lines trimmed before their chapter.
+- Readers: the `book-shared` block (`bookPick`, `bookBlock`) in life, messenger and forum; `recentDays` puts the book before the diary days, so `block:recent` carries it in every preset. Budgets `settings.life.bookChat`, `bookForum`, `bookDiary` (characters, 1500, 800, 1200).
+- UI: the Life card's third tab, `src/screens/profiles/tabs/BookTab.tsx` `BookTab`.
 
 ## Known people, relations, map, family tree
 - **Counting.** `scanPeople` reads `forum/topics` and `chats` through `topicEvents` and `chatEvents`. "Events" means meetings with a person. Life has no calendar.

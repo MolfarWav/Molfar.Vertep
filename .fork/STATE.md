@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Social: the book of life (2026-12-27, #747, Social branch `claude/book-of-life-747`, not merged)
+- The owner's ask: a "Book of life" on the character that also takes memory from the diary as weekly summaries with dated entries. Built in Social only (engine has no change): a chapter per character per week, no cap on the book, budgets per surface in Settings > Life, a Book of life tab on the Life card with the character's own lore entries. Handbook `social-life.md`.
+- Checked: Social tests and typecheck. NOT checked: a real model, a browser (the cloud container could not download one), the 12 other languages (English until translated). Open in #747: promises between characters, older meetings recalled; months that fold the weeks (asked the owner).
+
 ## The desktop app: Electron (2026-12-25, branch `claude/desktop-app`, released in 1.32.0 on 2026-12-26, the owner's word)
 - The owner's choice after a measurement: Electron over Tauri, so that macOS and Linux get the same Chromium. Same memory and start on Windows; about 310 MB more on disk; Chromium's updates are ours to ship.
 - `desktop/` (window, tray, engine without a console), `scripts/desktop.ts`, `Molfar-Vertep.bat window`. Handbook: `engine-desktop.md`. Guide page `desktop-app`, README tables, notes `.fork/release-notes/1.32.0.md`.
