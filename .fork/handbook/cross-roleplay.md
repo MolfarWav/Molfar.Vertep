@@ -379,6 +379,7 @@ Change X, touch Y:
 - A new icon: the same four places above; the app needs no change, it reads the engine's list.
 
 Traps:
+- "Out of the story": Undo does not bring back event cards that `retireEffects` in `plugins/world/plugin.js` dropped (the question says so when the deck has cards), and the record stays marked as written by the player. The World DM refuses a retired place by name, letter case, alias and record id, not by the tracker's id: a wholly different spelling comes in as a new place.
 - The board is its own component, not `canvas-kit`: its cards carry ports and are 200 x 74.
 - A swiped reply does not take back a road it walked; `at` is the last whole place seen.
 - Positions are saved from an effect that runs on each records or scene read; `layoutMap` returns `added` only for nodes without a position, or it would write forever.
