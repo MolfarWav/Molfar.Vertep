@@ -7,6 +7,10 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.32.4 (2026-12-29)
+
+- Fixed: **an app whose plugins lost their permission works again, and a plugin that waits for one can be allowed.** A Social user's Presets window said "plugin crossings is waiting for its routes permission to be approved" for the 10 plugins Social 0.24.0 added, and nothing in Molfar Vertep could approve them. Now the plugins of an official app (Roleplay, Social) get the permission their update gives back by themselves, but only when their code is exactly the official one; the request is then answered as usual. Any other plugin that waits (edited code, a community app) shows "Waiting for your approval" in the app's Plugins window with "Allow", and "Allow all" when several wait; the error names that window. How these permissions went missing is not known: an app update grants them (a test checks it), so a sync or an older settings file put back is the likely way.
+
 ## 1.32.3 (2026-12-28)
 
 - Fixed: **an installed app's plugins can say how much room they need in a prompt** (#387). The engine asked for a permission that no installed plugin can ever get, so the question went to nobody and Roleplay fell back to its own fixed table for the Dashboard, Litopys, World, Meanwhile and agents. A plugin that declares hooks and may use your models is asked now, the same rule as for changing a request. The answer is only numbers.

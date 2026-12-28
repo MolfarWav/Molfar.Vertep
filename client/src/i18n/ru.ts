@@ -1007,7 +1007,7 @@ const dict = {
   "Don't allow": "Не разрешать",
   "Allow": "Разрешить",
   "Allow all ({count})": "Разрешить все ({count})",
-  "Waiting for your approval: {permissions}": "Ждёт твоего разрешения: {permissions}",
+  "Waiting for your approval: {permissions}": "Ждёт вашего разрешения: {permissions}",
   "Access to other apps": "Доступ к другим приложениям",
   "Also the pictures saved by {peer}.": "А также картинки, сохранённые в {peer}.",
   "Reads your {peer} data": "Читает ваши данные {peer}",

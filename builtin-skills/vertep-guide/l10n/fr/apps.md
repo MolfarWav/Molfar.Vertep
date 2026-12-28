@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Apps
 
 Comment trouver, ajouter, mettre à jour et supprimer des apps. Les apps sont ce que vous utilisez réellement : Roleplay est la principale.
@@ -15,7 +15,7 @@ La barre d’outils propose :
 
 - « Scinder » : Molfar à gauche, l’app en direct à droite.
 - « Plein écran » : l’app dans son propre onglet de navigateur, que vous pouvez installer comme une app.
-- « Plugins » : les plugins de l’app et leurs permissions ; importez-en d’autres depuis git.
+- « Plugins » : les plugins de l’app et leurs permissions ; importez-en d’autres depuis git. Un plugin dont vous n’avez pas encore approuvé les permissions ne s’exécute pas, et l’app peut afficher « waiting for its routes permission to be approved » : le plugin indique « En attente de votre accord » avec le bouton « Autoriser » (« Tout autoriser » quand plusieurs attendent). Les plugins propres aux apps officielles récupèrent leurs permissions d’eux-mêmes.
 - « Recompiler » : recompile l’app immédiatement. Pendant une compilation, le bouton devient «Compilation… » avec une horloge (par exemple 1:23) et ne peut pas être pressé de nouveau ; une fine ligne au-dessus de l’app indique ce qui est en cours de compilation («Regroupement des paquets… » ou «Compilation du code de l'app… »), avec la même horloge. Une première compilation peut prendre quelques minutes, plus sur un téléphone : gardez la page ouverte.
 
 Sur un téléphone, ces trois boutons se trouvent dans le menu du compte, et l’entrée «Recompiler » affiche la même horloge «Compilation… ».

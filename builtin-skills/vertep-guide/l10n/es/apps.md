@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Apps
 
 Cómo buscar, añadir, actualizar y quitar apps. Las apps son lo que de verdad usas: Roleplay es la principal.
@@ -15,7 +15,7 @@ La barra de herramientas ofrece:
 
 - «Dividir»: Molfar a la izquierda, la app en vivo a la derecha.
 - «Pantalla completa»: la app en su propia pestaña del navegador, que puedes instalar como una app.
-- «Plugins»: los plugins de la app y sus permisos; importa más desde git.
+- «Plugins»: los plugins de la app y sus permisos; importa más desde git. Un plugin cuyos permisos aún no aprobaste no se ejecuta, y la app puede decir "waiting for its routes permission to be approved": el plugin muestra «Esperando tu aprobación» con el botón «Permitir» («Permitir todos» si esperan varios). Los plugins propios de las apps oficiales recuperan sus permisos solos.
 - «Recompilar»: recompila la app ahora mismo. Mientras se compila, el botón pasa a «Compilando…» con un reloj (por ejemplo 1:23) y no se puede volver a pulsar; sobre la app aparece una línea fina que dice qué se está compilando («Empaquetando paquetes…» o «Compilando el código de la app…»), con el mismo reloj. La primera compilación puede tardar unos minutos, más en el teléfono: mantén la página abierta.
 
 En un teléfono, estas tres opciones están en el menú de cuenta, y la entrada «Recompilar» muestra el mismo reloj «Compilando…».

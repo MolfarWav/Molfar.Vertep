@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Uygulamalar
 
 Uygulamaları nasıl bulacağın, ekleyeceğin, güncelleyeceğin ve kaldıracağın. Uygulamalar gerçekten kullandığın şeylerdir: Bunlardan en önemlisi Roleplay'dir.
@@ -15,7 +15,7 @@ Araç çubuğu şunları sunar:
 
 - "Böl": Solda Molfar, sağda canlı uygulama.
 - "Tam ekran": Uygulama kendi tarayıcı sekmesinde; bunu bir uygulama gibi kurabilirsin.
-- "Eklentiler": Uygulamanın eklentileri ve izinleri; git'ten daha fazlasını içe aktar.
+- "Eklentiler": Uygulamanın eklentileri ve izinleri; git'ten daha fazlasını içe aktar. İzinlerini henüz onaylamadığın bir eklenti çalışmaz ve uygulama "waiting for its routes permission to be approved" diyebilir: eklentide "Onayını bekliyor" yazısı ve "İzin ver" düğmesi görünür (birkaçı bekliyorsa "Tümüne izin ver"). Resmi uygulamaların kendi eklentileri izinlerini kendiliğinden geri alır.
 - "Yeniden derle": Uygulamayı hemen yeniden derler. Bir derleme sürerken düğme saatli "Derleniyor…" olur (örneğin 1:23) ve tekrar basılamaz; uygulamanın üstünde neyin derlendiğini söyleyen ince bir satır ("Paketler birleştiriliyor…" veya "Uygulama kodu derleniyor…") aynı saatle görünür. İlk derleme birkaç dakika sürebilir, telefonda daha uzun: sayfayı açık tut.
 
 Telefonda bu üçü hesap menüsünde bulunur ve "Yeniden derle" girişi aynı "Derleniyor…" saatini gösterir.
