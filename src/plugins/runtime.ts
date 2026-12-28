@@ -404,8 +404,17 @@ export function sanitizeInsertCeilings(raw: unknown, pluginId: string): InsertCe
   return out;
 }
 
-/** The ceilings the siblings of `self` report for one chat: each sibling with the "hooks"
- *  permission and an insertCeiling export is asked in id order. Crash-isolated: a plugin that
+/** Who may answer insertCeiling: a plugin that declares "hooks". An imported one also needs the llm
+ *  GRANT, as for llmRequest: "hooks" itself is never granted (the grant flows drop it), so asking for
+ *  a hooks grant left every imported app without its ceilings (#387). It answers only numbers, and with
+ *  llm it may patch the whole request anyway. */
+function mayReportCeiling(plugin: LoadedPlugin, deps: PluginRuntimeDeps): boolean {
+  if (!plugin.manifest.permissions.includes("hooks")) return false;
+  return plugin.manifest.origin !== "imported" || hasCapAny(plugin, "llm", deps);
+}
+
+/** The ceilings the siblings of `self` report for one chat: each sibling that may report one
+ *  (mayReportCeiling) and has an insertCeiling export is asked in id order. Crash-isolated: a plugin that
  *  fails or answers nothing adds no rows, and the caller keeps its own table for it. */
 export async function collectInsertCeilings(
   appPlugins: LoadedPlugin[],
@@ -416,7 +425,7 @@ export async function collectInsertCeilings(
   const out: InsertCeiling[] = [];
   for (const sibling of [...appPlugins].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     if (sibling.id === self.id || sibling.replacedBy) continue;
-    if (!hasCapAny(sibling, "hooks", deps)) continue;
+    if (!mayReportCeiling(sibling, deps)) continue;
     // cheap pre-check before paying for a sandbox eval: no name, no export
     if (!sibling.source.includes("insertCeiling")) continue;
     try {
