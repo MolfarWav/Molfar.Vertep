@@ -9,6 +9,13 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Prompt room of installed plugins (#387), lorebooks through Apply (#643), Help articles (#507) (2026-12-28, engine 1.32.3: PR 760 merged `4679d7a`; Roleplay 4.231.0: PR 339 merged `58ba72c`)
+- #387: `mayReportCeiling` in `src/plugins/runtime.ts`: an imported plugin answers `insertCeiling` on a declared `hooks` plus the granted `llm`. On installed copies the history budget now follows the plugins' own numbers, so a long chat may send a few more or fewer old messages.
+- #643: the agent writes a lorebook only through `/card-ops` and the user's Apply, up to 100 entries on one card. The skills say so; no code stops a direct write. Handbook `roleplay-card-ops.md`.
+- #507: all 93 Help articles read against the code; `test/rp-help-sources.test.ts` in Roleplay fails when quoted code is gone. Bugs met on the way: #759, not fixed.
+- NOT checked: a browser, a real model, an installed Roleplay in a running engine. The guide page `lorebooks` is not refreshed in the 13 translations.
+- Open: Roleplay PR 338 (#659, draft) waits for a look on a screen.
+
 ## Big app storage in Firefox (#755), guide gaps (#749), the hook bug (#754) (2026-12-28, engine 1.32.2: PR 756 merged `1159d6a`, the release PR merged on the owner's word; the tag `v1.32.2` on its merge commit is the owner's to push)
 - #755: Firefox refuses a URL over 1,048,576 characters, so an app whose storage JSON passed about 740 KB opened blank (Chromium takes 2 MB). `loadFrame` in `client/public/app-bridge-host.js` keeps the hash for anything under 960 KB of URL and otherwise PUTs the snapshot to `/v1/apps/<id>/frame-seed` (shell only, in memory, one token per user and app); the page loads `.molfar-seed.js` before the bridge. After an engine restart the frame stops itself before the app runs and the shell seeds it again. Handbook `engine-apps-bridge.md`, "Frame seed". Tests: `test/app-frame-seed.test.ts`, `test/app-bridge-storage.test.ts`.
 - NOT checked: a real Firefox or Chrome (no browser in the cloud container). `window.stop()` stopping the parser before the app's scripts is from the HTML spec, not a run.
