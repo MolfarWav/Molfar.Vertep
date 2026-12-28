@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.32.3 (2026-12-28)
+
 - Fixed: **an installed app's plugins can say how much room they need in a prompt** (#387). The engine asked for a permission that no installed plugin can ever get, so the question went to nobody and Roleplay fell back to its own fixed table for the Dashboard, Litopys, World, Meanwhile and agents. A plugin that declares hooks and may use your models is asked now, the same rule as for changing a request. The answer is only numbers.
 
 ## 1.32.2 (2026-12-28)

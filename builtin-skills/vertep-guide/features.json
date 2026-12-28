@@ -945,6 +945,9 @@
     },
     "an-app-with-a-lot-of-saved-data": {
       "skip": "a fix: no new screen or option"
+    },
+    "an-installed-app-s-plugins-can-say-how": {
+      "skip": "a fix: no new screen or option"
     }
   }
 }
