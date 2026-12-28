@@ -1006,6 +1006,8 @@ const dict = {
   "Decide later": "Später entscheiden",
   "Don't allow": "Nicht erlauben",
   "Allow": "Erlauben",
+  "Allow all ({count})": "Alle erlauben ({count})",
+  "Waiting for your approval: {permissions}": "Wartet auf deine Freigabe: {permissions}",
   "Access to other apps": "Zugriff auf andere Apps",
   "Also the pictures saved by {peer}.": "Auch die von {peer} gespeicherten Bilder.",
   "Reads your {peer} data": "Liest Ihre {peer}-Daten",

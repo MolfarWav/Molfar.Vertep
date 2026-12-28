@@ -1006,6 +1006,8 @@ const dict = {
   "Decide later": "나중에 결정",
   "Don't allow": "허용 안 함",
   "Allow": "허용",
+  "Allow all ({count})": "모두 허용 ({count})",
+  "Waiting for your approval: {permissions}": "승인 대기 중: {permissions}",
   "Access to other apps": "다른 앱에 대한 접근",
   "Also the pictures saved by {peer}.": "{peer}이(가) 저장한 이미지도 포함됩니다.",
   "Reads your {peer} data": "{peer} 데이터를 읽습니다",

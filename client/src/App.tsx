@@ -2542,6 +2542,22 @@ export function AppPluginsDialog(props: { appId: string; open: boolean; onClose:
     }
   }
 
+  // a plugin that declares permissions nobody approved yet does not run those
+  // parts: every request it owns answers "no route" until it is allowed here
+  const allow = async (pids: string[]) => {
+    setErr("")
+    setBusy(true)
+    try {
+      for (const pid of pids) await appPluginsApi.approve(props.appId, pid)
+      plugins.refetch()
+    } catch (e: any) {
+      setErr(e.message ?? String(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const waitingIds = (plugins.data ?? []).filter((pl: any) => !pl.disabled && (pl.waiting ?? []).length).map((pl: any) => pl.id as string)
+
   // a disabled plugin stops executing entirely (routes, tools, panels) until
   // switched back on — nothing is uninstalled
   const toggle = async (pid: string, enabled: boolean) => {
@@ -2621,6 +2637,11 @@ export function AppPluginsDialog(props: { appId: string; open: boolean; onClose:
                       </div>
                     </div>}
               </div>
+              {waitingIds.length > 1 ? <div className="flex justify-end">
+                  <Button variant="neutral" size="small" disabled={busy} onClick={() => void allow(waitingIds)}>
+                    {tr("Allow all ({count})", { count: String(waitingIds.length) })}
+                  </Button>
+                </div> : null}
               {(plugins.data ?? []).map((pl: any) => (
                   <div key={pl.id} className={`flex flex-col gap-1 rounded-lg border border-line p-3 text-13 ${pl.disabled ? "opacity-55" : ""}`}>
                     <div className="flex items-center gap-2">
@@ -2638,6 +2659,10 @@ export function AppPluginsDialog(props: { appId: string; open: boolean; onClose:
                       </Button>
                     </div>
                     {pl.description && <p className="text-12 text-ink-faint">{pl.description}</p>}
+                    {!pl.disabled && (pl.waiting ?? []).length ? <div className="flex items-center gap-2 rounded-lg border border-warning/30 bg-warning-soft/10 px-2.5 py-1.5">
+                        <p className="flex-1 text-12 leading-4 text-ink">{tr("Waiting for your approval: {permissions}", { permissions: (pl.waiting as string[]).join(", ") })}</p>
+                        <Button variant="neutral" size="small" disabled={busy} onClick={() => void allow([pl.id])}>{tr("Allow")}</Button>
+                      </div> : null}
                     <div className="flex flex-wrap gap-1">
                       {(pl.permissions ?? []).map((perm: string) => (<span key={perm} className="rounded-full bg-pressed px-2 py-0.5 text-10 text-ink-muted">{perm}</span>))}
                       {(pl.networkHosts ?? []).map((h: string) => (<span key={h} className="rounded-full bg-pressed px-2 py-0.5 text-10 font-mono text-ink-muted">{tr("net: {host}", { host: h })}</span>))}
