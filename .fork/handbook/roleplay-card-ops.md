@@ -7,11 +7,12 @@ Verified at: the engine's `appRequestTool` line at molfar.vertep 7768922 (main),
 - A request names a card or a book by id and fields from a fixed list. It never names a file path.
 - A change is previewed, applied only while the file is unchanged, and can be undone.
 - When the agent applies or undoes, the user first sees a card with the diff and says yes (#632).
+- It is the agent's only way to write a lorebook (#643): a whole new book, up to 100 entries, is one card, and so are all edits of a book. A book's name and settings have no operation; the user sets them.
 
 ## Owners
 - `src/lib/card-ops.ts` `planCard`: the field list and what each field writes; `listChange` the list ops
   (`books.linked`, `profile.cast`, `soul`, `gallery`, `sprite`).
-- `src/lib/card-ops.ts` `planBook`, `applyBook`, `undoBook`: entry edits, adds and deletes by `uid`; `planNewBook` a new book.
+- `src/lib/card-ops.ts` `planBook`, `applyBook`, `undoBook`: entry edits, adds and deletes by `uid`; `planNewBook` a new book. `ENTRY_FIELDS` lists what an entry change may set, `CLEARED` what `value: null` clears.
 - `src/lib/card-ops.ts` `planHabits`: habit adds (as proposals), edits and removes in `memory.json`.
 - `src/lib/card-ops.ts` `cardOutline`: the short view of a card.
 - `src/lib/card-operations.ts` `cardOperations`: the same operations on the editor's draft. No screen uses it yet.
@@ -41,7 +42,7 @@ Never.
 
 ## If you change X, also touch Y
 - The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats. `profile.intimacy` and `intimacy: "sent"` or `"kept"` do the same for the Intimacy Summary.
-- `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
+- `card-ops.ts`, `profile.ts`, `card-relations.ts`, `lore-conditions.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
 
@@ -52,7 +53,9 @@ Never.
 - A cast member has no stored id: `cast:2` holds only within one revision.
 - The description and personality of a card with a Profile are written from it; `core.*` refuses them.
 - Pictures are asset-store URLs only (`/v1/assets/<64 hex>`). The avatar stays with the editor.
-- The confirmation is a step for the user, not a lock: the agent can still write the workspace files directly.
+- The confirmation is a step for the user, not a lock: the agent can still write the workspace files directly. For lorebooks the skills `lorebook-craft`, `edit-large-card` and `card-import` forbid it; no code does.
+- A new entry field in DATA-FORMATS needs a line in `ENTRY_FIELDS`, or the agent cannot set it.
+- The engine cuts a card's detail at 4000 characters: `cardDetail` stops at 3600, so the count of the rest and the shared-book line stay.
 - An engine before 1.24.0 sets no `req.from`, so the route writes without a card there.
 
 ## Tests that guard it

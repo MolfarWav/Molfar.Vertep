@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Fixed: **an installed app's plugins can say how much room they need in a prompt** (#387). The engine asked for a permission that no installed plugin can ever get, so the question went to nobody and Roleplay fell back to its own fixed table for the Dashboard, Litopys, World, Meanwhile and agents. A plugin that declares hooks and may use your models is asked now, the same rule as for changing a request. The answer is only numbers.
+
 ## 1.32.2 (2026-12-28)
 
 - Fixed: **an app with a lot of saved data opens in Firefox and Zen again** (#755). An app's saved data rode in the address of its frame, and Firefox refuses an address over 1 MB, so once an app kept about 740 KB (a few pictures are enough) it opened as an empty area with no error, while Chrome and Edge showed it. Data that big now goes to the engine first and the address carries only a short key; the app still reads everything at once when it starts. Nothing changes for an app with less data.
