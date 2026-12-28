@@ -8,7 +8,7 @@ rebuild this file. The page named in each heading has the detail.
 
 Change X, touch Y:
 - The Profile's Summary (#678): the field `profile.summary` reads and writes the prose and never switches it on or off; each subject of the outline says `summary: "sent"` or `"kept"` when it has one, so an agent knows whether a change in the lists reaches chats. `profile.intimacy` and `intimacy: "sent"` or `"kept"` do the same for the Intimacy Summary.
-- `card-ops.ts`, `profile.ts`, `card-relations.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
+- `card-ops.ts`, `profile.ts`, `card-relations.ts`, `lore-conditions.ts` or `pair-ties.js`: run `bun scripts/sync-card-ops.ts`; a test fails until then.
 - A new card field or list op: `card-ops.ts`, the `edit-large-card` skill, the guide page `characters`, DATA-FORMATS if the format changes.
 - The 428 `confirm` shape: engine `appRequestTool`, `builtin-skills/app-authoring/SKILL.md`, `confirmFor`.
 
@@ -19,7 +19,9 @@ Traps:
 - A cast member has no stored id: `cast:2` holds only within one revision.
 - The description and personality of a card with a Profile are written from it; `core.*` refuses them.
 - Pictures are asset-store URLs only (`/v1/assets/<64 hex>`). The avatar stays with the editor.
-- The confirmation is a step for the user, not a lock: the agent can still write the workspace files directly.
+- The confirmation is a step for the user, not a lock: the agent can still write the workspace files directly. For lorebooks the skills `lorebook-craft`, `edit-large-card` and `card-import` forbid it; no code does.
+- A new entry field in DATA-FORMATS needs a line in `ENTRY_FIELDS`, or the agent cannot set it.
+- The engine cuts a card's detail at 4000 characters: `cardDetail` stops at 3600, so the count of the rest and the shared-book line stay.
 - An engine before 1.24.0 sets no `req.from`, so the route writes without a card there.
 
 
