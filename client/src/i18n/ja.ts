@@ -1006,6 +1006,8 @@ const dict = {
   "Decide later": "あとで決める",
   "Don't allow": "許可しない",
   "Allow": "許可",
+  "Allow all ({count})": "すべて許可 ({count})",
+  "Waiting for your approval: {permissions}": "あなたの承認待ち: {permissions}",
   "Access to other apps": "他のアプリへのアクセス",
   "Also the pictures saved by {peer}.": "{peer} が保存した画像も含みます。",
   "Reads your {peer} data": "{peer} のデータを読み取ります",

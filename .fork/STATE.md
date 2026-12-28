@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Locked plugins of an official app (2026-12-28, a Discord report from Social; branch `claude/social-plugin-grants`, PR open, not merged)
+- Report: Social's Presets window said "no route: plugin crossings is waiting for its routes permission to be approved; ..." for the 10 plugins Social 0.24.0 added; the other 10 had grants. The update route grants new plugins (checked with a test), so the grants were lost on another way (a guess: a sync whose settings.json side won, or an old settings.json put back); the reporter's path is unknown. The shell had no button to approve an app plugin, so the state had no way out.
+- Fix: `repairOfficialGrants` in `src/server/app.ts` (handbook `engine-plugin-sandbox.md`): when no plugin answers, a bundled plugin of an official app whose files match the engine's baseline byte for byte, with the same permissions and hosts, gets its grant back, and the route is asked again. The Plugins dialog lists what waits with "Allow" / "Allow all"; the 404 text says where to press it. Guide page `apps`.
+- Checked: typecheck, the whole suite, client build, a new test in `test/app-store.test.ts`. NOT checked: a browser (the dialog's new row), the reporter's own copy. The guide page `apps` is not refreshed in the 13 translations.
+
 ## Prompt room of installed plugins (#387), lorebooks through Apply (#643), Help articles (#507) (2026-12-28, engine 1.32.3: PR 760 merged `4679d7a`; Roleplay 4.231.0: PR 339 merged `58ba72c`)
 - #387: `mayReportCeiling` in `src/plugins/runtime.ts`: an imported plugin answers `insertCeiling` on a declared `hooks` plus the granted `llm`. On installed copies the history budget now follows the plugins' own numbers, so a long chat may send a few more or fewer old messages.
 - #643: the agent writes a lorebook only through `/card-ops` and the user's Apply, up to 100 entries on one card. The skills say so; no code stops a direct write. Handbook `roleplay-card-ops.md`.

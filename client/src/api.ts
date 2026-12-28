@@ -369,6 +369,10 @@ export const appPluginsApi = {
     api<{ plugins: any[] }>("GET", `/v1/apps/${encodeURIComponent(appId)}/plugins`).then((r) => r.plugins ?? []),
   remove: (appId: string, pid: string) =>
     api("DELETE", `/v1/apps/${encodeURIComponent(appId)}/plugins/${encodeURIComponent(pid)}`),
+  /** Grant what the plugin's manifest declares (the list's `waiting`). App
+   *  plugin ids are namespaced "<app>__<plugin>" in the grants. */
+  approve: (appId: string, pid: string) =>
+    api<{ ok: boolean; granted: string[] }>("POST", `/v1/plugins/${encodeURIComponent(`${appId}__${pid}`)}/approve`, {}),
   /** Switch a plugin off/on without uninstalling — a disabled plugin stops
    *  executing entirely (routes, tools, hooks, panels). */
   setEnabled: (appId: string, pid: string, enabled: boolean) =>

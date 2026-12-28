@@ -14,7 +14,7 @@ The toolbar offers:
 
 - "Split": Molfar on the left, the app live on the right.
 - "Fullscreen": the app in its own browser tab, which you can install like an app.
-- "Plugins": the app's plugins and their permissions; import more from git.
+- "Plugins": the app's plugins and their permissions; import more from git. A plugin whose permissions you have not approved yet does not run, and the app may say "waiting for its routes permission to be approved": the plugin shows "Waiting for your approval" with an "Allow" button ("Allow all" when several wait). The official apps' own plugins get their permissions back by themselves.
 - "Rebuild": rebuilds the app right now. While a build runs, the button turns into "Building…" with a clock (for example 1:23) and cannot be pressed again; the app shows a thin line above it saying what is being built ("Bundling packages…" or "Building app code…") with the same clock. A first build can take a few minutes, longer on a phone: keep the page open.
 
 On a phone these three sit in the account menu, and the Rebuild entry shows the same "Building…" clock.

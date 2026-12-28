@@ -16,7 +16,7 @@ import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/oper
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
 import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
-import { UPDATE_STRATEGIES, applyWrites, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
+import { UPDATE_STRATEGIES, applyWrites, baselineFiles, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
 import { OFFICIAL_SOURCES, createCatalog, forkOf, isOfficialSource, normalizeGitUrl } from "../apps/store.js";
 import { gitClone, gitRemoteHead, PLUGIN_CLONE_LIMITS, isValidGitRef, isValidGitUrl, remoteManifest, stripVcs } from "../apps/git.js";
 import { BACKUP_MAX_BYTES, BACKUP_META_DIR, BackupError, buildBackup, extractBackup, locateBackup, type BackupMeta } from "../apps/backup.js";
@@ -5599,6 +5599,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const disabled = disabledAppPlugins(p.settings);
     const info = readApp(p.apps, id);
     const appSource = info ? installSourceOf(p, info)?.git : undefined;
+    if (info && repairOfficialGrants(p, id).length) syncUserSchedules(c.get("user"));
+    const grants = pluginGrants(p.settings);
     const plugins = discoverAppPlugins(p.apps, id).map((pl) => {
       // a plugin imported into the app on its own updates from its repository;
       // the app's bundled ones update with the app
@@ -5614,6 +5616,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         disabled: disabled.has(pl.id) || !!pl.replacedBy,
         ...(pl.replacedBy ? { replacedBy: pl.replacedBy } : {}),
         repository,
+        // declared but not approved: the plugin does not run those parts until "Allow"
+        waiting: waitingPermissions(pl, grants),
       };
     });
     return c.json({ plugins });
@@ -6642,6 +6646,85 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     }
   };
 
+  /** Declared permissions an app plugin still waits for: only an imported
+   *  plugin needs a grant ("hooks" never gets one). */
+  const waitingPermissions = (pl: { id: string; manifest: { origin?: string; permissions?: readonly string[] } }, grants: Record<string, string[]>): string[] =>
+    pl.manifest.origin === "imported" ? declaredPermissions(pl.manifest).filter((x) => !(grants[pl.id] ?? []).includes(x)) : [];
+
+  /** Give a bundled plugin of an official app the grant an official update
+   *  would have given it. An update from a maintainers' repository installs
+   *  new plugins without a question, but plugin code that reached the app
+   *  another way (a sync whose settings side won, an older copy of
+   *  settings.json put back) left them waiting for an approval the shell had
+   *  no button for, and every request of theirs answered "no route" (a
+   *  Social user in 2026-12 saw 10 of its 20 plugins locked). A plugin is
+   *  repaired only when the app's install record (outside the workspace) is
+   *  official and its files match the engine's own baseline of the official
+   *  tree byte for byte, with the same permissions and hosts: code anyone
+   *  edited in the workspace still waits for the user. Returns the plugin
+   *  folders it granted. */
+  const repairOfficialGrants = (p: UserPaths, appId: string): string[] => {
+    const info = readApp(p.apps, appId);
+    if (!info || !officialApp(p, info)) return [];
+    const grants = pluginGrants(p.settings);
+    const disabled = disabledAppPlugins(p.settings);
+    const waiting = discoverAppPlugins(p.apps, appId).filter((pl) => !disabled.has(pl.id) && waitingPermissions(pl, grants).length);
+    if (!waiting.length) return [];
+    const base = baselineFiles(p.appUpstream, appId);
+    if (!base) return [];
+    const sameSet = (a: unknown, b: unknown) => {
+      const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+      const x = new Set(list(a));
+      const y = new Set(list(b));
+      return x.size === y.size && [...x].every((v) => y.has(v));
+    };
+    const repaired: string[] = [];
+    for (const pl of waiting) {
+      const dir = pl.id.slice(`${appId}__`.length);
+      const prefix = `plugins/${dir}/`;
+      const manifestRel = `${prefix}manifest.json`;
+      const baseManifestFile = base.files.get(manifestRel);
+      if (!baseManifestFile) continue;
+      let official: { permissions?: unknown; networkHosts?: unknown };
+      let local: { permissions?: unknown; networkHosts?: unknown };
+      try {
+        official = JSON.parse(fs.readFileSync(baseManifestFile, "utf8"));
+        local = JSON.parse(fs.readFileSync(path.join(pl.dir, "manifest.json"), "utf8"));
+      } catch {
+        continue;
+      }
+      if (!sameSet(official.permissions, local.permissions) || !sameSet(official.networkHosts, local.networkHosts)) continue;
+      // every code file of the plugin, both ways (the manifest is compared above:
+      // the install stamps its origin and source, so its bytes differ)
+      const baseRels = [...base.files.keys()].filter((r) => r.startsWith(prefix) && r !== manifestRel);
+      const disk = readCodeTree(pl.dir);
+      disk.delete("manifest.json");
+      if (disk.size !== baseRels.length) continue;
+      const same = baseRels.every((r) => {
+        const mine = disk.get(r.slice(prefix.length));
+        if (!mine) return false;
+        try {
+          return mine.equals(fs.readFileSync(base.files.get(r)!));
+        } catch {
+          return false;
+        }
+      });
+      if (!same) continue;
+      grants[pl.id] = [...new Set([...(grants[pl.id] ?? []), ...declaredPermissions(official)])];
+      repaired.push(dir);
+    }
+    if (!repaired.length) return [];
+    try {
+      const settings = JSON.parse(fs.readFileSync(p.settings, "utf8")) as Record<string, unknown>;
+      settings.pluginGrants = grants;
+      fs.writeFileSync(p.settings, JSON.stringify(settings, null, 2) + "\n", "utf8");
+    } catch {
+      return [];
+    }
+    log.info(`[apps] ${appId}: granted ${repaired.length} official plugin(s) that waited for a grant: ${repaired.join(", ")}`);
+    return repaired;
+  };
+
   /** Why nothing answered an app route. A plugin that cannot load, or that
    *  waits for a permission, fails silently otherwise, and every request of
    *  the app reads as a missing route. */
@@ -6653,6 +6736,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     const loaded = new Map(discoverAppPlugins(p.apps, appId).map((pl) => [pl.id, pl]));
     const grants = pluginGrants(p.settings);
     const disabled = disabledAppPlugins(p.settings);
+    let locked = false;
     for (const dir of dirs) {
       const pid = `${appId}__${dir}`;
       if (!fs.existsSync(path.join(p.apps, appId, "plugins", dir, "plugin.js"))) continue;
@@ -6661,9 +6745,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       else if (disabled.has(pid) || pl.replacedBy) continue;
       else if (pl.manifest.permissions.some((x) => x === "routes" || x === "register:routes") && !pluginGranted(pl, pl.manifest.permissions.includes("routes") ? "routes" : "register:routes", grants)) {
         reasons.push(`plugin ${dir} is waiting for its routes permission to be approved`);
+        locked = true;
       } else if (!wantsRoute(pl.manifest.routes, rel)) notAsked.push(dir);
     }
     if (notAsked.length) reasons.push(`not asked, because "routes" in their manifest.json does not cover this path: ${notAsked.join(", ")}`);
+    // the person reading this is usually not the developer: say where the approval is
+    if (locked) reasons.push(`to approve, press "Plugins" above the app (on a phone, in the account menu) and press "Allow"`);
     return reasons.length ? `no route: ${reasons.join("; ")}` : "no route";
   };
 
@@ -6691,7 +6778,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
         }
       }
     }
-    const got = await dispatchAppRoute(u, appId, c.req.method, rel, query, body);
+    let got = await dispatchAppRoute(u, appId, c.req.method, rel, query, body);
+    // nothing answered: an official plugin may only be waiting for the grant
+    // its update would have given (repairOfficialGrants), then ask once more
+    if (got === null && repairOfficialGrants(c.get("paths"), appId).length) {
+      syncUserSchedules(u);
+      got = await dispatchAppRoute(u, appId, c.req.method, rel, query, body);
+    }
     if (got === null) return c.json({ error: noRouteReason(c.get("paths"), appId, rel) }, 404);
     if (typeof got.payload === "string") {
       const ct = got.contentType ?? "text/plain; charset=utf-8";

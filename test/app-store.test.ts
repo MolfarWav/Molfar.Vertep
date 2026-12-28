@@ -523,8 +523,71 @@ describe("installing from the store", () => {
     const settingsNow = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { pluginGrants: Record<string, string[]> };
     delete settingsNow.pluginGrants[`${id}__api`];
     fs.writeFileSync(p.settings, JSON.stringify(settingsNow));
+    // code edited in the workspace is not the official one: it waits for the user
+    fs.appendFileSync(path.join(p.apps, id, "plugins", "api", "plugin.js"), "\n// edited\n");
+    invalidatePluginCache();
     const locked = (await (await call(`/v1/apps/${id}/ping`)).json()) as { error: string };
-    expect(locked.error).toBe("no route: plugin api is waiting for its routes permission to be approved");
+    expect(locked.error).toBe('no route: plugin api is waiting for its routes permission to be approved; to approve, press "Plugins" above the app (on a phone, in the account menu) and press "Allow"');
+  }, 60_000);
+
+  it("a bundled plugin of an official app that lost its grant gets it back; edited or community code waits for Allow", async () => {
+    const addExtra = (work: string, version: string) => {
+      fs.writeFileSync(path.join(work, "manifest.json"), JSON.stringify({ name: "Studio", version, kind: "app" }));
+      fs.writeFileSync(path.join(work, "plugins", "api", "manifest.json"), JSON.stringify({ name: "API", version: "1.0.0", permissions: ["routes"], routes: ["/ping"] }));
+      fs.mkdirSync(path.join(work, "plugins", "extra"), { recursive: true });
+      fs.writeFileSync(path.join(work, "plugins", "extra", "manifest.json"), JSON.stringify({ name: "Extra", version: "1.0.0", permissions: ["routes", "fs"], routes: ["/extra"], origin: "local" }));
+      fs.writeFileSync(path.join(work, "plugins", "extra", "plugin.js"), "export function handleRoute() { return { status: 200, json: { extra: true } }; }");
+    };
+    const p = userPaths(dataDir, "alice");
+    const dropGrant = (key: string) => {
+      const s = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { pluginGrants: Record<string, string[]> };
+      delete s.pluginGrants[key];
+      fs.writeFileSync(p.settings, JSON.stringify(s));
+    };
+
+    // official: the update brings a new plugin, then settings.json from elsewhere (a sync, an old copy) forgets its grant
+    const url = await publish("studio", { name: "Studio", version: "1.0.0", kind: "app" });
+    const id = await importApp(url);
+    await republish("studio", (work) => addExtra(work, "1.1.0"));
+    expect(((await (await call(`/v1/apps/${id}/update`, { method: "POST", body: "{}" })).json()) as { status: string }).status).toBe("applied");
+    expect(grantsOf()[`${id}__extra`]).toEqual(["routes", "fs"]);
+    dropGrant(`${id}__extra`);
+    invalidatePluginCache();
+    const healed = await call(`/v1/apps/${id}/extra`);
+    expect(healed.status).toBe(200);
+    expect(await healed.json()).toEqual({ extra: true });
+    expect(grantsOf()[`${id}__extra`]).toEqual(["routes", "fs"]);
+
+    // edited in the workspace: no grant by itself, the list says what waits, Allow grants it
+    dropGrant(`${id}__extra`);
+    fs.appendFileSync(path.join(p.apps, id, "plugins", "extra", "plugin.js"), "\n// mine\n");
+    invalidatePluginCache();
+    const locked = (await (await call(`/v1/apps/${id}/extra`)).json()) as { error: string };
+    expect(locked.error).toContain("plugin extra is waiting for its routes permission to be approved");
+    expect(locked.error).toContain('press "Plugins"');
+    expect(grantsOf()[`${id}__extra`]).toBeUndefined();
+    const listed = (await (await call(`/v1/apps/${id}/plugins`)).json()) as { plugins: { id: string; waiting: string[] }[] };
+    expect(listed.plugins.find((x) => x.id === "extra")?.waiting).toEqual(["routes", "fs"]);
+    expect(listed.plugins.find((x) => x.id === "api")?.waiting).toEqual([]);
+    expect((await call(`/v1/plugins/${id}__extra/approve`, { method: "POST", body: "{}" })).status).toBe(200);
+    expect((await call(`/v1/apps/${id}/extra`)).status).toBe(200);
+
+    // a manifest that asks for more than the official one is not repaired either
+    dropGrant(`${id}__extra`);
+    fs.copyFileSync(path.join(repoDir, "studio-work", "plugins", "extra", "plugin.js"), path.join(p.apps, id, "plugins", "extra", "plugin.js"));
+    const mf = path.join(p.apps, id, "plugins", "extra", "manifest.json");
+    fs.writeFileSync(mf, JSON.stringify({ ...JSON.parse(fs.readFileSync(mf, "utf8")), permissions: ["routes", "fs", "network"] }));
+    invalidatePluginCache();
+    expect((await call(`/v1/apps/${id}/extra`)).status).toBe(404);
+    expect(grantsOf()[`${id}__extra`]).toBeUndefined();
+
+    // a community app (not a maintainers' repository) never grants by itself
+    const other = await publish("feed", { name: "Feed", version: "1.0.0", kind: "app" }, "someone");
+    const fid = await importApp(other);
+    dropGrant(`${fid}__api`);
+    invalidatePluginCache();
+    expect((await call(`/v1/apps/${fid}/ping`)).status).toBe(404);
+    expect(grantsOf()[`${fid}__api`]).toBeUndefined();
   }, 60_000);
 
   it("importing a plugin's repository again updates that plugin in place", async () => {

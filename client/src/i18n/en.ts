@@ -1008,6 +1008,8 @@ const en = {
   "Decide later": "",
   "Don't allow": "",
   "Allow": "",
+  "Allow all ({count})": "",
+  "Waiting for your approval: {permissions}": "",
   "Access to other apps": "",
   "Also the pictures saved by {peer}.": "",
   "Reads your {peer} data": "",

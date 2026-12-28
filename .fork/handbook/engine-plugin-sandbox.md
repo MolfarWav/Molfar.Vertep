@@ -1,5 +1,5 @@
 # App plugins: the sandbox, the host API, hooks and limits
-Verified at: the size of an answer (`noteLimits`, measured) at branch claude/plugin-answer-size-727; the manifest's `routes` (`wantsRoute`) at branch claude/plugin-route-paths; route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the fs cache of one call (`FS_CACHE_CODE`) at branch claude/issue-741 (#741); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
+Verified at: `repairOfficialGrants` and the waiting list at branch claude/social-plugin-grants; the size of an answer (`noteLimits`, measured) at branch claude/plugin-answer-size-727; the manifest's `routes` (`wantsRoute`) at branch claude/plugin-route-paths; route headers, `writeBase64` and `networkHosts` at branch claude/plugin-host-gaps (#728 to #730); molfar.vertep 9b8c1fc (the `writeFileAtomic` lines, #440); the `host.peer` pieces at branch peer-read-chunks; the rest at: molfar.vertep 1593219; Timing and the Traps on a shared worker at branch claude/sandbox-timing (1.16.8); `executionMs` for every plugin and its hooks at branch claude/limits-imported (1.16.9); the SCRIPT_LIMITS line at branch claude/batch-471 (#471); `host.fs.readMany` at branch claude/fs-readmany-432 (#432); the fs cache of one call (`FS_CACHE_CODE`) at branch claude/issue-741 (#741); the 16 MB `fs.write` and `req.from`/`req.confirmed` at branch claude/card-ops-631-633 (#631, #632); the missing `data/` line at branch claude/plugin-manifest-merge
 
 ## What it does
 An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, inside an app folder. Each call evaluates the current source in a QuickJS runtime owned by a pooled worker thread. The plugin asks for models and the network through `host`, and the engine does that work between passes. A call that fails or overruns ends its worker. Manifest permissions gate each capability.
@@ -23,6 +23,7 @@ An app plugin is `plugins/<id>/plugin.js` with a `manifest.json` beside it, insi
 - `src/plugins/script-box.ts` `SCRIPT_LIMITS`: limits for `host.script` runs.
 - `src/server/app.ts` `dispatchAppRoute`: app route entry; queues the commit of a route's writes.
 - `src/server/app.ts` `declaredPermissions`: grants recorded on git import, without `hooks`.
+- `src/server/app.ts` `repairOfficialGrants`: when nothing answered an app route, a bundled plugin of an official app that waits for a grant gets the one its update would have given, if its files match the engine's baseline of the official tree byte for byte and its manifest asks for the same permissions and hosts; then the route is asked once more. `GET /v1/apps/:id/plugins` runs it too and lists `waiting` (declared, not granted) per plugin; the shell's Plugins dialog has "Allow" for them (`POST /v1/plugins/:id/approve`).
 - `src/server/app.ts` `syncUserSchedules`: keeps timers in step.
 
 ## The host API
@@ -103,6 +104,7 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 - `hooks` is declared and never granted: the approve defaults and `declaredPermissions` leave it out. So for an imported plugin (every plugin of an app installed or updated from its repository) both hooks that need it, `llmRequest` and `insertCeiling`, run on a declared `hooks` plus the granted `llm` (`mayReportCeiling`, #387; before it no installed app's ceilings were ever asked, and the caller used its own table). A plugin that is not imported needs only the declared `hooks` for `insertCeiling`.
 - The first write of an app without a `data/` folder makes the folder (`withinNewFile`); engines up to 1.29.0 refused it with "path resolves outside app data dir (symlink?)". A dangling link in its place is refused.
 - A manifest without `origin` is trusted: `hasCapAny` asks for grants only when origin is `imported`.
+- An imported plugin with no grant answers nothing: every request it owns reads as "no route" (the 404 names it and says where to press Allow). Before branch claude/social-plugin-grants the shell had no button for it, so a grant lost on the way (a sync whose settings side won, an old settings.json put back) locked the plugin for good. A Social user saw 10 of 20 plugins locked in 2026-12; the update path itself grants new plugins (tested).
 - `PluginPermission` lists `fs:${string}`, but `hasCapAny` matches only the exact name `fs`.
 
 ## Tests that guard it
@@ -110,6 +112,7 @@ Reload: `discoverPlugins` checks file mtimes on each app request and re-reads on
 - `test/plugin-host-gaps.test.ts`, `test/network-hosts.test.ts`: route headers, byte writes, host entries.
 - `test/plugin-answer-size.test.ts`: 10 million characters of five kinds arrive whole; past the memory, a JSON error and a working next request.
 - `test/plugin-route-paths.test.ts`: which plugins are run for a path, and the 404 text.
+- `test/app-store.test.ts`: an official plugin that lost its grant gets it back; edited code, a wider manifest and a community app wait for Allow.
 - `test/malicious-plugin.test.ts`: a hostile plugin with all permissions.
 - `test/atomic-write.test.ts`, `test/llm-pace.test.ts`, `test/plugin-images.test.ts`, `test/script-box.test.ts`.
 
