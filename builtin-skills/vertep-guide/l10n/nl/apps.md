@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Apps
 
 Hoe je apps vindt, toevoegt, bijwerkt en verwijdert. Apps zijn de dingen die je echt gebruikt: Roleplay is de belangrijkste.
@@ -15,7 +15,7 @@ De werkbalk biedt:
 
 - "Splitsen": Molfar links, de app live rechts.
 - "Volledig scherm": de app in zijn eigen browsertabblad, dat je als een app kunt installeren.
-- "Plug-ins": de plug-ins van de app en hun rechten; importeer er meer vanuit git.
+- "Plug-ins": de plug-ins van de app en hun rechten; importeer er meer vanuit git. Een plug-in waarvan je de rechten nog niet hebt goedgekeurd, draait niet, en de app kan "waiting for its routes permission to be approved" melden: de plug-in toont "Wacht op je toestemming" met de knop "Toestaan" ("Alles toestaan" als er meerdere wachten). De eigen plug-ins van de officiële apps krijgen hun rechten vanzelf terug.
 - "Opnieuw bouwen": bouwt de app nu opnieuw. Terwijl er een build loopt, verandert de knop in "Wordt gebouwd…" met een klok (bijvoorbeeld 1:23) en kun je er niet nog eens op drukken; boven de app staat een dunne regel die zegt wat er wordt gebouwd ("Pakketten worden gebundeld…" of "App-code wordt gebouwd…"), met dezelfde klok. Een eerste build kan een paar minuten duren, op een telefoon langer: laat de pagina open staan.
 
 Op een telefoon staan deze drie in het accountmenu, en het item "Opnieuw bouwen" toont dezelfde klok "Wordt gebouwd…".

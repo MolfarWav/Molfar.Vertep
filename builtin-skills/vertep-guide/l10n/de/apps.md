@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Apps
 
 So findest, fügst, aktualisierst und entfernst du Apps. Apps sind das, was du tatsächlich nutzt: Roleplay ist die wichtigste.
@@ -15,7 +15,7 @@ Die Werkzeugleiste bietet:
 
 - „Teilen“: links Molfar, rechts die App live.
 - „Vollbild“: die App in einem eigenen Browser-Tab, den du wie eine App installieren kannst.
-- „Plugins“: die Plugins der App und ihre Rechte; weitere aus Git importieren.
+- „Plugins“: die Plugins der App und ihre Rechte; weitere aus Git importieren. Ein Plugin, dessen Rechte du noch nicht freigegeben hast, läuft nicht, und die App kann "waiting for its routes permission to be approved" melden: Das Plugin zeigt „Wartet auf deine Freigabe“ mit dem Knopf „Erlauben“ („Alle erlauben“, wenn mehrere warten). Die eigenen Plugins der offiziellen Apps bekommen ihre Rechte von selbst zurück.
 - „Neu bauen“: baut die App sofort neu. Solange ein Build läuft, wird die Schaltfläche zu „Wird gebaut…“ mit einer Uhr (zum Beispiel 1:23) und lässt sich nicht erneut drücken; über der App steht eine dünne Zeile, die sagt, was gerade gebaut wird („Pakete werden gebündelt…“ oder „App-Code wird gebaut…“), mit derselben Uhr. Der erste Build kann einige Minuten dauern, auf dem Handy länger: Lass die Seite geöffnet.
 
 Auf dem Handy liegen diese drei im Kontomenü, und der Eintrag „Neu bauen“ zeigt dieselbe Uhr „Wird gebaut…“.

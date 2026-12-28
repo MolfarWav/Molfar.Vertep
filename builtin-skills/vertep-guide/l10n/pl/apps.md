@@ -1,4 +1,4 @@
-<!-- source: 27840eccb718 -->
+<!-- source: 0b3699f24371 -->
 # Aplikacje
 
 Jak znajdować, dodawać, aktualizować i usuwać aplikacje. Aplikacje to rzeczy, których faktycznie używasz: Roleplay jest tą główną.
@@ -15,7 +15,7 @@ Pasek narzędzi oferuje:
 
 - „Podziel”: Molfar po lewej, aplikacja na żywo po prawej.
 - „Pełny ekran”: aplikacja we własnej karcie przeglądarki, którą możesz zainstalować jak aplikację.
-- „Wtyczki”: wtyczki aplikacji i ich uprawnienia; importuj więcej z gita.
+- „Wtyczki”: wtyczki aplikacji i ich uprawnienia; importuj więcej z gita. Wtyczka, której uprawnień jeszcze nie zatwierdziłeś, nie działa, a aplikacja może pokazać "waiting for its routes permission to be approved": wtyczka pokazuje „Czeka na twoją zgodę” z przyciskiem „Zezwól” („Zezwól na wszystkie”, gdy czeka kilka). Własne wtyczki oficjalnych aplikacji odzyskują uprawnienia same.
 - „Przebuduj”: natychmiast przebudowuje aplikację. Gdy trwa budowanie, przycisk zmienia się w „Budowanie…” z zegarem (na przykład 1:23) i nie można go nacisnąć ponownie; nad aplikacją pojawia się cienka linia mówiąca, co jest budowane („Pakowanie pakietów…” lub „Budowanie kodu aplikacji…”), z tym samym zegarem. Pierwsze budowanie może potrwać kilka minut, na telefonie dłużej: nie zamykaj strony.
 
 Na telefonie te trzy znajdują się w menu konta, a pozycja „Przebuduj” pokazuje ten sam zegar „Budowanie…”.
