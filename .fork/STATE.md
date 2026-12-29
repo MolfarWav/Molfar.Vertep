@@ -1,6 +1,6 @@
 # Molfar Vertep: project state
 
-Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-28.
+Fork of Chrysalis Engine; repo MolfarWav/Molfar.Vertep. Current as of 2026-12-29.
 Standing rules: `CLAUDE.md`. The queue of work and how to start a session: `.fork/handoff/START.md`.
 Developer handbook, one page per system: `.fork/handbook/INDEX.md` (kept up to date by the rule in `CLAUDE.md`).
 
@@ -8,6 +8,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `.fork/state-archive/` (word for word, one file per period, `README.md` there). A note that says
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
+
+## Issue sweep: #759, #432, #570 in Roleplay 4.232.0 (2026-12-29, the owner's ask "issues I can solve alone"; Roleplay PR 341 OPEN, not merged: waits for the owner's word)
+- The sort of all 41 open issues (doable alone, his decision, his check, too big) is outside the repo, in the project files (`vertep-issue-audit/2026-12-29.md`).
+- #570: `settings.json` `ui.helperModel` (Models > Helpers (all)), tried in every helper chain right after the helper's own fields; Direction ignores it. Handbook `roleplay-dashboard.md`, `roleplay-forge-agents.md`, Roleplay `docs/COUPLINGS.md`.
+- #432: the persona on chat rows in Chats; the Emotions badge after a download. #759 items 2 to 8 (item 1, Tidy facts on "Only risky ones", waits for the owner's pick).
+- Checked: Roleplay typecheck, the whole suite (the 6 known full-run failures only). NOT checked: a browser, a real model; the guide translations in `l10n/` are not refreshed.
 
 ## Locked plugins of an official app (2026-12-28, a Discord report from Social; PR 763 merged on the owner's word `d59a0cc`, release 1.32.4 prepared; the tag `v1.32.4` is the owner's to push)
 - Report: Social's Presets window said "no route: plugin crossings is waiting for its routes permission to be approved; ..." for the 10 plugins Social 0.24.0 added; the other 10 had grants. The update route grants new plugins (checked with a test), so the grants were lost on another way (a guess: a sync whose settings.json side won, or an old settings.json put back); the reporter's path is unknown. The shell had no button to approve an app plugin, so the state had no way out.

@@ -1,5 +1,5 @@
 # Pictures in Roleplay: portraits, sprites and outfits, backgrounds, scene pictures, voice
-Verified at: Sprites, outfits, views and sprite windows at molfar.vertep-roleplay 27a6b0a2 (branch claude/sprite-faces-places, released in 4.207.0); the rest at `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
+Verified at: TTS lines at molfar.vertep-roleplay branch claude/issue-sweep-759 (4.232.0, #759); Sprites, outfits, views and sprite windows at molfar.vertep-roleplay 27a6b0a2 (branch claude/sprite-faces-places, released in 4.207.0); the rest at `useComposer` (#649) at molfar.vertep-roleplay d01b1bb0 (4.204.2); molfar.vertep-roleplay 607147f; phone place at 7e8b751 (4.201.0); Backgrounds at 89fedb8; Sprite windows (#456) on branch claude/sprite-windows-456 (not merged yet); the map's use of the stage helpers at molfar.vertep-roleplay c0e95cb (branch claude/map-454); portrait dialogs at molfar.vertep-roleplay 6883a41c (4.170.0, #268)
 
 ## What it does
 - A card has one portrait (its avatar) and an optional set of sprites: small pictures per emotion, sorted by outfit and, for a Narrator card, by voice.
@@ -82,7 +82,7 @@ Verified at: Sprites, outfits, views and sprite windows at molfar.vertep-rolepla
 - The "Draw with" picker appears only in the portrait dialogs. Its first choice is the app's model. The pick is saved under the local key `rp.portrait.model` and does not change the app's setting.
 
 ## Voice
-Text to speech has three modes: None, browser voices, or the engine's speech endpoint (`speakText`). Before reading, code blocks and asterisk actions are dropped. With `onlyQuotes` on, only quoted speech is read. `voiceFor` swaps in a character's own voice provider and voice when the card sets one. Settings live in `src/components/extensions/tts-tab.tsx`.
+Text to speech has three modes: None, browser voices, or the engine's speech endpoint (`speakText`). Before reading, code blocks and asterisk actions are dropped. With `onlyQuotes` on, only speech is read: text in straight, curly, low-high or angle quotes and dash dialogue without the narrator's asides (`spokenLines` in `src/lib/tts-clean.ts`, #759). Auto-play's first look at a chat only notes its last message, so opening a chat reads nothing (`spokenRef` in `chat-view.tsx`). `voiceFor` swaps in a character's own voice provider and voice when the card sets one. Settings live in `src/components/extensions/tts-tab.tsx`.
 
 ## If you change X, also touch Y
 - Emotion list (`RULES`, `STANDARD_EXPRESSIONS`): the Cyrillic stems, `MOOD_WORDS`, `NEAR`, `SYNONYMS` and `parseSpriteFile` in `src/lib/expressions.ts`, and the datalist in `sprite-batch-dialog.tsx`.
