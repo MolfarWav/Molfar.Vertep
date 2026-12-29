@@ -4,6 +4,7 @@ import { createPortal } from "react-dom"
 import { ModalDialog } from "./ui/dialog"
 import { cn } from "./ui/cn"
 import { useResource } from "./use-resource"
+import { MediaHostsPanel } from "./media-hosts"
 import { TextShimmer } from "./ui/text-shimmer"
 import { IconSmall } from "./ui/icon"
 import { Icon } from "./ui/icon"
@@ -2637,6 +2638,7 @@ export function AppPluginsDialog(props: { appId: string; open: boolean; onClose:
                       </div>
                     </div>}
               </div>
+              {!preview ? <MediaHostsPanel appId={props.appId} inputClass={inputClass} /> : null}
               {waitingIds.length > 1 ? <div className="flex justify-end">
                   <Button variant="neutral" size="small" disabled={busy} onClick={() => void allow(waitingIds)}>
                     {tr("Allow all ({count})", { count: String(waitingIds.length) })}

@@ -364,6 +364,25 @@ export const speechApi = {
     api<{ dataUrl: string }>("POST", "/v1/audio/speech", body),
 }
 
+/** The picture hosts the user lets one app's pages load through the engine (#758). */
+export interface MediaHostsView {
+  mode: "allowlist" | "closed"
+  /** Hosts the user added. */
+  hosts: string[]
+  /** Hosts the app's granted plugins declare (read only here). */
+  fromPlugins: string[]
+  /** What the engine refused lately, the newest first. */
+  refused: { host: string; count: number; lastAt: number }[]
+}
+
+export const mediaHostsApi = {
+  get: (appId: string) => api<MediaHostsView>("GET", `/v1/apps/${encodeURIComponent(appId)}/media-hosts`),
+  set: (appId: string, body: { mode?: "allowlist" | "closed"; hosts?: string[] }) =>
+    api<MediaHostsView>("PUT", `/v1/apps/${encodeURIComponent(appId)}/media-hosts`, body),
+  allow: (appId: string, host: string) => api<MediaHostsView>("POST", `/v1/apps/${encodeURIComponent(appId)}/media-hosts/allow`, { host }),
+  clearRefused: (appId: string) => api<MediaHostsView>("DELETE", `/v1/apps/${encodeURIComponent(appId)}/media-hosts/refused`),
+}
+
 export const appPluginsApi = {
   list: (appId: string) =>
     api<{ plugins: any[] }>("GET", `/v1/apps/${encodeURIComponent(appId)}/plugins`).then((r) => r.plugins ?? []),

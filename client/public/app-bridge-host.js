@@ -59,7 +59,7 @@
       // Management is blocked by its exact shape, plus the two whole
       // subtrees (plugins/, build/). An app route that merely shares a first
       // segment — /export/backup — is the app's own API, not the engine's.
-      var subtree = head === "plugins" || head === "build" || head === "reads";
+      var subtree = head === "plugins" || head === "build" || head === "reads" || head === "media-hosts";
       if (MANAGEMENT_HEADS.has(head) && (subtree || segments.length === 1)) return false;
       // which engine MCP servers an app may call is the user's decision; an
       // imported app switching them on for itself would hand itself tools
@@ -94,7 +94,7 @@
     }
     return false;
   }
-  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed"]);
+  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts"]);
 
   /** Bus events a frame may receive. The engine broadcasts every user-scope
    *  event on /v1/ws; without this filter an app would read the agent's
