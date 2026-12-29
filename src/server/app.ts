@@ -15,6 +15,7 @@ import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, 
 import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
 import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
+import { allowMediaHost, clearRefused, forgetMediaPolicy, mediaPolicy, moveMediaPolicy, noteRefused, refusedHosts, setMediaPolicy } from "../apps/media-hosts.js";
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
 import { UPDATE_STRATEGIES, applyWrites, baselineFiles, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
 import { OFFICIAL_SOURCES, createCatalog, forkOf, isOfficialSource, normalizeGitUrl } from "../apps/store.js";
@@ -224,7 +225,7 @@ export const armLookWatch = (username: string, appsDir: string, bus: EventBus): 
 
 /** Engine routes under /v1/apps/<id>/ that manage the app rather than
  *  being its API. */
-const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed"]);
+const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts"]);
 
 /** Providers whose sign-in asks more than a single key (project/location/ADC
  *  file, AWS profile, Cloudflare account ids); the settings panel runs the
@@ -266,7 +267,7 @@ export function appBridgeAllows(appId: string, method: string, path: string, tru
     // Management is blocked by its exact shape, plus the two whole subtrees
     // (plugins/, build/). An app route that merely shares a first segment —
     // /export/backup — is the app's own API, not the engine's.
-    const subtree = head === "plugins" || head === "build" || head === "reads";
+    const subtree = head === "plugins" || head === "build" || head === "reads" || head === "media-hosts";
     if (APP_MANAGEMENT_HEADS.has(head) && (subtree || segments.length === 1)) return false;
     if (head === "mcp" && method !== "GET" && !trusted) return false;
     return true;
@@ -4565,6 +4566,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     forgetInstall(p.appUpstream, id);
     forgetGrants(p.appReads, id);
     forgetPeer(p.appReads, id);
+    forgetMediaPolicy(p.mediaHosts, id);
     invalidatePluginCache();
     try {
       const settings = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { activeApp?: string | null; launchDefault?: string | null; pluginGrants?: Record<string, string[]>; disabledPlugins?: string[]; appMcp?: Record<string, string[]> };
@@ -4652,6 +4654,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (oldId !== newId) {
       moveInstall(p.appUpstream, oldId, newId);
       moveGrants(p.appReads, oldId, newId);
+      moveMediaPolicy(p.mediaHosts, oldId, newId);
     }
     const settings = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { activeApp?: string | null };
     if (settings.activeApp === oldId) {
@@ -6287,7 +6290,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
    *  networkHosts WITH the network permission granted. Shared by the image
    *  proxy and the file route; returns the url and the host test for the
    *  redirect hops, or the refusal to send. */
-  const appRemoteTarget = (c: Context<AppEnv>): { url: URL; hostAllowed: (h: string) => boolean } | Response => {
+  const appRemoteTarget = (c: Context<AppEnv>): { url: URL; hostAllowed: (h: string) => boolean; refuse: (h: string) => Response } | Response => {
     const u = c.get("user");
     const appId = c.req.param("appId") ?? "";
     let url: URL;
@@ -6302,7 +6305,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
     if (url.port) return c.json({ error: "port must be the https default" }, 400);
     const p = userPaths(dataDir, u.username);
     if (!readApp(p.apps, appId)) return c.json({ error: "app not found" }, 404);
-    const hosts: string[] = [];
+    // the user's own picture hosts for this app (#758): "closed" refuses every host, the manifests' too
+    const policy = mediaPolicy(p.mediaHosts, appId);
+    if (policy.mode === "closed") {
+      return c.json({ error: `pictures from other sites are switched off for ${appId} (Plugins, "Picture hosts")`, code: "media-closed" }, 403);
+    }
+    const hosts: string[] = [...policy.hosts];
     const grants = pluginGrants(p.settings);
     for (const plugin of enabledAppPlugins(p.apps, appId, p.settings)) {
       // a declared hostname only counts when the network permission is
@@ -6313,16 +6321,55 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
       hosts.push(...cleanHosts(plugin.manifest.networkHosts));
     }
     const hostAllowed = (hostname: string) => pluginHostAllowed(hosts, hostname);
-    if (!hostAllowed(url.hostname)) {
-      return c.json({ error: `host not allowlisted by any ${appId} plugin: ${url.hostname}` }, 403);
-    }
-    return { url, hostAllowed };
+    // a refused host is counted, so Plugins > "Picture hosts" can offer Allow on it
+    const refuse = (hostname: string): Response => {
+      noteRefused(p.mediaHosts, appId, hostname);
+      return c.json({ error: `host not allowlisted for ${appId} (its plugins or Plugins, "Picture hosts"): ${hostname}`, code: "media-host" }, 403);
+    };
+    if (!hostAllowed(url.hostname)) return refuse(url.hostname);
+    return { url, hostAllowed, refuse };
   };
+
+  // ---------- the user's picture hosts per app (#758, apps/media-hosts.ts) ----------
+  // Shell only: the bridge refuses the media-hosts subtree for every frame, and these refuse a relayed request too.
+  const mediaHostsView = (p: UserPaths, appId: string) => {
+    const grants = pluginGrants(p.settings);
+    const fromPlugins = [...new Set(enabledAppPlugins(p.apps, appId, p.settings).filter((pl) => pluginGranted(pl, "network", grants)).flatMap((pl) => cleanHosts(pl.manifest.networkHosts)))];
+    return { ...mediaPolicy(p.mediaHosts, appId), fromPlugins, refused: refusedHosts(p.mediaHosts, appId) };
+  };
+  const mediaHostsGuard = (c: Context<AppEnv>): Response | null => {
+    if (c.get("bridgeApp")) return c.json({ error: "only the shell answers this" }, 403);
+    if (!readApp(c.get("paths").apps, c.req.param("id") ?? "")) return c.json({ error: "app not found" }, 404);
+    return null;
+  };
+  app.get("/v1/apps/:id/media-hosts", (c) => mediaHostsGuard(c) ?? c.json(mediaHostsView(c.get("paths"), c.req.param("id"))));
+  app.put("/v1/apps/:id/media-hosts", async (c) => {
+    const no = mediaHostsGuard(c);
+    if (no) return no;
+    const body = (await c.req.json().catch(() => null)) as { mode?: unknown; hosts?: unknown } | null;
+    const out = setMediaPolicy(c.get("paths").mediaHosts, c.req.param("id"), body ?? {});
+    if ("error" in out) return c.json(out, 400);
+    return c.json(mediaHostsView(c.get("paths"), c.req.param("id")));
+  });
+  app.post("/v1/apps/:id/media-hosts/allow", async (c) => {
+    const no = mediaHostsGuard(c);
+    if (no) return no;
+    const body = (await c.req.json().catch(() => null)) as { host?: unknown } | null;
+    const out = allowMediaHost(c.get("paths").mediaHosts, c.req.param("id"), body?.host);
+    if ("error" in out) return c.json(out, 400);
+    return c.json(mediaHostsView(c.get("paths"), c.req.param("id")));
+  });
+  app.delete("/v1/apps/:id/media-hosts/refused", (c) => {
+    const no = mediaHostsGuard(c);
+    if (no) return no;
+    clearRefused(c.get("paths").mediaHosts, c.req.param("id"));
+    return c.json(mediaHostsView(c.get("paths"), c.req.param("id")));
+  });
 
   app.get("/v1/apps/:appId/img", async (c) => {
     const target = appRemoteTarget(c);
     if (target instanceof Response) return target;
-    const { url, hostAllowed } = target;
+    const { url, hostAllowed, refuse } = target;
     const CAP = 8 * 1024 * 1024;
     try {
       let current = url;
@@ -6337,9 +6384,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
           const loc = res.headers.get("location");
           if (!loc) return c.json({ error: "redirect without location" }, 502);
           const next = new URL(loc, current);
-          if (next.protocol !== "https:" || next.port || !hostAllowed(next.hostname)) {
+          if (next.protocol !== "https:" || next.port) {
             return c.json({ error: `redirect to non-allowlisted host: ${next.hostname}` }, 403);
           }
+          if (!hostAllowed(next.hostname)) return refuse(next.hostname);
           current = next;
           continue;
         }
@@ -6397,7 +6445,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
   app.get("/v1/apps/:appId/file", async (c) => {
     const target = appRemoteTarget(c);
     if (target instanceof Response) return target;
-    const { url, hostAllowed } = target;
+    const { url, hostAllowed, refuse } = target;
     const CAP = APP_FILE_CAP;
     try {
       let current = url;
@@ -6412,9 +6460,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
           const loc = res.headers.get("location");
           if (!loc) return c.json({ error: "redirect without location" }, 502);
           const next = new URL(loc, current);
-          if (next.protocol !== "https:" || next.port || !hostAllowed(next.hostname)) {
+          if (next.protocol !== "https:" || next.port) {
             return c.json({ error: `redirect to non-allowlisted host: ${next.hostname}` }, 403);
           }
+          if (!hostAllowed(next.hostname)) return refuse(next.hostname);
           current = next;
           continue;
         }

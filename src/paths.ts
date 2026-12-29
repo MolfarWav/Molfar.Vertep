@@ -21,6 +21,8 @@ export interface UserPaths {
   appUpstream: string;
   /** What each app was allowed to read of other apps (apps/reads.ts). Outside the workspace: an app must not grant itself access. */
   appReads: string;
+  /** The picture hosts the user lets each app load through the engine (apps/media-hosts.ts, #758). Outside the workspace: an app must not widen its own gate. */
+  mediaHosts: string;
   /** The agent sandbox's settings (internet access). */
   sandbox: string;
   /** Which embeddings source THIS device uses (`src/embed-settings.ts`). Outside the workspace and not in PLAIN_PRIVATE, so a sync and a backup never carry it. */
@@ -201,6 +203,7 @@ export function userPaths(dataDir: string, username: string): UserPaths {
     // the user's edits would make the next update replace them without asking.
     appUpstream: path.join(dataDir, "credentials", username, "app-upstream"),
     appReads: path.join(dataDir, "credentials", username, "app-reads.json"),
+    mediaHosts: path.join(dataDir, "credentials", username, "media-hosts.json"),
     // The agent could otherwise switch its own internet access back on.
     sandbox: path.join(dataDir, "credentials", username, "sandbox.json"),
     embed: path.join(dataDir, "credentials", username, "embeddings.json"),

@@ -275,6 +275,59 @@ afterEach(() => {
     }
   });
 
+  it("picture hosts (#758): the user's list joins the plugins', closed refuses all, a refusal is counted and Allow fixes it", async () => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = Object.assign(
+      async (input: Parameters<typeof fetch>[0]) =>
+        String(input).includes("/hop")
+          ? new Response(null, { status: 302, headers: { location: "https://cdn.other.example/final.png" } })
+          : new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0]), { status: 200, headers: { "content-type": "image/png" } }),
+      { preconnect: (): void => {} },
+    ) as typeof fetch;
+    const img = (u: string) => app.request(`/v1/apps/notes/img?url=${encodeURIComponent(u)}`, { headers: h() });
+    const json = { ...h(), "content-type": "application/json" };
+    try {
+      const view0 = await (await app.request("/v1/apps/notes/media-hosts", { headers: h() })).json() as { mode: string; hosts: string[]; refused: unknown[] };
+      expect(view0.mode).toBe("allowlist");
+      expect(view0.hosts).toEqual([]);
+      // refused, and counted twice
+      expect((await img("https://i.pics.example/a.png")).status).toBe(403);
+      const second = await img("https://i.pics.example/b.png");
+      expect(second.status).toBe(403);
+      expect(((await second.json()) as { code: string }).code).toBe("media-host");
+      let view = await (await app.request("/v1/apps/notes/media-hosts", { headers: h() })).json() as { mode: string; hosts: string[]; refused: { host: string; count: number }[] };
+      expect(view.refused).toEqual([expect.objectContaining({ host: "i.pics.example", count: 2 })]);
+      // Allow: the host joins the list, leaves the refused list, and loads
+      const allowed = await app.request("/v1/apps/notes/media-hosts/allow", { method: "POST", headers: json, body: JSON.stringify({ host: "i.pics.example" }) });
+      view = await allowed.json() as typeof view;
+      expect(view.hosts).toEqual(["i.pics.example"]);
+      expect(view.refused).toEqual([]);
+      expect((await img("https://i.pics.example/a.png")).status).toBe(200);
+      // a redirect to a host nobody chose is refused and counted too
+      expect((await img("https://i.pics.example/hop")).status).toBe(403);
+      view = await (await app.request("/v1/apps/notes/media-hosts", { headers: h() })).json() as typeof view;
+      expect(view.refused.map((r) => r.host)).toEqual(["cdn.other.example"]);
+      // a bad entry is named; "*.com" is no list
+      const bad = await app.request("/v1/apps/notes/media-hosts", { method: "PUT", headers: json, body: JSON.stringify({ hosts: ["ok.example", "*.com"] }) });
+      expect(bad.status).toBe(400);
+      expect(((await bad.json()) as { error: string }).error).toContain("*.com");
+      // closed: nothing loads, the user's hosts included
+      const closed = await app.request("/v1/apps/notes/media-hosts", { method: "PUT", headers: json, body: JSON.stringify({ mode: "closed" }) });
+      expect(((await closed.json()) as { mode: string }).mode).toBe("closed");
+      const shut = await img("https://i.pics.example/a.png");
+      expect(shut.status).toBe(403);
+      expect(((await shut.json()) as { code: string }).code).toBe("media-closed");
+      // the record sits next to the credentials, not in the workspace
+      expect(fs.existsSync(path.join(dataDir, "credentials", "alice", "media-hosts.json"))).toBe(true);
+      // a relayed request from an app frame never reaches these routes
+      expect((await app.request("/v1/apps/x/media-hosts", { headers: h() })).status).toBe(404);
+      await app.request("/v1/apps/notes/media-hosts", { method: "PUT", headers: json, body: JSON.stringify({ mode: "allowlist", hosts: [] }) });
+      await app.request("/v1/apps/notes/media-hosts/refused", { method: "DELETE", headers: h() });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
   it("app image proxy: allowlisted plugin hosts only, images only, redirect hops re-validated", async () => {
     const realFetch = globalThis.fetch;
     const hops: string[] = [];

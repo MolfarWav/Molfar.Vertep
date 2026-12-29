@@ -212,6 +212,7 @@ describe("exfiltration ways out of an app page", () => {
       "/v1/apps/roleplay/rev", "/v1/apps/roleplay/activate", "/v1/apps/roleplay/rename",
       "/v1/apps/roleplay/export", "/v1/apps/roleplay/exports",
       "/v1/apps/roleplay/reads", "/v1/apps/roleplay/reads/social", "/v1/apps/roleplay/%72eads/social", "/v1/apps/roleplay/frame-seed",
+      "/v1/apps/roleplay/media-hosts", "/v1/apps/roleplay/media-hosts/allow", "/v1/apps/roleplay/media-hosts/refused", "/v1/apps/roleplay/%6Dedia-hosts/allow",
       "/v1/settings/connections", "/v1/plugins",
       "/v1/projects", "/v1/projects/app:roleplay", "/v1/projects/app:roleplay/files/a.png", "/v1/projects/import",
       "/v1/storage/assets", "/v1/storage/assets/job", "/v1/storage/assets/plan", "/v1/storage/assets/clean", "/v1/storage/assets/trash", "/v1/storage/assets/trash/abc/file", "/v1/storage/assets/trash/restore", "/v1/storage/assets/trash/empty",
