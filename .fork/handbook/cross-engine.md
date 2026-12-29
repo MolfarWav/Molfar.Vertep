@@ -146,6 +146,7 @@ Traps:
 - `hooks` is declared and never granted: the approve defaults and `declaredPermissions` leave it out. So for an imported plugin (every plugin of an app installed or updated from its repository) both hooks that need it, `llmRequest` and `insertCeiling`, run on a declared `hooks` plus the granted `llm` (`mayReportCeiling`, #387; before it no installed app's ceilings were ever asked, and the caller used its own table). A plugin that is not imported needs only the declared `hooks` for `insertCeiling`.
 - The first write of an app without a `data/` folder makes the folder (`withinNewFile`); engines up to 1.29.0 refused it with "path resolves outside app data dir (symlink?)". A dangling link in its place is refused.
 - A manifest without `origin` is trusted: `hasCapAny` asks for grants only when origin is `imported`.
+- An imported plugin with no grant answers nothing: every request it owns reads as "no route" (the 404 names it and says where to press Allow). Before branch claude/social-plugin-grants the shell had no button for it, so a grant lost on the way (a sync whose settings side won, an old settings.json put back) locked the plugin for good. A Social user saw 10 of 20 plugins locked in 2026-12; the update path itself grants new plugins (tested).
 - `PluginPermission` lists `fs:${string}`, but `hasCapAny` matches only the exact name `fs`.
 
 
