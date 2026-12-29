@@ -159,7 +159,7 @@ Change X, touch Y:
 - Where a growth block acts: `growthReach` in the plugin and its mirror `growthReach` in `src/components/character/memory-api.ts` (the dialog and the Carries row read it); the Memory tab (`memory-growth.tsx` with its Chat picker, which filters by the mirror and reuses `src/components/canvas/chat-picker.tsx` with `allLabel`/`onAll`/`note`; `memory-growth-where.tsx`), the chat's `carries-growth.tsx`, and the guide page `memory`.
 
 Traps:
-- `plugins/agents/plugin.js` `modelFor` (the agent's model chain: own role model, the Agents model, the Dashboard sensor, the chat, the app default) is exported so `test/rp-helper-models.test.ts` can compare it with the page's copy in `src/lib/helper-models.ts` (#509). The trial run's `trialModel` skips the sensor step on purpose and the page does not show it.
+- `plugins/agents/plugin.js` `modelFor` (the agent's model chain: own role model, the Agents model, the app's helper model `ui.helperModel` (#570), the Dashboard sensor, the chat, the app default) is exported so `test/rp-helper-models.test.ts` can compare it with the page's copy in `src/lib/helper-models.ts` (#509). The trial run's `trialModel` skips the sensor step on purpose and the page does not show it.
 - A hand edit between the markers is overwritten by the next sync, and the generated-block test fails.
 - `summary` passes the checker as an Input source, but `sourceValue` returns nothing for it. `preGenInjections` and `parallelResults` are refused by `UNSUPPORTED_NEEDS`.
 - `docs/DATA-FORMATS.md` says the `before` and `parallel` triggers are not yet run. The code runs them (`pickAgents`, `runBefore`), so that note looks stale.
