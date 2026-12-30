@@ -7,8 +7,11 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.34.0 (2026-12-30)
+
 - Added, desktop app: **an app can stand in a small window over your other windows.** For apps that should stay in sight while you work elsewhere (a companion, a timer). The window has no frame and a transparent ground, never takes the keyboard by itself, and clicks beside what is drawn go to the program below (not on macOS). It keeps its corner, opens again on the next start, and the tray menu switches it off. It opens only from a click in the app. For apps: `"overWindow": true` in the manifest, then `molfarShell.canOver()`, `openOver()` and `over({ size, shape, drag, act })`.
 - **For apps: `POST /v1/images` takes pictures as well as words.** An optional `images`, up to four data URLs or `/v1/assets/<id>` of the user's own (PNG, JPEG or WebP, 12 MB together), is sent along to a model that can edit a picture or keep a character: Gemini image models, OpenRouter's and NanoGPT's that say so. `GET /v1/images/models` marks them `takesImages: true`. A picture that cannot be used, or a model that draws from words only, is an error before anything is sent: until now an unknown field was dropped in silence, and the user paid for an unrelated picture. Image servers of your own (ComfyUI, AUTOMATIC1111/Forge, an OpenAI-compatible address) still draw from words only.
+- Fixed, desktop app: **a link you click inside an app opens at once.** The program asked "Open this address in your browser?" for links in an app's page too, because it never heard clicks made there. Now it asks the page whether someone has just clicked; a page that opens an address by itself still has to ask.
 
 ## 1.33.1 (2026-12-30)
 

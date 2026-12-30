@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # Masaüstü uygulaması
 
 Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir programdır. Kendi penceresinde açılır ve tarayıcı gerektirmez. Tıklayacağın bir simge istiyor ama fazladan pencere istemiyorsan ya da tarayıcın sorun çıkarıyorsa bunu seç.
@@ -18,6 +18,10 @@ Sistem ilk seferde seni uyarır çünkü dosyanın ücretli bir imzası yoktur. 
 ## Kapatma ve durdurma
 
 Windows ve macOS'ta pencereyi kapatmak Molfar Vertep'i durdurmaz. Tepside veya menü çubuğunda bir simge kalır ve telefonun ona hâlâ erişebilir. Windows'ta pencereyi geri getirmek için simgeye tıkla; durdurmak için simgeye sağ tıkla ve "Stop and quit"i seç. Mac'te her ikisi de simgenin menüsündedir. Linux'ta pencereyi kapatmak onu durdurur.
+
+## Diğer pencerelerin üstünde bir uygulama
+
+Bazı uygulamaların, siz çalışırken diğer pencerelerin üstünde kalan küçük bir görünümü vardır. Düğmesi uygulamanın kendi içindedir. İstediğiniz yere sürükleyin; orada kalır ve bir sonraki açılışta geri gelir. Gizlemek veya geri getirmek için tepsideki simgenin menüsünde "Keep … over other windows" seçeneğini kullanın. Bunu yalnızca masaüstü uygulaması yapabilir ve aynı anda yalnızca bir uygulama için.
 
 ## Sohbetlerin
 

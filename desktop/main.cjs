@@ -223,7 +223,7 @@ async function clicked(contents) {
 }
 
 async function openOutside(contents, url) {
-  if (Date.now() - (touched.get(contents) ?? 0) > 10_000) {
+  if (!(await clicked(contents))) {
     const parent = BrowserWindow.fromWebContents(contents);
     const ask = { type: "question", message: t.openLink, detail: url.slice(0, 500), buttons: [t.yes, t.no], defaultId: 1, cancelId: 1, noLink: true };
     if ((parent ? await dialog.showMessageBox(parent, ask) : await dialog.showMessageBox(ask)).response !== 0) return;

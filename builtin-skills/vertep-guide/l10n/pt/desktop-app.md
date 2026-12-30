@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # O app de desktop
 
 O Molfar Vertep como um programa próprio, para Windows, macOS e Linux. Ele abre em sua própria janela e não precisa de navegador. Pegue-o se você quiser um ícone para clicar e sem janelas extras, ou se o seu navegador te dá problemas.
@@ -18,6 +18,10 @@ A primeira inicialização demora mais do que as próximas.
 ## Fechar e parar
 
 No Windows e no macOS, fechar a janela não para o Molfar Vertep. Um ícone fica na bandeja ou na barra de menus, e o seu celular ainda pode alcançá-lo. No Windows, clique no ícone para trazer a janela de volta; clique com o botão direito e escolha "Stop and quit" para parar o Molfar Vertep. Em um Mac, ambos estão no menu do ícone. No Linux, fechar a janela o para.
+
+## Um app sobre as outras janelas
+
+Alguns apps têm uma visualização pequena que fica sobre as outras janelas enquanto você trabalha. O botão para abri-la fica no próprio app. Arraste-a para onde quiser; ela fica ali e volta na próxima vez que o programa iniciar. Para ocultá-la ou trazê-la de volta, use "Keep … over other windows" no menu do ícone da bandeja. Só o app para computador faz isso, e só com um app por vez.
 
 ## Seus chats
 

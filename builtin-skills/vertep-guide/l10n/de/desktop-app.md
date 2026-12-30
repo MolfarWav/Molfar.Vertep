@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # Die Desktop-App
 
 Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sich in einem eigenen Fenster und braucht keinen Browser. Nimm es, wenn du ein Symbol zum Klicken möchtest und keine zusätzlichen Fenster, oder wenn dein Browser Probleme macht.
@@ -18,6 +18,10 @@ Der erste Start dauert länger als die nächsten.
 ## Schließen und Beenden
 
 Unter Windows und macOS beendet das Schließen des Fensters Molfar Vertep nicht. Ein Symbol bleibt im Tray bzw. in der Menüleiste, und dein Handy kann es weiterhin erreichen. Unter Windows klicke auf das Symbol, um das Fenster zurückzuholen; klicke mit der rechten Maustaste darauf und wähle „Stop and quit“, um Molfar Vertep zu beenden. Auf einem Mac findest du beides im Menü des Symbols. Unter Linux beendet das Schließen des Fensters das Programm.
+
+## Eine App über deinen anderen Fenstern
+
+Manche Apps haben eine kleine Ansicht, die über den anderen Fenstern bleibt, während du arbeitest. Den Knopf dafür findest du in der App selbst. Zieh sie, wohin du möchtest; sie bleibt dort und ist beim nächsten Start wieder da. Zum Ausblenden oder Zurückholen dient „Keep … over other windows“ im Menü des Symbols im Tray. Das kann nur die Desktop-App, und nur für eine App gleichzeitig.
 
 ## Deine Chats
 

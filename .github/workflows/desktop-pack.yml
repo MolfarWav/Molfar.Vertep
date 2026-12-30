@@ -22,6 +22,9 @@ on:
 
 env:
   BUN_VERSION: 1.4.4
+  # electron-builder signs nothing in a pull request unless told to, and the
+  # update test on a Mac refuses an unsigned copy. The signature is ad hoc: no secret.
+  CSC_FOR_PULL_REQUEST: "true"
 
 jobs:
   pack:

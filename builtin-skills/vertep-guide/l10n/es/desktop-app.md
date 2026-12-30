@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # La app de escritorio
 
 Molfar Vertep como un programa propio, para Windows, macOS y Linux. Se abre en su propia ventana y no necesita navegador. Tómala si quieres un icono al que hacer clic y sin ventanas extra, o si tu navegador te da problemas.
@@ -18,6 +18,10 @@ El primer arranque tarda más que los siguientes.
 ## Cerrar y detener
 
 En Windows y macOS cerrar la ventana no detiene Molfar Vertep. Un icono queda en la bandeja o en la barra de menús, y tu teléfono aún puede comunicarse con él. En Windows haz clic en el icono para recuperar la ventana; haz clic derecho en él y elige "Stop and quit" para detener Molfar Vertep. En un Mac ambas cosas están en el menú del icono. En Linux cerrar la ventana lo detiene.
+
+## Una app sobre tus otras ventanas
+
+Algunas apps tienen una vista pequeña que se queda sobre las demás ventanas mientras trabajas. El botón para abrirla está en la propia app. Arrástrala a donde quieras; se queda ahí y vuelve en el siguiente inicio. Para ocultarla o recuperarla, usa «Keep … over other windows» en el menú del icono de la bandeja. Solo la app de escritorio puede hacerlo, y solo con una app a la vez.
 
 ## Tus chats
 
