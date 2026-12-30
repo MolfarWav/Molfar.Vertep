@@ -637,6 +637,7 @@ describe("pictures sent with the words", () => {
       ] }),
       "POST /v1/images/generations": () => json({ data: [{ b64_json: PNG.toString("base64") }] }),
     });
+    clearNanoGptCache(); // the catalog of an earlier test is kept ten minutes
     const svc = new UserModelService("inputs", p, defaultInstanceConfig());
     const nano = (await svc.imageModels()).filter((m) => m.provider === "nanogpt");
     expect(nano.map((m) => m.takesImages)).toEqual([undefined, true]);
