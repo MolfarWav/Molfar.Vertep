@@ -698,6 +698,7 @@ const en = {
   "Open on GitHub": "",
   "Our Discord": "",
   "Report a bug": "",
+  "Support the project": "",
   "Saved to your downloads. Drag the file into the report on GitHub or Discord.": "",
   "Screenshot": "",
   "Take a screenshot with your phone, then attach it to the report on GitHub or Discord.": "",

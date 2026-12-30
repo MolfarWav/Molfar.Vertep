@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Added: **"Support the project" at the bottom of the start page**, next to GitHub and Discord. It opens the author's donation page (donatello.to) in your browser. Nothing pops up and nothing is locked behind it.
+
 ## 1.33.0 (2026-12-29)
 
 - Added: **Picture hosts in an app's Plugins window** (#758). Before, the sites an app's pages could show pictures from came only from its plugins' manifests, so a picture from a new site needed a hand edit of a plugin file. Now the Plugins window lists "Picture hosts": the sites you add (an exact name, or "*.example.com" for its subdomains) join the plugins' own, "No pictures from other sites in this app" closes the gate for every site, and "Pictures that did not load" lists the sites the engine refused lately, how often and when, with "Allow" beside each. There is no "open" setting on purpose: each site a picture loads from learns your address, so every site is one somebody chose. The list is kept per user and per app next to the credentials, not in the workspace, so an app or the agent cannot widen it; an app page cannot reach these routes. A plugin's own network access and the page's connection rule still read the manifests only.

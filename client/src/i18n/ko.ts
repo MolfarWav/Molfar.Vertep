@@ -696,6 +696,7 @@ const dict = {
   "Open on GitHub": "GitHub에서 열기",
   "Our Discord": "공식 Discord",
   "Report a bug": "버그 신고",
+  "Support the project": "프로젝트 후원하기",
   "Saved to your downloads. Drag the file into the report on GitHub or Discord.": "다운로드 폴더에 저장했습니다. 파일을 GitHub나 Discord의 보고서로 끌어다 놓으세요.",
   "Screenshot": "스크린샷",
   "Take a screenshot with your phone, then attach it to the report on GitHub or Discord.": "휴대폰으로 스크린샷을 찍어 GitHub나 Discord의 보고서에 첨부하세요.",

@@ -10,6 +10,7 @@
   <p>
     <a href="https://github.com/MolfarWav/Molfar.Vertep/releases/latest"><img src="https://img.shields.io/badge/Download-latest%20release-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Download the latest release" /></a>
     <a href="https://discord.gg/NMqSehTCTs"><img src="https://img.shields.io/badge/Discord-join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join our Discord" /></a>
+    <a href="https://donatello.to/MolfarWaV"><img src="https://img.shields.io/badge/%E2%99%A5-Support%20the%20project-c2415d?style=for-the-badge" alt="Support the project" /></a>
   </p>
   <p><b>English</b> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 </div>
@@ -350,3 +351,4 @@ The idea comes from [pi](https://pi.dev), the minimal coding agent you adapt by 
 - Chat, help and news: our [Discord](https://discord.gg/NMqSehTCTs).
 - Bugs and questions: [GitHub issues](https://github.com/MolfarWav/Molfar.Vertep/issues). Wanting to help: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Security problems: private vulnerability report via the **Security** tab, not a public issue.
+- Molfar Vertep is free. If you want to help its author with money: the [donation page](https://donatello.to/MolfarWaV). It is voluntary, and every feature works without it.

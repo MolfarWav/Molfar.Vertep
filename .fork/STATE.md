@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Donation link (2026-12-30, branch `claude/support-link`, not merged)
+- "Support the project" (a heart) in the bottom row of the start page, after Discord: `SUPPORT_LINK` in `client/src/App.tsx`, 14 locales, guide page `help-and-bugs.md` (its translations are stale until the next release refresh), CHANGELOG Unreleased.
+- The same link in the three READMEs (a badge by Discord, a line near the end) and `.github/FUNDING.yml` for the Sponsor button. The button shows only from `main`, and on a fork also needs Settings > General > Features > Sponsorships switched on (off on 2026-12-30).
+
 ## Issue sweep, second wave: #759 item 1, #521, #564, #404, #562, #356, #758 (2026-12-29, the owner's word "do 564, 404, 356, 562, 521 yourself; 758 as you said; 759 on"; merged on his word: Roleplay 342 `fea6dd06`, Social 80 `512ba3c2`, engine 766 `96516af6`; #758 released in engine 1.33.0, the tag `v1.33.0` is the owner's to push)
 - Roleplay 4.233.0, branch `claude/issue-sweep-2`: Tidy facts on by itself with "Only risky ones" (#759 item 1, `autoConsolidateDue`); a room hidden from one map only (`hiddenOn`, #521); rumours spread by talkativeness and ties (`tieFactor`, `talkFactor`, #564); Same news, different reaction on the group editor's Members tab (`POST /profile/group-news`, #404). Handbook pages `roleplay-litopys.md`, `roleplay-places-map.md`, `roleplay-meanwhile.md`, `roleplay-personas-profile.md`.
 - #562: the drawn place was already bound to the World record since #278 (`ff6ecde`); a comment says so, the issue stays open for the real image model check.

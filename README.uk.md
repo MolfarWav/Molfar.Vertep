@@ -10,6 +10,7 @@
   <p>
     <a href="https://github.com/MolfarWav/Molfar.Vertep/releases/latest"><img src="https://img.shields.io/badge/%D0%97%D0%B0%D0%B2%D0%B0%D0%BD%D1%82%D0%B0%D0%B6%D0%B8%D1%82%D0%B8%20%D0%BE%D1%81%D1%82%D0%B0%D0%BD%D0%BD%D1%96%D0%B9%20%D1%80%D0%B5%D0%BB%D1%96%D0%B7-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="Завантажити останній реліз" /></a>
     <a href="https://discord.gg/NMqSehTCTs"><img src="https://img.shields.io/badge/Discord-%D0%BF%D1%80%D0%B8%D1%94%D0%B4%D0%BD%D1%83%D0%B9%D1%81%D1%8F%20%D0%B4%D0%BE%20%D0%BD%D0%B0%D1%81-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Приєднуйся до нашого Discord" /></a>
+    <a href="https://donatello.to/MolfarWaV"><img src="https://img.shields.io/badge/%E2%99%A5-%D0%9F%D1%96%D0%B4%D1%82%D1%80%D0%B8%D0%BC%D0%B0%D1%82%D0%B8%20%D0%BF%D1%80%D0%BE%D1%94%D0%BA%D1%82-c2415d?style=for-the-badge" alt="Підтримати проєкт" /></a>
   </p>
   <p><a href="README.md">English</a> · <b>Українська</b> · <a href="README.ru.md">Русский</a></p>
 </div>
@@ -137,3 +138,5 @@ Molfar Vertep — це місце для довгих рольових чаті�
 <p align="center"><img src=".github/assets/screens/store.png" width="720" alt="Лончер із встановленими застосунками" /></p>
 
 Встановлення на всі системи, Docker, запуск із вихідного коду, налаштування і ліцензія описані в [англійському README](README.md).
+
+Molfar Vertep безкоштовний. Якщо хочеш підкинути автору грошенят, ось [сторінка для донатів](https://donatello.to/MolfarWaV). Це добровільно: усі функції працюють і без донату.

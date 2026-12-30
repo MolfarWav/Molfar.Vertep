@@ -696,6 +696,7 @@ const dict = {
   "Open on GitHub": "在 GitHub 上打开",
   "Our Discord": "我们的 Discord",
   "Report a bug": "报告错误",
+  "Support the project": "支持本项目",
   "Saved to your downloads. Drag the file into the report on GitHub or Discord.": "已保存到下载文件夹。请把文件拖到 GitHub 或 Discord 的报告中。",
   "Screenshot": "截图",
   "Take a screenshot with your phone, then attach it to the report on GitHub or Discord.": "用手机截图，然后附到 GitHub 或 Discord 的报告中。",

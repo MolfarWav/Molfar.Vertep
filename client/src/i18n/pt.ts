@@ -696,6 +696,7 @@ const dict = {
   "Open on GitHub": "Abrir no GitHub",
   "Our Discord": "Nosso Discord",
   "Report a bug": "Relatar um bug",
+  "Support the project": "Apoiar o projeto",
   "Saved to your downloads. Drag the file into the report on GitHub or Discord.": "Salvo em Downloads. Arraste o arquivo para o relatório no GitHub ou no Discord.",
   "Screenshot": "Captura de tela",
   "Take a screenshot with your phone, then attach it to the report on GitHub or Discord.": "Tire uma captura de tela com o celular e anexe ao relatório no GitHub ou no Discord.",
