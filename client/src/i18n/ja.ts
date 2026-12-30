@@ -696,6 +696,7 @@ const dict = {
   "Open on GitHub": "GitHub で開く",
   "Our Discord": "公式 Discord",
   "Report a bug": "バグを報告",
+  "Support the project": "プロジェクトを支援",
   "Saved to your downloads. Drag the file into the report on GitHub or Discord.": "ダウンロードフォルダに保存しました。ファイルを GitHub または Discord の報告にドラッグしてください。",
   "Screenshot": "スクリーンショット",
   "Take a screenshot with your phone, then attach it to the report on GitHub or Discord.": "スマートフォンでスクリーンショットを撮り、GitHub または Discord の報告に添付してください。",

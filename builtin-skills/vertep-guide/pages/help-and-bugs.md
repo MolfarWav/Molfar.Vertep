@@ -31,5 +31,8 @@ The "Ask Molfar first" block in the same form hands your description to Molfar i
 
 He looks for the cause and tries a fix in your copy of the app, and you test it. If it works, a card "It works, send the fix" opens a form you can edit, and the fix goes to GitHub only when you submit it there. If it is still broken, "Still broken" sends that to Molfar. If the cause is in Molfar Vertep itself, he cannot fix it, and the card offers "Report it on GitHub".
 
+## Support the project
+
+Molfar Vertep is free. If you want to help its author with money, "Support the project" (the heart at the bottom of the start page, next to Discord) opens the donation page on donatello.to in your browser. It is voluntary and unlocks nothing: every feature works the same without it.
 
 See also [[first-steps]] and the [[index|guide start page]].
