@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # L’application de bureau
 
 Molfar Vertep existe aussi comme programme à part, pour Windows, macOS et Linux. Il s’ouvre dans sa propre fenêtre et n’a pas besoin de navigateur. Prenez-le si vous voulez une icône à cliquer sans fenêtres en plus, ou si votre navigateur vous cause des soucis.
@@ -18,6 +18,10 @@ Le premier démarrage prend plus de temps que les suivants.
 ## Fermer et arrêter
 
 Sur Windows et macOS, fermer la fenêtre n’arrête pas Molfar Vertep. Une icône reste dans la barre des tâches ou la barre des menus, et votre téléphone peut toujours le joindre. Sur Windows, cliquez sur l’icône pour ramener la fenêtre ; faites un clic droit dessus et choisissez « Stop and quit » pour arrêter Molfar Vertep. Sur un Mac, les deux se trouvent dans le menu de l’icône. Sur Linux, fermer la fenêtre l’arrête.
+
+## Une application par-dessus vos autres fenêtres
+
+Certaines applications ont une petite vue qui reste par-dessus les autres fenêtres pendant que vous travaillez. Le bouton se trouve dans l’application elle-même. Faites-la glisser où vous voulez ; elle y reste et revient au prochain démarrage. Pour la masquer ou la retrouver, utilisez « Keep … over other windows » dans le menu de l’icône de la zone de notification. Seule l’application de bureau peut le faire, et pour une seule application à la fois.
 
 ## Vos discussions
 

@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30).
+Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30); links outside at release 1.34.0.
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -66,7 +66,7 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 ## Limits
 - The page has no Node, no preload and no bridge. App code from the Store must not get more than in a browser tab. Do not add a bridge for a small convenience.
 - Electron grants every permission by default: `permissionAllowed` is the list. The shell page gets notifications, clipboard, full screen and a picture of its own window; an app's frame gets clipboard writing and full screen.
-- Links outside go to the system browser. Without a click or key in the last 10 seconds the user is asked first: Electron has no popup blocker.
+- Links outside go to the system browser. Without a click or key just before, the user is asked first: Electron has no popup blocker. `openOutside` asks `clicked` (above), so a link clicked in an app's frame counts.
 
 ## Traps
 - **One taskbar icon per id.** Windows remembers the icon of an AppUserModelID. A source window (electron.exe) with the installed program's id gave it Electron's icon, whatever its own were. `main.cjs` has two ids, and `installer.nsh` writes the installed one into the shortcuts.
@@ -77,6 +77,7 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.
 - On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
+- electron-builder signs nothing in a pull request, and the update test refuses an unsigned Mac copy: `CSC_FOR_PULL_REQUEST` in `desktop-pack.yml`.
 - electron-updater is not used: its Mac half needs a paid signature.
 - The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the folder it was installed into.
 - Windows does not always say where programs go: `$INSTDIR` was once `\Molfar Vertep`, the root of the current disk. `mvUsualFolder` in `installer.nsh` catches it.

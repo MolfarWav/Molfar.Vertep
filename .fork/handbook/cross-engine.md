@@ -88,6 +88,7 @@ Traps:
 - Playwright takes over downloads: `Browser.setDownloadBehavior` `default` gives them back.
 - electron-builder run by Bun never finished on Windows; it runs under Node.
 - On Linux closing the window quits: many desktops show no tray. The same menu is behind Alt.
+- electron-builder signs nothing in a pull request, and the update test refuses an unsigned Mac copy: `CSC_FOR_PULL_REQUEST` in `desktop-pack.yml`.
 - electron-updater is not used: its Mac half needs a paid signature.
 - The Windows installer opens the program through the desktop, without the environment of the old one, so a test there runs in the folder it was installed into.
 - Windows does not always say where programs go: `$INSTDIR` was once `\Molfar Vertep`, the root of the current disk. `mvUsualFolder` in `installer.nsh` catches it.

@@ -964,6 +964,28 @@
         "поддержать проект",
         "пожертвование"
       ]
+    },
+    "an-app-can-stand-in-a-small-window": {
+      "pages": [
+        "desktop-app"
+      ],
+      "name": "An app over your other windows",
+      "uk": [
+        "поверх вікон",
+        "вікно поверх",
+        "віджет"
+      ],
+      "ru": [
+        "поверх окон",
+        "окно поверх",
+        "виджет"
+      ]
+    },
+    "for-apps-post-v1-images-takes-pictures-as": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "a-link-you-click-inside-an-app-opens": {
+      "skip": "a fix: no new screen or option"
     }
   }
 }

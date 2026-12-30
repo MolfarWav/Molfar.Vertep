@@ -9,13 +9,14 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## An app's window over the others (2026-12-30, branch `claude/over-window`, not merged, no version yet)
+## An app's window over the others (2026-12-30, engine PR 772 merged `9e8e84a1`; prepared for release 1.34.0, the tag is the owner's word)
 - `"overWindow": true` in a manifest gives an app one transparent, always-on-top window in the desktop app. Handbook `engine-desktop.md`, "A view over other windows"; ops in `engine-apps-bridge.md`; tests `test/over-window.test.ts`. `desktop/package.json` `shell` is 1.1.0, so it needs new installers.
 - Checked in the real program on Windows at scale 1, with mouse messages of Windows: opening by a click, refusal without one, dragging, the remembered corner, the start after a restart, clicks beside the figure.
 - NOT checked: another display scale, a second display, macOS, Linux, the tray switch by hand.
-- Lead, not looked into: a click inside an app's frame never reaches `input-event`, so `openOutside` may ask before it opens a link the user did click. `clicked()` in `main.cjs` is the answer the new window uses.
+- Links clicked in an app's frame no longer ask first (1.34.0): `openOutside` uses `clicked()` too. Checked in the real program on Windows with mouse messages, before and after, by a direct link and by the bridge; an address opened with no click is still asked about.
+- Mac installers in a pull request are signed ad hoc now (`CSC_FOR_PULL_REQUEST` in `desktop-pack.yml`); before, the update test there could not pass.
 
-## Pictures sent to an image model (2026-12-30, branch `claude/images-input`, not merged, no version yet)
+## Pictures sent to an image model (2026-12-30, engine PR 770 merged `8801e8b9`; prepared for release 1.34.0)
 - `POST /v1/images` takes `images` (data URLs or own assets), `GET /v1/images/models` marks models with `takesImages`. For apps that edit a picture or keep a character. Handbook `engine-shell-client.md`, the `POST /v1/images` line.
 - Left out: ComfyUI, AUTOMATIC1111/Forge and OpenAI-compatible addresses (an edit there needs its own workflow or route), the agent's `image_generate`, a mark in the Images settings.
 - NOT checked: a real provider. The request fields are from the providers' documentation (NanoGPT `imageDataUrl(s)`, OpenRouter `input_references`) and pi's own code.

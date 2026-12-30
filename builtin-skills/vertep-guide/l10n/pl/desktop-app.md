@@ -1,4 +1,4 @@
-<!-- source: cac640d1edab -->
+<!-- source: 4a454608b213 -->
 # Aplikacja desktopowa
 
 Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
@@ -18,6 +18,10 @@ Pierwsze uruchomienie trwa dłużej niż kolejne.
 ## Zamykanie i zatrzymywanie
 
 W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona pozostaje w zasobniku systemowym lub na pasku menu, a Twój telefon nadal może się z nim łączyć. W systemie Windows kliknij ikonę, aby przywrócić okno; kliknij ją prawym przyciskiem i wybierz „Stop and quit”, aby zatrzymać Molfar Vertep. Na Macu obie opcje znajdują się w menu ikony. W systemie Linux zamknięcie okna zatrzymuje go.
+
+## Aplikacja nad innymi oknami
+
+Niektóre aplikacje mają mały widok, który pozostaje nad innymi oknami, gdy pracujesz. Przycisk do niego jest w samej aplikacji. Przeciągnij go, gdzie chcesz; zostanie tam i wróci przy następnym uruchomieniu. Aby go ukryć lub przywrócić, użyj „Keep … over other windows” w menu ikony w zasobniku. Potrafi to tylko aplikacja na komputer i tylko z jedną aplikacją naraz.
 
 ## Twoje rozmowy
 
