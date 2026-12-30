@@ -1,4 +1,4 @@
-<!-- source: 0b3699f24371 -->
+<!-- source: 60f5301b9e51 -->
 # Aplikacje
 
 Jak znajdować, dodawać, aktualizować i usuwać aplikacje. Aplikacje to rzeczy, których faktycznie używasz: Roleplay jest tą główną.
@@ -15,7 +15,7 @@ Pasek narzędzi oferuje:
 
 - „Podziel”: Molfar po lewej, aplikacja na żywo po prawej.
 - „Pełny ekran”: aplikacja we własnej karcie przeglądarki, którą możesz zainstalować jak aplikację.
-- „Wtyczki”: wtyczki aplikacji i ich uprawnienia; importuj więcej z gita. Wtyczka, której uprawnień jeszcze nie zatwierdziłeś, nie działa, a aplikacja może pokazać "waiting for its routes permission to be approved": wtyczka pokazuje „Czeka na twoją zgodę” z przyciskiem „Zezwól” („Zezwól na wszystkie”, gdy czeka kilka). Własne wtyczki oficjalnych aplikacji odzyskują uprawnienia same.
+- „Wtyczki”: wtyczki aplikacji i ich uprawnienia; importuj więcej z gita. Wtyczka, której uprawnień jeszcze nie zatwierdziłeś, nie działa, a aplikacja może pokazać "waiting for its routes permission to be approved": wtyczka pokazuje „Czeka na twoją zgodę” z przyciskiem „Zezwól” („Zezwól na wszystkie”, gdy czeka kilka). Własne wtyczki oficjalnych aplikacji odzyskują uprawnienia same. Pod nim „Hosty obrazów” wymieniają strony, z których strony tej aplikacji mogą pokazywać obrazy, poza tym, co wymieniają jej wtyczki: wpisz nazwy oddzielone przecinkami („i.example.com” lub „*.example.com” dla jego subdomen) i naciśnij „Zapisz”. „Żadnych obrazów z innych stron w tej aplikacji” zamyka bramę dla każdej strony, także tych wtyczek. „Obrazy, które się nie załadowały” wymienia strony, które silnik ostatnio odrzucił, jak często i kiedy, z „Zezwól” obok każdej: jedno naciśnięcie dodaje stronę i obraz załaduje się następnym razem. Każda strona, której zezwolisz, poznaje twój adres, gdy załaduje się jeden z jej obrazów, dlatego domyślnie nic nie jest otwarte.
 - „Przebuduj”: natychmiast przebudowuje aplikację. Gdy trwa budowanie, przycisk zmienia się w „Budowanie…” z zegarem (na przykład 1:23) i nie można go nacisnąć ponownie; nad aplikacją pojawia się cienka linia mówiąca, co jest budowane („Pakowanie pakietów…” lub „Budowanie kodu aplikacji…”), z tym samym zegarem. Pierwsze budowanie może potrwać kilka minut, na telefonie dłużej: nie zamykaj strony.
 
 Na telefonie te trzy znajdują się w menu konta, a pozycja „Przebuduj” pokazuje ten sam zegar „Budowanie…”.

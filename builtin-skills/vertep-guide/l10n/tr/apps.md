@@ -1,4 +1,4 @@
-<!-- source: 0b3699f24371 -->
+<!-- source: 60f5301b9e51 -->
 # Uygulamalar
 
 Uygulamaları nasıl bulacağın, ekleyeceğin, güncelleyeceğin ve kaldıracağın. Uygulamalar gerçekten kullandığın şeylerdir: Bunlardan en önemlisi Roleplay'dir.
@@ -15,7 +15,7 @@ Araç çubuğu şunları sunar:
 
 - "Böl": Solda Molfar, sağda canlı uygulama.
 - "Tam ekran": Uygulama kendi tarayıcı sekmesinde; bunu bir uygulama gibi kurabilirsin.
-- "Eklentiler": Uygulamanın eklentileri ve izinleri; git'ten daha fazlasını içe aktar. İzinlerini henüz onaylamadığın bir eklenti çalışmaz ve uygulama "waiting for its routes permission to be approved" diyebilir: eklentide "Onayını bekliyor" yazısı ve "İzin ver" düğmesi görünür (birkaçı bekliyorsa "Tümüne izin ver"). Resmi uygulamaların kendi eklentileri izinlerini kendiliğinden geri alır.
+- "Eklentiler": Uygulamanın eklentileri ve izinleri; git'ten daha fazlasını içe aktar. İzinlerini henüz onaylamadığın bir eklenti çalışmaz ve uygulama "waiting for its routes permission to be approved" diyebilir: eklentide "Onayını bekliyor" yazısı ve "İzin ver" düğmesi görünür (birkaçı bekliyorsa "Tümüne izin ver"). Resmi uygulamaların kendi eklentileri izinlerini kendiliğinden geri alır. Altında "Resim sunucuları", bu uygulamanın sayfalarının resim gösterebileceği siteleri, eklentilerinin listelediklerinin yanı sıra listeler: adları virgülle ayırarak yaz ("i.example.com" veya alt alan adları için "*.example.com") ve "Kaydet"e bas. "Bu uygulamada başka sitelerden resim yok" eklentilerinki de dahil her site için kapıyı kapatır. "Yüklenmeyen resimler", motorun son zamanlarda reddettiği siteleri, ne sıklıkla ve ne zaman reddettiğiyle birlikte listeler ve her birinin yanında "İzin ver" bulunur: bir basış siteyi ekler ve resim bir dahaki sefere yüklenir. İzin verdiğin her site, resimlerinden biri yüklendiğinde adresini öğrenir, bu yüzden varsayılan olarak hiçbir şey açık değildir.
 - "Yeniden derle": Uygulamayı hemen yeniden derler. Bir derleme sürerken düğme saatli "Derleniyor…" olur (örneğin 1:23) ve tekrar basılamaz; uygulamanın üstünde neyin derlendiğini söyleyen ince bir satır ("Paketler birleştiriliyor…" veya "Uygulama kodu derleniyor…") aynı saatle görünür. İlk derleme birkaç dakika sürebilir, telefonda daha uzun: sayfayı açık tut.
 
 Telefonda bu üçü hesap menüsünde bulunur ve "Yeniden derle" girişi aynı "Derleniyor…" saatini gösterir.

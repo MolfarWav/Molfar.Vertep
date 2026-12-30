@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+## 1.33.1 (2026-12-30)
+
 - Added: **"Support the project" at the bottom of the start page**, next to GitHub and Discord. It opens the author's donation page (donatello.to) in your browser. Nothing pops up and nothing is locked behind it.
 
 ## 1.33.0 (2026-12-29)

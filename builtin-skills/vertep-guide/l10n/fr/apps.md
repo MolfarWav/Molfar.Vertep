@@ -1,4 +1,4 @@
-<!-- source: 0b3699f24371 -->
+<!-- source: 60f5301b9e51 -->
 # Apps
 
 Comment trouver, ajouter, mettre à jour et supprimer des apps. Les apps sont ce que vous utilisez réellement : Roleplay est la principale.
@@ -15,7 +15,7 @@ La barre d’outils propose :
 
 - « Scinder » : Molfar à gauche, l’app en direct à droite.
 - « Plein écran » : l’app dans son propre onglet de navigateur, que vous pouvez installer comme une app.
-- « Plugins » : les plugins de l’app et leurs permissions ; importez-en d’autres depuis git. Un plugin dont vous n’avez pas encore approuvé les permissions ne s’exécute pas, et l’app peut afficher « waiting for its routes permission to be approved » : le plugin indique « En attente de votre accord » avec le bouton « Autoriser » (« Tout autoriser » quand plusieurs attendent). Les plugins propres aux apps officielles récupèrent leurs permissions d’eux-mêmes.
+- « Plugins » : les plugins de l’app et leurs permissions ; importez-en d’autres depuis git. Un plugin dont vous n’avez pas encore approuvé les permissions ne s’exécute pas, et l’app peut afficher « waiting for its routes permission to be approved » : le plugin indique « En attente de votre accord » avec le bouton « Autoriser » (« Tout autoriser » quand plusieurs attendent). Les plugins propres aux apps officielles récupèrent leurs permissions d’eux-mêmes. En dessous, « Hôtes d’images » liste les sites depuis lesquels les pages de cette app peuvent afficher des images, en plus de ce que listent ses plugins : saisissez des noms séparés par des virgules (« i.example.com », ou « *.example.com » pour ses sous-domaines) et appuyez sur « Enregistrer ». « Aucune image d’autres sites dans cette app » ferme la porte pour tous les sites, y compris ceux des plugins. « Images qui ne se sont pas chargées » liste les sites que le moteur a refusés récemment, à quelle fréquence et quand, avec « Autoriser » à côté de chacun : une pression ajoute le site et l’image se charge la fois suivante. Chaque site que vous autorisez apprend votre adresse lorsqu’une de ses images se charge, c’est pourquoi rien n’est ouvert par défaut.
 - « Recompiler » : recompile l’app immédiatement. Pendant une compilation, le bouton devient «Compilation… » avec une horloge (par exemple 1:23) et ne peut pas être pressé de nouveau ; une fine ligne au-dessus de l’app indique ce qui est en cours de compilation («Regroupement des paquets… » ou «Compilation du code de l'app… »), avec la même horloge. Une première compilation peut prendre quelques minutes, plus sur un téléphone : gardez la page ouverte.
 
 Sur un téléphone, ces trois boutons se trouvent dans le menu du compte, et l’entrée «Recompiler » affiche la même horloge «Compilation… ».

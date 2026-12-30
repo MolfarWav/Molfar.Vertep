@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Aiuto e segnalazioni di bug
 
 Dove trovare risposte dentro Molfar Vertep, e cosa fare quando qualcosa è rotto.
@@ -32,5 +32,8 @@ Il blocco "Chiedi prima a Molfar" nello stesso modulo consegna la tua descrizion
 
 Cerca la causa e prova una correzione nella tua copia dell'app, e tu la provi. Se funziona, una scheda "Funziona, invia la correzione" apre un modulo che puoi modificare, e la correzione va su GitHub solo quando la invii lì. Se è ancora rotto, "Ancora rotto" lo invia a Molfar. Se la causa è in Molfar Vertep stesso, non può correggerla, e la scheda offre "Segnalalo su GitHub".
 
+## Sostieni il progetto
+
+Molfar Vertep è gratuito. Se vuoi aiutare economicamente il suo autore, "Sostieni il progetto" (il cuore in fondo alla pagina iniziale, accanto a Discord) apre la pagina delle donazioni su donatello.to nel tuo browser. È facoltativo e non sblocca nulla: ogni funzione va allo stesso modo anche senza donazione.
 
 Vedi anche [[first-steps]] e la [[index|pagina iniziale della guida]].
