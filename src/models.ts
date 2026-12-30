@@ -25,7 +25,7 @@ import { inspectAssistantMessage, inspectRequest, inspectResult, type InspectorE
 import { type PromptSources, systemPartsFor } from "./prompt-sources.js";
 import type { UserPaths } from "./paths.js";
 import type { InstanceConfig } from "./config.js";
-import { ImageError, type ImageAspect, endpointGenerate, endpointPromptStyle, imageEndpoint, listEndpointOptions, type EndpointOptions, listEndpointModels, listImageEndpoints, geminiGenerate, geminiImageModels, mapCatalogError, nanoGptGenerate, nanoGptImageModels, providerError, readImageFavorites, type ImageFavorite, type ListedImageModel } from "./images.js";
+import { ImageError, type ImageAspect, type ImageInput, endpointGenerate, endpointPromptStyle, imageEndpoint, listEndpointOptions, type EndpointOptions, listEndpointModels, listImageEndpoints, geminiGenerate, geminiImageModels, imageDataUrl, mapCatalogError, nanoGptGenerate, nanoGptImageModels, providerError, readImageFavorites, type ImageFavorite, type ListedImageModel } from "./images.js";
 import { acceptsServiceTier, blockFor, blockValues, mergeParams, readModelParams, type AppliedParams } from "./model-params.js";
 import { isClaudeModel, longCacheSupported, markStableHistory, readCacheModes, writeCacheMode, type CacheMode } from "./model-cache.js";
 import { CacheKeepalive, type KeepaliveStatus } from "./cache-keepalive.js";
@@ -174,6 +174,8 @@ export interface ImageModelInfo {
   style?: "tags" | "description";
   /** the user's own guidance for writing prompts for this server */
   instructions?: string;
+  /** the model can be given pictures with the words (`images` of POST /v1/images); absent = it cannot, or nobody says so */
+  takesImages?: true;
 }
 
 /** Image servers on the user's own machine or LAN: drawing there costs nothing. */
@@ -2071,12 +2073,12 @@ export class UserModelService {
       const auth = await this.images.getAuth(provider.id).catch(() => undefined);
       if (!auth) continue; // no credentials for this provider
       for (const m of listed) {
-        out.push({ provider: String(m.provider), id: String(m.id), label: (m as { name?: string }).name ?? String(m.id), api: String(m.api), connectionName: this.connectionNames.get(String(m.provider)) ?? null });
+        out.push({ provider: String(m.provider), id: String(m.id), label: (m as { name?: string }).name ?? String(m.id), api: String(m.api), connectionName: this.connectionNames.get(String(m.provider)) ?? null, ...(m.input.includes("image") ? { takesImages: true as const } : {}) });
       }
     }
     for (const src of await this.imageConnections()) {
       for (const m of this.images.getModelsOfType("image", src.catalog)) {
-        out.push({ provider: src.id, id: String(m.id), label: (m as { name?: string }).name ?? String(m.id), api: String(m.api), connectionName: src.name });
+        out.push({ provider: src.id, id: String(m.id), label: (m as { name?: string }).name ?? String(m.id), api: String(m.api), connectionName: src.name, ...(m.input.includes("image") ? { takesImages: true as const } : {}) });
       }
     }
     // NanoGPT's catalog and the user's image endpoints are asked over the
@@ -2087,7 +2089,7 @@ export class UserModelService {
     if (nano) {
       const connectionName = this.connectionNames.get(nano.provider) ?? "NanoGPT";
       lists.push(nanoGptImageModels().then(
-        (ms) => ms.map((m) => ({ provider: NANOGPT_IMAGES, id: m.id, label: m.label, api: NANOGPT_IMAGES_API, connectionName })),
+        (ms) => ms.map((m) => ({ provider: NANOGPT_IMAGES, id: m.id, label: m.label, api: NANOGPT_IMAGES_API, connectionName, ...(m.takesImages ? { takesImages: m.takesImages } : {}) })),
         (e) => (log.warn(`[images] NanoGPT catalog: ${(e as Error).message}`), []),
       ));
     }
@@ -2095,7 +2097,7 @@ export class UserModelService {
     if (gem) {
       const connectionName = this.connectionNames.get(GOOGLE_PROVIDER_ID) ?? "Gemini";
       lists.push(geminiImageModels(gem).then(
-        (ms) => ms.map((m) => ({ provider: GEMINI_IMAGES, id: m.id, label: m.label, api: GEMINI_IMAGES_API, connectionName })),
+        (ms) => ms.map((m) => ({ provider: GEMINI_IMAGES, id: m.id, label: m.label, api: GEMINI_IMAGES_API, connectionName, ...(m.takesImages ? { takesImages: m.takesImages } : {}) })),
         (e) => (log.warn(`[images] Gemini catalog: ${(e as Error).message}`), []),
       ));
     }
@@ -2177,10 +2179,14 @@ export class UserModelService {
     return out;
   }
 
-  /** Generate one image from a prompt. Returns the encoded image bytes. */
-  async generateImage(req: { prompt: string; model?: string | null; aspect?: ImageAspect }): Promise<{ data: Buffer; mimeType: string; model: string }> {
+  /** Generate one image from a prompt, and from pictures where the model takes them. Returns the encoded image bytes. */
+  async generateImage(req: { prompt: string; model?: string | null; aspect?: ImageAspect; images?: readonly ImageInput[] }): Promise<{ data: Buffer; mimeType: string; model: string }> {
+    const images = req.images ?? [];
     const find = (list: ImageModelInfo[]) =>
-      req.model ? list.find((m) => `${m.provider}/${m.id}` === req.model || m.id === req.model) : defaultImageModel(list, readImageFavorites(this.paths));
+      req.model
+        ? list.find((m) => `${m.provider}/${m.id}` === req.model || m.id === req.model)
+        // no model named: with pictures, the default is picked among those that take them
+        : defaultImageModel(images.length ? list.filter((m) => m.takesImages) : list, readImageFavorites(this.paths));
     let models = this.imageModelList ?? (await this.imageModels());
     let pick = find(models);
     // the cached list may predate a change in Settings or a server coming up
@@ -2190,23 +2196,26 @@ export class UserModelService {
         "no image model available — add an OpenRouter, NanoGPT or Gemini connection, or an image endpoint such as ComfyUI (Settings → Images)",
       );
     }
+    if (!pick && images.length && !req.model) throw new ImageError("none of your image models takes a picture: add a Gemini, OpenRouter or NanoGPT connection with one that does (Settings → Images)", 400);
     if (!pick) throw new ImageError(`image model not found: ${req.model}`, 404);
+    // refused here, before anything is sent: drawn from the words alone it would cost the same and be another picture
+    if (images.length && !pick.takesImages) throw new ImageError(`${pick.label} draws from words only and cannot be given a picture: pick another image model`, 400);
     const ref = `${pick.provider}/${pick.id}`;
     if (pick.api === NANOGPT_IMAGES_API) {
       const nano = this.nanoGptKey();
       if (!nano) throw new ModelNotConfiguredError("the NanoGPT connection has no key (Settings → API connections)");
-      return { ...(await nanoGptGenerate(nano.key, pick.id, req.prompt, req.aspect)), model: ref };
+      return { ...(await nanoGptGenerate(nano.key, pick.id, req.prompt, req.aspect, images)), model: ref };
     }
     if (pick.api === GEMINI_IMAGES_API) {
       const key = this.geminiKey();
       if (!key) throw new ModelNotConfiguredError("the Gemini connection has no key (Settings → API connections)");
-      return { ...(await geminiGenerate(key, pick.id, req.prompt, req.aspect)), model: ref };
+      return { ...(await geminiGenerate(key, pick.id, req.prompt, req.aspect, images)), model: ref };
     }
     const endpoint = imageEndpoint(this.paths, pick.provider);
     if (endpoint) {
       return { ...(await endpointGenerate(endpoint.def, endpoint.key, pick.id, req.prompt, req.aspect)), model: ref };
     }
-    const ctx = { input: [{ type: "text" as const, text: req.prompt }] };
+    const ctx = { input: [...images.map((i) => ({ type: "image" as const, data: i.data.toString("base64"), mimeType: i.mimeType })), { type: "text" as const, text: req.prompt }] };
     const viaConnection = (await this.imageConnections()).find((s) => s.id === pick.provider);
     const raw = this.images.getModelOfType("image", viaConnection?.catalog ?? pick.provider, pick.id);
     if (!raw) throw new Error(`image model not found in registry: ${pick.id}`);
@@ -2223,7 +2232,7 @@ export class UserModelService {
         const apiKey = viaConnection?.key ?? auth?.apiKey;
         const baseUrl = viaConnection?.baseUrl ?? auth?.baseUrl ?? String(raw.baseUrl ?? "");
         if (apiKey && baseUrl) {
-          const image = await postImagePrompt(baseUrl, apiKey, pick.id, req.prompt);
+          const image = await postImagePrompt(baseUrl, apiKey, pick.id, req.prompt, images);
           return { data: image.data, mimeType: image.mimeType, model: `${pick.provider}/${pick.id}` };
         }
       }
@@ -2240,12 +2249,12 @@ export class UserModelService {
 }
 
 /** The OpenAI-compatible image call OpenRouter serves on its dedicated
- *  endpoint: { model, prompt } in, base64 bytes and media type out. */
-async function postImagePrompt(baseUrl: string, apiKey: string, model: string, prompt: string): Promise<{ data: Buffer; mimeType: string }> {
+ *  endpoint: { model, prompt } in (pictures as input_references), base64 bytes and media type out. */
+async function postImagePrompt(baseUrl: string, apiKey: string, model: string, prompt: string, images: readonly ImageInput[] = []): Promise<{ data: Buffer; mimeType: string }> {
   const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/images`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model, prompt }),
+    body: JSON.stringify({ model, prompt, ...(images.length ? { input_references: images.map((i) => ({ type: "image_url", image_url: { url: imageDataUrl(i) } })) } : {}) }),
     // image generation is slow, not endless: the same ten minutes the chat
     // adapter allows before it gives up on a provider
     signal: AbortSignal.timeout(10 * 60_000),

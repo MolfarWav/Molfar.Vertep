@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- **For apps: `POST /v1/images` takes pictures as well as words.** An optional `images`, up to four data URLs or `/v1/assets/<id>` of the user's own (PNG, JPEG or WebP, 12 MB together), is sent along to a model that can edit a picture or keep a character: Gemini image models, OpenRouter's and NanoGPT's that say so. `GET /v1/images/models` marks them `takesImages: true`. A picture that cannot be used, or a model that draws from words only, is an error before anything is sent: until now an unknown field was dropped in silence, and the user paid for an unrelated picture. Image servers of your own (ComfyUI, AUTOMATIC1111/Forge, an OpenAI-compatible address) still draw from words only.
+
 ## 1.33.1 (2026-12-30)
 
 - Added: **"Support the project" at the bottom of the start page**, next to GitHub and Discord. It opens the author's donation page (donatello.to) in your browser. Nothing pops up and nothing is locked behind it.

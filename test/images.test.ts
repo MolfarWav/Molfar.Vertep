@@ -10,7 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
-  ImageError, clearNanoGptCache, nearestListedSize, parseImageAspect, shapeSize, comfyVars, createImageEndpoint, endpointGenerate, endpointPromptStyle, listEndpointOptions, imageEndpoint, imageHosts, listEndpointModels, listImageEndpoints,
+  ImageError, clearNanoGptCache, nearestListedSize, parseImageInputs, MAX_INPUT_BYTES, parseImageAspect, shapeSize, comfyVars, createImageEndpoint, endpointGenerate, endpointPromptStyle, listEndpointOptions, imageEndpoint, imageHosts, listEndpointModels, listImageEndpoints,
   geminiGenerate, geminiImageModels, nanoGptGenerate, nanoGptImageModels, providerError, imageErrorBody, setComfyPollMs, setRunpodPollMs, runpodEndpointId, splitAvoid, updateImageEndpoint, validateImageEndpointInput,
   type ImageEndpointDef,
 } from "../src/images.js";
@@ -489,7 +489,7 @@ describe("Gemini API", () => {
     });
     expect(await geminiImageModels("g-key")).toEqual([
       { id: "imagen-4.0-generate-001", label: "Imagen 4" },
-      { id: "gemini-2.5-flash-image", label: "Nano Banana" },
+      { id: "gemini-2.5-flash-image", label: "Nano Banana", takesImages: true },
     ]);
     expect(seen[0]!.path).toContain("pageSize");
   });
@@ -574,6 +574,81 @@ describe("through the model service", () => {
     expect(out).toMatchObject({ model: `${ep.id}/wai.safetensors`, mimeType: "image/png" });
     // the NanoGPT key never went to the local server
     expect(seen.filter((s) => s.auth === "Bearer sk-nano").every((s) => s.path.startsWith("/v1/images") || s.path.startsWith("/api/"))).toBe(true);
+  }, 30_000);
+});
+
+describe("pictures sent with the words", () => {
+  const url = `data:image/png;base64,${PNG.toString("base64")}`;
+  const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.from("jpeg")]);
+  const none = () => null;
+  const refused = (raw: unknown, asset: (id: string) => Buffer | null = none): ImageError => {
+    try {
+      parseImageInputs(raw, asset);
+    } catch (e) {
+      return e as ImageError;
+    }
+    throw new Error("was taken");
+  };
+
+  it("takes data URLs and the user's assets, and goes by the bytes", () => {
+    expect(parseImageInputs(undefined, none)).toEqual([]);
+    expect(parseImageInputs([], none)).toEqual([]);
+    const got = parseImageInputs([url, "/v1/assets/abc", `data:image/png;base64,${JPEG.toString("base64")}`], (id) => (id === "abc" ? PNG : null));
+    expect(got.map((g) => g.mimeType)).toEqual(["image/png", "image/png", "image/jpeg"]);
+    expect(got[0]!.data.equals(PNG)).toBe(true);
+  });
+
+  it("refuses what it cannot use instead of leaving it out", () => {
+    for (const bad of ["x", {}, [1], ["https://example.com/a.png"], ["http://169.254.169.254/x"], ["/v1/assets/../keys"], ["data:text/html;base64,PGI+"], [`data:image/png;base64,${Buffer.from("<svg/>").toString("base64")}`], [url, url, url, url, url]]) {
+      expect([JSON.stringify(bad).slice(0, 60), refused(bad).status]).toEqual([JSON.stringify(bad).slice(0, 60), 400]);
+    }
+    expect(refused(["/v1/assets/gone"]).status).toBe(404);
+    const big = Buffer.concat([PNG, Buffer.alloc(MAX_INPUT_BYTES / 2)]);
+    expect(refused(["/v1/assets/a", "/v1/assets/b"], () => big).message).toContain("too large");
+  });
+
+  it("Gemini gets them before the words, NanoGPT in its own fields", async () => {
+    imageHosts.gemini = base;
+    const images = parseImageInputs([url], none);
+    reset({
+      "POST /v1beta/models/gemini-2.5-flash-image:generateContent": () => json({ candidates: [{ content: { parts: [{ inlineData: { data: PNG.toString("base64") } }] } }] }),
+      "POST /v1/images/generations": () => json({ data: [{ b64_json: PNG.toString("base64") }] }),
+    });
+    await geminiGenerate("k", "gemini-2.5-flash-image", "make it night", "square", images);
+    expect(seen[0]!.body).toMatchObject({ contents: [{ parts: [{ inlineData: { mimeType: "image/png", data: PNG.toString("base64") } }, { text: "make it night" }] }] });
+    await nanoGptGenerate("k", "kontext", "make it night", undefined, images);
+    expect(seen[1]!.body).toMatchObject({ prompt: "make it night", imageDataUrl: url });
+    await nanoGptGenerate("k", "kontext", "make it night", undefined, [...images, ...images]);
+    expect(seen[2]!.body).toMatchObject({ imageDataUrls: [url, url] });
+    expect(seen[2]!.body).not.toHaveProperty("imageDataUrl");
+    await nanoGptGenerate("k", "kontext", "a fox");
+    expect(Object.keys(seen[3]!.body as object).some((k) => k.startsWith("imageData"))).toBe(false);
+  });
+
+  it("the service says which models take pictures, picks one by default, and never sends to one that does not", async () => {
+    const p = bootstrapUserDir(dataDir, "inputs");
+    fs.mkdirSync(path.dirname(p.auth), { recursive: true });
+    fs.writeFileSync(p.connections, JSON.stringify({ connections: { c_nano: { name: "My NanoGPT", providerId: "nanogpt" } } }));
+    fs.writeFileSync(p.auth, JSON.stringify({ nanogpt: { type: "api_key", key: "sk-nano" } }), { mode: 0o600 });
+    reset({
+      "GET /api/v1/image-models": () => json({ data: [
+        { id: "words-only", name: "Words", capabilities: { image_to_image: false }, architecture: { input_modalities: ["text"] } },
+        { id: "editor", name: "Editor", capabilities: { image_to_image: true } },
+      ] }),
+      "POST /v1/images/generations": () => json({ data: [{ b64_json: PNG.toString("base64") }] }),
+    });
+    clearNanoGptCache(); // the catalog of an earlier test is kept ten minutes
+    const svc = new UserModelService("inputs", p, defaultInstanceConfig());
+    const nano = (await svc.imageModels()).filter((m) => m.provider === "nanogpt");
+    expect(nano.map((m) => m.takesImages)).toEqual([undefined, true]);
+    const images = parseImageInputs([url], none);
+    writeImageFavorites(p, [{ ref: "nanogpt/words-only" }]);
+    expect((await svc.generateImage({ prompt: "x", images })).model).toBe("nanogpt/editor");
+    expect((await svc.generateImage({ prompt: "x" })).model).toBe("nanogpt/words-only");
+    const posts = seen.filter((s) => s.method === "POST").length;
+    const no = await rejects(svc.generateImage({ prompt: "x", model: "nanogpt/words-only", images }));
+    expect([no.status, no.message]).toEqual([400, expect.stringContaining("words only")]);
+    expect(seen.filter((s) => s.method === "POST").length).toBe(posts);
   }, 30_000);
 });
 
