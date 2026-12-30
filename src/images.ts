@@ -649,7 +649,58 @@ const joinNegative = (...parts: (string | undefined)[]): string => parts.map((s)
 export interface ListedImageModel {
   id: string;
   label: string;
+  /** the model can be given pictures to work from (absent = words only, or the service does not say) */
+  takesImages?: true;
 }
+
+// ---------- pictures a drawing starts from ----------
+
+/** A picture sent along with the words: something to edit, or to take a character or a style from. */
+export interface ImageInput {
+  data: Buffer;
+  mimeType: string;
+}
+
+export const MAX_INPUT_IMAGES = 4;
+/** All of them together: providers refuse requests past about 20 MB, and base64 adds a third. */
+export const MAX_INPUT_BYTES = 12 * 1024 * 1024;
+/** What every provider here takes. */
+const INPUT_TYPES: ReadonlySet<string> = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+/**
+ * The `images` of POST /v1/images: a list of data URLs or of the user's own assets (/v1/assets/<id>, read by `asset`).
+ * Anything else is an error and never dropped: a picture left out in silence would draw, and bill, something unrelated.
+ * No other address is taken, so an app cannot make the engine fetch for it.
+ */
+export function parseImageInputs(raw: unknown, asset: (id: string) => Buffer | null): ImageInput[] {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw)) throw new ImageError("images must be a list of data URLs or /v1/assets/<id>", 400);
+  if (raw.length > MAX_INPUT_IMAGES) throw new ImageError(`at most ${MAX_INPUT_IMAGES} pictures can be sent with a prompt`, 400);
+  let total = 0;
+  return raw.map((item, i) => {
+    const which = `picture ${i + 1}`;
+    if (typeof item !== "string") throw new ImageError(`${which} must be a data URL or /v1/assets/<id>`, 400);
+    const own = /^\/v1\/assets\/([\w.-]+)$/.exec(item);
+    let data: Buffer | null = null;
+    if (own) {
+      data = asset(own[1]!);
+      if (!data) throw new ImageError(`${which}: no such asset`, 404);
+    } else {
+      const head = /^data:image\/[\w.+-]+;base64,/.exec(item);
+      if (!head) throw new ImageError(`${which} must be a base64 data URL of an image or /v1/assets/<id>`, 400);
+      if ((item.length - head[0].length) * 0.75 > MAX_INPUT_BYTES) throw new ImageError(`the pictures are too large (${MAX_INPUT_BYTES / 1024 / 1024} MB together)`, 400);
+      data = Buffer.from(item.slice(head[0].length), "base64");
+    }
+    total += data.length;
+    if (total > MAX_INPUT_BYTES) throw new ImageError(`the pictures are too large (${MAX_INPUT_BYTES / 1024 / 1024} MB together)`, 400);
+    // what the bytes are, not what the sender calls them
+    const mimeType = sniffImage(data);
+    if (!mimeType || !INPUT_TYPES.has(mimeType)) throw new ImageError(`${which} is not a PNG, JPEG or WebP image`, 400);
+    return { data, mimeType };
+  });
+}
+
+export const imageDataUrl = (i: ImageInput): string => `data:${i.mimeType};base64,${i.data.toString("base64")}`;
 
 let nanoCache: { at: number; base: string; models: (ListedImageModel & { size?: string })[] } | null = null;
 /** Every size the catalog lists for a model, kept apart from the list the client sees (a shape asked for picks from it). */
@@ -671,13 +722,15 @@ export async function nanoGptImageModels(): Promise<ListedImageModel[]> {
   const models: (ListedImageModel & { size?: string })[] = [];
   const lists = new Map<string, string[]>();
   for (const m of Array.isArray(body.data) ? body.data : []) {
-    const r = m as { id?: unknown; name?: unknown; pricing?: { per_image?: Record<string, unknown> }; supported_parameters?: { resolutions?: unknown } };
+    const r = m as { id?: unknown; name?: unknown; pricing?: { per_image?: Record<string, unknown> }; supported_parameters?: { resolutions?: unknown }; capabilities?: { image_to_image?: unknown }; architecture?: { input_modalities?: unknown } };
     if (typeof r.id !== "string" || !r.id) continue;
     const sizes = Array.isArray(r.supported_parameters?.resolutions) ? r.supported_parameters.resolutions.filter((s): s is string => typeof s === "string") : [];
     const size = sizes.includes("1024x1024") ? "1024x1024" : sizes[0];
     const price = size ? r.pricing?.per_image?.[size] : undefined;
     const name = typeof r.name === "string" && r.name ? r.name : r.id;
-    models.push({ id: r.id, label: typeof price === "number" ? `${name} · $${price}` : name, ...(size ? { size } : {}) });
+    const modes = r.architecture?.input_modalities;
+    const takes = r.capabilities?.image_to_image === true || (Array.isArray(modes) && modes.includes("image"));
+    models.push({ id: r.id, label: typeof price === "number" ? `${name} · $${price}` : name, ...(size ? { size } : {}), ...(takes ? { takesImages: true as const } : {}) });
     if (sizes.length) lists.set(r.id, sizes);
   }
   nanoCache = { at: Date.now(), base, models };
@@ -698,17 +751,18 @@ async function readImagesAnswer(res: Response, who: string, ownOrigin: string | 
   throw new ImageError(`${who} answered without a picture`, 502, "no_picture", { who });
 }
 
-export async function nanoGptGenerate(key: string, model: string, prompt: string, aspect?: ImageAspect): Promise<{ data: Buffer; mimeType: string }> {
+export async function nanoGptGenerate(key: string, model: string, prompt: string, aspect?: ImageAspect, images: readonly ImageInput[] = []): Promise<{ data: Buffer; mimeType: string }> {
   const who = "NanoGPT";
   const listed = nanoCache?.models.find((m) => m.id === model);
   // a shape asked for takes the listed size nearest to it; a model that lists none keeps its default
   const size = (aspect && nanoSizes.has(model) ? nearestListedSize(nanoSizes.get(model) ?? [], aspect) : undefined) ?? listed?.size;
+  const sent = images.length > 1 ? { imageDataUrls: images.map(imageDataUrl) } : images[0] ? { imageDataUrl: imageDataUrl(images[0]) } : {};
   const res = await call(
     `${imageHosts.nanogpt}/v1/images/generations`,
     {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
-      body: JSON.stringify({ model, prompt, n: 1, response_format: "b64_json", ...(size ? { size } : {}) }),
+      body: JSON.stringify({ model, prompt, n: 1, response_format: "b64_json", ...(size ? { size } : {}), ...sent }),
       timeout: GENERATE_TIMEOUT,
     },
     who,
@@ -745,13 +799,13 @@ export async function geminiImageModels(key: string): Promise<ListedImageModel[]
     if (!id || !/^(imagen-|gemini-.*image)/i.test(id)) continue;
     const methods = Array.isArray(r.supportedGenerationMethods) ? r.supportedGenerationMethods : [];
     if (!methods.includes(isImagen(id) ? "predict" : "generateContent")) continue;
-    models.push({ id, label: typeof r.displayName === "string" && r.displayName ? r.displayName : id });
+    models.push({ id, label: typeof r.displayName === "string" && r.displayName ? r.displayName : id, ...(isImagen(id) ? {} : { takesImages: true as const }) });
   }
   geminiCache = { at: Date.now(), base, key, models };
   return models;
 }
 
-export async function geminiGenerate(key: string, model: string, prompt: string, aspect?: ImageAspect): Promise<{ data: Buffer; mimeType: string }> {
+export async function geminiGenerate(key: string, model: string, prompt: string, aspect?: ImageAspect, images: readonly ImageInput[] = []): Promise<{ data: Buffer; mimeType: string }> {
   const who = "Gemini";
   const imagen = isImagen(model);
   const res = await call(
@@ -761,7 +815,7 @@ export async function geminiGenerate(key: string, model: string, prompt: string,
       headers: { "content-type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(imagen
         ? { instances: [{ prompt }], parameters: { sampleCount: 1, ...(aspect ? { aspectRatio: ASPECT_LABEL[aspect] } : {}) } }
-        : { contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], ...(aspect ? { imageConfig: { aspectRatio: ASPECT_LABEL[aspect] } } : {}) } }),
+        : { contents: [{ parts: [...images.map((i) => ({ inlineData: { mimeType: i.mimeType, data: i.data.toString("base64") } })), { text: prompt }] }], generationConfig: { responseModalities: ["TEXT", "IMAGE"], ...(aspect ? { imageConfig: { aspectRatio: ASPECT_LABEL[aspect] } } : {}) } }),
       timeout: GENERATE_TIMEOUT,
     },
     who,

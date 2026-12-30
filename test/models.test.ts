@@ -460,14 +460,14 @@ describe("providers whose endpoint lives on each model", () => {
 
 describe("image models served on a dedicated images endpoint", () => {
   /** First chat call answers 404 naming /images, the retry is what we count. */
-  function stubImagesFetch(): { calls: { url: string; auth: string }[]; restore: () => void } {
-    const calls: { url: string; auth: string }[] = [];
+  function stubImagesFetch(): { calls: { url: string; auth: string; body: string }[]; restore: () => void } {
+    const calls: { url: string; auth: string; body: string }[] = [];
     const original = globalThis.fetch;
     globalThis.fetch = Object.assign(
       async (url: string | URL, init?: RequestInit) => {
         const u = String(url);
         const headers = init?.headers as Record<string, string> | undefined;
-        calls.push({ url: u, auth: headers?.authorization ?? headers?.Authorization ?? "-" });
+        calls.push({ url: u, auth: headers?.authorization ?? headers?.Authorization ?? "-", body: String(init?.body ?? "") });
         if (u.endsWith("/chat/completions")) {
           return new Response(
             JSON.stringify({ error: { message: "openai/gpt-image-2 is an image generation model and cannot be used with the chat/completions endpoint. Use the /api/v1/images endpoint instead." } }),
@@ -502,6 +502,23 @@ describe("image models served on a dedicated images endpoint", () => {
       expect(stub.calls[0]?.url).toBe("https://openrouter.ai/api/v1/chat/completions");
       expect(stub.calls.at(-1)!.url).toBe("https://openrouter.ai/api/v1/images");
       expect(stub.calls.at(-1)!.auth).toBe("Bearer sk-or-test");
+    } finally {
+      stub.restore();
+    }
+  }, 30_000);
+
+  it("pictures go along on both calls", async () => {
+    const p = userPaths(dataDir, "ivy");
+    fs.mkdirSync(path.dirname(p.auth), { recursive: true });
+    fs.writeFileSync(p.auth, JSON.stringify({ openrouter: { type: "api_key", key: "sk-or-test" } }), { mode: 0o600 });
+    const svc = new UserModelService("ivy", p, defaultInstanceConfig());
+    expect((await svc.imageModels()).find((m) => m.id === "openai/gpt-image-2")?.takesImages).toBe(true);
+    const stub = stubImagesFetch();
+    try {
+      await svc.generateImage({ prompt: "make it night", model: "openrouter/openai/gpt-image-2", images: [{ data: Buffer.from("a"), mimeType: "image/png" }] });
+      const url = "data:image/png;base64,YQ==";
+      expect(JSON.parse(stub.calls[0]!.body).messages[0].content).toEqual([{ type: "image_url", image_url: { url } }, { type: "text", text: "make it night" }]);
+      expect(JSON.parse(stub.calls.at(-1)!.body).input_references).toEqual([{ type: "image_url", image_url: { url } }]);
     } finally {
       stub.restore();
     }

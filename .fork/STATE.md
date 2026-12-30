@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Pictures sent to an image model (2026-12-30, branch `claude/images-input`, not merged, no version yet)
+- `POST /v1/images` takes `images` (data URLs or own assets), `GET /v1/images/models` marks models with `takesImages`. For apps that edit a picture or keep a character. Handbook `engine-shell-client.md`, the `POST /v1/images` line.
+- Left out: ComfyUI, AUTOMATIC1111/Forge and OpenAI-compatible addresses (an edit there needs its own workflow or route), the agent's `image_generate`, a mark in the Images settings.
+- NOT checked: a real provider. The request fields are from the providers' documentation (NanoGPT `imageDataUrl(s)`, OpenRouter `input_references`) and pi's own code.
+
 ## Donation link (2026-12-30, engine PR 768 merged `5373c73a`; released in engine 1.33.1 on the owner's word)
 - "Support the project" (a heart) in the bottom row of the start page, after Discord: `SUPPORT_LINK` in `client/src/App.tsx`, 14 locales, guide page `help-and-bugs.md` with its 13 translations.
 - The same link in the three READMEs (a badge by Discord, a line near the end) and `.github/FUNDING.yml` for the Sponsor button. The button shows only from `main`, and on a fork also needs Settings > General > Features > Sponsorships switched on (the owner did, 2026-12-30).
