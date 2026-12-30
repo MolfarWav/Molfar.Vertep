@@ -206,6 +206,20 @@
     /** Call fn(view) when the shell's Settings sends the user to this app's own settings page: the view name is the manifest's
      *  `settingsView`. A name that came before fn was registered is delivered at once. Returns a function that stops listening. */
     onView: onView,
+    /** An app with `"overWindow": true` in its manifest has a small view that stays over other windows (the desktop app only).
+     *  `isOver`: this page is that view. `canOver()` resolves with true where it can be opened; `openOver()` opens it, right
+     *  after a click. */
+    isOver: !!parentWin && window.name === "molfar-over",
+    canOver: function () { return shellCall("can-over", {}); },
+    openOver: function () { return shellCall("open-over", {}); },
+    /** Inside that view: { size: [w, h] } keeps the lower right corner in place; { shape: [[x, y, w, h], ...] } are the parts that
+     *  are seen and catch clicks (none = all of it), the rest lets them through; { drag: true } follows the pointer until
+     *  { drag: false }; { act: "open" } shows the app itself, { act: "close" } closes the view. */
+    over: function (req) {
+      var p = {};
+      ["size", "shape", "drag", "act"].forEach(function (k) { if (req && req[k] != null) p[k] = req[k]; });
+      return shellCall("over", p);
+    },
     /** The shell's colour theme now: { id, scheme: "dark" | "light", vars }, or null before the handshake. Changes arrive as the "molfar:shell-theme" event. */
     theme: function () { return shellTheme ? JSON.parse(JSON.stringify(shellTheme)) : null; },
   });

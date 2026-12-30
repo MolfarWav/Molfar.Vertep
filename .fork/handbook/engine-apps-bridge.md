@@ -1,5 +1,5 @@
 # Apps: the shell bridge, read access between apps, app notifications
-Verified at: the frame seed line (#755) at branch claude/issues-749-755; open-app `view` at branch claude/open-app-view; molfar.vertep 9b8c1fc (the storage line in Traps); the rewriter line in Traps at branch claude/engine-batch-460; the peer read pieces at ef211ae; the peer pictures lines (`assets`) at branch claude/peer-assets-grant; the rest at: molfar.vertep 8310b23 (bridge limit line read at 0d2e559, the build route line at 2c6d4d0); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the missed-events line (#535) at branch claude/build-catchup-535; the frame start line at branch claude/builder-warm-error
+Verified at: the `over` ops at branch claude/over-window; the frame seed line (#755) at branch claude/issues-749-755; open-app `view` at branch claude/open-app-view; molfar.vertep 9b8c1fc (the storage line in Traps); the rewriter line in Traps at branch claude/engine-batch-460; the peer read pieces at ef211ae; the peer pictures lines (`assets`) at branch claude/peer-assets-grant; the rest at: molfar.vertep 8310b23 (bridge limit line read at 0d2e559, the build route line at 2c6d4d0); the build lines (#523, #524) at branch claude/build-cache-and-feedback; the missed-events line (#535) at branch claude/build-catchup-535; the frame start line at branch claude/builder-warm-error
 
 ## What it does
 An app runs in a sandboxed frame and calls the shell through `window.molfarShell` (also `chrysalisShell`). The shell's host script accepts a frame message only when its nonce matches the frame's record. Engine requests from a frame are relayed by the shell and checked twice, in the browser and on the server. An app may read declared files of another app only after the user allows it. Shell actions and notifications are for trusted (official) apps only.
@@ -7,6 +7,7 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 ## Owners
 - `client/public/app-bridge.js` `molfarShell`: frame-side API (`openApp(id, view?)`, `apps`, `openHome`, `openSettings`, `locale`, `notify`, `askMolfar`).
 - `client/public/app-bridge-host.js` `shellRequest`: validates shell ops; returns null for every op unless the frame is trusted.
+- `client/public/app-bridge-host.js` `overRequest`: what an app's view over other windows may ask of that window ([engine-desktop.md](engine-desktop.md)). `can-over`, `open-over` and `over` are the ops any app may use, official or not: the manifest declares the view and a click opens it.
 - `client/public/app-bridge-host.js` `handleShell`: forwards a valid op to `CH.onShellRequest` and replies.
 - `client/public/app-bridge-host.js` `allowedRequest`: browser copy of the engine-request allowlist.
 - `client/public/app-bridge-host.js` `MANAGEMENT_HEADS`: management routes no frame may call (browser copy).

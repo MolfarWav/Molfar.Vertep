@@ -2083,6 +2083,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         author: a.manifest.author ?? null,
         // the app's own settings page (a view name), listed under "Apps" in the shell's Settings (#334)
         settingsView: a.manifest.settingsView ?? null,
+        overWindow: a.manifest.overWindow === true,
         official: officialApp(p, a),
         repository: installSourceOf(p, a)?.git ?? null,
         // official code restored from a file, waiting for its check
@@ -6211,6 +6212,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     const app = readApp(c.get("paths").apps, id);
     if (!app) return c.json({ error: "app not found" }, 404);
     const safeId = id.replace(/[^a-z0-9_-]/gi, "");
+    // ?over=1: the app's small view over other windows (manifest `overWindow`), in the desktop app's transparent window
+    const over = c.req.query("over") === "1";
+    if (over && app.manifest.overWindow !== true) return c.json({ error: "this app has no view for a window over others" }, 404);
     const html = `<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, viewport-fit=cover, initial-scale=1, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
 <title>${safeId}</title>
@@ -6221,8 +6225,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
 #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#111217;color:#8a8f98;font:13px system-ui;z-index:2}
 #boot .spin{width:16px;height:16px;border:2px solid #2a2e36;border-top-color:#8a8f98;border-radius:50%;animation:sp 0.9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-</style></head>
-<body><iframe id="frame" title="${safeId}" sandbox="allow-scripts allow-popups allow-downloads allow-forms"></iframe>
+${over ? "html,body{background:transparent}#boot{inset:auto 12px 12px auto;flex-direction:row;padding:10px 14px;border-radius:12px}" : ""}</style></head>
+<body><iframe id="frame"${over ? ' name="molfar-over"' : ""} title="${safeId}" sandbox="allow-scripts allow-popups allow-downloads allow-forms"></iframe>
 <div id="boot"><div class="spin"></div><div id="bootmsg">Opening…</div></div>
 <script>
   var frame = document.getElementById("frame");
@@ -6231,7 +6235,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#111217}iframe{border:
   var boot = document.getElementById("boot");
   var bootmsg = document.getElementById("bootmsg");
   var loaded = false;
-  var hide = function () { if (!loaded) { loaded = true; boot.style.display = "none"; } };
+${over ? `  // what the app asks of its window goes to the desktop app in the address: this page has no bridge to that program
+  var overN = 0;
+  MolfarBridgeHost.onOver = function (req) {
+    req.n = ++overN;
+    location.replace("#over=" + encodeURIComponent(JSON.stringify(req)));
+    return null;
+  };
+` : ""}  var hide = function () { if (!loaded) { loaded = true; boot.style.display = "none"; } };
   var fail = function (never) { bootmsg.textContent = never ? "The first build of this app failed, so there is nothing to show yet." : "The build failed. This window shows the app's last good build."; };
   MolfarBridgeHost.serve(frame, appId, username, ${officialApp(c.get("paths"), app)});
   var load = function () { boot.style.display = "flex"; loaded = false; MolfarBridgeHost.loadFrame(frame, appId, username); };

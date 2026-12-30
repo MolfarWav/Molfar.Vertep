@@ -243,12 +243,45 @@
     return null;
   }
 
+  /** What an app in a window over the others may ask of that window: its size, which parts of it catch clicks, to follow
+   *  the pointer, to open the app itself or to go away. Numbers in fixed ranges, nothing else; the desktop app checks them
+   *  again (desktop/lib.cjs). Answered only on the page of such a window, for any app: it is the app's own window. */
+  function overRequest(d) {
+    var whole = function (v, max) { return typeof v === "number" && v >= 0 && v <= max ? Math.round(v) : -1; };
+    var req = {};
+    if (d.size != null) {
+      if (!Array.isArray(d.size) || d.size.length !== 2) return null;
+      req.size = [whole(d.size[0], 4000), whole(d.size[1], 4000)];
+      if (req.size.indexOf(-1) >= 0) return null;
+    }
+    if (d.shape != null) {
+      if (!Array.isArray(d.shape) || d.shape.length > 96) return null;
+      req.shape = [];
+      for (var i = 0; i < d.shape.length; i++) {
+        var r = d.shape[i];
+        if (!Array.isArray(r) || r.length !== 4) return null;
+        r = r.map(function (v) { return whole(v, 4000); });
+        if (r.indexOf(-1) >= 0) return null;
+        req.shape.push(r);
+      }
+    }
+    if (typeof d.drag === "boolean") req.drag = d.drag;
+    if (d.act === "open" || d.act === "close") req.act = d.act;
+    return Object.keys(req).length ? req : null;
+  }
+
   function handleShell(record, source, d) {
     function reply(ok, data) {
       send(source, ok ? { __molfar: 1, type: "shell-result", id: d.id, data: data === undefined ? null : data }
         : { __molfar: 1, type: "shell-error", id: d.id, error: String(data) });
     }
-    var req = shellRequest(record.trusted, d);
+    if (d.op === "over") {
+      var wish = overRequest(d);
+      if (!wish || typeof CH.onOver !== "function") return reply(false, "this page is not a window over others");
+      return reply(true, CH.onOver(wish));
+    }
+    // an app's own small window, which its manifest declares: any app may ask, the shell decides (only after a click)
+    var req = d.op === "can-over" || d.op === "open-over" ? { op: d.op } : shellRequest(record.trusted, d);
     if (!req) return reply(false, "not allowed for this app");
     var handler = CH.onShellRequest;
     if (typeof handler !== "function") return reply(false, "the shell does not offer this");
@@ -617,5 +650,6 @@
   CH.allowedRequest = allowedRequest;
   CH.eventAllowed = eventAllowed;
   CH.shellRequest = shellRequest;
+  CH.overRequest = overRequest;
   CH.storageKey = storageKey;
 })();
