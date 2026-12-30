@@ -1,4 +1,4 @@
-<!-- source: 0b3699f24371 -->
+<!-- source: 60f5301b9e51 -->
 # Apps
 
 Como encontrar, adicionar, atualizar e remover apps. Apps são as coisas que você realmente usa: o Roleplay é o principal.
@@ -15,7 +15,7 @@ A barra de ferramentas oferece:
 
 - "Dividir": Molfar à esquerda, o app ao vivo à direita.
 - "Tela cheia": o app em sua própria aba do navegador, que você pode instalar como um app.
-- "Plugins": os plugins do app e suas permissões; importe mais do git. Um plugin cujas permissões você ainda não aprovou não roda, e o app pode dizer "waiting for its routes permission to be approved": o plugin mostra "Aguardando sua aprovação" com o botão "Permitir" ("Permitir todos" quando vários aguardam). Os plugins próprios dos apps oficiais recuperam as permissões sozinhos.
+- "Plugins": os plugins do app e suas permissões; importe mais do git. Um plugin cujas permissões você ainda não aprovou não roda, e o app pode dizer "waiting for its routes permission to be approved": o plugin mostra "Aguardando sua aprovação" com o botão "Permitir" ("Permitir todos" quando vários aguardam). Os plugins próprios dos apps oficiais recuperam as permissões sozinhos. Abaixo, "Hosts de imagens" lista os sites dos quais as páginas deste app podem mostrar imagens, além do que seus plugins listam: digite nomes separados por vírgulas ("i.example.com", ou "*.example.com" para os subdomínios dele) e pressione "Salvar". "Nenhuma imagem de outros sites neste app" bloqueia todos os sites, inclusive os dos plugins. "Imagens que não carregaram" lista os sites que o mecanismo recusou ultimamente, com que frequência e quando, com "Permitir" ao lado de cada um: um toque adiciona o site e a imagem carrega na próxima vez. Cada site que você permite fica sabendo o seu endereço quando uma de suas imagens carrega, por isso nada fica aberto por padrão.
 - "Recompilar": recompila o app agora mesmo. Enquanto uma compilação roda, o botão vira "Compilando…" com um relógio (por exemplo 1:23) e não pode ser pressionado de novo; acima do app aparece uma linha fina dizendo o que está sendo compilado ("Empacotando os pacotes…" ou "Compilando o código do app…"), com o mesmo relógio. A primeira compilação pode levar alguns minutos, mais no celular: mantenha a página aberta.
 
 No celular, esses três ficam no menu da conta, e a entrada "Recompilar" mostra o mesmo relógio "Compilando…".

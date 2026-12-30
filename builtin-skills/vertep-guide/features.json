@@ -948,6 +948,22 @@
     },
     "an-installed-app-s-plugins-can-say-how": {
       "skip": "a fix: no new screen or option"
+    },
+    "support-the-project-at-the-bottom-of-the": {
+      "pages": [
+        "help-and-bugs"
+      ],
+      "name": "Support the project",
+      "uk": [
+        "донат",
+        "підтримати проєкт",
+        "пожертва"
+      ],
+      "ru": [
+        "донат",
+        "поддержать проект",
+        "пожертвование"
+      ]
     }
   }
 }

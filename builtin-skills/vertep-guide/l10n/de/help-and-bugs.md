@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Hilfe und Fehlermeldungen
 
 Wo du in Molfar Vertep Antworten findest und was du tust, wenn etwas kaputt ist.
@@ -31,5 +31,9 @@ Versionen, die Bildschirmgröße und die letzten Fehler gehen mit dem Bericht mi
 Der Block „Zuerst Molfar fragen“ im selben Formular übergibt deine Beschreibung an Molfar statt an GitHub. Er öffnet einen neuen Chat und sendet den Text mit deinen Gerätedetails, den letzten Fehlern und dem Namen der App. Sie gehen nur an Molfar und das von dir verbundene Modell.
 
 Er sucht nach der Ursache und versucht eine Korrektur in deiner Kopie der App, und du testest sie. Wenn sie funktioniert, öffnet eine Karte „Es funktioniert, Korrektur senden“ ein Formular, das du bearbeiten kannst, und die Korrektur geht erst an GitHub, wenn du sie dort absendest. Ist es weiterhin kaputt, schickt „Immer noch kaputt“ das an Molfar. Liegt die Ursache in Molfar Vertep selbst, kann er sie nicht beheben, und die Karte bietet „Auf GitHub melden“ an.
+
+## Projekt unterstützen
+
+Molfar Vertep ist kostenlos. Wenn du den Autor mit Geld unterstützen möchtest, öffnet „Projekt unterstützen“ (das Herz unten auf der Startseite, neben Discord) die Spendenseite auf donatello.to in deinem Browser. Das ist freiwillig und schaltet nichts frei: Jede Funktion arbeitet auch ohne Spende genauso.
 
 Siehe auch [[first-steps]] und die [[index|Startseite des Leitfadens]].

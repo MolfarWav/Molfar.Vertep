@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Aide et signalement de bugs
 
 Où trouver des réponses dans Molfar Vertep, et que faire quand quelque chose est cassé.
@@ -32,5 +32,8 @@ Le bloc « Demander d’abord à Molfar » du même formulaire confie votre desc
 
 Il cherche la cause et essaie une correction dans votre copie de l’app, et vous la testez. Si cela fonctionne, une carte « Ça marche, envoyer la correction » ouvre un formulaire modifiable, et la correction ne part sur GitHub que lorsque vous l’y soumettez. Si c’est toujours cassé, « Toujours cassé » l’envoie à Molfar. Si la cause est dans Molfar Vertep lui-même, il ne peut pas la corriger, et la carte propose « Signalez-le sur GitHub ».
 
+## Soutenir le projet
+
+Molfar Vertep est gratuit. Si vous voulez aider son auteur financièrement, « Soutenir le projet » (le cœur en bas de la page de démarrage, à côté de Discord) ouvre la page de dons sur donatello.to dans votre navigateur. C’est facultatif et cela ne débloque rien : toutes les fonctions marchent de la même façon sans don.
 
 Voir aussi [[first-steps]] et la [[index|page de démarrage du guide]].

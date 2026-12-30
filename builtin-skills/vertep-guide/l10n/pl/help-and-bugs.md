@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Pomoc i zgłoszenia błędów
 
 Gdzie znaleźć odpowiedzi w Molfar Vertep i co zrobić, gdy coś jest zepsute.
@@ -31,5 +31,9 @@ Wersje, rozmiar ekranu i ostatnie błędy idą ze zgłoszeniem. Nic nie jest wys
 Blok „Najpierw zapytaj Molfara” w tym samym formularzu przekazuje Twój opis Molfarowi zamiast do GitHuba. Otwiera nowy czat i wysyła tekst, ze szczegółami urządzenia, ostatnimi błędami i nazwą aplikacji. Trafiają one tylko do Molfara i modelu, który podłączyłeś.
 
 On szuka przyczyny i próbuje naprawy w Twojej kopii aplikacji, a Ty ją testujesz. Jeśli działa, karta „Działa, wyślij poprawkę” otwiera formularz, który możesz edytować, a poprawka trafia do GitHuba dopiero wtedy, gdy ją tam złożysz. Jeśli nadal jest zepsute, „Nadal zepsute” wysyła to Molfarowi. Jeśli przyczyna leży w samym Molfar Vertep, on nie może tego naprawić, a karta oferuje „Zgłoś to na GitHubie”.
+
+## Wesprzyj projekt
+
+Molfar Vertep jest darmowy. Jeśli chcesz wesprzeć autora finansowo, „Wesprzyj projekt” (serce na dole strony startowej, obok Discorda) otwiera w przeglądarce stronę darowizn na donatello.to. To dobrowolne i niczego nie odblokowuje: wszystkie funkcje działają tak samo bez darowizny.
 
 Zobacz też [[first-steps]] i [[index|stronę główną przewodnika]].

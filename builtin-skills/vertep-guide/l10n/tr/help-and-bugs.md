@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Yardım ve hata bildirimleri
 
 Molfar Vertep içinde yanıtları nerede bulacağın ve bir şey bozulduğunda ne yapacağın.
@@ -32,5 +32,8 @@ Aynı formdaki "Önce Molfar'a sor" bloğu, açıklamanı GitHub yerine Molfar'a
 
 O, nedeni arar ve uygulamanın senin kopyasında bir düzeltme dener, sen de test edersin. İşe yararsa, "Çalışıyor, düzeltmeyi gönder" kartı düzenleyebileceğin bir form açar ve düzeltme yalnızca orada gönderdiğinde GitHub'a gider. Hâlâ bozuksa, "Hâlâ bozuk" bunu Molfar'a gönderir. Neden Molfar Vertep'in kendisindeyse, o bunu düzeltemez ve kart "GitHub'da bildir" seçeneğini sunar.
 
+## Projeye destek ol
+
+Molfar Vertep ücretsizdir. Yazarına maddi destek vermek istersen, "Projeye destek ol" (başlangıç sayfasının altında, Discord'un yanındaki kalp) tarayıcında donatello.to bağış sayfasını açar. Bağış gönüllüdür ve hiçbir şeyin kilidini açmaz: her özellik bağış olmadan da aynı şekilde çalışır.
 
 Ayrıca bkz. [[first-steps]] ve [[index|kılavuz başlangıç sayfası]].

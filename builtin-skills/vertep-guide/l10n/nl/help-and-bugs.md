@@ -1,4 +1,4 @@
-<!-- source: 8da5930db291 -->
+<!-- source: e3171ba80987 -->
 # Help en bugmeldingen
 
 Waar je antwoorden vindt in Molfar Vertep en wat je doet als er iets stuk is.
@@ -31,5 +31,9 @@ Versies, de schermgrootte en de laatste fouten gaan mee met de melding. Er wordt
 Het blok "Eerst Molfar vragen" in hetzelfde formulier geeft je beschrijving aan Molfar in plaats van aan GitHub. Het opent een nieuwe chat en verstuurt de tekst, met je apparaatgegevens, de laatste fouten en de naam van de app. Ze gaan alleen naar Molfar en het model dat je hebt verbonden.
 
 Hij zoekt de oorzaak en probeert een oplossing in jouw kopie van de app, en jij test die. Werkt het, dan opent een kaart "Het werkt, stuur de oplossing" een formulier dat je kunt bewerken, en de oplossing gaat pas naar GitHub wanneer je hem daar indient. Is het nog steeds stuk, dan stuurt "Nog steeds stuk" dat naar Molfar. Ligt de oorzaak in Molfar Vertep zelf, dan kan hij het niet oplossen en biedt de kaart "Meld het op GitHub".
+
+## Steun het project
+
+Molfar Vertep is gratis. Wil je de maker met geld steunen, dan opent "Steun het project" (het hartje onderaan de startpagina, naast Discord) de donatiepagina op donatello.to in je browser. Het is vrijwillig en ontgrendelt niets: elke functie werkt net zo goed zonder donatie.
 
 Zie ook [[first-steps]] en de [[index|startpagina van de gids]].

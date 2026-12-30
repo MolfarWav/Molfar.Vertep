@@ -1,4 +1,4 @@
-<!-- source: 0b3699f24371 -->
+<!-- source: 60f5301b9e51 -->
 # Apps
 
 Hoe je apps vindt, toevoegt, bijwerkt en verwijdert. Apps zijn de dingen die je echt gebruikt: Roleplay is de belangrijkste.
@@ -15,7 +15,7 @@ De werkbalk biedt:
 
 - "Splitsen": Molfar links, de app live rechts.
 - "Volledig scherm": de app in zijn eigen browsertabblad, dat je als een app kunt installeren.
-- "Plug-ins": de plug-ins van de app en hun rechten; importeer er meer vanuit git. Een plug-in waarvan je de rechten nog niet hebt goedgekeurd, draait niet, en de app kan "waiting for its routes permission to be approved" melden: de plug-in toont "Wacht op je toestemming" met de knop "Toestaan" ("Alles toestaan" als er meerdere wachten). De eigen plug-ins van de officiële apps krijgen hun rechten vanzelf terug.
+- "Plug-ins": de plug-ins van de app en hun rechten; importeer er meer vanuit git. Een plug-in waarvan je de rechten nog niet hebt goedgekeurd, draait niet, en de app kan "waiting for its routes permission to be approved" melden: de plug-in toont "Wacht op je toestemming" met de knop "Toestaan" ("Alles toestaan" als er meerdere wachten). De eigen plug-ins van de officiële apps krijgen hun rechten vanzelf terug. Daaronder somt "Afbeeldingshosts" de sites op waarvan de pagina's van deze app afbeeldingen mogen tonen, naast wat de plug-ins opsommen: typ namen gescheiden door komma's ("i.example.com", of "*.example.com" voor de subdomeinen ervan) en druk op "Opslaan". "Geen afbeeldingen van andere sites in deze app" blokkeert elke site, ook die van de plug-ins. "Afbeeldingen die niet laadden" somt de sites op die de engine onlangs weigerde, hoe vaak en wanneer, met "Toestaan" ernaast: één druk voegt de site toe en de afbeelding laadt de volgende keer. Elke site die je toestaat, krijgt je adres te zien wanneer een van haar afbeeldingen laadt, daarom staat er standaard niets open.
 - "Opnieuw bouwen": bouwt de app nu opnieuw. Terwijl er een build loopt, verandert de knop in "Wordt gebouwd…" met een klok (bijvoorbeeld 1:23) en kun je er niet nog eens op drukken; boven de app staat een dunne regel die zegt wat er wordt gebouwd ("Pakketten worden gebundeld…" of "App-code wordt gebouwd…"), met dezelfde klok. Een eerste build kan een paar minuten duren, op een telefoon langer: laat de pagina open staan.
 
 Op een telefoon staan deze drie in het accountmenu, en het item "Opnieuw bouwen" toont dezelfde klok "Wordt gebouwd…".
