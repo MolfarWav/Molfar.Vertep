@@ -18,6 +18,8 @@ declare global {
       shellTheme?(): { id: string; scheme: "dark" | "light"; vars: Record<string, string> | null };
       /** The bridge's allowlist for app-to-shell actions: the cleaned request, or null. */
       shellRequest(trusted: boolean, d: unknown): ShellRequest | null;
+      /** What an app may ask of its window over the others: the cleaned request, or null. */
+      overRequest?(d: unknown): object | null;
       /** Set by the shell: answers an app's allowed shell action (throw to refuse). */
       onShellRequest?: (appId: string, req: ShellRequest) => unknown;
     };
@@ -31,7 +33,7 @@ declare global {
       rebuild(appId: string): Promise<void>;
     };
   }
-  type ShellRequest = { op: "notify"; count: number | null; title: string; text: string } | { op: "ask-molfar"; text: string } | { op: "apps" } | { op: "open-home" } | { op: "open-app"; appId: string; view?: string } | { op: "open-settings"; model?: string; tab?: "api" | "models" | "memory" | "backup" } | { op: "locale" };
+  type ShellRequest = { op: "notify"; count: number | null; title: string; text: string } | { op: "ask-molfar"; text: string } | { op: "apps" } | { op: "open-home" } | { op: "open-app"; appId: string; view?: string } | { op: "open-settings"; model?: string; tab?: "api" | "models" | "memory" | "backup" } | { op: "locale" } | { op: "can-over" } | { op: "open-over" };
   interface AppBuildStatus {
     phase: "checking" | "building" | "ready" | "error" | "waiting";
     message?: string;

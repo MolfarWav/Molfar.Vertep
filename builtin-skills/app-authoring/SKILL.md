@@ -107,6 +107,12 @@ hot-reload by mtime: nothing to call.
 ## A settings page of your own
 - An app with a page for its whole-app settings names it in the manifest: `"settingsView": "settings"` (a lowercase word, at most 32 characters, letters, digits and dashes). The shell's Settings then lists the app under "App settings"; a click closes Settings, opens the app and hands it that name. The app listens with `window.molfarShell.onView((view) => ...)` and shows the page; a name that comes while the app is still booting is delivered when the listener is registered. The call returns a function that stops listening. Without `settingsView` the app is not listed. Settings of one chat or one card stay in their own panel.
 
+## A small view over other windows
+- For an app that should stay in sight while the user works elsewhere (a companion, a timer). Manifest: `"overWindow": true`. Only the desktop app can show it: ask `window.molfarShell.canOver()` (resolves true or false) before you show a button, and call `openOver()` right in its click handler. An older engine has neither function.
+- The same app code runs in that window. `window.molfarShell.isOver` tells it to draw the small view: transparent page background, nothing but the figure or panel. Do not set `color-scheme` on the root there, or the frame turns opaque.
+- `molfarShell.over(req)` steers the window: `size: [w, h]` (the lower right corner stays), `shape: [[x, y, w, h], ...]` (what is seen and catches clicks, at most 96 rectangles; the rest lets clicks through), `drag: true` on pointer down and `drag: false` on release, `act: "open"` shows the app itself, `act: "close"` closes the view. Send the shape after every change of layout.
+- Give it a way back and a way out: a button that opens the app and one that closes the view.
+
 ## Usability
 - The user's rule: a UI change is judged first by how easily people find, understand and use it, on a phone too. Load skill `ux-review` before you add a control and before you call it done.
 - An app with an in-app guide (Roleplay: `src/lib/guide-tips.ts`; its AGENTS.md, "The in-app guide", says how): a feature the user decides with gets a tip in the same change, so the help list and What's new point it out. The tip says only what the code does; check it against your code before done.

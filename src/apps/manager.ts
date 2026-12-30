@@ -50,6 +50,9 @@ export interface AppManifest {
   /** The name of the app's own settings view (a short word, e.g. "settings"). When set, the shell's Settings lists the app
    *  under "Apps"; a click opens the app and hands it this name (`molfarShell.onView`). Absent = the app has no settings page. */
   settingsView?: string;
+  /** The app has a small view made to stay over other windows. The desktop app opens it in a transparent window of its
+   *  own (`/standalone?app=<id>&over=1`), when the user asks for it from inside the app. */
+  overWindow?: boolean;
 }
 
 /** A view name an app may declare: a short lowercase word the shell hands back to the app, nothing else. */
@@ -91,6 +94,7 @@ export function validateAppManifest(raw: unknown): AppManifest | null {
     ...(typeof m.repository === "string" && /^https:\/\/[^\s]+$/.test(m.repository) ? { repository: m.repository } : {}),
     ...(typeof m.engine === "string" && m.engine.trim() && m.engine.length <= 64 ? { engine: m.engine.trim() } : {}),
     ...(typeof m.settingsView === "string" && APP_VIEW_NAME.test(m.settingsView) ? { settingsView: m.settingsView } : {}),
+    ...(m.overWindow === true ? { overWindow: true } : {}),
     ...(parseReads((raw as { reads?: unknown }).reads).length ? { reads: parseReads((raw as { reads?: unknown }).reads) } : {}),
   };
 }

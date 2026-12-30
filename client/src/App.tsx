@@ -440,8 +440,17 @@ function Shell(props: { theme: ThemeControl }) {
       const now = shellNow.current
       // an app tells the shell something is waiting: heard from any open app tab, on screen or not
       if (req.op === "notify") return now.notify(appId, req)
+      // a small view over other windows needs a program that can make such a window: the desktop app
+      const canOver = / Electron\//.test(navigator.userAgent) && !!now.launch?.apps.some((a) => a.id === appId && a.overWindow)
+      if (req.op === "can-over") return canOver
       const onScreen = document.visibilityState === "visible" && (now.active?.id === appId || now.pinned?.id === appId)
       if (!onScreen) throw new Error("only the app on screen may do this")
+      if (req.op === "open-over") {
+        if (!canOver) throw new Error("only the desktop app can do this")
+        if (!navigator.userActivation?.isActive) throw new Error("only right after a click")
+        window.open(`/standalone?app=${encodeURIComponent(appId)}&over=1`, "_blank", "noopener")
+        return null
+      }
       const apps = now.launch?.apps ?? []
       if (req.op === "apps") return apps.map((a) => ({ id: a.id, name: a.name || a.id }))
       if (req.op === "open-app") {
@@ -477,6 +486,21 @@ function Shell(props: { theme: ThemeControl }) {
   function openApp(id: string) {
     placeTab({ id, kind: "app", name: appName(id) })
   }
+  // "/#app=<id>": the desktop app's small window asks for the app itself
+  const known = !!launch
+  useEffect(() => {
+    if (!known) return
+    const read = () => {
+      const id = /^#app=([A-Za-z0-9_-]{1,64})$/.exec(window.location.hash)?.[1]
+      if (!id) return
+      history.replaceState(null, "", window.location.pathname + window.location.search)
+      const now = shellNow.current
+      if (now.launch?.apps.some((a) => a.id === id)) now.openApp(id)
+    }
+    read()
+    window.addEventListener("hashchange", read)
+    return () => window.removeEventListener("hashchange", read)
+  }, [known])
   /** Apps that name a settings page of their own (manifest `settingsView`): the Settings dialog lists them (#334). */
   const appSettings = (launch?.apps ?? []).flatMap((a) => (a.settingsView ? [{ id: a.id, name: a.name || a.id, view: a.settingsView }] : []))
   /** Open the app and hand it the name of its settings view; the bridge holds the name until the frame is ready. */

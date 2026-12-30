@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## An app's window over the others (2026-12-30, branch `claude/over-window`, not merged, no version yet)
+- `"overWindow": true` in a manifest gives an app one transparent, always-on-top window in the desktop app. Handbook `engine-desktop.md`, "A view over other windows"; ops in `engine-apps-bridge.md`; tests `test/over-window.test.ts`. `desktop/package.json` `shell` is 1.1.0, so it needs new installers.
+- Checked in the real program on Windows at scale 1, with mouse messages of Windows: opening by a click, refusal without one, dragging, the remembered corner, the start after a restart, clicks beside the figure.
+- NOT checked: another display scale, a second display, macOS, Linux, the tray switch by hand.
+- Lead, not looked into: a click inside an app's frame never reaches `input-event`, so `openOutside` may ask before it opens a link the user did click. `clicked()` in `main.cjs` is the answer the new window uses.
+
 ## Pictures sent to an image model (2026-12-30, branch `claude/images-input`, not merged, no version yet)
 - `POST /v1/images` takes `images` (data URLs or own assets), `GET /v1/images/models` marks models with `takesImages`. For apps that edit a picture or keep a character. Handbook `engine-shell-client.md`, the `POST /v1/images` line.
 - Left out: ComfyUI, AUTOMATIC1111/Forge and OpenAI-compatible addresses (an edit there needs its own workflow or route), the agent's `image_generate`, a mark in the Images settings.

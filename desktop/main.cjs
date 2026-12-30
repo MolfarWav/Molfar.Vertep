@@ -18,7 +18,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health, servedBy } = require("./engine.cjs");
-const { chosenFolder, homeOf, moveStep, linkTarget, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { chosenFolder, homeOf, moveStep, linkTarget, overApp, overBounds, overWish, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
 const { applyRenames, clearEmpty, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
@@ -94,6 +94,93 @@ function createWindow() {
   });
 }
 
+// ---------- an app's small view over other windows ----------
+
+/** One at a time: a transparent window without a frame, for an app whose
+ *  manifest says `overWindow`. The page asks for things in its address, see
+ *  overWish. state.over: { app, name, on, corner }. */
+let over = null;
+let overDrag = null;
+
+const overArea = (p) => screen.getDisplayNearestPoint({ x: Math.round(p.right - 20), y: Math.round(p.bottom - 20) }).workArea;
+function overCorner() {
+  if (state.over?.corner) return state.over.corner;
+  const a = screen.getPrimaryDisplay().workArea;
+  return { right: a.x + a.width - 16, bottom: a.y + a.height };
+}
+const saveOver = (change) => saveState({ over: { ...state.over, ...change } });
+
+/** Opens it, or opens it again on another start of the engine. The engine
+ *  says whether this account has such an app; signed out, nothing opens. */
+async function openOver(id) {
+  const from = origin;
+  const url = `${from}/standalone?app=${encodeURIComponent(id)}&over=1`;
+  const apps = await session.defaultSession.fetch(`${from}/v1/launch`).then((r) => r.json()).then((j) => j.apps, () => null);
+  const found = apps?.find((a) => a.id === id && a.overWindow);
+  if (!found || quitting || origin !== from) return;
+  saveOver({ app: id, name: String(found.name || id).slice(0, 60), on: true });
+  buildMenus();
+  if (!over) {
+    const corner = overCorner();
+    const made = new BrowserWindow({
+      ...overBounds(corner, [260, 90], overArea(corner)), show: false, frame: false, transparent: true, hasShadow: false, resizable: false,
+      maximizable: false, minimizable: false, fullscreenable: false, skipTaskbar: true, alwaysOnTop: true, icon, title: state.over.name, webPreferences: WEB,
+    });
+    over = made;
+    made.webContents.on("did-navigate-in-page", (_e, address, isMain) => {
+      const wish = isMain && overApp(address, origin) && overWish(address);
+      if (wish) obeyOver(wish);
+    });
+    made.on("closed", () => {
+      stopDrag();
+      over = null;
+      if (quitting) return;
+      saveOver({ on: false });
+      buildMenus();
+    });
+  }
+  const now = over;
+  now.setShape?.([]);
+  await now.loadURL(url).catch(() => {});
+  // shown without taking the keyboard from the program the person works in
+  if (!now.isDestroyed()) now.showInactive();
+}
+
+function obeyOver(wish) {
+  if (!over) return;
+  if (wish.size) {
+    const corner = overCorner();
+    // the old shape would cut the new size until the page sends its own
+    over.setShape?.([]);
+    over.setBounds(overBounds(corner, wish.size, overArea(corner)));
+  }
+  if (wish.shape && process.platform !== "darwin") over.setShape(wish.shape);
+  if (wish.drag === true && !overDrag) {
+    const { x, y, width, height } = over.getBounds();
+    const from = screen.getCursorScreenPoint();
+    overDrag = setInterval(() => {
+      const p = screen.getCursorScreenPoint();
+      const corner = { right: x + p.x - from.x + width, bottom: y + p.y - from.y + height };
+      over?.setBounds(overBounds(corner, [width, height], screen.getDisplayNearestPoint(p).workArea));
+    }, 16);
+  }
+  if (wish.drag === false) stopDrag();
+  if (wish.act === "close") over.close();
+  if (wish.act === "open") {
+    show();
+    void win?.loadURL(`${origin}/#app=${encodeURIComponent(state.over.app)}`).catch(() => {});
+  }
+}
+
+function stopDrag() {
+  if (!overDrag) return;
+  clearInterval(overDrag);
+  overDrag = null;
+  if (!over || over.isDestroyed()) return;
+  const b = over.getBounds();
+  saveOver({ corner: { right: b.x + b.width, bottom: b.y + b.height } });
+}
+
 /** A question or a message over the window, or alone when it is hidden. */
 const tell = (box) => (win?.isVisible() ? dialog.showMessageBox(win, { noLink: true, ...box }) : dialog.showMessageBox({ noLink: true, ...box }));
 
@@ -107,6 +194,12 @@ app.on("web-contents-created", (_e, contents) => {
   });
   contents.setWindowOpenHandler(({ url }) => {
     const target = linkTarget(url, origin);
+    const small = overApp(url, origin);
+    if (small) {
+      // only the shell asks for it, and only because of a click
+      if (contents === win?.webContents) void clicked(contents).then((yes) => { if (yes) void openOver(small); });
+      return { action: "deny" };
+    }
     if (target === "window") return { action: "allow", overrideBrowserWindowOptions: { icon, autoHideMenuBar: true, backgroundColor: "#0a0b10", webPreferences: WEB } };
     if (target === "browser") void openOutside(contents, url);
     return { action: "deny" };
@@ -120,6 +213,14 @@ app.on("web-contents-created", (_e, contents) => {
   contents.on("will-attach-webview", (e) => e.preventDefault());
   contents.on("context-menu", (_ev, p) => contextMenu(contents, p));
 });
+
+/** Whether someone has just clicked in the page. A click inside an app's frame
+ *  never reaches `input-event`, but the browser counts it for the pages above
+ *  that frame as well. Asked in a world of its own: no script can answer for it. */
+async function clicked(contents) {
+  if (Date.now() - (touched.get(contents) ?? 0) < 10_000) return true;
+  return (await contents.executeJavaScriptInIsolatedWorld(990, [{ code: "navigator.userActivation.isActive" }]).catch(() => false)) === true;
+}
 
 async function openOutside(contents, url) {
   if (Date.now() - (touched.get(contents) ?? 0) > 10_000) {
@@ -209,6 +310,7 @@ function buildMenus() {
 const trayMenu = (entries) => Menu.buildFromTemplate([
   { label: t.open, click: show },
   { label: t.browser, click: () => origin && void shell.openExternal(origin) },
+  { label: t.over.replace("{name}", state.over?.name ?? ""), type: "checkbox", visible: !!state.over?.app, checked: !!state.over?.on, click: () => (over ? over.close() : origin && void openOver(state.over.app)) },
   { type: "separator" },
   ...entries,
 ]);
@@ -245,6 +347,7 @@ async function startEngine() {
     buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
     win?.setProgressBar(-1);
+    if (state.over?.on && !quitting) void openOver(state.over.app);
     void endMove();
   } catch (e) {
     await engineStopped(e.message);
@@ -576,6 +679,7 @@ async function follow() {
   if (now && now.origin !== origin) {
     origin = now.origin;
     await win?.loadURL(`${origin}/`).catch(() => {});
+    if (over) void openOver(state.over.app);
   }
 }
 

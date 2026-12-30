@@ -18,6 +18,10 @@ The first start takes longer than the next ones.
 
 On Windows and macOS closing the window does not stop Molfar Vertep. An icon stays in the tray or the menu bar, and your phone can still reach it. On Windows click the icon to bring the window back; right-click it and choose "Stop and quit" to stop Molfar Vertep. On a Mac both are in the menu of the icon. On Linux closing the window stops it.
 
+## An app over your other windows
+
+Some apps have a small view that stays over the other windows while you work. The button for it is in the app itself. Drag it where you like; it stays there and comes back on the next start. To hide it or bring it back, use "Keep … over other windows" in the menu of the icon in the tray. Only the desktop app can do this, and only one app at a time.
+
 ## Your chats
 
 On Windows your chats are in the folder you chose when you installed the app. If you remove the app, they stay there: install it into the same folder again and they are back. To delete everything, delete that folder. On macOS and Linux the desktop app and the download that opens in your browser share one account and the same chats.

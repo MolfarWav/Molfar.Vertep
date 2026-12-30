@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-26).
+Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30).
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -31,6 +31,15 @@ Verified at: branch `claude/desktop-app` (2026-12-26).
 3. `stage` does what can fail while the program runs; then the engine stops; `finish` starts what happens after the program ended: the NSIS installer (`--updated /S --force-run`), a script that swaps the Mac bundle or the AppImage and opens it. A deb is installed in `stage` with `pkexec apt-get`.
 4. The next start compares its version with `installing` in `window.json` and says so when the update did not take.
 - A copy that cannot replace itself (`installKind` null) gets the download page.
+
+## A view over other windows
+- An app whose manifest says `"overWindow": true` may have one small transparent window, always on top, without a frame or a taskbar button. The app asks with `molfarShell.openOver()` right after a click; the shell opens `/standalone?app=<id>&over=1`; `setWindowOpenHandler` in `main.cjs` sees the address (`overApp`) and calls `openOver` instead of a usual window. One at a time.
+- **The click is checked by `clicked`**: a click inside an app's frame never reaches `input-event` of the window, so the program asks the page for `navigator.userActivation` in an isolated world. A click sent by a debugger hides this; test with a mouse message of the system.
+- **Still no bridge.** The app calls `molfarShell.over({ size, shape, drag, act })`; the host script checks it (`overRequest`), the page writes it into its own address (`#over=<json>`), `did-navigate-in-page` reads it and `overWish` checks it again. Only a size, rectangles, a drag flag, "open" and "close" can pass.
+- `shape` is `setShape`: outside the rectangles nothing is drawn and clicks go to the window below. Without it a transparent window catches clicks on its empty parts. Not used on macOS, where Electron has no `setShape`.
+- The lower right corner stays when the size changes (`overBounds`); the window follows the pointer while `drag` is on, and never leaves the screen.
+- `window.json` `over`: the app, its name, whether it was open, the corner. It opens again on the next start; the tray menu has a switch.
+- `showInactive`: it never takes the keyboard by itself.
 
 ## Going back
 - The menu's "Go back to the previous version" stops the engine and runs its own `rollback`. `prepare` keeps the engine an installer replaces under the same `.old` names.
@@ -83,4 +92,4 @@ Verified at: branch `claude/desktop-app` (2026-12-26).
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.
 
 ## Tests
-- `test/desktop.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`, `desktop/update-smoke.mjs`.
+- `test/desktop.test.ts`, `test/over-window.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`, `desktop/update-smoke.mjs`.

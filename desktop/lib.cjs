@@ -17,6 +17,44 @@ function linkTarget(url, engineOrigin) {
   return ["http:", "https:", "mailto:"].includes(u.protocol) ? "browser" : "deny";
 }
 
+/** The app whose small view over other windows this address is, or null. */
+function overApp(url, engineOrigin) {
+  if (linkTarget(url, engineOrigin) !== "window") return null;
+  const u = new URL(url);
+  const id = u.searchParams.get("app") ?? "";
+  return u.pathname === "/standalone" && u.searchParams.get("over") === "1" && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null;
+}
+
+/** What that page asks of its window, written into its own address
+ *  (`#over=<json>`): the page has no bridge to this program, and an app's code
+ *  is behind it. Only these fields in these ranges; anything else is null. */
+function overWish(url) {
+  let d;
+  try {
+    d = JSON.parse(decodeURIComponent(/#over=(.*)$/.exec(url)[1]));
+  } catch {
+    return null;
+  }
+  const whole = (v) => Number.isInteger(v) && v >= 0 && v <= 4000;
+  const wish = {};
+  if (Array.isArray(d?.size) && d.size.length === 2 && d.size.every(whole)) wish.size = d.size.map((v) => Math.max(40, v));
+  if (Array.isArray(d?.shape) && d.shape.length <= 96 && d.shape.every((r) => Array.isArray(r) && r.length === 4 && r.every(whole))) {
+    wish.shape = d.shape.map(([x, y, width, height]) => ({ x, y, width, height }));
+  }
+  if (typeof d?.drag === "boolean") wish.drag = d.drag;
+  if (d?.act === "open" || d?.act === "close") wish.act = d.act;
+  return Object.keys(wish).length ? wish : null;
+}
+
+/** Where the small window stands: its lower right corner stays when the size
+ *  changes, and it is never larger than the screen or outside it. */
+function overBounds({ right, bottom }, [w, h], area) {
+  const width = Math.min(w, area.width);
+  const height = Math.min(h, area.height);
+  const between = (v, low, high) => Math.round(Math.min(Math.max(v, low), high));
+  return { x: between(right - width, area.x, area.x + area.width - width), y: between(bottom - height, area.y, area.y + area.height - height), width, height };
+}
+
 /** What the engine's own page may use. Electron grants every request unless
  *  told otherwise, and a browser would have asked the user. */
 const SHELL_PERMISSIONS = new Set(["notifications", "clipboard-read", "clipboard-sanitized-write", "fullscreen", "display-capture", "persistent-storage"]);
@@ -114,7 +152,7 @@ function foldersOf(output, parent) {
 
 const STRINGS = {
   en: {
-    open: "Open Molfar Vertep", browser: "Open in the browser", restart: "Restart", quit: "Stop and quit",
+    open: "Open Molfar Vertep", over: "Keep {name} over other windows", browser: "Open in the browser", restart: "Restart", quit: "Stop and quit",
     starting: "Starting Molfar Vertep…", preparing: "Preparing Molfar Vertep. Only the first start takes this long…",
     trayTitle: "Molfar Vertep keeps running", trayBody: "It is in the tray. To stop it, open the tray icon's menu.",
     stopped: "Molfar Vertep stopped", again: "Start again", close: "Quit",
@@ -157,7 +195,7 @@ const STRINGS = {
     cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select all", copyLink: "Copy link", copyImage: "Copy image", saveImage: "Save image as…",
   },
   uk: {
-    open: "Відкрити Molfar Vertep", browser: "Відкрити в браузері", restart: "Перезапустити", quit: "Зупинити й вийти",
+    open: "Відкрити Molfar Vertep", over: "Тримати {name} поверх вікон", browser: "Відкрити в браузері", restart: "Перезапустити", quit: "Зупинити й вийти",
     starting: "Запускаю Molfar Vertep…", preparing: "Готую Molfar Vertep. Так довго лише перший раз…",
     trayTitle: "Molfar Vertep працює далі", trayBody: "Він у треї. Щоб зупинити, відкрийте меню його значка.",
     stopped: "Molfar Vertep зупинився", again: "Запустити знову", close: "Вийти",
@@ -222,4 +260,4 @@ function moveStep(t, { step, part, files, allFiles, bytes, allBytes }, ms) {
 
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };
+module.exports = { linkTarget, overApp, overWish, overBounds, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };
