@@ -20,7 +20,7 @@ On Windows and macOS closing the window does not stop Molfar Vertep. An icon sta
 
 ## An app over your other windows
 
-Some apps have a small view that stays over the other windows while you work. The button for it is in the app itself. Drag it where you like; it stays there and comes back on the next start. To hide it or bring it back, use "Keep … over other windows" in the menu of the icon in the tray. Only the desktop app can do this, and only one app at a time.
+Some apps have a small view that stays over the other windows while you work. The button for it is in the app itself. The menu of the icon in the tray offers it too, so you need not open the app first. Drag it where you like; it stays there and comes back on the next start. To hide it or bring it back, use "Keep … over other windows" in the menu of the icon in the tray. Only the desktop app can do this, and only one app at a time. If your window is too old for this, the app asks you to update it.
 
 ## Your chats
 

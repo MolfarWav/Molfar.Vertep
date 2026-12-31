@@ -1,4 +1,4 @@
-<!-- source: 4a454608b213 -->
+<!-- source: 3d7bddf6ec96 -->
 # O app de desktop
 
 O Molfar Vertep como um programa próprio, para Windows, macOS e Linux. Ele abre em sua própria janela e não precisa de navegador. Pegue-o se você quiser um ícone para clicar e sem janelas extras, ou se o seu navegador te dá problemas.
@@ -21,7 +21,7 @@ No Windows e no macOS, fechar a janela não para o Molfar Vertep. Um ícone fica
 
 ## Um app sobre as outras janelas
 
-Alguns apps têm uma visualização pequena que fica sobre as outras janelas enquanto você trabalha. O botão para abri-la fica no próprio app. Arraste-a para onde quiser; ela fica ali e volta na próxima vez que o programa iniciar. Para ocultá-la ou trazê-la de volta, use "Keep … over other windows" no menu do ícone da bandeja. Só o app para computador faz isso, e só com um app por vez.
+Alguns apps têm uma visualização pequena que fica sobre as outras janelas enquanto você trabalha. O botão para abri-la fica no próprio app. O menu do ícone da bandeja também a oferece, então não é preciso abrir o app antes. Arraste-a para onde quiser; ela fica ali e volta na próxima vez que o programa iniciar. Para ocultá-la ou trazê-la de volta, use "Keep … over other windows" no menu do ícone da bandeja. Só o app para computador faz isso, e só com um app por vez. Se a sua janela for antiga demais para isso, você verá um pedido para atualizá-la.
 
 ## Seus chats
 

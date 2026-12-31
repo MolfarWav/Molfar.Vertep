@@ -986,6 +986,28 @@
     },
     "a-link-you-click-inside-an-app-opens": {
       "skip": "a fix: no new screen or option"
+    },
+    "the-tray-menu-keeps-an-app-over-your": {
+      "pages": [
+        "desktop-app"
+      ],
+      "name": "An app over your other windows, from the tray",
+      "uk": [
+        "трей",
+        "значок у треї",
+        "поверх вікон"
+      ],
+      "ru": [
+        "трей",
+        "значок в трее",
+        "поверх окон"
+      ]
+    },
+    "an-old-window-asks-to-be-updated-instead": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-notification-can-carry-a-small-picture": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
     }
   }
 }

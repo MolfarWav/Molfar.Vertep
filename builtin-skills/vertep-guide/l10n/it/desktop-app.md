@@ -1,4 +1,4 @@
-<!-- source: 4a454608b213 -->
+<!-- source: 3d7bddf6ec96 -->
 # L'app desktop
 
 Molfar Vertep come programma a sé, per Windows, macOS e Linux. Si apre in una finestra propria e non richiede un browser. Sceglilo se vuoi un'icona da cliccare e nessuna finestra extra, o se il tuo browser ti dà problemi.
@@ -21,7 +21,7 @@ Su Windows e macOS chiudere la finestra non arresta Molfar Vertep. Un'icona rest
 
 ## Un’app sopra le altre finestre
 
-Alcune app hanno una piccola vista che resta sopra le altre finestre mentre lavori. Il pulsante per aprirla è nell’app stessa. Trascinala dove vuoi: resta lì e torna al prossimo avvio. Per nasconderla o riaverla, usa "Keep … over other windows" nel menu dell’icona nell’area di notifica. Può farlo solo l’app desktop, e solo con un’app alla volta.
+Alcune app hanno una piccola vista che resta sopra le altre finestre mentre lavori. Il pulsante per aprirla è nell’app stessa. La offre anche il menu dell’icona nell’area di notifica, quindi non serve aprire prima l’app. Trascinala dove vuoi: resta lì e torna al prossimo avvio. Per nasconderla o riaverla, usa "Keep … over other windows" nel menu dell’icona nell’area di notifica. Può farlo solo l’app desktop, e solo con un’app alla volta. Se la tua finestra è troppo vecchia per questo, ti viene chiesto di aggiornarla.
 
 ## Le tue chat
 
