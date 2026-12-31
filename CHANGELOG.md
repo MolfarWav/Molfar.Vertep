@@ -7,6 +7,9 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Added: **speech made on your own computer.** Settings > Speech downloads NeuTTS Mini 1 with one button (about 140 MB). It speaks English, German, Spanish, French, Italian, Portuguese, Korean and Chinese without the internet, and **makes a voice from a short recording**. A voice you make is yours alone and travels with your profile. It does not speak Ukrainian or Russian: the Edge voices stay for them. Works on Windows, Linux and Macs with Apple silicon; not in the Android app yet.
+- For apps: `POST /v1/audio/speech` takes `provider: "local"` with a `voice` from the new `local` list of `GET /v1/audio/voices`, and answers with a WAV and the time of every word (`words`, in ms). A text in a language the model does not speak gets 422 with `code: "language"`.
+
 ## 1.35.0 (2026-12-31)
 
 - Desktop app: **the tray menu keeps an app over your other windows from the start.** Every app with such a view has its switch in the menu of the tray icon. Until now it was there only after the app itself had opened the window once.

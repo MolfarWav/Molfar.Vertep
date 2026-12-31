@@ -34,6 +34,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Social Life: diaries, known people, relations, schedule and status, the world feed | `social-life.md` |
 | Social Messenger: a reply, the system prompt, writing first, the note and fold, recall | `social-messenger.md` |
 | Sync between a user's devices: what is synced, a pass, conflicts | `engine-sync.md` |
+| Speech: Edge voices, endpoints, the model on this computer, voices from a recording | `engine-speech.md` |
 | The engine's shell client: screens, settings panels, languages, themes, app frames | `engine-shell-client.md` |
 | Presets: the file, stock presets and their updates, import, how a reply reads one | `roleplay-presets.md` |
 | Import: cards, chats into memory, a whole library from another app | `roleplay-import.md` |

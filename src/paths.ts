@@ -14,6 +14,8 @@ export interface UserPaths {
   connections: string;
   /** Speech/TTS endpoints (keys live in auth.json). */
   speech: string;
+  /** Voices made from recordings, for the speech model on this computer. */
+  voices: string;
   /** Image generation endpoints (keys live in auth.json). */
   images: string;
   /** Baseline copies of installed apps, one per app: the version each was
@@ -212,6 +214,7 @@ export function userPaths(dataDir: string, username: string): UserPaths {
     assetsStore: path.join(root, "assets-store"),
     store: path.join(root, "store"),
     themes: path.join(root, "themes"),
+    voices: path.join(root, "voices"),
     gitDir: path.join(root, ".git"),
   };
 }
