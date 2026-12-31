@@ -7,7 +7,9 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
-- Desktop app: **the tray menu keeps an app over your other windows from the start.** Every app with such a view (Companion) has its switch in the menu of the tray icon. Until now it was there only after the app itself had opened the window once.
+## 1.35.0 (2026-12-31)
+
+- Desktop app: **the tray menu keeps an app over your other windows from the start.** Every app with such a view has its switch in the menu of the tray icon. Until now it was there only after the app itself had opened the window once.
 - Fixed, desktop app: **an old window asks to be updated instead of opening a black one.** The program around Molfar Vertep updates apart from what runs inside it, and one older than 1.34.0 cannot make a transparent window. "Keep over windows" now says so and leads to the update.
 - Added, for apps: **a notification can carry a small picture**, for example the face of the character who speaks: `molfarShell.notify({ title, text, picture })`, a PNG, JPEG or WebP data URL.
 

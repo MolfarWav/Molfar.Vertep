@@ -1,4 +1,4 @@
-<!-- source: 4a454608b213 -->
+<!-- source: 3d7bddf6ec96 -->
 # De desktop-app
 
 Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in een eigen venster en heeft geen browser nodig. Neem het als je een pictogram wilt om op te klikken zonder extra vensters, of als je browser problemen geeft.
@@ -21,7 +21,7 @@ Op Windows en macOS stopt het sluiten van het venster Molfar Vertep niet. Er bli
 
 ## Een app boven je andere vensters
 
-Sommige apps hebben een kleine weergave die boven de andere vensters blijft terwijl je werkt. De knop daarvoor zit in de app zelf. Sleep de weergave waarheen je wilt; ze blijft daar en komt bij de volgende start terug. Gebruik "Keep … over other windows" in het menu van het pictogram in het systeemvak om haar te verbergen of terug te halen. Alleen de desktop-app kan dit, en maar met één app tegelijk.
+Sommige apps hebben een kleine weergave die boven de andere vensters blijft terwijl je werkt. De knop daarvoor zit in de app zelf. Het menu van het pictogram in het systeemvak biedt haar ook aan, dus je hoeft de app niet eerst te openen. Sleep de weergave waarheen je wilt; ze blijft daar en komt bij de volgende start terug. Gebruik "Keep … over other windows" in het menu van het pictogram in het systeemvak om haar te verbergen of terug te halen. Alleen de desktop-app kan dit, en maar met één app tegelijk. Is je venster hier te oud voor, dan word je gevraagd het bij te werken.
 
 ## Je gesprekken
 
