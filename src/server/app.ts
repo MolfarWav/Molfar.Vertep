@@ -35,6 +35,7 @@ import * as git from "../git.js";
 import { UserModelService, ModelNotConfiguredError, DEFAULT_EMBED_MODEL, DEFAULT_OPENROUTER_EMBED_MODEL, type ModelPricing } from "../models.js";
 import { findLocalModel, type LocalModelId } from "../embed-local/catalog.js";
 import { sharedLocalEmbedder, type LocalEmbedder } from "../embed-local/index.js";
+import { LocalSpeechError, sharedLocalSpeech, type LocalSpeech } from "../speech-local/index.js";
 import { effectiveParams, ModelParamsError, readModelParams, writeModelParams } from "../model-params.js";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
 import { radiusProvider } from "@earendil-works/pi-ai/providers/radius";
@@ -138,6 +139,7 @@ export interface AppDeps {
   restart?: () => Promise<void>;
   /** The embeddings model that runs on this computer (tests substitute one on a temp folder). */
   localEmbed?: LocalEmbedder;
+  localSpeech?: LocalSpeech;
 }
 
 /** The session cookie, and its name up to 1.7.x: a browser signed in under the
@@ -390,6 +392,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
 
 
   const localEmbed = deps.localEmbed ?? sharedLocalEmbedder(dataDir);
+  const localSpeech = deps.localSpeech ?? sharedLocalSpeech(dataDir);
   const modelServices = new Map<string, UserModelService>();
   const getModels = (u: UserRecord): UserModelService => {
     let svc = modelServices.get(u.username);
@@ -1962,16 +1965,50 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       : c.json({ error: "no such speech endpoint" }, 404);
   });
   app.get("/v1/audio/voices", (c) => {
-    return c.json({ edge: EDGE_VOICES });
+    return c.json({ edge: EDGE_VOICES, local: localSpeech.voices(c.get("paths").voices) });
   });
+
+  // The speech model that runs on this computer: its files are the machine's, a voice made from a recording is the
+  // user's. Shell-only: an app sees the voices in GET /v1/audio/voices and speaks with provider "local".
+  const localSpeechFail = (c: Context<AppEnv>, e: unknown) =>
+    e instanceof LocalSpeechError ? c.json({ error: e.message, code: e.code }, e.status) : c.json({ error: (e as Error).message }, 502);
+  app.get("/v1/audio/local", (c) => c.json(localSpeech.status()));
+  app.post("/v1/audio/local/download", (c) => {
+    try { localSpeech.download(); } catch (e) { return localSpeechFail(c, e); }
+    return c.json(localSpeech.status());
+  });
+  app.post("/v1/audio/local/cancel", (c) => c.json({ cancelled: localSpeech.cancel() }));
+  app.delete("/v1/audio/local", async (c) => {
+    try { return c.json({ freed: await localSpeech.remove(), ...localSpeech.status() }); } catch (e) { return localSpeechFail(c, e); }
+  });
+  app.post("/v1/audio/local/voices", async (c) => {
+    const body = await c.req.json<Record<string, unknown>>().catch(() => ({}) as Record<string, unknown>);
+    try { return c.json(await localSpeech.addVoice(c.get("paths").voices, body), 201); } catch (e) { return localSpeechFail(c, e); }
+  });
+  app.delete("/v1/audio/local/voices/:id", (c) =>
+    localSpeech.removeVoice(c.get("paths").voices, c.req.param("id")) ? c.json({ ok: true }) : c.json({ error: "no such voice" }, 404));
 
   app.post("/v1/audio/speech", async (c) => {
     const body = await c.req
-      .json<{ text?: unknown; model?: unknown; voice?: unknown; speed?: unknown; connection?: unknown; provider?: unknown; endpointId?: unknown; format?: unknown }>()
-      .catch(() => null) ?? ({} as { text?: unknown; model?: unknown; voice?: unknown; speed?: unknown; connection?: unknown; provider?: unknown; endpointId?: unknown; format?: unknown });
+      .json<{ text?: unknown; model?: unknown; voice?: unknown; speed?: unknown; connection?: unknown; provider?: unknown; endpointId?: unknown; format?: unknown; language?: unknown }>()
+      .catch(() => null) ?? ({} as { text?: unknown; model?: unknown; voice?: unknown; speed?: unknown; connection?: unknown; provider?: unknown; endpointId?: unknown; format?: unknown; language?: unknown });
     const text = typeof body.text === "string" ? body.text.trim() : "";
     if (!text) return c.json({ error: "text required" }, 400);
     const speed = Math.min(4, Math.max(0.25, Number(body.speed) || 1));
+
+    // this computer's own model: a WAV and the time of every word (ms). It has no speed: the page plays it faster or slower
+    if (body.provider === "local") {
+      try {
+        const clip = await localSpeech.speak(c.get("paths").voices, {
+          text: text.slice(0, 8000),
+          ...(typeof body.voice === "string" && body.voice ? { voice: body.voice } : {}),
+          ...(typeof body.language === "string" && body.language ? { language: body.language } : {}),
+        });
+        return c.json({ dataUrl: `data:audio/wav;base64,${clip.wav.toString("base64")}`, provider: "local", voice: clip.voice, words: clip.words, cut: clip.cut });
+      } catch (e) {
+        return localSpeechFail(c, e);
+      }
+    }
     const provider = body.provider === "edge" || body.provider === "endpoint" ? body.provider : undefined;
     const endpoints = listSpeechEndpoints(c.get("paths"));
 

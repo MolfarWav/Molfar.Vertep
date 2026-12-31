@@ -46,6 +46,7 @@ import {
 import type { Me } from "./types"
 import { ServerTab } from "./server-settings"
 import { LocalEmbeddings } from "./local-embeddings"
+import { LocalSpeech } from "./local-speech"
 import { ModelPanel } from "./model-panel"
 import { LOCALES, getLocale, setLocale, tr, useLocale, type Locale } from "./i18n/index"
 import { GuideSection } from "./guide/guide-settings"
@@ -418,6 +419,8 @@ function SpeechTab() {
             />
           </div>
         </section>
+
+        <LocalSpeech />
 
         <section className="flex flex-col gap-2">
           <div className="flex items-center gap-2">

@@ -351,6 +351,31 @@ export interface SpeechEndpoint {
   hasKey: boolean
 }
 
+export interface LocalVoice { id: string; name: string; language: string; /** made by the user from a recording */ own: boolean }
+export type VoiceWarning = "short" | "long" | "edge-noise" | "timing" | "transcript" | "noisy" | "phone" | "echo"
+/** The speech model that runs on this computer. */
+export interface LocalSpeechStatus {
+  supported: boolean
+  title: string
+  license: string
+  licenseUrl: string
+  ramMb: number
+  diskBytes: number
+  state: "absent" | "partial" | "ready"
+  job: { phase: "download" | "verify"; doneBytes: number; totalBytes: number; etaSec: number | null } | null
+  lastError: string | null
+}
+export const localSpeechApi = {
+  status: () => api<LocalSpeechStatus>("GET", "/v1/audio/local"),
+  download: () => api<LocalSpeechStatus>("POST", "/v1/audio/local/download"),
+  cancel: () => api<{ cancelled: boolean }>("POST", "/v1/audio/local/cancel"),
+  remove: () => api<LocalSpeechStatus>("DELETE", "/v1/audio/local"),
+  /** `audio` is a 16-bit WAV in base64 */
+  addVoice: (body: { name: string; language: string; transcript: string; audio: string }) =>
+    api<{ voice: LocalVoice; warnings: VoiceWarning[] }>("POST", "/v1/audio/local/voices", body),
+  removeVoice: (id: string) => api("DELETE", `/v1/audio/local/voices/${encodeURIComponent(id)}`),
+}
+
 export const speechApi = {
   list: () => api<{ endpoints: SpeechEndpoint[] }>("GET", "/v1/audio/speech/endpoints").then((r) => r.endpoints ?? []),
   create: (body: { name: string; baseUrl: string; model: string; voice?: string; key?: string }) =>
@@ -359,8 +384,9 @@ export const speechApi = {
     api<{ endpoint: SpeechEndpoint }>("PATCH", `/v1/audio/speech/endpoints/${encodeURIComponent(id)}`, body),
   remove: (id: string) => api("DELETE", `/v1/audio/speech/endpoints/${encodeURIComponent(id)}`),
   voices: () => api<{ edge: string[] }>("GET", "/v1/audio/voices").then((r) => r.edge ?? []),
+  localVoices: () => api<{ local?: LocalVoice[] }>("GET", "/v1/audio/voices").then((r) => r.local ?? []),
   /** Synthesize through the engine; resolves an audio data URL the caller plays. */
-  speak: (body: { text: string; provider?: "edge" | "endpoint"; endpointId?: string; voice?: string; model?: string; speed?: number }) =>
+  speak: (body: { text: string; provider?: "edge" | "endpoint" | "local"; endpointId?: string; voice?: string; model?: string; speed?: number }) =>
     api<{ dataUrl: string }>("POST", "/v1/audio/speech", body),
 }
 

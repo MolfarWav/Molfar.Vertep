@@ -9,7 +9,10 @@ Settings is the shell's own dialog, shared by all apps. Open it with the gear in
 - **Storage.** The pictures your cards, chats and sprites use. "Find unused pictures" locates ones nothing uses and moves them to the trash; "Empty trash" removes them for good, after asking.
 - **Sync.** Carry your games between devices with Google Drive or a folder. See [[devices]].
 - **Connections and models.** Providers, the models list, favorites, per-model settings, the vision model. See [[models]].
-- **Speech.** Text-to-speech: Edge voices and your own speech endpoints.
+- **Speech.** Text-to-speech, for every app that can talk:
+  - "Edge voices": free and online, in many languages;
+  - "On this computer (optional)": press "Download" once, and it speaks without the internet in English, German, Spanish, French, Italian, Portuguese, Korean and Chinese (not in Ukrainian or Russian). "Make a voice from a recording" takes a file or your microphone, 5 to 8 seconds of one person, and every word said in it. Only use a voice you have the right to use;
+  - "Speech endpoints": your own server or a paid service.
 - **Images.** Picture generation: image models and image servers.
 - **Molfar.** How Molfar behaves, across every app:
   - "Name and portrait": what you call him and his picture;

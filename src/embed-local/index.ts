@@ -7,13 +7,13 @@
  *
  * Nothing downloads before the click. A download that stops is continued from where it stopped.
  */
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { spawn, type ChildProcessByStdio } from "node:child_process";
-import type { Readable, Writable } from "node:stream";
+import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { INSTALL_KIND } from "../install.js";
+import { bytesHere, dirBytes, etaOf, fetchFile, JobAborted, sha256Of, sizeOf } from "../local-download.js";
+import { cleanEnv, modelProcess } from "../local-process.js";
 import { findLocalModel, HF_HOST, LOCAL_MODELS, modelBytes, RUNTIME_PACKAGE, type LocalModelDef, type LocalModelId } from "./catalog.js";
 import { RUNTIME_LOCK } from "./runtime-lock.js";
 import { CHILD_SOURCE } from "./worker-source.js";
@@ -77,23 +77,6 @@ export interface LocalEmbedderOptions {
 }
 
 const READY_MARK = ".ready";
-const sizeOf = (p: string): number => {
-  try { return fs.statSync(p).size; } catch { return 0; }
-};
-
-class JobAborted extends Error {}
-
-type Piped = ChildProcessByStdio<Writable, Readable, Readable>;
-const NL = String.fromCharCode(10);
-/** Starts every answer line of the model process (see CHILD_SOURCE). */
-const MARK = String.fromCharCode(1);
-
-/** The environment a helper process gets: ours without anything that looks like a secret. */
-function cleanEnv(): NodeJS.ProcessEnv {
-  const env: NodeJS.ProcessEnv = {};
-  for (const [k, v] of Object.entries(process.env)) if (typeof v === "string" && !/(KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL|AUTH)/i.test(k)) env[k] = v;
-  return env;
-}
 
 /**
  * The model runs in a Bun process of its own (see CHILD_SOURCE for why: a Worker that loads the native addon
@@ -102,73 +85,12 @@ function cleanEnv(): NodeJS.ProcessEnv {
  * starts a fresh process and loads the model again.
  */
 export function childEngine(dir: string): LocalEngine {
-  let child: Piped | null = null;
-  let seq = 0;
-  const waiting = new Map<number, { ok: (v: { vectors?: number[][] }) => void; fail: (e: Error) => void }>();
-  const failAll = (msg: string) => {
-    for (const p of waiting.values()) p.fail(new Error(msg));
-    waiting.clear();
-  };
-  const ensure = (): Piped => {
-    if (child) return child;
-    fs.mkdirSync(dir, { recursive: true });
-    const file = path.join(dir, "model-process.mjs");
-    if (!fs.existsSync(file) || fs.readFileSync(file, "utf8") !== CHILD_SOURCE) fs.writeFileSync(file, CHILD_SOURCE);
-    const c = spawn(process.execPath, [file], { cwd: dir, env: cleanEnv(), stdio: ["pipe", "pipe", "pipe"] as const, windowsHide: true });
-    let out = "";
-    let err = "";
-    c.stdout.setEncoding("utf8");
-    c.stdout.on("data", (d: string) => {
-      out += d;
-      let i: number;
-      while ((i = out.indexOf(NL)) >= 0) {
-        const line = out.slice(0, i);
-        out = out.slice(i + 1);
-        const at = line.indexOf(MARK);
-        if (at < 0) continue;
-        let m: { id: number; ok: boolean; vectors?: number[][]; error?: string };
-        try { m = JSON.parse(line.slice(at + 1)); } catch { continue; }
-        const p = waiting.get(m.id);
-        if (!p) continue;
-        waiting.delete(m.id);
-        if (m.ok) p.ok(m); else p.fail(new Error(m.error ?? "the model failed"));
-      }
-    });
-    c.stderr.setEncoding("utf8");
-    c.stderr.on("data", (d: string) => { err = (err + d).slice(-600); });
-    c.stdin.on("error", () => { /* the exit handler says what happened */ });
-    const gone = (why: string) => {
-      if (child !== c) return;
-      child = null;
-      const last = err.trim().split(NL).slice(-3).join(" | ");
-      failAll(last ? `the model process stopped (${why}): ${last}` : `the model process stopped (${why})`);
-    };
-    c.on("error", (e) => gone(e.message));
-    c.on("exit", (code, signal) => gone(signal ? "signal " + signal : "exit code " + code));
-    child = c;
-    return c;
-  };
-  const call = (msg: Record<string, unknown>): Promise<{ vectors?: number[][] }> =>
-    new Promise((ok, fail) => {
-      const id = ++seq;
-      waiting.set(id, { ok, fail });
-      try {
-        ensure().stdin.write(JSON.stringify({ id, ...msg }) + NL);
-      } catch (e) {
-        waiting.delete(id);
-        fail(e instanceof Error ? e : new Error(String(e)));
-      }
-    });
+  const proc = modelProcess<{ vectors?: number[][] }>({ dir, file: "model-process.mjs", source: CHILD_SOURCE });
   return {
-    async load(o) { await call({ type: "load", ...o }); },
-    async embed(texts, pooling) { return (await call({ type: "embed", texts, pooling })).vectors ?? []; },
-    alive() { return child !== null; },
-    close() {
-      const c = child;
-      child = null;
-      try { c?.kill(); } catch { /* already gone */ }
-      failAll("the model was closed");
-    },
+    async load(o) { await proc.call({ type: "load", ...o }); },
+    async embed(texts, pooling) { return (await proc.call({ type: "embed", texts, pooling })).vectors ?? []; },
+    alive: () => proc.alive(),
+    close() { void proc.close(); },
   };
 }
 
@@ -213,17 +135,6 @@ async function installRuntimeWithBun(runtimeDir: string, signal: AbortSignal): P
   }
 }
 
-function dirBytes(dir: string): number {
-  let total = 0;
-  try {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      total += e.isDirectory() ? dirBytes(p) : sizeOf(p);
-    }
-  } catch { /* gone */ }
-  return total;
-}
-
 export class LocalEmbedder {
   private readonly dir: string;
   private readonly models: readonly LocalModelDef[];
@@ -266,7 +177,7 @@ export class LocalEmbedder {
     for (const f of def.files) {
       const full = this.fileSize(def, f.path);
       if (full === f.size) have += full;
-      else { all = false; have += Math.min(f.size, sizeOf(path.join(this.modelsDir, def.repo, f.path + ".part"))); }
+      else { all = false; have += bytesHere(path.join(this.modelsDir, def.repo, f.path), f.size); }
     }
     const marked = fs.existsSync(path.join(this.modelsDir, def.repo, `.ok-${def.revision}`));
     const state: LocalModelStatus["state"] = all && marked ? "ready" : have > 0 ? "partial" : "absent";
@@ -282,13 +193,7 @@ export class LocalEmbedder {
     let job: LocalJobStatus | null = null;
     if (this.job) {
       const j = this.job;
-      let etaSec: number | null = null;
-      const first = j.samples[0];
-      if (j.phase === "model" && first && j.samples.length > 1) {
-        const dt = (Date.now() - first.at) / 1000;
-        const speed = dt > 0 ? (j.doneBytes - first.bytes) / dt : 0;
-        if (speed > 0) etaSec = Math.round((j.totalBytes - j.doneBytes) / speed);
-      }
+      const etaSec = j.phase === "model" ? etaOf(j) : null;
       job = { model: j.model.id, step: j.step, phase: j.phase, doneBytes: j.doneBytes, totalBytes: j.totalBytes, etaSec };
     }
     const runtimeInstalled = this.runtimeReady();
@@ -352,12 +257,15 @@ export class LocalEmbedder {
       }
       job.step = 2;
       job.phase = "model";
-      job.doneBytes = def.files.reduce((a, f) => a + (this.fileSize(def, f.path) === f.size ? f.size : Math.min(f.size, sizeOf(path.join(this.modelsDir, def.repo, f.path + ".part")))), 0);
-      for (const f of def.files) await this.fetchFile(def, f, job, signal);
+      job.doneBytes = def.files.reduce((a, f) => a + bytesHere(path.join(this.modelsDir, def.repo, f.path), f.size), 0);
+      for (const f of def.files) {
+        const url = `${this.hfHost}/${def.repo}/resolve/${def.revision}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
+        await fetchFile({ url, dest: path.join(this.modelsDir, def.repo, f.path), name: f.path, size: f.size, progress: job, signal, fetch: this.doFetch });
+      }
       job.phase = "verify";
       for (const f of def.files) {
         if (!f.sha256) continue;
-        if ((await this.sha256Of(path.join(this.modelsDir, def.repo, f.path), signal)) !== f.sha256) {
+        if ((await sha256Of(path.join(this.modelsDir, def.repo, f.path), signal)) !== f.sha256) {
           fs.rmSync(path.join(this.modelsDir, def.repo, f.path), { force: true });
           throw new Error(`${f.path}: the checksum does not match, download again`);
         }
@@ -370,47 +278,6 @@ export class LocalEmbedder {
     } finally {
       this.job = null;
     }
-  }
-
-  private async fetchFile(def: LocalModelDef, f: { path: string; size: number }, job: NonNullable<LocalEmbedder["job"]>, signal: AbortSignal): Promise<void> {
-    const dest = path.join(this.modelsDir, def.repo, f.path);
-    if (sizeOf(dest) === f.size) return;
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    const part = dest + ".part";
-    let have = sizeOf(part);
-    if (have > f.size) { fs.rmSync(part, { force: true }); job.doneBytes -= have; have = 0; }
-    if (have < f.size) {
-      const url = `${this.hfHost}/${def.repo}/resolve/${def.revision}/${f.path.split("/").map(encodeURIComponent).join("/")}`;
-      const res = await this.doFetch(url, { headers: have ? { range: `bytes=${have}-` } : {}, signal, redirect: "follow" });
-      if ((res.status !== 200 && res.status !== 206) || !res.body) throw new Error(`${f.path}: the server answered ${res.status}`);
-      if (res.status === 200 && have) { job.doneBytes -= have; have = 0; } // the server ignored the range: start over
-      const fh = await fs.promises.open(part, have ? "a" : "w");
-      try {
-        for await (const chunk of res.body as unknown as AsyncIterable<Uint8Array>) {
-          await fh.write(chunk);
-          have += chunk.length;
-          job.doneBytes += chunk.length;
-          const now = Date.now();
-          job.samples.push({ at: now, bytes: job.doneBytes });
-          while (job.samples.length > 1 && now - (job.samples[0] as { at: number }).at > 15_000) job.samples.shift();
-        }
-      } finally {
-        await fh.close();
-      }
-    }
-    if (signal.aborted) throw new JobAborted("cancelled");
-    if (sizeOf(part) !== f.size) throw new Error(`${f.path}: the file came short (${sizeOf(part)} of ${f.size} bytes), try again to continue`);
-    fs.renameSync(part, dest);
-  }
-
-  private sha256Of(file: string, signal: AbortSignal): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const h = crypto.createHash("sha256");
-      const s = fs.createReadStream(file);
-      s.on("data", (d) => { if (signal.aborted) { s.destroy(); reject(new JobAborted("cancelled")); } else h.update(d); });
-      s.on("error", reject);
-      s.on("end", () => resolve(h.digest("hex")));
-    });
   }
 
   // ---------- running the model ----------
