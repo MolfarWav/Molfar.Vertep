@@ -33,7 +33,7 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
   - `apps`, `open-app`, `open-home`, `open-settings`, `ask-molfar`: trusted, and the app must be on screen. `open-app` needs an `appId` that passes `SHELL_APP_ID` and is in the launcher list; an optional `view` must pass `VIEW_NAME` (the rule for `settingsView` names) or the whole request is refused, and the shell then calls `MolfarBridgeHost.openView` so the opened app hears it through `onView` (held up to a minute while its frame boots). `ask-molfar` only puts a draft in the composer, at most one per 2 seconds.
   - `open-settings`: a tab from an allowed list, or a `<provider>/<model>` ref, not both.
   - `locale`: trusted, no on-screen check.
-  - `notify`: trusted, no on-screen check. `count` is an integer from 0 to 999, `title` at most 80 characters, `text` at most 200. Control characters become spaces.
+  - `notify`: trusted, no on-screen check. `count` is an integer from 0 to 999, `title` at most 80 characters, `text` at most 200. Control characters become spaces. `picture` is a PNG, JPEG or WebP data URL of at most 200,000 characters, never an address: a message must not make the shell load anything.
 - Engine routes in `buildApp`:
   - `GET /v1/apps/:id/reads`: each declared read with its state.
   - `PUT /v1/apps/:id/reads/:peer` with `{ granted: boolean }`: writes the decision and clears the plugin cache. 404 if the manifest does not ask for that peer.

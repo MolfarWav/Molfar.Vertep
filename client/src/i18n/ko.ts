@@ -1140,6 +1140,10 @@ const dict = {
   "Bring them here first: from another device or another copy on this computer.": "먼저 여기로 가져오세요: 다른 기기나 이 컴퓨터의 다른 사본에서요.",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "이 프로필은 한 파일에 담기엔 너무 커요(512 MB 초과). 동기화에는 이런 제한이 없습니다.",
   "Move it with Sync": "동기화로 옮기기",
+  "Update the Molfar Vertep window": "Molfar Vertep 창을 업데이트하세요",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "앱을 다른 창 위에 띄우는 기능은 데스크톱 프로그램 {needed} 버전부터 됩니다. 지금 버전은 {version}입니다. 프로그램은 그 안에서 실행되는 것과 따로 업데이트됩니다.",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "트레이의 Molfar Vertep 아이콘을 마우스 오른쪽 버튼으로 클릭해 “Check for a newer window…”를 선택하거나 설치 파일을 다운로드하세요. 채팅과 설정은 그대로 남습니다.",
+  "Open the download page": "다운로드 페이지 열기",
 }
 
 export default dict

@@ -14,6 +14,8 @@ export interface AppNotifyRequest {
   count: number | null
   title: string
   text: string
+  /** a small picture beside the message, a data URL */
+  picture?: string
 }
 
 export interface AppToast {
@@ -22,6 +24,7 @@ export interface AppToast {
   appName: string
   title: string
   text: string
+  picture?: string
 }
 
 export const APP_NOTICE_SWITCH_EVENT = "molfar:app-notice-switch"
@@ -82,10 +85,10 @@ export function useAppNotices(deps: AppNoticesDeps) {
     const title = req.title || appName
     if (mode === "popup") {
       const id = ++seq.current
-      setToasts((t) => [...t.slice(-(MAX_TOASTS - 1)), { id, appId, appName, title, text: req.text }])
+      setToasts((t) => [...t.slice(-(MAX_TOASTS - 1)), { id, appId, appName, title, text: req.text, picture: req.picture }])
       setTimeout(() => dismiss(id), TOAST_MS)
     } else {
-      showAppSystemNotice({ appId, title: req.title ? `${appName}: ${req.title}` : appName, text: req.text, onOpen: d.current.openApp })
+      showAppSystemNotice({ appId, title: req.title ? `${appName}: ${req.title}` : appName, text: req.text, picture: req.picture, onOpen: d.current.openApp })
     }
     return { shown: mode }
   }, [dismiss])
@@ -100,6 +103,7 @@ export function AppToasts(props: { toasts: AppToast[]; onOpen: (appId: string, t
     <div role="status" aria-live="polite" className="pointer-events-none fixed bottom-4 right-4 z-[60] flex w-[320px] max-w-[calc(100vw-1rem)] flex-col gap-2 max-md:bottom-2 max-md:right-2">
       {props.toasts.map((t) => (
         <div key={t.id} className="pointer-events-auto flex items-start gap-2 rounded-[10px] border border-line bg-panel-raised p-3 text-ink shadow-[var(--s-raised)]">
+          {t.picture ? <img src={t.picture} alt="" className="size-9 shrink-0 rounded-md object-cover" /> : null}
           <button className="min-w-0 flex-1 cursor-pointer text-left" onClick={() => props.onOpen(t.appId, t.id)} title={tr("Open {name}", { name: t.appName })}>
             <span className="block truncate text-13 font-medium">{t.title}</span>
             <span className="mt-0.5 line-clamp-2 block text-12 leading-4 text-ink-muted">{t.text}</span>

@@ -19,6 +19,8 @@ import { AppNoticeSwitch, AppToasts, TabCount, useAppNotices } from "./app-notic
 import { UpdatesDialog, useEngineRelease } from "./updates-panel"
 import { BugReportDialog, recordClientError } from "./bug-report"
 import { InstallDialog, promptInstall, useInstallWay } from "./pwa"
+import { desktopTooOld } from "./desktop-version"
+import { OldDesktopDialog } from "./old-desktop"
 import type { LaunchInfo, Me, StoreApp } from "./types"
 import { StoreDialog, WelcomeApps, useStore } from "./store"
 import { getLocale, tr, useLocale } from "./i18n/index"
@@ -139,6 +141,7 @@ function Shell(props: { theme: ThemeControl }) {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [bugOpen, setBugOpen] = useState(false)
   const [installOpen, setInstallOpen] = useState(false)
+  const [oldDesktop, setOldDesktop] = useState(false)
   // update checks run once per shell start (and when the app list changes),
   // then on "Check now" or after an update: the launcher badges, the top-bar
   // badge and the Updates panel all read these
@@ -448,8 +451,13 @@ function Shell(props: { theme: ThemeControl }) {
       if (req.op === "open-over") {
         if (!canOver) throw new Error("only the desktop app can do this")
         if (!navigator.userActivation?.isActive) throw new Error("only right after a click")
+        // the engine updates by itself, the program around it does not: an old one would open a plain black window
+        if (desktopTooOld(navigator.userAgent)) {
+          setOldDesktop(true)
+          return { opened: false }
+        }
         window.open(`/standalone?app=${encodeURIComponent(appId)}&over=1`, "_blank", "noopener")
-        return null
+        return { opened: true }
       }
       const apps = now.launch?.apps ?? []
       if (req.op === "apps") return apps.map((a) => ({ id: a.id, name: a.name || a.id }))
@@ -803,6 +811,7 @@ function Shell(props: { theme: ThemeControl }) {
           onDismiss={() => setAskDismissed(agentAsk?.id ?? null)}
         />
         <InstallDialog open={installOpen} onClose={() => setInstallOpen(false)} />
+        <OldDesktopDialog open={oldDesktop} onClose={() => setOldDesktop(false)} />
         <BugReportDialog
           onAskMolfar={(prompt) => askAgent(prompt, "start")}
           open={bugOpen}

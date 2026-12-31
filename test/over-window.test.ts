@@ -6,9 +6,10 @@ import path from "node:path";
 import vm from "node:vm";
 // @ts-expect-error plain CommonJS: Electron loads it without a build
 import lib from "../desktop/lib.cjs";
+import { desktopTooOld, desktopVersion } from "../client/src/desktop-version.js";
 import { validateAppManifest } from "../src/apps/manager.js";
 
-const { overApp, overWish, overBounds, strings } = lib;
+const { overApp, overApps, overWish, overBounds, strings } = lib;
 const here = "http://127.0.0.1:8788";
 const HOST_SRC = fs.readFileSync(path.resolve(import.meta.dir, "../client/public/app-bridge-host.js"), "utf8");
 
@@ -84,6 +85,23 @@ describe("the desktop program", () => {
     // the screen it stood on is gone
     expect(overBounds({ right: 4000, bottom: 2000 }, [300, 2000], area)).toEqual({ x: 1620, y: 0, width: 300, height: 1040 });
     expect(overBounds({ right: -100, bottom: 900 }, [300, 500], { x: -1280, y: 0, width: 1280, height: 984 })).toEqual({ x: -400, y: 400, width: 300, height: 500 });
+  });
+
+  it("offers in the tray every app that has such a view, and none to someone signed out", () => {
+    const apps = [{ id: "notes", name: "Notes", overWindow: true }, { id: "plain", name: "Plain", overWindow: false }, { id: "../x", overWindow: true }, { id: "bare", overWindow: true }, null];
+    expect(overApps({ apps })).toEqual([{ id: "notes", name: "Notes" }, { id: "bare", name: "bare" }]);
+    for (const none of [null, {}, { error: "unauthorized" }, { apps: "x" }]) expect(overApps(none)).toEqual([]);
+  });
+
+  it("is asked to be updated when it is older than such windows", () => {
+    const ua = (own: string) => `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) ${own}Safari/537.36`;
+    const at = (v: string) => ua(`MolfarVertep/${v} Chrome/156.0.0.0 Electron/45.8.2 `);
+    expect(["1.26.0", "1.32.3", "1.33.9"].map((v) => desktopTooOld(at(v)))).toEqual([true, true, true]);
+    // 0.1.0 is a checkout, with this folder's own window
+    expect(["1.34.0", "1.40.0", "2.0.0", "0.1.0"].map((v) => desktopTooOld(at(v)))).toEqual([false, false, false, false]);
+    expect(desktopTooOld(ua("Chrome/156.0.0.0 "))).toBe(false);
+    expect(desktopTooOld(ua("Chrome/156.0.0.0 Electron/45.8.2 "))).toBe(false);
+    expect([desktopVersion(at("1.32.3")), desktopVersion(ua("Chrome/156.0.0.0 "))]).toEqual(["1.32.3", null]);
   });
 
   it("names the app in the tray in both languages", () => {

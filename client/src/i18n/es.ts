@@ -1140,6 +1140,10 @@ const dict = {
   "Bring them here first: from another device or another copy on this computer.": "Tráelos aquí primero: desde otro dispositivo u otra copia en este ordenador.",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "Este perfil es demasiado grande para un solo archivo (más de 512 MB). La Sincronización no tiene ese límite.",
   "Move it with Sync": "Mover con Sincronización",
+  "Update the Molfar Vertep window": "Actualiza la ventana de Molfar Vertep",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "Una app puede estar sobre tus otras ventanas desde la versión {needed} del programa de escritorio. Este es {version}: el programa se actualiza por separado de lo que funciona dentro.",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "Haz clic derecho en el icono de Molfar Vertep de la bandeja y elige “Check for a newer window…”, o descarga el instalador. Tus chats y ajustes se conservan.",
+  "Open the download page": "Abrir la página de descarga",
 }
 
 export default dict

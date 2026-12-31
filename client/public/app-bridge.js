@@ -193,14 +193,16 @@
     /** The shell's interface language, e.g. "uk" or "en". */
     locale: function () { return shellCall("locale", {}); },
     /** Tell the shell something waits for the user: { count } puts a number on this app's tab (0 clears it), { title, text } is a
-     *  short message (a popup, or a system notification when the window is not in front); either or both. Official apps only,
-     *  and the user can switch it off per app. Resolves with { shown: "none" | "popup" | "system" }. */
+     *  short message (a popup, or a system notification when the window is not in front); either or both. { picture } is a small
+     *  picture beside the message: a PNG, JPEG or WebP data URL, 200,000 characters at most. Official apps only, and the user can
+     *  switch it off per app. Resolves with { shown: "none" | "popup" | "system" }. */
     notify: function (n) {
       n = n || {};
       var p = {};
       if (n.count != null) p.count = n.count;
       if (n.title != null) p.title = n.title;
       if (n.text != null) p.text = n.text;
+      if (n.picture != null) p.picture = n.picture;
       return shellCall("notify", p);
     },
     /** Call fn(view) when the shell's Settings sends the user to this app's own settings page: the view name is the manifest's
@@ -208,7 +210,8 @@
     onView: onView,
     /** An app with `"overWindow": true` in its manifest has a small view that stays over other windows (the desktop app only).
      *  `isOver`: this page is that view. `canOver()` resolves with true where it can be opened; `openOver()` opens it, right
-     *  after a click. */
+     *  after a click, and resolves with { opened }: false when this desktop app is too old for such a window and the shell has
+     *  asked the user to update it. */
     isOver: !!parentWin && window.name === "molfar-over",
     canOver: function () { return shellCall("can-over", {}); },
     openOver: function () { return shellCall("open-over", {}); },
