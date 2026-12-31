@@ -11,6 +11,7 @@
  *                                    desktop/update-smoke.mjs updates to
  *
  * Each system packs its own: a Mac signs, Linux makes the deb and AppImage.
+ * A Mac packs for both kinds of Mac; the engine's name says for which.
  * Packing needs Node beside Bun.
  */
 import { execFileSync, spawn } from "node:child_process";
@@ -48,11 +49,13 @@ function pack(source: string, folderOnly: boolean, as?: string): void {
   fs.cpSync(from, engine, { recursive: true });
   const version = /(\d+\.\d+\.\d+)-/.exec(path.basename(from))?.[1];
   if (!version) throw new Error(`no version in the name of ${from}`);
+  // an Intel Mac also packs for Apple silicon: Electron has to match the engine
+  const mac = process.platform === "darwin" ? /-macos-(arm64|x64)$/.exec(path.basename(from))?.[1] : undefined;
   // desktop/engine.cjs compares it with the copy in the user's folder
   fs.writeFileSync(path.join(engine, "version"), `${version}\n`);
   install();
   // under Node: run by Bun on Windows it never finished
-  run("node", [path.join(desktop, "node_modules", "electron-builder", "cli.js"), ...(folderOnly ? ["--dir"] : []), `-c.extraMetadata.version=${as ?? version}`, ...(as ? ["-c.directories.output=../out/desktop-next"] : []), "--publish", "never"]);
+  run("node", [path.join(desktop, "node_modules", "electron-builder", "cli.js"), ...(folderOnly ? ["--dir"] : []), ...(mac ? [`--${mac}`] : []), `-c.extraMetadata.version=${as ?? version}`, ...(as ? ["-c.directories.output=../out/desktop-next"] : []), "--publish", "never"]);
 }
 
 const [command, source, ...flags] = process.argv.slice(2);

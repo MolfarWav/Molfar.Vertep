@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Desktop app: **the installer for Macs with Apple silicon is packed on an Intel Mac**, because GitHub rarely has the other kind free and recent releases came without it. What is inside and its signature are checked there; the program itself is not started before a release.
+
 ## 1.35.0 (2026-12-31)
 
 - Desktop app: **the tray menu keeps an app over your other windows from the start.** Every app with such a view has its switch in the menu of the tray icon. Until now it was there only after the app itself had opened the window once.
