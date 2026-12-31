@@ -1140,6 +1140,10 @@ const dict = {
   "Bring them here first: from another device or another copy on this computer.": "先把它们搬到这里：从另一台设备，或这台电脑上的另一份副本。",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "这个配置文件太大，无法存成单个文件（超过 512 MB）。同步没有这个限制。",
   "Move it with Sync": "用同步来搬",
+  "Update the Molfar Vertep window": "请更新 Molfar Vertep 窗口",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "从桌面程序 {needed} 版开始，应用才能停留在其他窗口之上。当前版本是 {version}：桌面程序与其中运行的内容分开更新。",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "右键点击托盘中的 Molfar Vertep 图标，选择 “Check for a newer window…”，或下载安装程序。您的聊天和设置会保留。",
+  "Open the download page": "打开下载页面",
 }
 
 export default dict

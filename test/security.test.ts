@@ -1016,6 +1016,12 @@ describe("A2 the bridge's second lock (server side)", () => {
     expect(shellRequest(true, { op: "notify", count: 0 })).toEqual({ op: "notify", count: 0, title: "", text: "" });
     expect(shellRequest(true, { op: "notify", text: "hi" })).toEqual({ op: "notify", count: null, title: "", text: "hi" });
     expect(shellRequest(true, { op: "notify", text: "a\u0000b\nc\u007f<img src=x onerror=1>" })).toEqual({ op: "notify", count: null, title: "", text: "a b c <img src=x onerror=1>" }); // markup stays text, controls become spaces
+    const picture = "data:image/png;base64,iVBORw0KGgo=";
+    expect(shellRequest(true, { op: "notify", text: "hi", picture })).toEqual({ op: "notify", count: null, title: "", text: "hi", picture });
+    // bytes of a picture only: no address, no drawing with code in it, nothing huge
+    for (const bad of ["https://example.com/a.png", "/v1/assets/1", "data:image/svg+xml;base64,PHN2Zz4=", "data:text/html;base64,PGI+", "data:image/png;base64,a b", picture + "x".repeat(200_000), 5, {}]) {
+      expect(shellRequest(true, { op: "notify", text: "hi", picture: bad }), String(bad).slice(0, 40)).toBeNull();
+    }
     for (const d of [
       { op: "ask-molfar", text: "hi" },
       { op: "apps" },

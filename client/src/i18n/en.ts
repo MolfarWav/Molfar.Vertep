@@ -1142,6 +1142,10 @@ const en = {
   "Bring them here first: from another device or another copy on this computer.": "",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "",
   "Move it with Sync": "",
+  "Update the Molfar Vertep window": "",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "",
+  "Open the download page": "",
 } as const
 
 export default en

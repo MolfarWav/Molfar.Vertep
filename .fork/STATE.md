@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## The tray, an old window, pictures in notifications (2026-12-31, branch `claude/desktop-voice`, not merged)
+- Tray switches for every app with a view over windows, a check for a desktop program older than 1.34.0, `picture` in `molfarShell.notify`. Handbook `engine-desktop.md`, `engine-apps-bridge.md`. `desktop/package.json` `shell` is 1.2.0, so installed programs are offered the new window after a release.
+- Checked in the real program on Windows, run from source with an empty profile: the switch before the app was ever opened, on and off (its menu item called by a test, not by a mouse); the program of 1.32.3 with this engine; a notification with a picture while the window was hidden. NOT checked: macOS, Linux, an installed build.
+
 ## An app's window over the others (2026-12-30, engine PR 772 merged `9e8e84a1`; prepared for release 1.34.0, the tag is the owner's word)
 - `"overWindow": true` in a manifest gives an app one transparent, always-on-top window in the desktop app. Handbook `engine-desktop.md`, "A view over other windows"; ops in `engine-apps-bridge.md`; tests `test/over-window.test.ts`. `desktop/package.json` `shell` is 1.1.0, so it needs new installers.
 - Checked in the real program on Windows at scale 1, with mouse messages of Windows: opening by a click, refusal without one, dragging, the remembered corner, the start after a restart, clicks beside the figure.

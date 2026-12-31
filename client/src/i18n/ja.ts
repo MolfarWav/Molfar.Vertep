@@ -1140,6 +1140,10 @@ const dict = {
   "Bring them here first: from another device or another copy on this computer.": "まずここへ持ってきてください。別のデバイスからでも、このパソコンの別コピーからでもできます。",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "このプロファイルは1つのファイルには大きすぎます（512 MB超）。同期にはこのような制限はありません。",
   "Move it with Sync": "同期で移す",
+  "Update the Molfar Vertep window": "Molfar Vertep のウィンドウを更新してください",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "アプリをほかのウィンドウの上に表示できるのは、デスクトッププログラムのバージョン {needed} からです。これは {version} です。プログラム本体は、中で動いているものとは別に更新されます。",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "トレイの Molfar Vertep アイコンを右クリックして “Check for a newer window…” を選ぶか、インストーラーをダウンロードしてください。チャットと設定はそのまま残ります。",
+  "Open the download page": "ダウンロードページを開く",
 }
 
 export default dict

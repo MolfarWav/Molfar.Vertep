@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30); links outside at release 1.34.0.
+Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30), its tray switches and the check for an old program at branch `claude/desktop-voice` (2026-12-31); links outside at release 1.34.0.
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -38,7 +38,9 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 - **Still no bridge.** The app calls `molfarShell.over({ size, shape, drag, act })`; the host script checks it (`overRequest`), the page writes it into its own address (`#over=<json>`), `did-navigate-in-page` reads it and `overWish` checks it again. Only a size, rectangles, a drag flag, "open" and "close" can pass.
 - `shape` is `setShape`: outside the rectangles nothing is drawn and clicks go to the window below. Without it a transparent window catches clicks on its empty parts. Not used on macOS, where Electron has no `setShape`.
 - The lower right corner stays when the size changes (`overBounds`); the window follows the pointer while `drag` is on, and never leaves the screen.
-- `window.json` `over`: the app, its name, whether it was open, the corner. It opens again on the next start; the tray menu has a switch.
+- `window.json` `over`: the app, its name, whether it was open, the corner. It opens again on the next start.
+- The tray menu has a switch for every app with such a view, whether or not it was ever opened (`overList`). `findOverApps` asks `/v1/launch` after the engine's start, every 30 seconds and when the pointer comes to the tray icon; signed out there are none.
+- **The program is updated apart from the engine**, and one older than 1.34.0 answers the address with a plain black window. The shell reads the program's version from the user agent (`client/src/desktop-version.ts`), opens nothing and asks for an update (`client/src/old-desktop.tsx`). A checkout says 0.1.0 and is let through. Something new that needs the program itself has to be checked the same way.
 - `showInactive`: it never takes the keyboard by itself.
 
 ## Going back

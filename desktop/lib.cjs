@@ -25,6 +25,14 @@ function overApp(url, engineOrigin) {
   return u.pathname === "/standalone" && u.searchParams.get("over") === "1" && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null;
 }
 
+/** The apps the tray offers to keep over other windows, from the engine's
+ *  answer to /v1/launch. Signed out it is an error, and there are none. */
+function overApps(launch) {
+  if (!Array.isArray(launch?.apps)) return [];
+  return launch.apps.filter((a) => a?.overWindow === true && typeof a.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.id))
+    .map((a) => ({ id: a.id, name: String(a.name || a.id).slice(0, 60) }));
+}
+
 /** What that page asks of its window, written into its own address
  *  (`#over=<json>`): the page has no bridge to this program, and an app's code
  *  is behind it. Only these fields in these ranges; anything else is null. */
@@ -260,4 +268,4 @@ function moveStep(t, { step, part, files, allFiles, bytes, allBytes }, ms) {
 
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, overApp, overWish, overBounds, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };
+module.exports = { linkTarget, overApp, overApps, overWish, overBounds, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };

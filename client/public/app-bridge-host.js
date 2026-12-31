@@ -203,6 +203,8 @@
     }
     return out.trim();
   }
+  var NOTICE_PICTURE_MAX = 200000;
+  var NOTICE_PICTURE = /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
   function shellRequest(trusted, d) {
     if (trusted !== true || !d || typeof d.op !== "string") return null;
     if (d.op === "ask-molfar") {
@@ -238,7 +240,12 @@
       title = plainLine(title);
       text = plainLine(text);
       if (count === null && !text) return null;
-      return { op: "notify", count: count, title: title, text: text };
+      // a small picture beside the message, as bytes: an address would let a message load something from elsewhere
+      var picture = d.picture == null ? "" : d.picture;
+      if (typeof picture !== "string" || picture.length > NOTICE_PICTURE_MAX || (picture && !NOTICE_PICTURE.test(picture))) return null;
+      var notice = { op: "notify", count: count, title: title, text: text };
+      if (picture) notice.picture = picture;
+      return notice;
     }
     return null;
   }

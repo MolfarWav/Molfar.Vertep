@@ -1140,6 +1140,10 @@ const dict = {
   "Bring them here first: from another device or another copy on this computer.": "Önce onları buraya getir: başka bir cihazdan ya da bu bilgisayardaki başka bir kopyadan.",
   "This profile is too large for one file (over 512 MB). Sync has no such limit.": "Bu profil tek bir dosya için fazla büyük (512 MB üstü). Eşitlemede böyle bir sınır yok.",
   "Move it with Sync": "Eşitlemeyle taşı",
+  "Update the Molfar Vertep window": "Molfar Vertep penceresini güncelleyin",
+  "An app can stand over your other windows from version {needed} of the desktop program. This one is {version}: the program updates separately from what runs inside it.": "Bir uygulama, masaüstü programının {needed} sürümünden itibaren diğer pencerelerinizin üzerinde durabilir. Bu sürüm {version}: program, içinde çalışandan ayrı güncellenir.",
+  "Right-click the Molfar Vertep icon in the tray and choose “Check for a newer window…”, or download the installer. Your chats and settings stay.": "Tepsideki Molfar Vertep simgesine sağ tıklayıp “Check for a newer window…” seçeneğini seçin veya yükleyiciyi indirin. Sohbetleriniz ve ayarlarınız kalır.",
+  "Open the download page": "İndirme sayfasını aç",
 }
 
 export default dict

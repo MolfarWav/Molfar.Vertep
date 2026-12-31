@@ -18,7 +18,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health, servedBy } = require("./engine.cjs");
-const { chosenFolder, homeOf, moveStep, linkTarget, overApp, overBounds, overWish, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { chosenFolder, homeOf, moveStep, linkTarget, overApp, overApps, overBounds, overWish, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
 const { applyRenames, clearEmpty, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
 
@@ -101,6 +101,21 @@ function createWindow() {
  *  overWish. state.over: { app, name, on, corner }. */
 let over = null;
 let overDrag = null;
+/** The apps that have such a view: the tray has a switch for each, from the
+ *  start and not only after the app itself has opened it once. */
+let overList = [];
+
+const askLaunch = (from) => session.defaultSession.fetch(`${from}/v1/launch`).then((r) => r.json()).catch(() => null);
+
+/** Someone may sign in or install an app at any time, and the page has no way
+ *  to say so: asked now and then, and when the pointer comes to the tray icon. */
+async function findOverApps() {
+  const from = origin;
+  const found = from ? overApps(await askLaunch(from)) : [];
+  if (quitting || origin !== from || JSON.stringify(found) === JSON.stringify(overList)) return;
+  overList = found;
+  buildMenus();
+}
 
 const overArea = (p) => screen.getDisplayNearestPoint({ x: Math.round(p.right - 20), y: Math.round(p.bottom - 20) }).workArea;
 function overCorner() {
@@ -115,11 +130,11 @@ const saveOver = (change) => saveState({ over: { ...state.over, ...change } });
 async function openOver(id) {
   const from = origin;
   const url = `${from}/standalone?app=${encodeURIComponent(id)}&over=1`;
-  const apps = await session.defaultSession.fetch(`${from}/v1/launch`).then((r) => r.json()).then((j) => j.apps, () => null);
-  const found = apps?.find((a) => a.id === id && a.overWindow);
-  if (!found || quitting || origin !== from) return;
-  saveOver({ app: id, name: String(found.name || id).slice(0, 60), on: true });
-  buildMenus();
+  const found = overApps(await askLaunch(from)).find((a) => a.id === id);
+  if (quitting || origin !== from) return;
+  if (found) saveOver({ app: id, name: found.name, on: true });
+  buildMenus(); // a click on the tray's switch has already turned its mark
+  if (!found) return;
   if (!over) {
     const corner = overCorner();
     const made = new BrowserWindow({
@@ -304,13 +319,17 @@ function buildMenus() {
   }
   tray.setToolTip("Molfar Vertep");
   tray.setContextMenu(trayMenu(entries()));
+  tray.on("mouse-enter", () => void findOverApps());
   if (!isMac) tray.on("click", show);
 }
 
 const trayMenu = (entries) => Menu.buildFromTemplate([
   { label: t.open, click: show },
   { label: t.browser, click: () => origin && void shell.openExternal(origin) },
-  { label: t.over.replace("{name}", state.over?.name ?? ""), type: "checkbox", visible: !!state.over?.app, checked: !!state.over?.on, click: () => (over ? over.close() : origin && void openOver(state.over.app)) },
+  ...overList.map(({ id, name }) => {
+    const on = !!over && state.over?.app === id;
+    return { label: t.over.replace("{name}", () => name.replaceAll("&", "&&")), type: "checkbox", checked: on, click: () => (on ? over?.close() : void openOver(id)) };
+  }),
   { type: "separator" },
   ...entries,
 ]);
@@ -347,6 +366,7 @@ async function startEngine() {
     buildMenus(); // the engine may have a version to go back to now
     if (!quitting) await win?.loadURL(await firstPage()).catch(() => {});
     win?.setProgressBar(-1);
+    void findOverApps();
     if (state.over?.on && !quitting) void openOver(state.over.app);
     void endMove();
   } catch (e) {
@@ -672,7 +692,9 @@ function watchForUpdates() {
 
 /** The port can be changed in Settings: follow the engine to its address. An
  *  engine that updated itself has a version to go back to. */
+let looks = 0;
 async function follow() {
+  if (++looks % 10 === 0) void findOverApps();
   if (canGoBack !== (!!engine.child && engine.hasPrevious)) buildMenus();
   if (!origin || quitting || restarting || !engine.child || (await health(origin))) return;
   const now = await engine.current();

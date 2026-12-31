@@ -117,10 +117,10 @@ export const appNoticeEnabled = (appId: string): boolean => prefs.get(appKey(app
 export const setAppNoticeEnabled = (appId: string, on: boolean): void => prefs.set(appKey(appId), on ? "on" : "off")
 
 /** The system notification of an app's message; a click brings the shell forward and opens the app. */
-export function showAppSystemNotice(req: { appId: string; title: string; text: string; onOpen: (appId: string) => void }): void {
+export function showAppSystemNotice(req: { appId: string; title: string; text: string; picture?: string; onOpen: (appId: string) => void }): void {
   try {
     const tag = `molfar-app-${req.appId}`
-    const n = new Notification(req.title.slice(0, 80), { body: req.text.slice(0, 200), tag })
+    const n = new Notification(req.title.slice(0, 80), { body: req.text.slice(0, 200), tag, ...(req.picture ? { icon: req.picture } : {}) })
     n.onclick = () => {
       n.close()
       window.focus()
