@@ -1,6 +1,6 @@
 # The desktop app: Molfar Vertep in its own window
 
-Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30), its tray switches and the check for an old program at branch `claude/desktop-voice` (2026-12-31); links outside at release 1.34.0.
+Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other windows" at branch `claude/over-window` (2026-12-30), its tray switches and the check for an old program at branch `claude/desktop-voice` (2026-12-31); links outside at release 1.34.0; "The watcher" at branch `claude/watcher` (2026-12-31).
 
 ## What it does
 - `desktop/` is an Electron program for Windows, macOS and Linux. It starts the engine without a console, shows the engine's own page, stays in the tray and stops the engine when it quits.
@@ -11,6 +11,8 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 - `desktop/engine.cjs` `Engine`: `prepare` copies the packed engine, `start`, `alreadyRunning`, `stop`.
 - `desktop/update.cjs` `WindowUpdate`: `check`, `download`, `stage`, `finish`; `installKind` says how this copy was installed. `desktop/main.cjs` `windowUpdate` asks the person.
 - `desktop/lib.cjs` `windowNewer`, `desktopAsset`, `engineAction`, `linkTarget`, `permissionAllowed`, `parseStatus`: the decisions, without Electron, tested.
+- `desktop/watch.cjs` `Watchers`: `look`, `toggle`, `sync`, `stop`; `desktop/main.cjs` `findWatchers`, `watchMenu`, `stopEngine`; `desktop/lib.cjs` `watchApps`.
+- `desktop/watch/watch.ps1` looks, `desktop/watch/rules.ps1` decides (pure), `desktop/watch/rules.json` holds the programs, sites and default lists.
 - `scripts/desktop.ts` `pack`: puts an engine download into `desktop/engine` and runs electron-builder.
 - `desktop/smoke.mjs`: starts an installed program from an empty folder and checks it.
 - `.github/workflows/desktop-pack.yml`: one system's installers: packs, installs, runs the smoke test, and with a `tag` adds the files to that release. Called once per system by `desktop.yml` (when the app changes; files stay artifacts) and by `release.yml`.
@@ -42,6 +44,17 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 - The tray menu has a switch for every app with such a view, whether or not it was ever opened (`overList`). `findOverApps` asks `/v1/launch` after the engine's start, every 30 seconds and when the pointer comes to the tray icon; signed out there are none.
 - **The program is updated apart from the engine**, and one older than 1.34.0 answers the address with a plain black window. The shell reads the program's version from the user agent (`client/src/desktop-version.ts`), opens nothing and asks for an update (`client/src/old-desktop.tsx`). A checkout says 0.1.0 and is let through. Something new that needs the program itself has to be checked the same way.
 - `showInactive`: it never takes the keyboard by itself.
+
+## The watcher
+- Windows only. An app whose manifest says `"watcher": true` may be told which program is in front and what is playing. The owner, 2026-12-31: it starts and ends with the program; before, Companion had a script of its own that was started by hand and wrote into the wrong copy's folder.
+- **The script is the program's own, never an app's.** Code from the Store must not start anything on the computer. An app can only ask, and read what is left for it.
+- **Consent is out of the app's reach:** the switches and lists are in `<profile>/watch/<account>/<app>.json`. An app writes its own data and could switch itself on there. Everything is off until the person clicks in the tray menu, and nothing runs until then.
+1. `findOverApps` asks `/v1/launch`; `findWatchers` takes the apps that ask, the account from `/v1/me` and the data folder from `Engine.folders`. No answer changes nothing; signed out ends it.
+2. `sync` starts one PowerShell per app that has a source on. One that ends is started again at the next look; after three quick ends, only by a click.
+3. The script looks every 5 seconds and writes `<app>/data/.cache/watch.json`; it reads `watch-control.json` {paused, clear}, which the app may write too.
+4. `stopEngine` ends it before the engine stops, because the chats may be about to move. `-Owner`: it ends by itself when the program is gone.
+- What is forbidden is dropped in the script, before the disk. A program it does not know gives its name, never its title. A tab is named only when Windows' media controls carry the same title: a private window of Chrome looks like any other, but its title is withheld there.
+- The scripts are outside the asar (`extraResources`): PowerShell reads them from the disk. ASCII only: PowerShell 5.1 reads a file without a BOM in the system's code page.
 
 ## Going back
 - The menu's "Go back to the previous version" stops the engine and runs its own `rollback`. `prepare` keeps the engine an installer replaces under the same `.old` names.
@@ -89,10 +102,11 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 
 ## If you change X, also touch Y
 - Anything in `desktop/` a user gets: raise `shell` in `desktop/package.json`, or installed copies never hear of it. Electron counts by itself.
+- What `watch.json` holds: Companion's `plugins/moments/plugin.js` `watchOf`.
 - `artifactName` or the targets: `desktopAsset`, the README's install table and the guide page `desktop-app`.
 - `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
 - The output of `molfar-vertep paths`: `dataDirOf`.
 - A new browser permission the shell needs: `SHELL_PERMISSIONS`.
 
 ## Tests
-- `test/desktop.test.ts`, `test/over-window.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`, `desktop/update-smoke.mjs`.
+- `test/desktop.test.ts`, `test/over-window.test.ts`, `test/watcher.test.ts`, `test/self-update.test.ts` ("under a launcher's pipe"), `desktop/smoke.mjs`, `desktop/update-smoke.mjs`.

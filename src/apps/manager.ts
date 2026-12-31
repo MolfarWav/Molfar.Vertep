@@ -53,6 +53,9 @@ export interface AppManifest {
   /** The app has a small view made to stay over other windows. The desktop app opens it in a transparent window of its
    *  own (`/standalone?app=<id>&over=1`), when the user asks for it from inside the app. */
   overWindow?: boolean;
+  /** The app wants to know which program is in front and what is playing. Only the desktop app on Windows can tell it, and only what the
+   *  user switches on in the tray menu; it leaves `.cache/watch.json` in the app's data (desktop/watch.cjs). */
+  watcher?: boolean;
 }
 
 /** A view name an app may declare: a short lowercase word the shell hands back to the app, nothing else. */
@@ -95,6 +98,7 @@ export function validateAppManifest(raw: unknown): AppManifest | null {
     ...(typeof m.engine === "string" && m.engine.trim() && m.engine.length <= 64 ? { engine: m.engine.trim() } : {}),
     ...(typeof m.settingsView === "string" && APP_VIEW_NAME.test(m.settingsView) ? { settingsView: m.settingsView } : {}),
     ...(m.overWindow === true ? { overWindow: true } : {}),
+    ...(m.watcher === true ? { watcher: true } : {}),
     ...(parseReads((raw as { reads?: unknown }).reads).length ? { reads: parseReads((raw as { reads?: unknown }).reads) } : {}),
   };
 }

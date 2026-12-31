@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Desktop app, Windows: **an app can know what you are doing, if you allow it.** For a companion that comments on what you watch, write or play. The menu of the tray icon has "What … may see" for every app that asks: which program is open, what is playing, a pause and the lists of what it must never look at. Everything is off until you switch it on, and the app cannot do that itself. It starts and ends with Molfar Vertep; nothing has to be run by hand. No pictures of the screen, no connection to the network. For apps: `"watcher": true` in the manifest, then `.cache/watch.json` in the app's data.
+
 ## 1.35.0 (2026-12-31)
 
 - Desktop app: **the tray menu keeps an app over your other windows from the start.** Every app with such a view has its switch in the menu of the tray icon. Until now it was there only after the app itself had opened the window once.

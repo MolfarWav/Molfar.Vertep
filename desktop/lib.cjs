@@ -33,6 +33,13 @@ function overApps(launch) {
     .map((a) => ({ id: a.id, name: String(a.name || a.id).slice(0, 60) }));
 }
 
+/** The apps that ask to be told what the person is doing (manifest `watcher`), from the same answer. */
+function watchApps(launch) {
+  if (!Array.isArray(launch?.apps)) return [];
+  return launch.apps.filter((a) => a?.watcher === true && typeof a.id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.id))
+    .map((a) => ({ id: a.id, name: String(a.name || a.id).slice(0, 60) }));
+}
+
 /** What that page asks of its window, written into its own address
  *  (`#over=<json>`): the page has no bridge to this program, and an app's code
  *  is behind it. Only these fields in these ranges; anything else is null. */
@@ -160,7 +167,9 @@ function foldersOf(output, parent) {
 
 const STRINGS = {
   en: {
-    open: "Open Molfar Vertep", over: "Keep {name} over other windows", browser: "Open in the browser", restart: "Restart", quit: "Stop and quit",
+    open: "Open Molfar Vertep", over: "Keep {name} over other windows",
+    watch: "What {name} may see", watchWindows: "Which program is open", watchMedia: "What is playing", watchPause: "Pause", watchLists: "Edit the lists…", watchBroken: "The lists cannot be read. Correct them…",
+    browser: "Open in the browser", restart: "Restart", quit: "Stop and quit",
     starting: "Starting Molfar Vertep…", preparing: "Preparing Molfar Vertep. Only the first start takes this long…",
     trayTitle: "Molfar Vertep keeps running", trayBody: "It is in the tray. To stop it, open the tray icon's menu.",
     stopped: "Molfar Vertep stopped", again: "Start again", close: "Quit",
@@ -203,7 +212,9 @@ const STRINGS = {
     cut: "Cut", copy: "Copy", paste: "Paste", selectAll: "Select all", copyLink: "Copy link", copyImage: "Copy image", saveImage: "Save image as…",
   },
   uk: {
-    open: "Відкрити Molfar Vertep", over: "Тримати {name} поверх вікон", browser: "Відкрити в браузері", restart: "Перезапустити", quit: "Зупинити й вийти",
+    open: "Відкрити Molfar Vertep", over: "Тримати {name} поверх вікон",
+    watch: "Що може бачити {name}", watchWindows: "Яка програма відкрита", watchMedia: "Що грає", watchPause: "Пауза", watchLists: "Змінити списки…", watchBroken: "Списки не читаються. Виправити…",
+    browser: "Відкрити в браузері", restart: "Перезапустити", quit: "Зупинити й вийти",
     starting: "Запускаю Molfar Vertep…", preparing: "Готую Molfar Vertep. Так довго лише перший раз…",
     trayTitle: "Molfar Vertep працює далі", trayBody: "Він у треї. Щоб зупинити, відкрийте меню його значка.",
     stopped: "Molfar Vertep зупинився", again: "Запустити знову", close: "Вийти",
@@ -268,4 +279,4 @@ function moveStep(t, { step, part, files, allFiles, bytes, allBytes }, ms) {
 
 const strings = (locale) => (String(locale).toLowerCase().startsWith("uk") ? STRINGS.uk : STRINGS.en);
 
-module.exports = { linkTarget, overApp, overApps, overWish, overBounds, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };
+module.exports = { linkTarget, overApp, overApps, overWish, overBounds, watchApps, permissionAllowed, newerVersion, windowNewer, desktopAsset, chosenFolder, homeOf, engineAction, parseStatus, foldersOf, moveStep, strings, STRINGS };

@@ -22,6 +22,10 @@ On Windows and macOS closing the window does not stop Molfar Vertep. An icon sta
 
 Some apps have a small view that stays over the other windows while you work. The button for it is in the app itself. The menu of the icon in the tray offers it too, so you need not open the app first. Drag it where you like; it stays there and comes back on the next start. To hide it or bring it back, use "Keep … over other windows" in the menu of the icon in the tray. Only the desktop app can do this, and only one app at a time. If your window is too old for this, the app asks you to update it.
 
+## What an app may see on your computer
+
+On Windows an app can ask to know what you are doing, for example a companion that comments on it. It sees nothing until you allow it: right-click the icon in the tray, choose "What … may see", and switch on "Which program is open", "What is playing" or both. It learns the name of the program and, for some programs and sites, the title of the document, film or song. It never takes pictures of the screen, and it does not look at password managers, banks, messengers and private browser windows. "Edit the lists…" opens what it must not look at. "Pause" stops it for a while. It starts and stops together with Molfar Vertep.
+
 ## Your chats
 
 On Windows your chats are in the folder you chose when you installed the app. If you remove the app, they stay there: install it into the same folder again and they are back. To delete everything, delete that folder. On macOS and Linux the desktop app and the download that opens in your browser share one account and the same chats.

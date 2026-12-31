@@ -14,13 +14,15 @@
  */
 "use strict";
 const { app, BrowserWindow, clipboard, dialog, Menu, nativeImage, net, Notification, powerSaveBlocker, screen, session, shell, Tray } = require("electron");
+const { spawn } = require("node:child_process");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { Engine, health, servedBy } = require("./engine.cjs");
-const { chosenFolder, homeOf, moveStep, linkTarget, overApp, overApps, overBounds, overWish, newerVersion, permissionAllowed, strings } = require("./lib.cjs");
+const { chosenFolder, homeOf, moveStep, linkTarget, overApp, overApps, overBounds, overWish, newerVersion, permissionAllowed, strings, watchApps } = require("./lib.cjs");
 const { applyRenames, clearEmpty, clearOld, hasChats, moveChats, MoveError, NOTE, undoMove } = require("./move.cjs");
 const { WindowUpdate } = require("./update.cjs");
+const { Watchers } = require("./watch.cjs");
 
 const isMac = process.platform === "darwin";
 app.setName("Molfar Vertep");
@@ -111,10 +113,62 @@ const askLaunch = (from) => session.defaultSession.fetch(`${from}/v1/launch`).th
  *  to say so: asked now and then, and when the pointer comes to the tray icon. */
 async function findOverApps() {
   const from = origin;
-  const found = from ? overApps(await askLaunch(from)) : [];
+  const launch = from ? await askLaunch(from) : null;
+  const found = overApps(launch);
+  // no answer at all says nothing about the account, so what runs goes on
+  if (launch && origin === from) await findWatchers(launch, from);
   if (quitting || origin !== from || JSON.stringify(found) === JSON.stringify(overList)) return;
   overList = found;
   buildMenus();
+}
+
+/** What an app may see of the computer, see watch.cjs; Windows only. */
+const watchers = process.platform === "win32"
+  ? new Watchers({ scripts: app.isPackaged ? path.join(process.resourcesPath, "watch") : path.join(__dirname, "watch"), settings: path.join(profile, "watch") })
+  : null;
+/** The engine's data folder, asked once for each start of it. */
+let dataOf = { from: null, data: null };
+let watchShown = "";
+
+async function findWatchers(launch, from) {
+  if (!watchers) return;
+  const apps = watchApps(launch);
+  let user = null;
+  if (apps.length) {
+    if (dataOf.from !== from || !dataOf.data) dataOf = { from, data: (await engine.folders())?.data ?? null };
+    const name = (await session.defaultSession.fetch(`${from}/v1/me`).then((r) => r.json()).catch(() => null))?.username;
+    if (!dataOf.data || typeof name !== "string") return;
+    if (/^[a-z0-9][a-z0-9_-]{0,31}$/i.test(name)) user = name;
+  }
+  if (quitting || restarting || origin !== from) return;
+  watchers.look(user ? apps : [], user ?? "", path.join(dataOf.data ?? "", "users", user ?? ""));
+  if (watchState() !== watchShown) buildMenus();
+}
+const watchState = () => JSON.stringify(watchers?.apps.map((a) => [a.file, a.name, watchers.state(a)]) ?? []);
+
+function watchMenu(a) {
+  const s = watchers.state(a);
+  const does = (act) => () => {
+    try {
+      act();
+    } catch { /* the menu shows what is so */ }
+    buildMenus();
+  };
+  const lists = does(() => spawn("notepad.exe", [watchers.prepare(a)], { stdio: "ignore" }).on("error", () => {}));
+  const name = a.name.replaceAll("&", "&&");
+  return { label: t.watch.replace("{name}", () => name), submenu: s.broken ? [{ label: t.watchBroken, click: lists }] : [
+    { label: t.watchWindows, type: "checkbox", checked: s.windows, click: does(() => watchers.toggle(a, "windows")) },
+    { label: t.watchMedia, type: "checkbox", checked: s.media, click: does(() => watchers.toggle(a, "media")) },
+    { type: "separator" },
+    { label: t.watchPause, type: "checkbox", checked: s.paused, enabled: s.windows || s.media, click: does(() => watchers.pause(a)) },
+    { label: t.watchLists, click: lists },
+  ] };
+}
+
+/** Nothing of this program may write into the data while the engine stops or the chats move. */
+async function stopEngine() {
+  watchers?.stop();
+  await engine.stop();
 }
 
 const overArea = (p) => screen.getDisplayNearestPoint({ x: Math.round(p.right - 20), y: Math.round(p.bottom - 20) }).workArea;
@@ -298,6 +352,7 @@ let canGoBack = false;
 
 function buildMenus() {
   canGoBack = !!engine.child && engine.hasPrevious;
+  watchShown = watchState();
   const entries = () => [
     { label: t.restart, click: () => void restart() },
     { label: t.bring, visible: ownHome, click: () => void bringChats() },
@@ -330,6 +385,7 @@ const trayMenu = (entries) => Menu.buildFromTemplate([
     const on = !!over && state.over?.app === id;
     return { label: t.over.replace("{name}", () => name.replaceAll("&", "&&")), type: "checkbox", checked: on, click: () => (on ? over?.close() : void openOver(id)) };
   }),
+  ...(watchers?.apps ?? []).map(watchMenu),
   { type: "separator" },
   ...entries,
 ]);
@@ -376,6 +432,7 @@ async function startEngine() {
 
 async function engineStopped(detail) {
   if (quitting) return;
+  watchers?.stop();
   show();
   win?.setProgressBar(-1);
   // chats this engine cannot open must not lock the person out
@@ -549,7 +606,7 @@ async function bringChats() {
     if (!(await askMove(from, own.home, hasChats(own.home))) || quitting) return;
     origin = null;
     await splash(t.movingLast);
-    await engine.stop();
+    await stopEngine();
     const failed = await move(from, own).then(() => null, (e) => e);
     if (failed) await engineStopped(failed.message);
     else await startEngine();
@@ -563,7 +620,7 @@ async function restart() {
   if (restarting) return;
   restarting = true;
   show();
-  await engine.stop();
+  await stopEngine();
   await startEngine();
   restarting = false;
 }
@@ -578,7 +635,7 @@ async function goBack() {
   restarting = true;
   origin = null;
   await splash(t.starting);
-  await engine.stop();
+  await stopEngine();
   const failed = await engine.goBack().then(() => null, (e) => e.message);
   await startEngine();
   restarting = false;
@@ -652,7 +709,7 @@ async function windowUpdate(asked) {
     quitting = closing = true;
     origin = null;
     await splash(t.installing);
-    await engine.stop();
+    await stopEngine();
     await updates.finish(found);
     // before-quit has nothing left to do
     app.exit(0);
@@ -713,6 +770,7 @@ else {
   app.on("before-quit", (e) => {
     if (quitting) return;
     quitting = true;
+    watchers?.stop();
     if (!engine?.child) return;
     // the engine closes its files first; then this event comes again
     e.preventDefault();
