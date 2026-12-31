@@ -76,6 +76,7 @@ Verified at: branch `claude/desktop-app` (2026-12-26); "A view over other window
 
 ## In a release
 - `release.yml` `desktop` runs after `publish`: the release is out first, each system adds its files when its own check passes. A Mac that GitHub cancels holds nobody back; "Re-run failed jobs" on the release's run page adds its files later.
+- The Apple silicon program is packed on an Intel Mac (`macos-15-intel`): `macos-latest` was cancelled for want of a machine in release after release. It cannot be started there. The step "Every program inside is for the right Mac" checks each Mach-O file and the ad-hoc signature; the smoke test and the update test are skipped with a warning (`STARTS=no`). On an Apple silicon runner they run by themselves. `scripts/desktop.ts` takes the processor from the engine's name.
 - Only the `attach` job can write to the release, and it runs nothing but `gh release upload`.
 
 ## Limits
