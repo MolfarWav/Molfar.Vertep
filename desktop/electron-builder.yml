@@ -8,8 +8,9 @@ appId: io.github.molfarwav.vertep.desktop
 productName: Molfar Vertep
 artifactName: Molfar-Vertep-Desktop-${version}-${os}-${arch}.${ext}
 directories: { output: ../out/desktop, buildResources: . }
-files: [main.cjs, engine.cjs, move.cjs, update.cjs, lib.cjs, splash.html, splash.js, icon.png, "!node_modules"]
-extraResources: [{ from: engine, to: engine }]
+files: [main.cjs, engine.cjs, move.cjs, update.cjs, watch.cjs, lib.cjs, splash.html, splash.js, icon.png, "!node_modules"]
+# watch: PowerShell reads its script from the disk, not from the asar
+extraResources: [{ from: engine, to: engine }, { from: watch, to: watch }]
 electronLanguages: [en-US, uk]
 npmRebuild: false
 publish: null

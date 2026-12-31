@@ -9,6 +9,10 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## The watcher is a part of the desktop app (2026-12-31, engine PR 780; not released)
+- `"watcher": true` in a manifest; `desktop/watch.cjs`, `desktop/watch/` (moved here from Companion). Handbook `engine-desktop.md`, "The watcher". `desktop/package.json` `shell` is 1.3.0, so it needs new installers. Companion PR 20 removes its own script, so until this is released Companion has no watcher.
+- Checked in the real program on Windows, run from source with an empty profile: the menu, both switches, pause, quitting, the start after a restart, the program killed (menu items called by a test, not by a mouse). NOT checked: an installed build, Companion itself on it.
+
 ## The Apple silicon desktop program from an Intel Mac (2026-12-31, branch `claude/mac-arm64-on-intel`, not merged)
 - Handbook `engine-desktop.md`, "In a release". NOT checked: the program has never been started on Apple silicon since this change, nor updated there; both tests are skipped on Intel.
 

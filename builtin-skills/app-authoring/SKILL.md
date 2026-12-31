@@ -113,6 +113,12 @@ hot-reload by mtime: nothing to call.
 - `molfarShell.over(req)` steers the window: `size: [w, h]` (the lower right corner stays), `shape: [[x, y, w, h], ...]` (what is seen and catches clicks, at most 96 rectangles; the rest lets clicks through), `drag: true` on pointer down and `drag: false` on release, `act: "open"` shows the app itself, `act: "close"` closes the view. Send the shape after every change of layout.
 - Give it a way back and a way out: a button that opens the app and one that closes the view.
 
+## What the user is doing on the computer
+- Manifest: `"watcher": true`. The desktop app on Windows then offers "What <app> may see" in its tray menu, with everything off. You cannot switch it on; say where the switch is.
+- What it sees is in your data, `.cache/watch.json`: `{ v, at, state, windows, media, now, sound, recent }`. `state`: on, away, hidden, paused, none, broken, off. `now` and `sound` are null or `{ kind, what, where }`. It is written at least once a minute: treat one older than 150 seconds as off. No file: never switched on.
+- To pause it or clear `recent`, write `.cache/watch-control.json`: `{ paused, clear }`, `clear` a time in milliseconds.
+- It is private. Send it to a model only after the user switched that on in your app.
+
 ## Usability
 - The user's rule: a UI change is judged first by how easily people find, understand and use it, on a phone too. Load skill `ux-review` before you add a control and before you call it done.
 - An app with an in-app guide (Roleplay: `src/lib/guide-tips.ts`; its AGENTS.md, "The in-app guide", says how): a feature the user decides with gets a tip in the same change, so the help list and What's new point it out. The tip says only what the code does; check it against your code before done.

@@ -2121,6 +2121,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         // the app's own settings page (a view name), listed under "Apps" in the shell's Settings (#334)
         settingsView: a.manifest.settingsView ?? null,
         overWindow: a.manifest.overWindow === true,
+        watcher: a.manifest.watcher === true,
         official: officialApp(p, a),
         repository: installSourceOf(p, a)?.git ?? null,
         // official code restored from a file, waiting for its check

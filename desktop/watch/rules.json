@@ -1,0 +1,35 @@
+{
+  "defaults": {
+    "neverApps": ["1password", "bitwarden", "keepass", "keepassxc", "lastpass", "dashlane", "nordpass", "enpass", "protonpass", "proton pass", "roboform",
+      "telegram", "ayugram", "whatsapp", "whatsapp.root", "signal", "viber", "discord", "slack", "teams", "ms-teams", "skype", "messenger", "element", "threema", "wechat", "line", "zoom"],
+    "neverWords": ["password", "парол", "bank", "банк", "privat24", "приват24", "monobank", "ощад", "paypal", "payoneer", "revolut", "binance",
+      "inprivate", "incognito", "інкогніто", "инкогнито", "private browsing", "приватний перегляд", "приватный просмотр"],
+    "sites": { "YouTube": "watch", "Netflix": "watch", "Twitch": "watch", "MEGOGO": "watch", "SWEET.TV": "watch", "Disney+": "watch", "Prime Video": "watch", "Crunchyroll": "watch", "Vimeo": "watch",
+      "YouTube Music": "listen", "Spotify": "listen", "SoundCloud": "listen" },
+    "games": {}
+  },
+  "browsers": {
+    "chrome": " - Google Chrome$",
+    "msedge": " [-\u2013] [^\u2013]*: Microsoft\u200b? Edge$",
+    "firefox": " \u2014 Mozilla Firefox$",
+    "brave": " - Brave$",
+    "opera": " - Opera$",
+    "vivaldi": " - Vivaldi$"
+  },
+  "browserMedia": { "308046B0AF4A39CB": "firefox" },
+  "write": {
+    "winword": " - Word$", "excel": " - Excel$", "powerpnt": " - PowerPoint$", "onenote": " - OneNote$",
+    "code": " - Visual Studio Code$", "cursor": " - Cursor$", "devenv": " - Microsoft Visual Studio$", "idea64": "$^", "pycharm64": "$^",
+    "notepad": " [-\u2013] [^-\u2013]+$", "notepad++": " - Notepad\\+\\+$", "sublime_text": " - Sublime Text$",
+    "obsidian": " - Obsidian( v?[\\d.]+)?$", "soffice.bin": " [-\u2014] LibreOffice \\w+$", "scrivener": " - Scrivener$", "typora": " - Typora$"
+  },
+  "watch": {
+    "vlc": " - [^-]+$", "mpc-hc": "$^", "mpc-hc64": "$^", "mpc-be": " - MPC-BE.*$", "mpc-be64": " - MPC-BE.*$", "mpv": " - mpv$", "potplayermini64": " - PotPlayer$", "potplayermini": " - PotPlayer$"
+  },
+  "gameFolders": "\\\\(?:steamapps\\\\common|Epic Games|GOG Games|GOG Galaxy\\\\Games|XboxGames)\\\\([^\\\\]+)\\\\",
+  "notGames": ["launcher", "directxredist", "wallpaper_engine", "steamworks shared", "steamvr", "blender", "soundpad"],
+  "ignore": ["explorer", "searchhost", "searchapp", "searchui", "startmenuexperiencehost", "shellexperiencehost", "applicationframehost", "textinputhost", "taskmgr", "dwm", "steam", "steamwebhelper",
+    "spotify", "aimp", "foobar2000", "itunes", "applemusic", "music.ui", "wmplayer", "electron", "molfar vertep", "molfar-vertep"],
+  "ignoreTitle": "Molfar Vertep",
+  "locked": ["lockapp", "logonui"]
+}

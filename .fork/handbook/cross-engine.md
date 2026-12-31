@@ -74,6 +74,7 @@ Traps:
 
 Change X, touch Y:
 - Anything in `desktop/` a user gets: raise `shell` in `desktop/package.json`, or installed copies never hear of it. Electron counts by itself.
+- What `watch.json` holds: Companion's `plugins/moments/plugin.js` `watchOf`.
 - `artifactName` or the targets: `desktopAsset`, the README's install table and the guide page `desktop-app`.
 - `MOLFAR_VERTEP_STATUS_FILE`, `SETUP_TOKEN` or `EXIT_ON_STDIN_CLOSE`: `desktop/engine.cjs` and the Android `EngineService.java`.
 - The output of `molfar-vertep paths`: `dataDirOf`.
