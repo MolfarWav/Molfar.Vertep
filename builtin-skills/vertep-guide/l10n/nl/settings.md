@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Instellingenkaart
 
 Instellingen is het eigen venster van de shell, gedeeld door alle apps. Open het met het tandwiel in de bovenste balk, of op een telefoon vanuit het accountmenu rechtsboven. Deze pagina noemt elk gedeelte zodat je weet waar je moet kijken.
@@ -10,7 +10,10 @@ Instellingen is het eigen venster van de shell, gedeeld door alle apps. Open het
 - **Opslag.** De afbeeldingen die je kaarten, chats en sprites gebruiken. "Ongebruikte afbeeldingen zoeken" vindt afbeeldingen die niets gebruikt en verplaatst ze naar de prullenbak; "Prullenbak legen" verwijdert ze definitief, na een bevestiging.
 - **Sync.** Neem je spellen mee tussen apparaten met Google Drive of een map. Zie [[devices]].
 - **Verbindingen en modellen.** Aanbieders, de modellenlijst, favorieten, instellingen per model, het beeldmodel. Zie [[models]].
-- **Spraak.** Tekst-naar-spraak: Edge-stemmen en je eigen spraak-endpoints.
+- **Spraak.** Tekst-naar-spraak, voor elke app die kan praten:
+  - "Edge-stemmen": gratis en online, in veel talen;
+  - "Op deze computer (optioneel)": druk één keer op "Downloaden" en het spreekt zonder internet Engels, Duits, Spaans, Frans, Italiaans, Portugees, Koreaans en Chinees (geen Oekraïens of Russisch). "Een stem maken van een opname" neemt een bestand of je microfoon: 5 tot 8 seconden van één persoon en elk woord dat daarin wordt gezegd. Gebruik alleen een stem die je mag gebruiken;
+  - "Spraak-endpoints": je eigen server of een betaalde dienst.
 - **Afbeeldingen.** Beeldgeneratie: beeldmodellen en beeldservers.
 - **Molfar.** Hoe Molfar zich gedraagt, in elke app:
   - "Naam en portret": hoe je hem noemt en zijn afbeelding;

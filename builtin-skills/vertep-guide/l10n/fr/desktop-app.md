@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # L’application de bureau
 
 Molfar Vertep existe aussi comme programme à part, pour Windows, macOS et Linux. Il s’ouvre dans sa propre fenêtre et n’a pas besoin de navigateur. Prenez-le si vous voulez une icône à cliquer sans fenêtres en plus, ou si votre navigateur vous cause des soucis.
@@ -22,6 +22,10 @@ Sur Windows et macOS, fermer la fenêtre n’arrête pas Molfar Vertep. Une icô
 ## Une application par-dessus vos autres fenêtres
 
 Certaines applications ont une petite vue qui reste par-dessus les autres fenêtres pendant que vous travaillez. Le bouton se trouve dans l’application elle-même. Le menu de l’icône de la zone de notification la propose aussi : inutile d’ouvrir d’abord l’application. Faites-la glisser où vous voulez ; elle y reste et revient au prochain démarrage. Pour la masquer ou la retrouver, utilisez « Keep … over other windows » dans le menu de l’icône de la zone de notification. Seule l’application de bureau peut le faire, et pour une seule application à la fois. Si votre fenêtre est trop ancienne pour cela, il vous est demandé de la mettre à jour.
+
+## Ce qu’une application peut voir sur votre ordinateur
+
+Sous Windows, une application peut demander à savoir ce que vous faites, par exemple un compagnon qui le commente. Elle ne voit rien tant que vous ne l’autorisez pas : faites un clic droit sur l’icône de la zone de notification, choisissez « What … may see » et activez « Which program is open », « What is playing » ou les deux. Elle apprend le nom du programme et, pour certains programmes et sites, le titre du document, du film ou du morceau. Elle ne prend jamais d’images de l’écran et ne regarde pas les gestionnaires de mots de passe, les banques, les messageries ni les fenêtres de navigation privée. « Edit the lists… » ouvre ce qu’elle ne doit pas regarder. « Pause » l’arrête pour un moment. Tout démarre et s’arrête avec Molfar Vertep.
 
 ## Vos discussions
 

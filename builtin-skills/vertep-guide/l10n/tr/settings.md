@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Ayarlar haritası
 
 Ayarlar, kabuğun tüm uygulamalar tarafından paylaşılan kendi iletişim kutusudur. Üst çubuktaki dişliyle veya telefonda sağ üstteki hesap menüsünden aç. Bu sayfa, nereye bakacağını bilmen için her bölümü listeler.
@@ -10,7 +10,10 @@ Ayarlar, kabuğun tüm uygulamalar tarafından paylaşılan kendi iletişim kutu
 - **Depolama.** Kartlarının, sohbetlerinin ve sprite'larının kullandığı resimler. "Kullanılmayan resimleri bul", hiçbir şeyin kullanmadığı resimleri bulur ve çöp kutusuna taşır; "Çöp kutusunu boşalt", sorduktan sonra bunları kalıcı olarak kaldırır.
 - **Eşitleme.** Oyunlarını Google Drive veya bir klasörle cihazlar arasında taşı. Bkz. [[devices]].
 - **Bağlantılar ve modeller.** Sağlayıcılar, modeller listesi, sık kullanılanlar, model başına ayarlar, görüntü modeli. Bkz. [[models]].
-- **Konuşma.** Metin okuma: Edge sesleri ve kendi konuşma uç noktaların.
+- **Konuşma.** Konuşabilen her uygulama için metin okuma:
+  - "Edge sesleri": ücretsiz ve çevrimiçi, birçok dilde;
+  - "Bu bilgisayarda (isteğe bağlı)": "İndir" düğmesine bir kez bas; internet olmadan İngilizce, Almanca, İspanyolca, Fransızca, İtalyanca, Portekizce, Korece ve Çince konuşur (Ukraynaca ve Rusça konuşmaz). "Kayıttan ses oluştur" bir dosya ya da mikrofonunu kullanır: tek bir kişiden 5 ila 8 saniye ve söylenen her kelime. Yalnızca kullanma hakkın olan bir sesi kullan;
+  - "Konuşma uç noktaları": kendi sunucun veya ücretli bir hizmet.
 - **Görseller.** Görsel üretimi: görsel modelleri ve görsel sunucuları.
 - **Molfar.** Molfar'ın her uygulamada nasıl davrandığı:
   - "Ad ve portre": ona ne diye hitap ettiğin ve resmi;

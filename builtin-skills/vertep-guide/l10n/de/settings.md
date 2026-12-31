@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Einstellungen im Überblick
 
 Einstellungen ist das eigene Fenster der Shell, das alle Apps gemeinsam nutzen. Öffne es mit dem Zahnrad in der oberen Leiste oder auf dem Handy über das Kontomenü oben rechts. Diese Seite listet jeden Abschnitt auf, damit du weißt, wo du suchen musst.
@@ -10,7 +10,10 @@ Einstellungen ist das eigene Fenster der Shell, das alle Apps gemeinsam nutzen. 
 - **Speicher.** Die Bilder, die deine Karten, Chats und Sprites verwenden. „Unbenutzte Bilder finden“ findet solche, die niemand verwendet, und verschiebt sie in den Papierkorb; „Papierkorb leeren“ entfernt sie nach Rückfrage endgültig.
 - **Synchronisierung.** Nimm deine Spiele mit Google Drive oder einem Ordner zwischen Geräten mit. Siehe [[devices]].
 - **Verbindungen und Modelle.** Anbieter, die Modellliste, Favoriten, Einstellungen pro Modell, das Bildmodell. Siehe [[models]].
-- **Sprache.** Text-zu-Sprache: Edge-Stimmen und deine eigenen Sprach-Endpunkte.
+- **Sprache.** Text-zu-Sprache für jede App, die sprechen kann:
+  - „Edge-Stimmen“: kostenlos und online, in vielen Sprachen;
+  - „Auf diesem Computer (optional)“: drücke einmal „Herunterladen“, und es spricht ohne Internet Englisch, Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Koreanisch und Chinesisch (nicht Ukrainisch oder Russisch). „Stimme aus einer Aufnahme erstellen“ nimmt eine Datei oder dein Mikrofon: 5 bis 8 Sekunden einer einzelnen Person und jedes darin gesprochene Wort. Verwende nur eine Stimme, die du verwenden darfst;
+  - „Sprach-Endpunkte“: dein eigener Server oder ein bezahlter Dienst.
 - **Bilder.** Bilderzeugung: Bildmodelle und Bildserver.
 - **Molfar.** Wie Molfar sich in jeder App verhält:
   - „Name and portrait“: wie du ihn nennst und sein Bild;
