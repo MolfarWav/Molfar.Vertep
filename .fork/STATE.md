@@ -9,11 +9,17 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The watcher is a part of the desktop app (2026-12-31, engine PR 780; not released)
+## The watcher is a part of the desktop app (2026-12-31, engine PR 780 merged `cfa283cd`; prepared for release 1.36.0, the tag is the owner's word)
 - `"watcher": true` in a manifest; `desktop/watch.cjs`, `desktop/watch/` (moved here from Companion). Handbook `engine-desktop.md`, "The watcher". `desktop/package.json` `shell` is 1.3.0, so it needs new installers. Companion PR 20 removes its own script, so until this is released Companion has no watcher.
-- Checked in the real program on Windows, run from source with an empty profile: the menu, both switches, pause, quitting, the start after a restart, the program killed (menu items called by a test, not by a mouse). NOT checked: an installed build, Companion itself on it.
+- Checked in the real program on Windows, run from source with an empty profile: the menu, both switches, pause, quitting, the start after a restart, the program killed (menu items called by a test, not by a mouse). The packed program of 1.36.0 (the program folder, not the installer) passed the same steps and `desktop/smoke.mjs`. NOT checked: the installer, Companion itself on it.
 
-## The Apple silicon desktop program from an Intel Mac (2026-12-31, branch `claude/mac-arm64-on-intel`, not merged)
+## Speech on this computer (2026-12-31, engine PR 779 merged `48c52bc2`; prepared for release 1.36.0, the tag is the owner's word)
+- NeuTTS Mini 1 in Settings > Speech, eight languages without Ukrainian and Russian, voices from a recording; `src/speech-local/`, handbook `engine-speech.md`. The model files are in the repository Molfar.Vertep-Models.
+- Checked on Windows: download, speech, a cloned voice, removal. NOT checked: Linux, macOS, recording from a real microphone, translations by a native speaker. The CHANGELOG and the notes of 1.36.0 say it was tried only on Windows.
+- Known: the desktop program refuses the microphone (`SHELL_PERMISSIONS` in `desktop/lib.cjs` has no `media`), so "Record" there says to choose a file. Opening it is the owner's decision.
+- Electron stays at 45.8.2 in 1.36.0 (45.8.3 was a day old), pi at 1.5.2.
+
+## The Apple silicon desktop program from an Intel Mac (2026-12-31, engine PR 777 merged `2827a2e4`; prepared for release 1.36.0)
 - Handbook `engine-desktop.md`, "In a release". NOT checked: the program has never been started on Apple silicon since this change, nor updated there; both tests are skipped on Intel.
 
 ## The tray, an old window, pictures in notifications (2026-12-31, engine PR 774 merged `68dd1d71`; prepared for release 1.35.0, the tag is the owner's word)

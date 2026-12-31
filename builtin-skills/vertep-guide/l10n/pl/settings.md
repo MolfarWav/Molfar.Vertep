@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Mapa Ustawień
 
 Ustawienia to własne okno powłoki, wspólne dla wszystkich aplikacji. Otwórz je kołem zębatym na górnym pasku, a na telefonie z menu konta w prawym górnym rogu. Ta strona wymienia każdą sekcję, żebyś wiedział, gdzie szukać.
@@ -10,7 +10,10 @@ Ustawienia to własne okno powłoki, wspólne dla wszystkich aplikacji. Otwórz 
 - **Pamięć.** Obrazy, których używają Twoje karty, czaty i sprite'y. „Znajdź nieużywane obrazy” lokalizuje te, których nic nie używa, i przenosi je do kosza; „Opróżnij kosz” usuwa je na stałe, po pytaniu.
 - **Synchronizacja.** Przenoś swoje gry między urządzeniami przez Google Drive lub folder. Zobacz [[devices]].
 - **Połączenia i modele.** Dostawcy, lista modeli, ulubione, ustawienia poszczególnych modeli, model wizyjny. Zobacz [[models]].
-- **Mowa.** Synteza mowy: głosy Edge i Twoje własne endpointy mowy.
+- **Mowa.** Synteza mowy dla każdej aplikacji, która umie mówić:
+  - „Głosy Edge”: darmowe i online, w wielu językach;
+  - „Na tym komputerze (opcjonalnie)”: naciśnij raz „Pobierz”, a będzie mówić bez internetu po angielsku, niemiecku, hiszpańsku, francusku, włosku, portugalsku, koreańsku i chińsku (nie po ukraińsku ani rosyjsku). „Utwórz głos z nagrania” przyjmuje plik lub mikrofon: od 5 do 8 sekund jednej osoby i każde wypowiedziane słowo. Używaj tylko głosu, do którego masz prawo;
+  - „Endpointy mowy”: Twój własny serwer lub płatna usługa.
 - **Obrazy.** Generowanie obrazów: modele obrazów i serwery obrazów.
 - **Molfar.** Jak Molfar się zachowuje, w każdej aplikacji:
   - „Nazwa i portret”: jak go nazywasz i jego zdjęcie;

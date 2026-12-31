@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # Aplikacja desktopowa
 
 Molfar Vertep jako osobny program dla Windows, macOS i Linux. Otwiera się we własnym oknie i nie potrzebuje przeglądarki. Wybierz go, jeśli chcesz mieć ikonę do klikania i żadnych dodatkowych okien albo jeśli Twoja przeglądarka sprawia problemy.
@@ -22,6 +22,10 @@ W systemach Windows i macOS zamknięcie okna nie zatrzymuje Molfar Vertep. Ikona
 ## Aplikacja nad innymi oknami
 
 Niektóre aplikacje mają mały widok, który pozostaje nad innymi oknami, gdy pracujesz. Przycisk do niego jest w samej aplikacji. Jest też w menu ikony w zasobniku, więc nie trzeba najpierw otwierać aplikacji. Przeciągnij go, gdzie chcesz; zostanie tam i wróci przy następnym uruchomieniu. Aby go ukryć lub przywrócić, użyj „Keep … over other windows” w menu ikony w zasobniku. Potrafi to tylko aplikacja na komputer i tylko z jedną aplikacją naraz. Jeśli okno jest na to za stare, pojawi się prośba o jego aktualizację.
+
+## Co aplikacja może widzieć na Twoim komputerze
+
+W systemie Windows aplikacja może poprosić o informację, co robisz, na przykład towarzysz, który to komentuje. Nie widzi nic, dopóki na to nie pozwolisz: kliknij prawym przyciskiem ikonę w zasobniku, wybierz „What … may see” i włącz „Which program is open”, „What is playing” albo jedno i drugie. Poznaje nazwę programu, a w niektórych programach i witrynach także tytuł dokumentu, filmu lub utworu. Nigdy nie robi zdjęć ekranu i nie patrzy na menedżery haseł, banki, komunikatory ani prywatne okna przeglądarki. „Edit the lists…” otwiera to, na co nie wolno jej patrzeć. „Pause” zatrzymuje ją na chwilę. Włącza się i wyłącza razem z Molfar Vertep.
 
 ## Twoje rozmowy
 

@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Plan des Paramètres
 
 Paramètres est la fenêtre propre au shell, partagée par toutes les apps. Ouvrez-la avec l’engrenage dans la barre supérieure, ou sur un téléphone depuis le menu du compte en haut à droite. Cette page liste chaque section pour que vous sachiez où chercher.
@@ -10,7 +10,10 @@ Paramètres est la fenêtre propre au shell, partagée par toutes les apps. Ouvr
 - **Stockage.** Les images utilisées par vos cartes, chats et sprites. « Trouver les images inutilisées » localise celles que rien n’utilise et les déplace dans la corbeille ; « Vider la corbeille » les supprime définitivement, après confirmation.
 - **Synchro.** Transportez vos jeux entre appareils avec Google Drive ou un dossier. Voir [[devices]].
 - **Connexions et modèles.** Les fournisseurs, la liste des modèles, les favoris, les réglages par modèle, le modèle de vision. Voir [[models]].
-- **Voix.** Synthèse vocale : voix Edge et vos propres points de terminaison vocaux.
+- **Voix.** Synthèse vocale, pour toutes les applications qui savent parler :
+  - « Voix Edge » : gratuites et en ligne, dans de nombreuses langues ;
+  - « Sur cet ordinateur (facultatif) » : appuyez une fois sur « Télécharger », et la parole fonctionne sans internet en anglais, allemand, espagnol, français, italien, portugais, coréen et chinois (pas en ukrainien ni en russe). « Créer une voix à partir d’un enregistrement » prend un fichier ou votre micro : 5 à 8 secondes d’une seule personne, et chaque mot prononcé. N’utilisez qu’une voix que vous avez le droit d’utiliser ;
+  - « Points de terminaison vocaux » : votre propre serveur ou un service payant.
 - **Images.** Génération d’images : modèles d’image et serveurs d’images.
 - **Molfar.** Comment Molfar se comporte, dans toutes les apps :
   - « Nom et portrait » : comment vous l’appelez et son image ;

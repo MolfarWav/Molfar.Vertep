@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Mappa delle Impostazioni
 
 Impostazioni è la finestra della shell stessa, condivisa da tutte le app. Aprila con l'ingranaggio nella barra superiore, o su un telefono dal menu account in alto a destra. Questa pagina elenca ogni sezione così sai dove guardare.
@@ -10,7 +10,10 @@ Impostazioni è la finestra della shell stessa, condivisa da tutte le app. April
 - **Archiviazione.** Le immagini usate da schede, chat e sprite. "Trova immagini inutilizzate" individua quelle che nessuno usa e le sposta nel cestino; "Svuota il cestino" le elimina per sempre, dopo aver chiesto.
 - **Sincronizzazione.** Porta i tuoi giochi tra i dispositivi con Google Drive o una cartella. Vedi [[devices]].
 - **Connessioni e modelli.** Provider, elenco modelli, preferiti, impostazioni per modello, modello di visione. Vedi [[models]].
-- **Voce.** Sintesi vocale: voci Edge e i tuoi endpoint vocali.
+- **Voce.** Sintesi vocale, per ogni app che sa parlare:
+  - "Voci Edge": gratuite e online, in molte lingue;
+  - "Su questo computer (facoltativo)": premi "Scarica" una volta e parla senza internet in inglese, tedesco, spagnolo, francese, italiano, portoghese, coreano e cinese (non in ucraino o russo). "Crea una voce da una registrazione" usa un file o il microfono: da 5 a 8 secondi di una sola persona e ogni parola pronunciata. Usa solo una voce che hai il diritto di usare;
+  - "Endpoint vocali": il tuo server o un servizio a pagamento.
 - **Immagini.** Generazione di immagini: modelli di immagini e server di immagini.
 - **Molfar.** Come si comporta Molfar, in ogni app:
   - "Nome e ritratto": come lo chiami e la sua immagine;

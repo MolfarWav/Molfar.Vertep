@@ -1008,6 +1008,46 @@
     },
     "a-notification-can-carry-a-small-picture": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "speech-made-on-your-own-computer": {
+      "pages": [
+        "settings"
+      ],
+      "name": "Speech made on your own computer",
+      "uk": [
+        "мовлення без інтернету",
+        "озвучення на комп’ютері",
+        "свій голос із запису"
+      ],
+      "ru": [
+        "речь без интернета",
+        "озвучка на компьютере",
+        "свой голос из записи"
+      ]
+    },
+    "for-apps-post-v1-audio-speech-takes-provider": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "an-app-can-know-what-you-are-doing": {
+      "pages": [
+        "desktop-app"
+      ],
+      "name": "What an app may see on your computer",
+      "uk": [
+        "що може бачити",
+        "яка програма відкрита",
+        "що грає",
+        "спостерігач"
+      ],
+      "ru": [
+        "что может видеть",
+        "какая программа открыта",
+        "что играет",
+        "наблюдатель"
+      ]
+    },
+    "the-installer-for-macs-with-apple-silicon-is": {
+      "skip": "internal: no change a user sees"
     }
   }
 }

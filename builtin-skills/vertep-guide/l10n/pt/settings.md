@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Mapa de Configurações
 
 Configurações é a caixa de diálogo do próprio shell, compartilhada por todos os apps. Abra com a engrenagem na barra superior, ou no celular pelo menu da conta no canto superior direito. Esta página lista cada seção para você saber onde procurar.
@@ -10,7 +10,10 @@ Configurações é a caixa de diálogo do próprio shell, compartilhada por todo
 - **Armazenamento.** As imagens que seus cartões, chats e sprites usam. "Encontrar imagens não usadas" localiza as que nada usa e as move para a lixeira; "Esvaziar a lixeira" as remove para sempre, após perguntar.
 - **Sincronização.** Leve seus jogos entre dispositivos com o Google Drive ou uma pasta. Veja [[devices]].
 - **Conexões e modelos.** Provedores, a lista de modelos, favoritos, configurações por modelo, o modelo de visão. Veja [[models]].
-- **Voz.** Texto em fala: vozes do Edge e seus próprios endpoints de voz.
+- **Voz.** Texto em fala, para todo app que sabe falar:
+  - "Vozes do Edge": gratuitas e online, em muitos idiomas;
+  - "Neste computador (opcional)": clique em "Baixar" uma vez e ele fala sem internet em inglês, alemão, espanhol, francês, italiano, português, coreano e chinês (não em ucraniano nem em russo). "Criar uma voz a partir de uma gravação" usa um arquivo ou o microfone: de 5 a 8 segundos de uma só pessoa e cada palavra dita. Use apenas uma voz que você tem o direito de usar;
+  - "Endpoints de voz": seu próprio servidor ou um serviço pago.
 - **Imagens.** Geração de imagens: modelos de imagem e servidores de imagem.
 - **Molfar.** Como o Molfar se comporta em todos os apps:
   - "Nome e retrato": como você o chama e a imagem dele;

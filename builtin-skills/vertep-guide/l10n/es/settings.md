@@ -1,4 +1,4 @@
-<!-- source: ae883f9f0977 -->
+<!-- source: 56c11fa4d054 -->
 # Mapa de Ajustes
 
 Ajustes es el diálogo propio del shell, compartido por todas las apps. Ábrelo con el engranaje en la barra superior, o en un teléfono desde el menú de cuenta arriba a la derecha. Esta página enumera cada sección para que sepas dónde mirar.
@@ -10,7 +10,10 @@ Ajustes es el diálogo propio del shell, compartido por todas las apps. Ábrelo 
 - **Almacenamiento.** Las imágenes que usan tus tarjetas, chats y sprites. «Buscar imágenes sin usar» localiza las que nada usa y las mueve a la papelera; «Vaciar papelera» las elimina para siempre, tras preguntar.
 - **Sincronización.** Lleva tus juegos entre dispositivos con Google Drive o una carpeta. Consulta [[devices]].
 - **Conexiones y modelos.** Proveedores, la lista de modelos, favoritos, ajustes por modelo, el modelo de visión. Consulta [[models]].
-- **Voz.** Texto a voz: voces de Edge y tus propios endpoints de voz.
+- **Voz.** Texto a voz, para todas las apps que pueden hablar:
+  - «Voces de Edge»: gratis y en línea, en muchos idiomas;
+  - «En este equipo (opcional)»: pulsa «Descargar» una vez y hablará sin internet en inglés, alemán, español, francés, italiano, portugués, coreano y chino (no en ucraniano ni en ruso). «Crear una voz a partir de una grabación» usa un archivo o tu micrófono: de 5 a 8 segundos de una sola persona y cada palabra que dice. Usa solo una voz que tengas derecho a usar;
+  - «Endpoints de voz»: tu propio servidor o un servicio de pago.
 - **Imágenes.** Generación de imágenes: modelos de imagen y servidores de imágenes.
 - **Molfar.** Cómo se comporta Molfar en todas las apps:
   - «Nombre y retrato»: cómo lo llamas y su imagen;

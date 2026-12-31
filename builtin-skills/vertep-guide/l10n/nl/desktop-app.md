@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # De desktop-app
 
 Molfar Vertep als programma op zich, voor Windows, macOS en Linux. Het opent in een eigen venster en heeft geen browser nodig. Neem het als je een pictogram wilt om op te klikken zonder extra vensters, of als je browser problemen geeft.
@@ -22,6 +22,10 @@ Op Windows en macOS stopt het sluiten van het venster Molfar Vertep niet. Er bli
 ## Een app boven je andere vensters
 
 Sommige apps hebben een kleine weergave die boven de andere vensters blijft terwijl je werkt. De knop daarvoor zit in de app zelf. Het menu van het pictogram in het systeemvak biedt haar ook aan, dus je hoeft de app niet eerst te openen. Sleep de weergave waarheen je wilt; ze blijft daar en komt bij de volgende start terug. Gebruik "Keep … over other windows" in het menu van het pictogram in het systeemvak om haar te verbergen of terug te halen. Alleen de desktop-app kan dit, en maar met één app tegelijk. Is je venster hier te oud voor, dan word je gevraagd het bij te werken.
+
+## Wat een app op je computer mag zien
+
+Op Windows kan een app vragen om te weten wat je doet, bijvoorbeeld een metgezel die er iets over zegt. Ze ziet niets totdat jij het toestaat: klik met de rechtermuisknop op het pictogram in het systeemvak, kies "What … may see" en zet "Which program is open", "What is playing" of beide aan. Ze krijgt de naam van het programma en bij sommige programma’s en sites de titel van het document, de film of het nummer. Ze maakt nooit beelden van het scherm en kijkt niet naar wachtwoordbeheerders, banken, berichtenapps en privévensters van de browser. "Edit the lists…" opent waar ze niet naar mag kijken. "Pause" zet het een tijdje stil. Het start en stopt samen met Molfar Vertep.
 
 ## Je gesprekken
 

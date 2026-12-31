@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # La app de escritorio
 
 Molfar Vertep como un programa propio, para Windows, macOS y Linux. Se abre en su propia ventana y no necesita navegador. Tómala si quieres un icono al que hacer clic y sin ventanas extra, o si tu navegador te da problemas.
@@ -22,6 +22,10 @@ En Windows y macOS cerrar la ventana no detiene Molfar Vertep. Un icono queda en
 ## Una app sobre tus otras ventanas
 
 Algunas apps tienen una vista pequeña que se queda sobre las demás ventanas mientras trabajas. El botón para abrirla está en la propia app. El menú del icono de la bandeja también la ofrece, así que no hace falta abrir antes la app. Arrástrala a donde quieras; se queda ahí y vuelve en el siguiente inicio. Para ocultarla o recuperarla, usa «Keep … over other windows» en el menú del icono de la bandeja. Solo la app de escritorio puede hacerlo, y solo con una app a la vez. Si tu ventana es demasiado antigua para esto, se te pide que la actualices.
+
+## Lo que una app puede ver en tu ordenador
+
+En Windows, una app puede pedir saber qué estás haciendo, por ejemplo un compañero que lo comenta. No ve nada hasta que lo permites: haz clic derecho en el icono de la bandeja, elige «What … may see» y activa «Which program is open», «What is playing» o ambos. Conoce el nombre del programa y, en algunos programas y sitios, el título del documento, la película o la canción. Nunca toma imágenes de la pantalla y no mira gestores de contraseñas, bancos, mensajería ni ventanas privadas del navegador. «Edit the lists…» abre lo que no debe mirar. «Pause» lo detiene durante un rato. Empieza y termina junto con Molfar Vertep.
 
 ## Tus chats
 

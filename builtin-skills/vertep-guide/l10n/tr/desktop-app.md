@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # Masaüstü uygulaması
 
 Molfar Vertep, Windows, macOS ve Linux için kendi başına çalışan bir programdır. Kendi penceresinde açılır ve tarayıcı gerektirmez. Tıklayacağın bir simge istiyor ama fazladan pencere istemiyorsan ya da tarayıcın sorun çıkarıyorsa bunu seç.
@@ -22,6 +22,10 @@ Windows ve macOS'ta pencereyi kapatmak Molfar Vertep'i durdurmaz. Tepside veya m
 ## Diğer pencerelerin üstünde bir uygulama
 
 Bazı uygulamaların, siz çalışırken diğer pencerelerin üstünde kalan küçük bir görünümü vardır. Düğmesi uygulamanın kendi içindedir. Tepsideki simgenin menüsünde de bulunur, yani önce uygulamayı açmanız gerekmez. İstediğiniz yere sürükleyin; orada kalır ve bir sonraki açılışta geri gelir. Gizlemek veya geri getirmek için tepsideki simgenin menüsünde "Keep … over other windows" seçeneğini kullanın. Bunu yalnızca masaüstü uygulaması yapabilir ve aynı anda yalnızca bir uygulama için. Pencereniz bunun için çok eskiyse onu güncellemeniz istenir.
+
+## Bir uygulama bilgisayarınızda neleri görebilir
+
+Windows’ta bir uygulama ne yaptığınızı bilmek isteyebilir; örneğin buna yorum yapan bir yol arkadaşı. Siz izin verene kadar hiçbir şey görmez: tepsideki simgeye sağ tıklayın, "What … may see" seçeneğini seçin ve "Which program is open", "What is playing" ya da ikisini birden açın. Programın adını, bazı program ve sitelerde de belgenin, filmin veya şarkının başlığını öğrenir. Asla ekran görüntüsü almaz; parola yöneticilerine, bankalara, mesajlaşma uygulamalarına ve tarayıcının gizli pencerelerine bakmaz. "Edit the lists…" bakmaması gerekenleri açar. "Pause" onu bir süre durdurur. Molfar Vertep ile birlikte başlar ve biter.
 
 ## Sohbetlerin
 

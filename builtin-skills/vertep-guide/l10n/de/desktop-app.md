@@ -1,4 +1,4 @@
-<!-- source: 3d7bddf6ec96 -->
+<!-- source: e44e42bf6f4b -->
 # Die Desktop-App
 
 Molfar Vertep als eigenes Programm für Windows, macOS und Linux. Es öffnet sich in einem eigenen Fenster und braucht keinen Browser. Nimm es, wenn du ein Symbol zum Klicken möchtest und keine zusätzlichen Fenster, oder wenn dein Browser Probleme macht.
@@ -22,6 +22,10 @@ Unter Windows und macOS beendet das Schließen des Fensters Molfar Vertep nicht.
 ## Eine App über deinen anderen Fenstern
 
 Manche Apps haben eine kleine Ansicht, die über den anderen Fenstern bleibt, während du arbeitest. Den Knopf dafür findest du in der App selbst. Auch das Menü des Symbols im Tray bietet sie an, du musst die App also nicht zuerst öffnen. Zieh sie, wohin du möchtest; sie bleibt dort und ist beim nächsten Start wieder da. Zum Ausblenden oder Zurückholen dient „Keep … over other windows“ im Menü des Symbols im Tray. Das kann nur die Desktop-App, und nur für eine App gleichzeitig. Ist dein Fenster dafür zu alt, wirst du gebeten, es zu aktualisieren.
+
+## Was eine App auf deinem Computer sehen darf
+
+Unter Windows kann eine App darum bitten zu erfahren, was du gerade tust, zum Beispiel ein Begleiter, der es kommentiert. Sie sieht nichts, bis du es erlaubst: Klicke mit der rechten Maustaste auf das Symbol im Tray, wähle „What … may see“ und schalte „Which program is open“, „What is playing“ oder beides ein. Sie erfährt den Namen des Programms und bei manchen Programmen und Websites den Titel des Dokuments, Films oder Lieds. Sie macht nie Bilder vom Bildschirm und beachtet Passwortmanager, Banken, Messenger und private Browserfenster nicht. „Edit the lists…“ öffnet, was sie nicht ansehen darf. „Pause“ hält sie für eine Weile an. Sie startet und endet zusammen mit Molfar Vertep.
 
 ## Deine Chats
 
