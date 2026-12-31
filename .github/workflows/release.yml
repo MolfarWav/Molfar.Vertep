@@ -112,7 +112,8 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
   # The desktop app's installers join the release after it is out: they are
-  # packed on the system they are for, and GitHub often has no Mac free. A
+  # packed on the system they are for (Apple silicon on an Intel Mac, see
+  # desktop-pack.yml), and GitHub often has no Mac free. A
   # system that failed or was cancelled is run again from this page ("Re-run
   # failed jobs") and adds its files then.
   desktop:
@@ -124,7 +125,7 @@ jobs:
       matrix:
         include:
           - { target: windows-x64, os: windows-latest }
-          - { target: macos-arm64, os: macos-latest }
+          - { target: macos-arm64, os: macos-15-intel }
           - { target: macos-x64, os: macos-15-intel }
           - { target: linux-x64, os: ubuntu-latest }
           - { target: linux-arm64, os: ubuntu-24.04-arm }

@@ -3,6 +3,10 @@
 # release.yml and desktop.yml, once per system, so that one system without a
 # free machine (GitHub's Macs) holds back nobody else.
 #
+# The Mac program for Apple silicon is packed on an Intel Mac, because GitHub
+# rarely has an Apple silicon one free. It cannot be started there, so its
+# files and signature are checked and the steps that start it are left out.
+#
 # Needs the artifact "downloads" of the same run: the engine archives.
 name: Desktop installers
 
@@ -53,6 +57,8 @@ jobs:
           ls -la out/desktop
       - name: Install
         shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
         run: |
           case "$RUNNER_OS" in
             Windows)
@@ -73,7 +79,40 @@ jobs:
           esac
           echo "installed: $app"
           echo "APP=$app" >> "$GITHUB_ENV"
+          if [ "$TARGET" = macos-arm64 ] && [ "$(uname -m)" != arm64 ]; then
+            echo "STARTS=no" >> "$GITHUB_ENV"
+            echo "::warning title=Not started::The Apple silicon program cannot run on this Intel Mac. The smoke test and the update test are skipped; only its files and signature are checked."
+          fi
+      - name: Every program inside is for the right Mac
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          case "$TARGET" in macos-arm64) want=arm64 ;; *) want=x86_64 ;; esac
+          bundle="/Applications/Molfar Vertep.app"
+          count=0; wrong=0
+          while IFS= read -r -d '' f; do
+            file -b "$f" | grep -q 'Mach-O' || continue
+            have=$(lipo -archs "$f" | xargs)
+            count=$((count + 1))
+            echo "$have  ${f#"$bundle"/}"
+            [ "$have" = "$want" ] || { wrong=$((wrong + 1)); echo "::error::${f#"$bundle"/} is for $have, not $want"; }
+          done < <(find "$bundle" -type f -print0)
+          echo "$count programs and libraries, $wrong for another processor"
+          [ "$wrong" = 0 ]
+          # both must be there, or the count above proves nothing
+          for f in "$bundle/Contents/MacOS/Molfar Vertep" "$bundle/Contents/Resources/engine/molfar-vertep"; do
+            [ "$(lipo -archs "$f" | xargs)" = "$want" ]
+          done
+          # Apple silicon starts nothing unsigned
+          for f in "$bundle" "$bundle/Contents/Resources/engine/molfar-vertep"; do
+            codesign --verify --strict "$f"
+            codesign -dv "$f" 2>&1 | grep -E '^(Format|Signature)='
+            codesign -dv "$f" 2>&1 | grep 'Signature=adhoc' > /dev/null
+          done
       - name: Smoke test
+        if: env.STARTS != 'no'
         shell: bash
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
@@ -93,6 +132,7 @@ jobs:
       # the installed program replaces itself with the same one under a higher
       # version, as it will with the next release
       - name: Pack a newer version
+        if: env.STARTS != 'no'
         shell: bash
         env:
           TARGET: ${{ inputs.target }}
@@ -100,6 +140,7 @@ jobs:
           bun run desktop pack "$(ls engines/*-"$TARGET".*)" --as 99.0.0
           ls -la out/desktop-next
       - name: Update test
+        if: env.STARTS != 'no'
         shell: bash
         run: |
           case "$RUNNER_OS" in
@@ -129,7 +170,7 @@ jobs:
           # it replaces its own file, so a copy of the one a release gets
           cp out/desktop/*.AppImage "$RUNNER_TEMP/Molfar Vertep.AppImage"
           APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node desktop/update-smoke.mjs "$RUNNER_TEMP/Molfar Vertep.AppImage" "$(ls "$PWD"/out/desktop-next/*.AppImage)" 99.0.0
-      # only a program that passed: a release takes these files
+      # only a program that passed what could be checked here: a release takes these files
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: desktop-${{ inputs.target }}
