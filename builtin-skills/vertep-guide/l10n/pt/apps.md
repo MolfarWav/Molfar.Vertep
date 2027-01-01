@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Apps
 
 Como encontrar, adicionar, atualizar e remover apps. Apps são as coisas que você realmente usa: o Roleplay é o principal.
@@ -29,6 +29,14 @@ Um app pode pedir para ler arquivos de outro app, por exemplo o Social lendo seu
 ## Mensagens dos apps
 
 Um app oficial, como o Social, pode avisar o Molfar Vertep de que algo está esperando por você. Um número pequeno aparece na aba do app e, quando algo novo chega, você vê uma mensagem curta: um pop-up no canto inferior direito enquanto você está no Molfar Vertep olhando outra coisa, ou uma notificação do sistema quando a janela não está em primeiro plano (o navegador pede permissão uma vez; a chave das notificações do sistema fica nas Configurações). Nada é mostrado enquanto você olha o próprio app. Para desligar isso em um app, abra os detalhes dele na página inicial e desmarque "Notificações deste aplicativo"; o número também some. Clicar no pop-up abre o app.
+
+Só os apps oficiais fazem isso, e os que você mesmo autorizar: veja abaixo.
+
+## Links para Configurações e Molfar
+
+Um app oficial pode abrir as Configurações, seus outros apps ou a página inicial, e colocar um rascunho na caixa de mensagem do Molfar, que só você pode enviar. Um app conta como oficial quando esta cópia do Molfar Vertep o instalou a partir do repositório oficial. Uma cópia que veio de outro jeito (um backup, a sincronização, uma pasta copiada) é comparada sozinha com a versão oficial, em "Atualizações" ou quando você abre os detalhes do app. Se o código for o mesmo, ela volta a ser oficial. Se foi alterado, ela continua não oficial, e atualizar não ajuda.
+
+Para uma cópia assim, ou para um app seu, abra os detalhes dele na página inicial e ative "Links para Configurações e Molfar". Vem desativado por padrão, vale só para esses links e "Mensagens dos apps", e fica neste dispositivo. O app não ganha acesso às suas chaves e não pode mudar as configurações do Molfar Vertep. "Substituir pela versão oficial" é o outro caminho: o código do app passa a ser o oficial, e seus dados ficam.
 
 ## A Store
 

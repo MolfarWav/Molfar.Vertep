@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Apps
 
 So findest, fügst, aktualisierst und entfernst du Apps. Apps sind das, was du tatsächlich nutzt: Roleplay ist die wichtigste.
@@ -29,6 +29,14 @@ Eine App darf Dateien einer anderen App lesen, zum Beispiel liest Social deine R
 ## Nachrichten von Apps
 
 Eine offizielle App, etwa Social, kann Molfar Vertep mitteilen, dass auf dich etwas wartet. Auf dem Tab der App erscheint eine kleine Zahl, und wenn etwas Neues eintrifft, siehst du eine kurze Meldung: ein Popup unten rechts, während du in Molfar Vertep etwas anderes ansiehst, oder eine Systembenachrichtigung, wenn das Fenster nicht im Vordergrund ist (der Browser fragt einmal nach der Erlaubnis; der Schalter für Systembenachrichtigungen liegt in den Einstellungen). Solange du die App selbst ansiehst, wird nichts angezeigt. Um das für eine App auszuschalten, öffne ihre Details auf der Startseite und schalte „Benachrichtigungen von dieser App“ aus; die Zahl verschwindet dann ebenfalls. Ein Klick auf das Popup öffnet die App.
+
+Das tun nur offizielle Apps und die, denen du es selbst erlaubst: siehe unten.
+
+## Links zu Einstellungen und Molfar
+
+Eine offizielle App kann die Einstellungen, deine anderen Apps oder die Startseite öffnen und einen Entwurf in Molfars Nachrichtenfeld setzen, den nur du senden kannst. Als offiziell gilt eine App, wenn diese Kopie von Molfar Vertep sie aus dem offiziellen Repository installiert hat. Eine Kopie, die auf anderem Weg kam (ein Backup, eine Synchronisierung, ein kopierter Ordner), wird von selbst mit der offiziellen Version verglichen: unter „Updates“ oder wenn du die Details der App öffnest. Ist ihr Code derselbe, ist sie wieder offiziell. Wurde er geändert, bleibt sie inoffiziell, und ein Update hilft nicht.
+
+Für eine solche Kopie oder für eine eigene App öffne ihre Details auf der Startseite und schalte „Links zu Einstellungen und Molfar“ ein. Der Schalter ist standardmäßig aus, betrifft nur diese Links und „Nachrichten von Apps“ und bleibt auf diesem Gerät. Die App erhält keinen Zugriff auf deine Schlüssel und kann die Einstellungen von Molfar Vertep nicht ändern. „Durch offizielle Version ersetzen“ ist der andere Weg: Der Code der App wird der offizielle, und deine Daten bleiben.
 
 ## Der Store
 
