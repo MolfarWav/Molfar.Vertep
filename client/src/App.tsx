@@ -14,6 +14,7 @@ import { api, prefs, authApi, appPluginsApi, confirmAppFile, exportApp, previewA
 import { type AppSettingsEntry, SettingsBody, type TabValue } from "./settings"
 import { EngineUpdateButton } from "./server-settings"
 import { AppUpdateBanner, useAppUpdate, useAppUpdates, type AppUpdates } from "./app-update"
+import { InboundChangesButton } from "./inbound-changes"
 import { AppReadsPanel, AppReadsPrompt } from "./app-reads"
 import { AppNoticeSwitch, AppToasts, TabCount, useAppNotices } from "./app-notices"
 import { UpdatesDialog, useEngineRelease } from "./updates-panel"
@@ -671,6 +672,7 @@ function Shell(props: { theme: ThemeControl }) {
               {/* the open app's toolbar (Split, Fullscreen, Plugins, Rebuild)
                   renders here; phones keep those actions in the account menu */}
               <div ref={setActionsSlot} data-guide="app.toolbar" className="flex items-center gap-0.5 max-md:hidden" />
+              <InboundChangesButton enabled={user.role === "admin"} />
               <button
                 className="relative flex h-[30px] w-[30px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] text-ink-muted transition-colors hover:bg-hover hover:text-ink"
                 onClick={() => setUpdatesOpen(true)}
