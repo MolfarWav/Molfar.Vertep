@@ -46,12 +46,14 @@ function chromePath() {
 
 let browser
 /** A logged-in page. path: "/agent/" (agent page) or "/" (shell).
- *  theme: the agent page reads localStorage["molfar-theme"], not the OS. */
-export async function open({ path = "/agent/", width = 1280, height = 800, theme = "dark", lang } = {}) {
+ *  theme: the agent page reads localStorage["molfar-theme"], not the OS.
+ *  onPage(page): runs before anything loads, e.g. to watch the page's sockets or requests. */
+export async function open({ path = "/agent/", width = 1280, height = 800, theme = "dark", lang, onPage } = {}) {
   browser ??= await chromium.launch({ executablePath: chromePath() })
   const page = await browser.newPage({ viewport: { width, height }, // English unless a language is asked for: headless Chrome takes the OS locale, and the helpers look for English labels
     locale: lang || "en-US" })
   page.on("pageerror", (e) => console.log("PAGEERROR", e.message))
+  await onPage?.(page)
   await page.goto(ENGINE_URL + "/")
   await page.evaluate(async ({ theme, model, lang }) => {
     const r = await fetch("/v1/auth/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "molfar", password: "test1234" }) })

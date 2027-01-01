@@ -17,6 +17,8 @@ Change X, touch Y:
 
 Traps:
 - The agent's own name is written in exactly three prompt places (see `src/agent-identity.ts` above). A new prompt that says "You are Molfar" must take `agentNameOf(paths.root)` too, and the skills and the guide stay "Molfar" on purpose (#662).
+- The agent page hears a run twice: the answer of `POST /v1/agent` and the socket, in any order. After the answer, late socket words must be dropped until the run's "end" (`settled`, `endedFirst` in `client-agent/src/store.ts`), or the reply shows twice; `reloadCurrent` must not write over a run started since, or the new message vanishes and comes back as "2 / 2" (#627).
+- A step that began before a correction belongs to the earlier bubble: route its events with `eventTarget` (`client-agent/src/runs.ts`).
 - assistant-ui's `Unstable_TriggerPopover` renders its children in place while it is closed. Its own primitives hide themselves; anything else in `client-agent` checks `scope.open` first (#651).
 - `appTools` does not reach this loop.
 - The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
@@ -191,6 +193,19 @@ Traps:
 - wasmsh's own `date` says 2026-01-01 and ignores `-d`; the prelude's function asks python3. `ls -l`, `stat` and `find -newer` still show no real times. A script run as a file, or `xargs`, does not get the functions.
 - wasmsh does not take a function back with `unset -f`, and splits `"$@"` in a `for` list on spaces.
 - Changing `apps/*/src` from the shell asks the user first (`areasInCommand`): a browser check that names such a path waits on a card.
+
+
+## From `engine-speech.md`
+
+Change X, touch Y:
+- A new version of the library: `SPEECH_PROGRAMS`, and compare neutts.h with the struct offsets and signatures in the worker.
+- A new shell-only route under `/v1/audio/local`: the lists in test/security.test.ts and test/malicious-plugin.test.ts.
+
+Traps:
+- The library's usage counts are off twice: `telemetry` 0 in the options and `NEUTTS_TELEMETRY=0` in the environment. Keep both.
+- `bun:ffi` cannot take a struct by value, so the worker writes the options by hand.
+- NeuTTS is under its own licence with a revenue limit, not AGPL. It stays a separate download and a separate process.
+- A processor without AVX2 cannot load the library; the call fails with the process's last words.
 
 
 ## From `engine-sync.md`

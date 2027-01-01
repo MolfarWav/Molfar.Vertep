@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, tu agente
 
 Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos simples, y él edita esos archivos por ti. Lee esta página si quieres cambiar algo de tus apps y no quieres hacerlo a mano.
@@ -7,7 +7,7 @@ Molfar es el agente de IA integrado en Molfar Vertep. Aquí todo son archivos si
 
 Abre la fila «Molfar» en la página de inicio. Tiene su propia pestaña, la página del agente. Escribe en la caja y pulsa Enter para enviar (en un teléfono, Enter hace un salto de línea y el botón de flecha envía). Escribe `/` para comandos y plantillas, o `@` para nombrar un archivo o una cosa de una app (un personaje, lorebook, preset, persona, grupo, mundo, agente, chat o registro de Chronicle) para que mire exactamente ese. La lista muestra lo que escribes tras `@` como su línea de búsqueda; las fichas debajo muestran solo un tipo, o solo archivos.
 
-Stop termina una ejecución al instante; esa respuesta dice entonces «Stopped», para que una respuesta cortada nunca parezca terminada. Los avisos y errores aparecen arriba a la derecha: un aviso desaparece solo, un error se queda hasta que lo cierras, y «Show all» abre uno largo completo.
+Stop termina una ejecución al instante; esa respuesta dice entonces «Stopped», para que una respuesta cortada nunca parezca terminada. Una respuesta que no se pudo dar dice «Failed» con el motivo; si aún no se hizo nada, «Try again» envía el mismo mensaje otra vez. Los avisos y errores aparecen arriba a la derecha: un aviso desaparece solo, un error se queda hasta que lo cierras, y «Show all» abre uno largo completo.
 
 Con una app abierta, «Dividir» pone a Molfar a la izquierda y la app en vivo a la derecha, para que la veas cambiar mientras preguntas. En un teléfono es simplemente otra pestaña.
 
@@ -38,7 +38,7 @@ Para cambiar los colores de la interfaz, abre el menú de arriba a la derecha y 
 
 - **Peticiones grandes o poco claras.** Para una app nueva o una función grande, hace primero unas preguntas con opciones.
 - **Archivos protegidos.** Por defecto, los archivos fuente de una app y su página principal están protegidos, igual que sus propias instrucciones permanentes y el archivo de parámetros del modelo. Una tarjeta pregunta «Allow» o «Don't allow», y la respuesta cubre solo esa solicitud. Editas la lista en Ajustes, Molfar.
-- **Coste.** Antes de una tarea grande, una generación de prueba de pago o una imagen de pago, muestra una estimación y espera tu sí. Cuando das el visto bueno a una tarea grande, una barra fina sobre la caja de mensajes compara lo que lleva gastado la ejecución con esa estimación («80% of the estimate · $0.40 of $0.50»), con Review (cada paso completo) y Stop. Solo mide: nada se detiene por sí solo cuando se agota la estimación. Cambia esto en Ajustes, Molfar, Control de costes.
+- **Coste.** Antes de una tarea grande, una generación de prueba de pago o una imagen de pago, muestra una estimación y espera tu sí. Cuando das el visto bueno a una tarea grande, una barra fina sobre la caja de mensajes compara lo que lleva gastado la ejecución con esa estimación («80% of the estimate · $0.40 of $0.50»), con Review (cada paso completo) y Stop. Desde el 80 % se vuelve ámbar y dice «Close to the estimate», y al superarla «Over the estimate». Solo mide: nada se detiene por sí solo cuando se agota la estimación. Cambia esto en Ajustes, Molfar, Control de costes.
 - **Comandos de shell.** Según el modo, abajo.
 - **Cambios en los datos de una app.** Una app puede pedir que Molfar pregunte antes de cambiar sus datos a través de ella; Roleplay lo hace al aplicar o deshacer cambios en una tarjeta de personaje. Una tarjeta muestra la pregunta de la app, lo que cambiaría y los dos botones de la app («Apply» y «Skip», si la app no nombra otros), en cualquier modo, también en Works on its own. Solo con un sí se envía el cambio; con un no no se escribe nada y él sigue sin él.
 
@@ -49,7 +49,7 @@ También se detiene por sí mismo cuando da vueltas en círculo: la misma llamad
 
 ## Cómo se ejecuta un mensaje
 
-La fila sobre la caja de mensajes reúne todo lo que decide cómo se ejecuta tu próximo mensaje: cuánto hace Molfar, el modelo y su razonamiento, y los permisos. Mientras trabaja, un cambio ahí se aplica al siguiente mensaje.
+La fila sobre la caja de mensajes reúne todo lo que decide cómo se ejecuta tu próximo mensaje: cuánto hace Molfar, el modelo y su razonamiento, y los permisos. Mientras trabaja, un cambio ahí se aplica al siguiente mensaje. Como Agent también lee un mensaje que envíes mientras tanto, después de su paso actual. Una respuesta rápida y Assistant no leen ninguno: tus palabras esperan en la caja hasta que la respuesta termine.
 
 - **Quick answer** (2 llamadas al modelo) es el mostrador de consultas de la guía: pregunta cómo funciona algo en Molfar Vertep o en una app instalada. La primera llamada elige las páginas de la guía que responden a la pregunta, la segunda responde a partir de ellas, con los pasos. Sin herramientas, sin archivos, sin mensajes anteriores, así que es barato y rápido. Cuando la guía no cubre la pregunta, la respuesta lo dice y nombra las páginas más cercanas. Si le pides hacer o comprobar algo en tu espacio de trabajo, la respuesta dice que eso es trabajo de Agent y ofrece «Ask again as Agent». Una respuesta rápida va marcada «Quick answer».
 - **Assistant** trabaja sobre hasta 3 archivos que eliges con @: una tarjeta, un lorebook, un preset, un agente, un mundo, un chat, un registro de Chronicle o cualquier archivo de texto. Lee solo esos archivos y tus palabras. O bien responde sobre ellos (por ejemplo, resume un chat o juzga una tarjeta) o cambia uno de ellos, mostrado como diff con «Apply» y «Don't apply»; no se escribe nada antes de que pulses Apply. Una imagen guardada dentro de un archivo, como el retrato de una tarjeta, no cuenta para el tamaño máximo del archivo y se queda como está. Los chats solo se leen, nunca se cambian. En un chat que solo planea, muestra el cambio y no escribe nada. Si el archivo cambió mientras la tarjeta estaba abierta, no se escribe nada y la respuesta lo dice. Una petición demasiado grande para él termina con «Ask again as Agent». La respuesta va marcada «Assistant» junto con cómo terminó.
@@ -60,9 +60,9 @@ La última elección se mantiene para todos los chats hasta que la cambies.
 
 En un proyecto, un chat nuevo empieza con el modelo y el razonamiento que elegiste por última vez en ese proyecto.
 
-Junto al modelo, una pequeña marca dice dónde se ejecuta: «On this machine» (un modelo en tu propio ordenador o en tu red doméstica) o «Cloud» (en el proveedor, por internet). Con Auto el modelo se elige al enviar, así que dice «Location not known». En un teléfono esa misma línea está al final de la hoja del modelo.
+Junto al modelo, una pequeña marca dice dónde se ejecuta: «On this machine» (un modelo en tu propio ordenador o en tu red doméstica) o «Cloud» (en el proveedor, por internet). Si la lista de modelos no dice dónde se ejecuta un modelo, pone «Not known». En un teléfono esa misma línea está al final de la hoja del modelo.
 
-Bajo cada respuesta, una línea dice lo que ha costado, por ejemplo «2 model calls · 6 tool calls · 12.0k tok». Tócala para ver los detalles. Los recuentos de tokens son los del propio proveedor; el reparto entre entrada, caché y salida es una estimación de Molfar. Si el proveedor no informó de recuentos, la línea dice «usage not reported» en lugar de 0. El inspector de prompts marca las respuestas rápidas y las peticiones de Assistant, y las lista con el chat al que pertenecen.
+Bajo cada respuesta, una línea dice lo que ha costado, por ejemplo «2 model calls · 6 tool calls · 12.0k tok». Tócala para ver los detalles. Los recuentos de tokens son los del propio proveedor; cómo se reparte la entrada entre prompt, herramientas, tareas anteriores y resultados de herramientas es una estimación de Molfar. Si el proveedor no informó de recuentos, la línea dice «usage not reported» en lugar de 0. El inspector de prompts marca las respuestas rápidas y las peticiones de Assistant, y las lista con el chat al que pertenecen.
 
 ## Modo
 

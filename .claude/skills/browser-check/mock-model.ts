@@ -12,7 +12,11 @@
 // POST /__refuse-tools {"on": true} makes a request that carries tools answer 404 "No endpoints found that support tool use" (a free model without tool use)
 // POST .../embeddings answers an embedding of 8 numbers made from the words of each text (texts that share words are near);
 // POST /__embed {"fail": true} makes it answer 500 until {"fail": false}, `delayMs` slows each answer, and GET /__embed counts the requests
-type Turn = ({ text: string } | { tool: string; args?: Record<string, unknown> }) & { delayMs?: number; wordMs?: number; drop?: boolean; dropTimes?: number; match?: string };
+// a turn may set `tools`: [{ tool, args }, ...] calls several tools in one answer (they run in parallel)
+// a turn may set `status` (e.g. 400) and `error`: the provider refuses the request with that text
+// a turn may set `thinking`: reasoning sent before its text or tools
+type Call = { tool: string; args?: Record<string, unknown> };
+type Turn = ({ text: string } | Call | { tools: Call[] } | { status: number; error?: string }) & { thinking?: string; delayMs?: number; wordMs?: number; drop?: boolean; dropTimes?: number; match?: string };
 // POST /__cache {"share": 0.6} makes every answer report that share of its prompt as read from the provider's cache (prompt_tokens_details.cached_tokens); 0 = no cache
 let cacheShare = 0;
 let refuseTools = false;
@@ -75,10 +79,14 @@ Bun.serve({
     const prompt = Math.ceil(raw.length / 4);
     const usage = { prompt_tokens: prompt, completion_tokens: 20, total_tokens: prompt + 20, ...(cacheShare > 0 ? { prompt_tokens_details: { cached_tokens: Math.floor(prompt * cacheShare) } } : {}) };
     if (turn.delayMs) await Bun.sleep(turn.delayMs);
+    if ("status" in turn) return Response.json({ error: { message: turn.error ?? "the provider refused the request", code: turn.status } }, { status: turn.status });
     const body = new ReadableStream({
       async start(c) {
-        if ("tool" in turn) {
-          c.enqueue(chunk({ ...base, choices: [{ index: 0, delta: { role: "assistant", tool_calls: [{ index: 0, id: `call_${next}`, type: "function", function: { name: turn.tool, arguments: JSON.stringify(turn.args ?? {}) } }] }, finish_reason: null }] }));
+        if (turn.thinking) c.enqueue(chunk({ ...base, choices: [{ index: 0, delta: { role: "assistant", reasoning_content: turn.thinking }, finish_reason: null }] }));
+        if ("tool" in turn || "tools" in turn) {
+          const calls = "tools" in turn ? turn.tools : [turn];
+          const tool_calls = calls.map((t, index) => ({ index, id: index ? `call_${next}_${index}` : `call_${next}`, type: "function", function: { name: t.tool, arguments: JSON.stringify(t.args ?? {}) } }));
+          c.enqueue(chunk({ ...base, choices: [{ index: 0, delta: { role: "assistant", tool_calls }, finish_reason: null }] }));
           c.enqueue(chunk({ ...base, choices: [{ index: 0, delta: {}, finish_reason: "tool_calls" }], usage }));
         } else {
           // wordMs: stream the text a word at a time, to watch a reply being written

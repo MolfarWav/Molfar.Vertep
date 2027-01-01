@@ -3,12 +3,12 @@ import { Cloud, Desktop, Question } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 import { InfoTip } from "./InfoTip"
 import { RUN_LOCATION_INFO, locationKey, runLocation } from "./run-location"
-import { effectiveModel, useAgent } from "./store"
+import { effectiveModel, firstShownRef, useAgent } from "./store"
 
 const ICON = { local: Desktop, remote: Cloud, unknown: Question } as const
 
 function useRunLocation(): "local" | "remote" | "unknown" {
-  return useAgent((s) => locationKey(runLocation(s.models, effectiveModel(s))))
+  return useAgent((s) => locationKey(runLocation(s.models, effectiveModel(s) ?? firstShownRef(s.models))))
 }
 
 /** Desktop: a small chip beside the model; tap or hover explains it. */

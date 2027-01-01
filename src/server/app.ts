@@ -2806,8 +2806,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       .map((l) => JSON.parse(l) as Record<string, unknown>)
       .filter((r) => r.type === "run" || r.type === "compact");
     // a page opened mid-run (a reload, another tab) has no record of the run that is going: name its message
-    const inflight = activeRuns.get(`${c.get("user").username}:${id}`)?.inflight;
-    return c.json({ sessionId: id, runs, ...(inflight ? { inflight } : {}) });
+    const active = activeRuns.get(`${c.get("user").username}:${id}`);
+    // `corrections`: whether a message sent now reaches the run (only an Agent run reads one, see /steer)
+    return c.json({ sessionId: id, runs, ...(active?.inflight ? { inflight: active.inflight, corrections: active instanceof UserAgent } : {}) });
   });
 
   app.post("/v1/agent", async (c) => {

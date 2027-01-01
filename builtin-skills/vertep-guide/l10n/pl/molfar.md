@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, Twój agent
 
 Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a on edytuje te pliki za Ciebie. Przeczytaj tę stronę, jeśli chcesz coś zmienić w swoich aplikacjach i nie chcesz robić tego ręcznie.
@@ -7,7 +7,7 @@ Molfar to agent AI wbudowany w Molfar Vertep. Wszystko tutaj to zwykłe pliki, a
 
 Otwórz wiersz „Molfar” na stronie startowej. Dostaje on własną kartę, stronę agenta. Pisz w polu i naciśnij Enter, aby wysłać (na telefonie Enter robi nową linię, a wysyła przycisk ze strzałką). Wpisz `/`, aby zobaczyć polecenia i szablony, albo `@`, aby wskazać plik lub rzecz z aplikacji (postać, lorebook, preset, personę, grupę, świat, agenta, czat albo wpis Kroniki), żeby spojrzał dokładnie na tę jedną. Lista pokazuje to, co wpiszesz po `@`, jako swoją linię wyszukiwania; plakietki pod nią pokazują tylko jeden rodzaj albo tylko pliki.
 
-Stop od razu kończy przebieg; ta odpowiedź mówi wtedy „Stopped”, więc ucięta odpowiedź nigdy nie wygląda na skończoną. Notatki i błędy pojawiają się w prawym górnym rogu: notatka znika sama, błąd zostaje, dopóki go nie zamkniesz, a „Show all” otwiera długi komunikat w całości.
+Stop od razu kończy przebieg; ta odpowiedź mówi wtedy „Stopped”, więc ucięta odpowiedź nigdy nie wygląda na skończoną. Odpowiedź, która się nie udała, mówi „Failed” i podaje powód; jeśli nic jeszcze nie zrobiono, „Try again” wysyła tę samą wiadomość jeszcze raz. Notatki i błędy pojawiają się w prawym górnym rogu: notatka znika sama, błąd zostaje, dopóki go nie zamkniesz, a „Show all” otwiera długi komunikat w całości.
 
 Przy otwartej aplikacji „Split” umieszcza Molfara po lewej, a aplikację na żywo po prawej, więc widzisz, jak się zmienia, gdy pytasz. Na telefonie jest po prostu kolejną kartą.
 
@@ -38,7 +38,7 @@ Aby zmienić kolory interfejsu, otwórz menu w prawym górnym rogu i naciśnij �
 
 - **Duże lub niejasne prośby.** Przy nowej aplikacji lub dużej funkcji najpierw zadaje kilka pytań z opcjami.
 - **Chronione pliki.** Domyślnie chronione są pliki źródłowe aplikacji i jej główna strona, a także jego własne stałe instrukcje i plik parametrów modelu. Karta pyta „Allow” lub „Don't allow”, a odpowiedź dotyczy tylko tej jednej prośby. Listę edytujesz w Ustawieniach, Molfar.
-- **Koszt.** Przed dużym zadaniem, płatnym generowaniem testowym lub płatnym obrazem pokazuje szacunek i czeka na Twoje „tak”. Gdy pozwolisz ruszyć z dużym zadaniem, cienki pasek nad polem wiadomości zestawia to, co przebieg wydał, z tym szacunkiem („80% of the estimate · $0.40 of $0.50”), z Review (każdy krok w całości) i Stop. Pasek tylko mierzy: nic nie zatrzymuje się samo, gdy szacunek się wyczerpie. Zmienisz to w Ustawieniach, Molfar, Kontrola kosztów.
+- **Koszt.** Przed dużym zadaniem, płatnym generowaniem testowym lub płatnym obrazem pokazuje szacunek i czeka na Twoje „tak”. Gdy pozwolisz ruszyć z dużym zadaniem, cienki pasek nad polem wiadomości zestawia to, co przebieg wydał, z tym szacunkiem („80% of the estimate · $0.40 of $0.50”), z Review (każdy krok w całości) i Stop. Od 80% pasek robi się bursztynowy i mówi „Close to the estimate”, a po przekroczeniu „Over the estimate”. Pasek tylko mierzy: nic nie zatrzymuje się samo, gdy szacunek się wyczerpie. Zmienisz to w Ustawieniach, Molfar, Kontrola kosztów.
 - **Polecenia powłoki.** Zależnie od trybu, opisanego niżej.
 - **Zmiany danych aplikacji.** Aplikacja może wymagać, by Molfar pytał, zanim zmieni przez nią jej dane; Roleplay robi tak przy stosowaniu lub cofaniu zmian w karcie postaci. Karta pokazuje pytanie aplikacji, co by się zmieniło, i dwa przyciski aplikacji („Apply” i „Skip”, jeśli aplikacja nie poda innych), w każdym trybie, także w Works on its own. Zmiana idzie tylko po „tak”; po „nie” nic nie zostaje zapisane, a on działa dalej bez niej.
 
@@ -49,7 +49,7 @@ Zatrzymuje się też sam, gdy kręci się w kółko: to samo wywołanie z tą sa
 
 ## Jak przebiega wiadomość
 
-Wiersz nad polem wiadomości zawiera wszystko, co decyduje o tym, jak przebiegnie Twoja następna wiadomość: ile robi Molfar, model i jego rozumowanie oraz uprawnienia. Gdy Molfar pracuje, zmiana w tym wierszu dotyczy następnej wiadomości.
+Wiersz nad polem wiadomości zawiera wszystko, co decyduje o tym, jak przebiegnie Twoja następna wiadomość: ile robi Molfar, model i jego rozumowanie oraz uprawnienia. Gdy Molfar pracuje, zmiana w tym wierszu dotyczy następnej wiadomości. Jako Agent czyta też wiadomość wysłaną w tym czasie, po bieżącym kroku. Szybka odpowiedź i Assistant nie czytają żadnych: Twoje słowa czekają w polu, aż odpowiedź będzie gotowa.
 
 - **Quick answer** (2 wywołania modelu) to punkt informacyjny przewodnika: zapytaj, jak działa coś w Molfar Vertep albo w zainstalowanej aplikacji. Pierwsze wywołanie wybiera strony przewodnika, które odpowiadają na pytanie, drugie odpowiada na ich podstawie, z krokami. Bez narzędzi, bez plików, bez wcześniejszych wiadomości, więc jest tanio i szybko. Gdy przewodnik nie obejmuje pytania, odpowiedź o tym mówi i wskazuje najbliższe strony. Jeśli poprosisz o zrobienie lub sprawdzenie czegoś w Twoim obszarze roboczym, odpowiedź mówi, że to zadanie dla Agent, i proponuje „Ask again as Agent”. Szybka odpowiedź jest oznaczona „Quick answer”.
 - **Assistant** pracuje na maksymalnie 3 plikach, które wskażesz przez @: karcie, lorebooku, presecie, agencie, świecie, czacie, wpisie Kroniki albo dowolnym pliku tekstowym. Czyta tylko te pliki i Twoje słowa. Albo odpowiada o nich (na przykład streszcza czat albo ocenia kartę), albo zmienia jeden z nich, pokazując to jako diff z „Apply” i „Don't apply”; nic nie zostaje zapisane, zanim nie naciśniesz Apply. Obraz przechowywany wewnątrz pliku, taki jak portret karty, nie liczy się do tego, jak duży może być plik, i zostaje taki, jaki jest. Czaty są tylko czytane, nigdy niezmieniane. W czacie, który tylko planuje, pokazuje zmianę i niczego nie zapisuje. Jeśli plik zmienił się, gdy karta była otwarta, nic nie zostaje zapisane, a odpowiedź o tym mówi. Prośba zbyt duża dla niego kończy się „Ask again as Agent”. Odpowiedź jest oznaczona „Assistant” wraz z tym, jak się skończyła.
@@ -60,9 +60,9 @@ Ostatni wybór zostaje we wszystkich czatach, dopóki go nie zmienisz.
 
 W projekcie nowy czat zaczyna się od modelu i rozumowania, które ostatnio wybrałeś w tym projekcie.
 
-Obok modelu mały znacznik mówi, gdzie działa: „On this machine” (model na Twoim komputerze albo w sieci domowej) lub „Cloud” (u dostawcy, przez internet). Przy Auto model jest wybierany w chwili wysłania, więc znacznik mówi „Location not known”. Na telefonie ten sam wiersz jest na dole arkusza modelu.
+Obok modelu mały znacznik mówi, gdzie działa: „On this machine” (model na Twoim komputerze albo w sieci domowej) lub „Cloud” (u dostawcy, przez internet). Jeśli lista modeli nie mówi, gdzie działa model, znacznik mówi „Not known”. Na telefonie ten sam wiersz jest na dole arkusza modelu.
 
-Pod każdą odpowiedzią jeden wiersz mówi, ile ona kosztowała, na przykład „2 model calls · 6 tool calls · 12.0k tok”. Stuknij go, aby zobaczyć szczegóły. Liczby tokenów pochodzą od samego dostawcy; podział na wejście, cache i wyjście to szacunek Molfara. Jeśli dostawca nie podał liczb, wiersz mówi „usage not reported” zamiast 0. Inspektor promptów oznacza szybkie odpowiedzi i prośby Assistant i pokazuje je przy czacie, do którego należą.
+Pod każdą odpowiedzią jeden wiersz mówi, ile ona kosztowała, na przykład „2 model calls · 6 tool calls · 12.0k tok”. Stuknij go, aby zobaczyć szczegóły. Liczby tokenów pochodzą od samego dostawcy; to, jak wejście dzieli się na prompt, narzędzia, wcześniejsze zadania i wyniki narzędzi, to szacunek Molfara. Jeśli dostawca nie podał liczb, wiersz mówi „usage not reported” zamiast 0. Inspektor promptów oznacza szybkie odpowiedzi i prośby Assistant i pokazuje je przy czacie, do którego należą.
 
 ## Tryb
 

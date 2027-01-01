@@ -3,7 +3,7 @@
 // needs to show it again: the messages the stream built so far, the marks
 // the chat list and the strip under the header show.
 import type { EngineSession } from "./api.js"
-import { applyStreamEvent, type Msg } from "./runs.js"
+import { applyStreamEvent, eventTarget, type Msg } from "./runs.js"
 import type { StreamEvent } from "./streaming.js"
 
 /** A run the page keeps while its chat is not the open one. The stream goes on
@@ -16,6 +16,8 @@ export interface ParkedRun {
   steerPending: { id: string; text: string }[]
   spend: unknown
   usage: unknown
+  /** the run reads messages sent while it works (an Agent run; a quick answer or a task does not) */
+  corrections?: boolean
 }
 
 let seq = 0
@@ -39,8 +41,9 @@ export function foldParked(run: ParkedRun, ev: StreamEvent): void {
     return
   }
   if (ev.type !== "text" && ev.type !== "thinking" && ev.type !== "thinking_end" && ev.type !== "tool_start" && ev.type !== "tool_end" && ev.type !== "retry") return
+  const target = run.liveId ? eventTarget(run.msgs, run.liveId, ev) : null
   let at = -1
-  for (let i = run.msgs.length - 1; i >= 0 && at < 0; i--) if (run.msgs[i]?.id === run.liveId) at = i
+  for (let i = run.msgs.length - 1; i >= 0 && at < 0; i--) if (run.msgs[i]?.id === target) at = i
   if (at < 0) {
     // the first event of a message the page has not drawn yet
     run.liveId ??= `live-${Date.now().toString(36)}`
