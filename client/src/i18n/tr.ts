@@ -73,6 +73,7 @@ const dict = {
   "Saved key": "Kayıtlı anahtar",
   "Turn on": "Aç",
   "Turn on and show": "Aç ve göster",
+  "Incorrect password": "Parola yanlış",
   "Your Molfar Vertep password": "Molfar Vertep parolanız",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "Kayıtlı anahtarlarınız gizli. Bunu açtıktan sonra, oturumunuzun açık olduğu bir tarayıcının başındaki herkes, Molfar Vertep'i açan her cihazda bunları okuyabilir ve kopyalayabilir. Uygulamalar, eklentiler ve Molfar bunları almaz.",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "Bu sayfa düz http üzerinden açık, bu nedenle burada gösterdiğiniz bir anahtar ağınızdan şifrelenmeden geçer.",

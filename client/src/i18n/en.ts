@@ -75,6 +75,7 @@ const en = {
   "Saved key": "",
   "Turn on": "",
   "Turn on and show": "",
+  "Incorrect password": "",
   "Your Molfar Vertep password": "",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "",

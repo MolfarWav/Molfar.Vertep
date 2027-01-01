@@ -56,7 +56,8 @@ function TurnOn(props: { action: string; onDone: () => void; onCancel: () => voi
       await switchKeyView(true, password)
       props.onDone()
     } catch (e) {
-      setErr(messageOf(e))
+      const why = messageOf(e)
+      setErr(why === "Incorrect password" ? tr("Incorrect password") : why)
       setBusy(false)
     }
   }

@@ -73,6 +73,7 @@ const dict = {
   "Saved key": "已保存的密钥",
   "Turn on": "开启",
   "Turn on and show": "开启并显示",
+  "Incorrect password": "密码不正确",
   "Your Molfar Vertep password": "你的 Molfar Vertep 密码",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "你保存的密钥已隐藏。开启此项后，在任何打开 Molfar Vertep 的设备上，只要浏览器中登录着你的账户，使用该浏览器的任何人都能读取和复制这些密钥。应用、插件和 Molfar 不会获得它们。",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "此页面通过普通 http 打开，因此你在这里显示的密钥会以未加密的形式经过你的网络。",

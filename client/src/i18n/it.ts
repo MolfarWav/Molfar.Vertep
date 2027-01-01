@@ -73,6 +73,7 @@ const dict = {
   "Saved key": "Chiave salvata",
   "Turn on": "Attiva",
   "Turn on and show": "Attiva e mostra",
+  "Incorrect password": "Password errata",
   "Your Molfar Vertep password": "La tua password di Molfar Vertep",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "Le tue chiavi salvate sono nascoste. Dopo l'attivazione, chiunque usi un browser in cui hai effettuato l'accesso può leggerle e copiarle, su ogni dispositivo che apre Molfar Vertep. Le app, i plugin e Molfar non le ricevono.",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "Questa pagina è aperta tramite semplice http, quindi una chiave che mostri qui attraversa la tua rete senza cifratura.",

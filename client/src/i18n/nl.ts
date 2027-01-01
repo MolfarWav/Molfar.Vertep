@@ -73,6 +73,7 @@ const dict = {
   "Saved key": "Opgeslagen sleutel",
   "Turn on": "Aanzetten",
   "Turn on and show": "Aanzetten en tonen",
+  "Incorrect password": "Onjuist wachtwoord",
   "Your Molfar Vertep password": "Je Molfar Vertep-wachtwoord",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "Je opgeslagen sleutels zijn verborgen. Nadat je dit aanzet, kan iedereen achter een browser waarin je bent aangemeld ze lezen en kopiëren, op elk apparaat dat Molfar Vertep opent. Apps, plug-ins en Molfar krijgen ze niet.",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "Deze pagina is geopend via gewone http, dus een sleutel die je hier toont, gaat onversleuteld over je netwerk.",

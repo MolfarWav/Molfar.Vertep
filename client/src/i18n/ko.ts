@@ -73,6 +73,7 @@ const dict = {
   "Saved key": "저장된 키",
   "Turn on": "켜기",
   "Turn on and show": "켜고 표시",
+  "Incorrect password": "비밀번호가 올바르지 않습니다",
   "Your Molfar Vertep password": "Molfar Vertep 비밀번호",
   "Your saved keys are hidden. After you turn this on, anyone at a browser where you are signed in can read and copy them, on every device that opens Molfar Vertep. Apps, plugins and Molfar do not get them.": "저장된 키는 숨겨져 있습니다. 이 기능을 켜면 내가 로그인해 둔 브라우저를 쓰는 사람은 누구나 Molfar Vertep을 여는 모든 기기에서 키를 읽고 복사할 수 있습니다. 앱, 플러그인, Molfar에는 키가 전달되지 않습니다.",
   "This page is open over plain http, so a key you show here crosses your network unencrypted.": "이 페이지는 일반 http로 열려 있으므로, 여기서 표시하는 키는 암호화되지 않은 채 네트워크를 지나갑니다.",
