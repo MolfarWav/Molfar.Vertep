@@ -722,6 +722,9 @@ const shared = new Map<string, LocalGeneration>();
 export function sharedLocalGeneration(dataDir: string): LocalGeneration {
   const dir = path.join(path.resolve(dataDir), "gen-local");
   let g = shared.get(dir);
-  if (!g) shared.set(dir, (g = new LocalGeneration({ dir })));
+  if (!g) {
+    g = new LocalGeneration({ dir });
+    shared.set(dir, g);
+  }
   return g;
 }

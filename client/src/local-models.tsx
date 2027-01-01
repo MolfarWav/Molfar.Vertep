@@ -159,18 +159,18 @@ function Tasks({ st, ready, busy, act }: { st: GenLocalStatus; ready: GenLocalMo
         const ids = [AS_BEFORE, ...ready.map((m) => m.id), ...(now && !ready.some((m) => m.id === now) ? [now] : [])]
         return (
           <Row key={r.id} label={r.label()}>
-            <Select className="w-full max-sm:h-10! sm:flex-1" disabled={busy} options={ids} current={now} value={(x) => x} label={(x) => (x === AS_BEFORE ? tr("As before, no model here") : title(x))} onSelect={(x) => void act(() => localGenApi.setRoles({ [r.id]: x || null }))} />
+            <Select className="w-full max-sm:h-[40px]! sm:flex-1" disabled={busy} options={ids} current={now} value={(x) => x} label={(x) => (x === AS_BEFORE ? tr("As before, no model here") : title(x))} onSelect={(x) => void act(() => localGenApi.setRoles({ [r.id]: x || null }))} />
           </Row>
         )
       })}
       <p className="text-12 leading-4 text-ink-muted">{tr("If the model here fails, the task fails too: the text is never sent to the cloud instead. This choice stays on this device.")}</p>
       <div className="mt-1 flex flex-col gap-2 border-t border-line pt-3">
         <Row label={tr("Context (a longer one takes more memory)")}>
-          <Select className="w-full max-sm:h-10! sm:flex-1" disabled={busy} options={[...st.contexts]} current={st.settings.context} value={String} label={(n) => tr("{n} tokens", { n: num(n) })} onSelect={(n) => n && void act(() => localGenApi.setSettings({ context: n }), true)} />
+          <Select className="w-full max-sm:h-[40px]! sm:flex-1" disabled={busy} options={[...st.contexts]} current={st.settings.context} value={String} label={(n) => tr("{n} tokens", { n: num(n) })} onSelect={(n) => n && void act(() => localGenApi.setSettings({ context: n }), true)} />
         </Row>
         {st.program.gpu ? (
           <Row label={tr("Runs on")}>
-            <Select className="w-full max-sm:h-10! sm:flex-1" disabled={busy} options={["cpu", "auto"] as const as unknown as ("cpu" | "auto")[]} current={st.settings.gpu} value={(x) => x} label={(x) => (x === "cpu" ? tr("Processor only") : tr("Graphics card, as much as fits"))} onSelect={(x) => x && void act(() => localGenApi.setSettings({ gpu: x }))} />
+            <Select className="w-full max-sm:h-[40px]! sm:flex-1" disabled={busy} options={["cpu", "auto"] as const as unknown as ("cpu" | "auto")[]} current={st.settings.gpu} value={(x) => x} label={(x) => (x === "cpu" ? tr("Processor only") : tr("Graphics card, as much as fits"))} onSelect={(x) => x && void act(() => localGenApi.setSettings({ gpu: x }))} />
           </Row>
         ) : null}
         <p className="text-12 leading-4 text-ink-muted">
@@ -295,7 +295,7 @@ function ModelCard(p: { m: GenLocalModel; st: GenLocalStatus; recommended: boole
             </div>
           ) : null}
           <details className="text-12 leading-4 text-ink-muted">
-            <summary className="cursor-pointer py-1 max-sm:py-2.5">{tr("Details")}</summary>
+            <summary className="cursor-pointer py-1 max-sm:py-[12px]">{tr("Details")}</summary>
             <p className="pt-1">{tr("The publisher, {name}, says: {languages} languages, context up to {tokens} tokens. We have not measured this model; Test shows how it does here.", { name: m.publisher.name, languages: m.publisher.languages, tokens: num(m.publisher.contextTokens) })}</p>
             <p className="flex flex-wrap gap-x-3 gap-y-1 pt-1">
               <span>{m.quantization}</span>

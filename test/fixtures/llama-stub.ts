@@ -15,7 +15,7 @@ const kind = fs.readFileSync(arg("--model"), "utf8").split(/\s/)[0];
 note({ argv, key, pid: process.pid, env: Object.keys(process.env) });
 if (kind === "NOMEM") { console.error("ggml: failed to allocate buffer of size 9999"); process.exit(1); }
 
-const valueOf = (s: { type?: string; enum?: unknown[] }): unknown => s.enum?.[0] ?? (s.type === "integer" ? 34 : "x");
+const madeUp = (s: { type?: string; enum?: unknown[] }): unknown => s.enum?.[0] ?? (s.type === "integer" ? 34 : "x");
 const began = Date.now();
 Bun.serve({
   port: Number(arg("--port")), hostname: arg("--host"), idleTimeout: 0,
@@ -29,7 +29,7 @@ Bun.serve({
     const last = JSON.stringify(body.messages.at(-1));
     if (last.length > 20_000) return Response.json({ error: { code: 400, message: "request (9999 tokens) exceeds the available context size (8192 tokens), try increasing it" } }, { status: 400 });
     const props = body.response_format?.json_schema.schema.properties;
-    const text = props && kind !== "FREE" ? JSON.stringify(Object.fromEntries(Object.entries(props).map(([k, s]) => [k, valueOf(s)]))) : "one two three";
+    const text = props && kind !== "FREE" ? JSON.stringify(Object.fromEntries(Object.entries(props).map(([k, s]) => [k, madeUp(s)]))) : "one two three";
     const words = last.includes("SLOW") ? Array.from({ length: 2000 }, (_, i) => `w${i} `) : text.match(/.{1,6}/g) ?? [];
     const enc = new TextEncoder();
     const send = (v: unknown) => enc.encode(`data: ${JSON.stringify(v)}\n\n`);
