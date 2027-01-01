@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Added: **a text model on your own computer.** Settings > Connections and models > "On this computer (optional)" downloads a small free model (five, in three groups, 1.3 to 5.7 GB) and runs it without the internet. Test shows how it does on your computer. Give it Quick answer, Assistant or the background tasks of apps on this device; if it fails, the text is never sent to the cloud instead. A sync or a backup never carries the model or these choices. (#625)
+
 ## 1.36.1 (2027-01-01)
 
 - Added: **you can look up a key you saved.** Settings > Connections and models has "Let me see my saved keys", off by default. Turning it on takes your password; then "Show saved key" works for connections, image servers, speech endpoints and web search. A key is shown one at a time and hides itself after a minute. Apps, plugins and Molfar never get keys, and a subscription sign-in has none to show. While it is on, anyone at a browser where you are signed in can copy your keys, so turn it off when you are done.
