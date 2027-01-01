@@ -74,7 +74,7 @@ function ClientRow(props: { client: InboundClient; open: boolean; busy: boolean;
           </>
         )}
       </div>
-      <label className="flex items-start gap-2 text-13 text-ink max-md:min-h-10">
+      <label className="flex items-start gap-2 text-13 text-ink max-md:min-h-[40px]">
         <input
           type="checkbox"
           className="mt-0.5 size-4 shrink-0 accent-[var(--c-contrast)]"

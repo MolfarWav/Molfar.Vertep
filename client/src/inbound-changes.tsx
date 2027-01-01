@@ -116,7 +116,7 @@ function Same(props: { text: string }) {
       <Text text={fold.head} />
       <button
         type="button"
-        className="mx-1 cursor-pointer rounded-[4px] border border-line bg-base px-1.5 text-12 text-ink hover:bg-hover max-md:my-1 max-md:min-h-10 max-md:px-3"
+        className="mx-1 cursor-pointer rounded-[4px] border border-line bg-base px-1.5 text-12 text-ink hover:bg-hover max-md:my-1 max-md:min-h-[40px] max-md:px-3"
         onClick={() => setOpen(true)}
       >
         {tr("… {n} unchanged characters …", { n: fold.hidden.length })}
