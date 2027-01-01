@@ -107,6 +107,14 @@ Date: 2026-11-05.
 - **Why / history:** rule in `CLAUDE.md`.
 - **Trap:** an edit to a skill with no digest run leaves the list out of date. Also, a workspace copy of the same name wins over the shipped skill, so a fix to the shipped skill does not reach a user who already has a copy.
 
+### Models that run on this computer stay on this computer
+- **Touches:** `src/gen-local/` (files under `<data>/gen-local/`), `UserPaths` `genLocal` (`src/paths.ts`), `src/embed-settings.ts` (the same rule for embeddings), `PLAIN_PRIVATE` (`src/profile-backup.ts`), `src/sync/manifest.ts`, `PUT /v1/settings` (`src/server/app.ts`).
+- **Must stay true:** no sync, backup or export carries the files, the settings, the tests or the choice of tasks, and no synced file makes a model of this computer the default. A model that is missing or fails is an error: never another model.
+- **Enforced in:** `src/gen-local/roles.ts` `writeGenRoles`; `src/models.ts` `resolveModel` `notAvailable`; `src/server/app.ts` `isThisComputer` (the refusals).
+- **Fails in:** `test/gen-local.test.ts` (sentinel values searched in a real sync folder and a real backup; the calls a cloud stub gets).
+- **Why / history:** #625, after #431.
+- **Trap:** a chat, a preset or a project that names `this-computer/<id>` is app data and does travel: on the other device that call fails with a message, on purpose. Adding a file to `PLAIN_PRIVATE` makes it travel.
+
 ### Workspace AGENTS.md version
 - **Touches:** `AGENTS_MD_VERSION` (currently 14) and `AGENTS_MD_MARKER` (`src/paths.ts`); the workspace AGENTS.md text in `src/paths.ts`; routes `/v1/settings/agents-md` and `/v1/settings/agents-md/restore`; the version check at the function that returns `false` when the marker is current.
 - **Must stay true:** the workspace file carries the version and a digest in its marker line. A file whose version is at least `AGENTS_MD_VERSION` is current and is not rewritten.
