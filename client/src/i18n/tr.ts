@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "Reddet ve bu uygulamanın istemesini durdur",
   "Undo": "Geri al",
   "Changes to review": "İncelenecek değişiklikler",
+  "Change {i} of {n}": "Değişiklik {i} / {n}",
+  "Next change": "Sonraki değişiklik",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "Siz uygulayana kadar hiçbir şey değişmez. Önce metni okuyun: bir uygulama, okuduğu bir şey yüzünden yanılmış olabilir.",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "Sizi bekleyen bir şey yok. Harici bir uygulama bir kartı değiştirmek istediğinde değişikliği önce burada okursunuz.",
   "Decided in the last hour": "Son bir saatte karar verilenler",

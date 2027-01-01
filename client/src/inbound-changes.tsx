@@ -31,9 +31,6 @@ export const waitingChanges = (s: InboundChanges): InboundChange[] => s.requests
 /** Look again now: Settings calls it after a switch was turned. */
 export const refreshInboundChanges = (): Promise<void> => inboundMcpApi.changes().then(setState).catch(() => undefined)
 
-export const OPEN_CHANGES_EVENT = "molfar:open-inbound-changes"
-export const openInboundChanges = (): void => void window.dispatchEvent(new Event(OPEN_CHANGES_EVENT))
-
 /** Asks the engine while some app may ask (or something is undecided); otherwise only when the page comes back. */
 function useLook(enabled: boolean): void {
   const s = useInboundChanges()
@@ -133,7 +130,7 @@ function Box(props: { title?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
       {props.title ? <span className="text-12 font-medium text-ink">{props.title}</span> : null}
-      <div dir="auto" className="select-text whitespace-pre-wrap break-words rounded-lg border border-line bg-panel px-3 py-2 text-13 leading-5 text-ink [overflow-wrap:anywhere]">{props.children}</div>
+      <div dir="auto" className="select-text whitespace-pre-wrap break-words rounded-lg border border-line bg-panel px-3 py-2 text-13 leading-6 text-ink [overflow-wrap:anywhere]">{props.children}</div>
     </div>
   )
 }
@@ -187,7 +184,7 @@ function Waiting(props: { request: InboundChange; busy: boolean; decide: (d: Inb
       <div className="flex flex-wrap items-center gap-2">
         <Button touch variant="primary" size="large" disabled={props.busy} onClick={() => props.decide("apply")}>{tr("Apply this change")}</Button>
         <Button touch variant="neutral" size="large" disabled={props.busy} onClick={() => props.decide("refuse")}>{tr("Refuse")}</Button>
-        <Button touch variant="ghost" size="normal" disabled={props.busy} className="h-auto! min-h-8 whitespace-normal py-1 text-left" onClick={() => props.decide("refuse-and-stop")}>{tr("Refuse and stop this app asking")}</Button>
+        <Button touch variant="outline" size="normal" disabled={props.busy} className="h-auto! min-h-8 whitespace-normal py-1 text-left max-md:min-h-[40px]!" onClick={() => props.decide("refuse-and-stop")}>{tr("Refuse and stop this app asking")}</Button>
       </div>
     </section>
   )
@@ -213,7 +210,10 @@ export function InboundChangesDialog(props: { open: boolean; onClose: () => void
   const s = useInboundChanges()
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
+  // one at a time: each gets its own look, and there is one Apply on the screen
+  const [at, setAt] = useState(0)
   const waiting = waitingChanges(s)
+  const shown = waiting[at] ?? waiting[0]
   const decided = s.requests.filter((r) => r.state !== "waiting" && r.state !== "applying")
   const decide = async (r: InboundChange, decision: InboundDecision) => {
     setBusy(true)
@@ -233,7 +233,13 @@ export function InboundChangesDialog(props: { open: boolean; onClose: () => void
         <div className="flex min-h-0 flex-col gap-3 overflow-y-auto p-4">
           {waiting.length ? <p className="text-12 leading-4 text-ink-muted">{tr("Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.")}</p> : null}
           {err ? <p role="alert" className="text-12 text-danger">{err}</p> : null}
-          {waiting.map((r) => <Waiting key={r.id} request={r} busy={busy} decide={(d) => void decide(r, d)} />)}
+          {waiting.length > 1 ? (
+            <div className="flex items-center justify-between gap-2 text-13 text-ink">
+              {tr("Change {i} of {n}", { i: waiting.indexOf(shown!) + 1, n: waiting.length })}
+              <Button touch variant="neutral" size="normal" disabled={busy} onClick={() => setAt((waiting.indexOf(shown!) + 1) % waiting.length)}>{tr("Next change")}</Button>
+            </div>
+          ) : null}
+          {shown ? <Waiting key={shown.id} request={shown} busy={busy} decide={(d) => void decide(shown, d)} /> : null}
           {!waiting.length ? <p className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-13 text-ink-muted">{tr("Nothing waits for you. When an external app asks to change a card, you read the change here first.")}</p> : null}
           {decided.length ? (
             <section className="flex flex-col gap-1">
@@ -253,11 +259,6 @@ export function InboundChangesButton(props: { enabled: boolean }) {
   const [open, setOpen] = useState(false)
   useLook(props.enabled)
   const waiting = waitingChanges(s)
-  useEffect(() => {
-    const on = () => setOpen(true)
-    window.addEventListener(OPEN_CHANGES_EVENT, on)
-    return () => window.removeEventListener(OPEN_CHANGES_EVENT, on)
-  }, [])
   // told once per request, and only to a user who is in another window: that is where the asking app is
   const [told] = useState(() => new Set<string>())
   useEffect(() => {
@@ -275,7 +276,6 @@ export function InboundChangesButton(props: { enabled: boolean }) {
           onClick={() => setOpen(true)}
           title={tr("Changes to review")}
           aria-label={tr("Changes to review")}
-          data-guide="header.changes"
         >
           <IconSmall name="pencil-line" />
           <span className="max-md:hidden">{tr("Changes to review")}</span>

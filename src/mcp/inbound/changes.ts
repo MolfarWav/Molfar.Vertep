@@ -86,9 +86,10 @@ function newText(value: unknown, what: string): string {
 export function writableFields(catalogue: Bag): string[] {
   const list = (group: string) => (Array.isArray(catalogue[group]) ? catalogue[group] : []).filter((f): f is string => typeof f === "string");
   return [
-    // the name ties souls, relations and sprites to the card; tags and greetings are lists
+    // a name ties souls, relations and sprites to the card; tags, greetings and `lists` are lists. A list this does not
+    // know by name is refused when its value is read, or by the app's preview.
     ...list("core").filter((f) => !["name", "tags", "alternate_greetings"].includes(f)).map((f) => `core.${f}`),
-    ...list("profile").map((f) => `profile.${f}`),
+    ...list("profile").filter((f) => !/^(lists\.|identity\.(first|family)$)/.test(f)).map((f) => `profile.${f}`),
   ];
 }
 
@@ -271,7 +272,8 @@ export class ChangeDesk {
     this.sweep();
     return [...this.requests.values()]
       .filter((r) => r.username === username)
-      .sort((x, y) => Number(y.state === "waiting") - Number(x.state === "waiting") || (y.decidedAt ?? y.createdAt) - (x.decidedAt ?? x.createdAt))
+      // the one that waited longest first, then the newest decision
+      .sort((x, y) => Number(y.state === "waiting") - Number(x.state === "waiting") || (x.state === "waiting" ? x.createdAt - y.createdAt : (y.decidedAt ?? 0) - (x.decidedAt ?? 0)))
       .map((r) => this.view(r));
   }
 

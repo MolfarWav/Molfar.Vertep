@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "거절하고 이 앱의 요청 막기",
   "Undo": "실행 취소",
   "Changes to review": "검토할 변경",
+  "Change {i} of {n}": "변경 {i} / {n}",
+  "Next change": "다음 변경",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "적용하기 전에는 아무것도 바뀌지 않습니다. 먼저 텍스트를 읽으세요. 앱은 읽은 내용에 속을 수 있습니다.",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "기다리는 변경이 없습니다. 외부 앱이 카드 변경을 요청하면 여기서 먼저 내용을 읽습니다.",
   "Decided in the last hour": "지난 1시간 동안 결정됨",

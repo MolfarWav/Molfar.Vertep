@@ -53,7 +53,7 @@ export function diffText(before: string, after: string): TextDiff {
   flush()
   const size = (kind: Piece["kind"]) => pieces.reduce((n, p) => n + (p.kind === kind ? p.text.length : 0), 0)
   const same = size("same")
-  return { pieces, added: size("added"), removed: size("removed"), rewritten: before.length > 80 && same < before.length * 0.3 }
+  return { pieces, added: size("added"), removed: size("removed"), rewritten: before.length > 30 && same < before.length * 0.3 }
 }
 
 // controls, direction marks, zero-width characters, fillers and private letters; line ends and tabs are not hidden

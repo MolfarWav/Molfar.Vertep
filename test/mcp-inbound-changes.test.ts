@@ -34,7 +34,7 @@ const no = (status, error) => ({ status, json: { error } });
 export function handleRoute(req, host) {
   const q = req.query || {}, b = req.body || {};
   try {
-    if (req.method === "GET" && req.path === "/card-ops/catalogue") return { status: 200, json: { fields: { core: ["name", "description", "scenario", "first_mes", "tags", "alternate_greetings"], profile: ["identity.age", "summary"], soul: ["class"], variant: ["description"] } } };
+    if (req.method === "GET" && req.path === "/card-ops/catalogue") return { status: 200, json: { fields: { core: ["name", "description", "scenario", "first_mes", "tags", "alternate_greetings"], profile: ["identity.first", "identity.age", "lists.fears", "summary"], soul: ["class"], variant: ["description"] } } };
     if (req.method === "GET" && req.path === "/card-ops/outline") {
       const { card, revision } = load(host, q.characterId);
       return { status: 200, json: { characterId: q.characterId, revision, name: card.name, profile: { subjects: [{ id: "main", name: card.name }, { id: "cast:1", name: "Old Ostap" }] } } };
@@ -380,6 +380,8 @@ describe("what may be asked", () => {
     for (const [args, status] of [
       [{ ...base, field: "core.name" }, 422],
       [{ ...base, field: "core.tags" }, 422],
+      [{ ...base, field: "profile.identity.first" }, 422],
+      [{ ...base, field: "profile.lists.fears" }, 422],
       [{ ...base, field: "soul.class" }, 422],
       [{ ...base, field: "variant.description" }, 422],
       [{ ...base, field: "gallery" }, 422],

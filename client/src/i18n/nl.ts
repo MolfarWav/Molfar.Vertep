@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "Weigeren en deze app niet meer laten vragen",
   "Undo": "Ongedaan maken",
   "Changes to review": "Wijzigingen om te bekijken",
+  "Change {i} of {n}": "Wijziging {i} van {n}",
+  "Next change": "Volgende wijziging",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "Er verandert niets totdat je het toepast. Lees eerst de tekst: een app kan misleid zijn door iets wat hij las.",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "Er wacht niets op je. Vraagt een externe app om een kaart te wijzigen, dan lees je de wijziging eerst hier.",
   "Decided in the last hour": "Beslist in het afgelopen uur",

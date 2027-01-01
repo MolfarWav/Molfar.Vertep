@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "Ablehnen und dieser App das Fragen verbieten",
   "Undo": "Rückgängig",
   "Changes to review": "Änderungen zur Prüfung",
+  "Change {i} of {n}": "Änderung {i} von {n}",
+  "Next change": "Nächste Änderung",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "Nichts ändert sich, bis du es übernimmst. Lies zuerst den Text: Eine App kann durch etwas Gelesenes in die Irre geführt werden.",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "Nichts wartet auf dich. Wenn eine externe App eine Karte ändern möchte, liest du die Änderung zuerst hier.",
   "Decided in the last hour": "In der letzten Stunde entschieden",

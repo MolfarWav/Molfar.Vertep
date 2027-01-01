@@ -1,7 +1,7 @@
 // Settings > MCP servers, the other direction (#626): which apps on this computer may read this account,
 // and ask for changes of cards (the owner decides each one: inbound-changes.tsx).
 import { useState } from "react"
-import { openInboundChanges, refreshInboundChanges, useInboundChanges, waitingChanges } from "./inbound-changes"
+import { InboundChangesDialog, refreshInboundChanges, useInboundChanges, waitingChanges } from "./inbound-changes"
 import { inboundMcpApi, type InboundClient, type InboundState } from "./api"
 import { getLocale, tr } from "./i18n/index"
 import { useResource } from "./use-resource"
@@ -111,6 +111,7 @@ export function InboundAccess() {
   const data = state.data
   const changes = useInboundChanges()
   const waiting = waitingChanges(changes).length
+  const [reviewing, setReviewing] = useState(false)
 
   const run = async (work: () => Promise<InboundState>): Promise<InboundState | null> => {
     setBusy(true)
@@ -166,7 +167,7 @@ export function InboundAccess() {
           {waiting || changes.requests.length ? (
             <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2">
               <span className="min-w-0 flex-1 basis-40 text-13 text-ink">{waiting ? tr("Changes that wait for you: {n}", { n: waiting }) : tr("No change waits for you. The ones of the last hour can still be seen.")}</span>
-              <Button touch variant={waiting ? "primary" : "neutral"} size="normal" onClick={openInboundChanges}>{waiting ? tr("Review") : tr("Show")}</Button>
+              <Button touch variant={waiting ? "primary" : "neutral"} size="normal" onClick={() => setReviewing(true)}>{waiting ? tr("Review") : tr("Show")}</Button>
             </div>
           ) : null}
 
@@ -222,6 +223,8 @@ export function InboundAccess() {
           ) : null}
         </>
       ) : null}
+      {/* inside this dialog, so Escape closes the review and not Settings */}
+      <InboundChangesDialog open={reviewing} onClose={() => setReviewing(false)} />
       {err || state.error ? <p className="text-12 text-danger">{err || String(state.error)}</p> : null}
     </section>
   )

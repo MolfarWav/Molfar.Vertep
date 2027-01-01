@@ -1116,6 +1116,8 @@ const en = {
   "Refuse and stop this app asking": "",
   "Undo": "",
   "Changes to review": "",
+  "Change {i} of {n}": "",
+  "Next change": "",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "",
   "Decided in the last hour": "",

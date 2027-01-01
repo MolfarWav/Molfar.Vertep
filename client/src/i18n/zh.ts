@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "拒绝并禁止此应用再提出请求",
   "Undo": "撤销",
   "Changes to review": "待审阅的更改",
+  "Change {i} of {n}": "更改 {i} / {n}",
+  "Next change": "下一项更改",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "在你应用之前，什么都不会改变。请先阅读文本：应用可能被它读到的内容误导。",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "没有等待你处理的内容。当外部应用请求更改角色卡时，你会先在这里看到更改。",
   "Decided in the last hour": "过去一小时内已决定",

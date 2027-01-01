@@ -1114,6 +1114,8 @@ const dict = {
   "Refuse and stop this app asking": "拒否して、このアプリの依頼を止める",
   "Undo": "元に戻す",
   "Changes to review": "確認する変更",
+  "Change {i} of {n}": "変更 {i} / {n}",
+  "Next change": "次の変更",
   "Nothing changes until you apply it. Read the text first: an app can be misled by something it has read.": "適用するまで何も変わりません。まずテキストを読んでください。アプリは読んだ内容に惑わされることがあります。",
   "Nothing waits for you. When an external app asks to change a card, you read the change here first.": "待っている変更はありません。外部アプリがカードの変更を依頼すると、まずここで内容を確認できます。",
   "Decided in the last hour": "この1時間に決定したもの",
