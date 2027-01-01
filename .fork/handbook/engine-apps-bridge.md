@@ -19,7 +19,8 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 - `src/server/app.ts` `officialApp`: sets the trusted flag from the install record.
 - `src/server/app.ts` `appStanding` (#783): `official`, `restored` (a backup or our sync), `unrecorded` (the manifest names an official repository, no install record here: a folder another program synced), `community`. The middle two are checked by `verifyRestored`.
 - `src/apps/shell-access.ts` `setShellAccess`: the user's "Links to Settings and Molfar" switch for an app that is not official (#783), in `credentials/<user>/app-shell.json`.
-- `client/public/app-bridge-host.js` `shellRequest`: that switch opens its ops only; `appBridgeAllows` and `eventAllowed` in the same file still look at `trusted`.
+- `client/public/app-bridge-host.js` `shellRequest`: that switch opens its ops only; `eventAllowed` there still looks at `trusted`.
+- `src/server/app.ts` `appBridgeAllows`: looks at `trusted` too, never at that switch.
 - `client/src/shell-access.tsx` `ShellAccessSwitch`: the switch on the app's page on Home, shown when the app is not official.
 - `src/apps/reads.ts` `parseReads`: cleans a manifest's `reads`.
 - `src/apps/reads.ts` `setGrant`: records one allow or deny.
