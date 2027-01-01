@@ -13,8 +13,9 @@ import { Button } from "./ui/button"
 import { api, prefs, authApi, appPluginsApi, confirmAppFile, exportApp, previewAppFile, type AppImportPreview, type AuthUser, type EngineRelease } from "./api"
 import { type AppSettingsEntry, SettingsBody, type TabValue } from "./settings"
 import { EngineUpdateButton } from "./server-settings"
-import { AppUpdateBanner, useAppUpdate, useAppUpdates, type AppUpdates } from "./app-update"
+import { AppUpdateBanner, restoredNote, useAppUpdate, useAppUpdates, type AppUpdates } from "./app-update"
 import { AppReadsPanel, AppReadsPrompt } from "./app-reads"
+import { ShellAccessSwitch } from "./shell-access"
 import { AppNoticeSwitch, AppToasts, TabCount, useAppNotices } from "./app-notices"
 import { UpdatesDialog, useEngineRelease } from "./updates-panel"
 import { BugReportDialog, recordClientError } from "./bug-report"
@@ -767,6 +768,7 @@ function Shell(props: { theme: ThemeControl }) {
                     username={user.username}
                     tab={t}
                     trusted={launch?.apps.find((a) => a.id === t.id)?.official === true}
+                    shellAccess={launch?.apps.find((a) => a.id === t.id)?.shell === true}
                     onAskAgent={askAgent}
                     split={pinned?.id === t.id}
                     onSplit={() => splitWith(t)}
@@ -1200,6 +1202,8 @@ function AppCanvas(props: {
   username: string
   tab: Tab
   trusted?: boolean
+  /** the user opened the shell actions to this app though it is not official here (#783) */
+  shellAccess?: boolean
   onAskAgent: (prompt: string) => void
   split?: boolean
   onSplit: () => void
@@ -1209,6 +1213,9 @@ function AppCanvas(props: {
   showActions: boolean
 }) {
   const frameRef = useRef<HTMLIFrameElement>(null)
+  // read by the bridge on every action, so flipping the switch never reloads the app
+  const shellAccess = useRef(false)
+  shellAccess.current = props.shellAccess === true
   const [build, setBuild] = useState<AppBuildStatus>({ phase: "checking" })
   const building = build.phase === "building" || build.phase === "checking"
   const buildNow = useNow(build.phase === "building" || build.phase === "waiting")
@@ -1222,7 +1229,7 @@ function AppCanvas(props: {
     const frame = frameRef.current
     if (!frame) return
     setLoaded(false)
-    const unserve = window.MolfarBridgeHost.serve(frame, props.tab.id, props.username, props.trusted === true)
+    const unserve = window.MolfarBridgeHost.serve(frame, props.tab.id, props.username, props.trusted === true, () => shellAccess.current)
     let alive = true
     let w: { ready: Promise<void>; dispose: () => void } | undefined
     let readyTimer: number | undefined
@@ -1797,9 +1804,9 @@ function LaunchPicker(props: {
                           >
                             {tr("Official App")}
                           </span> : null}
-                        {a.restored && updates.restored(a.id) ? <span
+                        {a.restored && !a.shell && updates.restored(a.id) ? <span
                             className="shrink-0 rounded-full bg-warning-soft/30 px-1.5 py-px text-9 font-medium tracking-wide text-ink"
-                            title={tr("Restored from a backup: links to Settings and Molfar are off until it is checked against its official version.")}
+                            title={restoredNote(a.standing === "unrecorded", false)}
                           >
                             {tr("Check needed")}
                           </span> : null}
@@ -1882,12 +1889,14 @@ function LaunchPicker(props: {
                   appId={selApp.id}
                   repository={selApp.repository ?? null}
                   official={selApp.official === true}
+                  shell={selApp.shell === true}
                   onBack={() => setSelected(null)}
                   onLaunch={() => props.onApp(selApp.id)}
                   onUpdated={() => {
                     void props.onRefresh()
                     void updates.refresh()
                   }}
+                  onShellAccess={props.onRefresh}
                   onAskAgent={props.onAskAgent}
                 />
               </div>
@@ -2009,9 +2018,12 @@ function AppDetail(props: {
   appId: string
   repository: string | null
   official: boolean
+  /** the user's switch for an app that is not official here (#783) */
+  shell: boolean
   onBack: () => void
   onLaunch: () => void
   onUpdated: () => void
+  onShellAccess: () => unknown
   onAskAgent: (prompt: string) => void
 }) {
   const detail = useResource(
@@ -2141,9 +2153,10 @@ function AppDetail(props: {
         </Button>
       </div>
       {exportErr ? <div className="border-b border-line px-4 py-1.5 text-11 text-danger">{tr("Export failed: {message}", { message: exportErr })}</div> : null}
-      <AppUpdateBanner update={update} />
+      <AppUpdateBanner update={update} linksOn={props.shell} />
       <AppReadsPanel appId={props.appId} />
-      {props.official ? <AppNoticeSwitch appId={props.appId} /> : null}
+      {!props.official ? <ShellAccessSwitch key={props.appId} appId={props.appId} on={props.shell} onChanged={props.onShellAccess} /> : null}
+      {props.official || props.shell ? <AppNoticeSwitch appId={props.appId} /> : null}
       {!detail.loading ? <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 font-mono text-12">
           <TreeRows nodes={detail.data?.tree?.children ?? []} depth={0} open={open} toggle={toggle} />
         </div> : <div className="p-4 text-13 text-ink-faint">{tr("Reading app files…")}</div>}

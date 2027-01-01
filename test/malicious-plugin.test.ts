@@ -204,14 +204,14 @@ describe("exfiltration ways out of an app page", () => {
 
     for (const path of [
       "/v1/agent", "/v1/agent/sessions", "/v1/agent/files", "/v1/agent/mentions", "/v1/agent/bug-patch", "/v1/agent/uploads/a.json", "/v1/agent/file", "/v1/agent/pending", "/v1/agent/mailbox", "/v1/agent/mailbox/accept", "/v1/agent/mailbox/skip", "/v1/shell", "/v1/admin/users",
-      "/v1/settings", "/v1/settings/persona", "/v1/settings/agents-md", "/v1/settings/agents-md/restore", "/v1/settings/agent-protection", "/v1/settings/agent-identity", "/v1/settings/agent-avatar", "/v1/inspector", "/v1/themes", "/v1/guide", "/v1/guide/vertep/index", "/v1/mcp", "/v1/mcp/tools", "/v1/mcp/tools/x/call", "/v1/inbound-mcp", "/v1/inbound-mcp/clients", "/v1/inbound-mcp/clients/x",
+      "/v1/settings", "/v1/settings/persona", "/v1/settings/agents-md", "/v1/settings/agents-md/restore", "/v1/settings/agent-protection", "/v1/settings/key-view", "/v1/settings/key-view/reveal", "/v1/settings/agent-identity", "/v1/settings/agent-avatar", "/v1/inspector", "/v1/themes", "/v1/guide", "/v1/guide/vertep/index", "/v1/mcp", "/v1/mcp/tools", "/v1/mcp/tools/x/call", "/v1/inbound-mcp", "/v1/inbound-mcp/clients", "/v1/inbound-mcp/clients/x",
       "/v1/auth/users", "/v1/git/log", "/v1/sandbox", "/v1/apps", "/v1/apps/other/chats",
       "/v1/apps/roleplay", "/v1/apps/roleplay/tree", "/v1/apps/roleplay/plugins", "/v1/apps/roleplay/install",
       "/v1/apps/roleplay/dev", "/v1/apps/roleplay/update", "/v1/apps/roleplay/updates",
       "/v1/apps/roleplay/build", "/v1/apps/roleplay/build/fs", "/v1/apps/roleplay/build/output", "/v1/apps/roleplay/build/ack", "/v1/apps/roleplay/build/report", "/v1/apps/roleplay/build/resume",
       "/v1/apps/roleplay/rev", "/v1/apps/roleplay/activate", "/v1/apps/roleplay/rename",
       "/v1/apps/roleplay/export", "/v1/apps/roleplay/exports",
-      "/v1/apps/roleplay/reads", "/v1/apps/roleplay/reads/social", "/v1/apps/roleplay/%72eads/social", "/v1/apps/roleplay/frame-seed",
+      "/v1/apps/roleplay/reads", "/v1/apps/roleplay/reads/social", "/v1/apps/roleplay/%72eads/social", "/v1/apps/roleplay/frame-seed", "/v1/apps/roleplay/shell-access", "/v1/apps/roleplay/%73hell-access",
       "/v1/apps/roleplay/media-hosts", "/v1/apps/roleplay/media-hosts/allow", "/v1/apps/roleplay/media-hosts/refused", "/v1/apps/roleplay/%6Dedia-hosts/allow",
       "/v1/settings/connections", "/v1/plugins",
       "/v1/projects", "/v1/projects/app:roleplay", "/v1/projects/app:roleplay/files/a.png", "/v1/projects/import",

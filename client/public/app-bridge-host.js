@@ -94,7 +94,7 @@
     }
     return false;
   }
-  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts"]);
+  var MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts", "shell-access"]);
 
   /** Bus events a frame may receive. The engine broadcasts every user-scope
    *  event on /v1/ws; without this filter an app would read the agent's
@@ -181,7 +181,7 @@
   }
 
   /** Shell actions an app may ask for (`window.molfarShell` in the frame).
-   *  Trusted apps only; returns the cleaned request or null. The shell's
+   *  Trusted apps, and the ones the user opened these to (#783); returns the cleaned request or null. The shell's
    *  handler (CH.onShellRequest) adds the rest: the app's tab must be the one
    *  on screen, and Molfar only gets an unsent draft. */
   var SHELL_TEXT_MAX = 4000;
@@ -288,7 +288,7 @@
       return reply(true, CH.onOver(wish));
     }
     // an app's own small window, which its manifest declares: any app may ask, the shell decides (only after a click)
-    var req = d.op === "can-over" || d.op === "open-over" ? { op: d.op } : shellRequest(record.trusted, d);
+    var req = d.op === "can-over" || d.op === "open-over" ? { op: d.op } : shellRequest(record.trusted || record.shell() === true, d);
     if (!req) return reply(false, "not allowed for this app");
     var handler = CH.onShellRequest;
     if (typeof handler !== "function") return reply(false, "the shell does not offer this");
@@ -613,9 +613,11 @@
 
   /** Register an app iframe. The frame's messages are accepted only from its
    *  contentWindow and only with the nonce minted here. `trusted` = shipped
-   *  by the engine (see allowedRequest/eventAllowed). */
-  CH.serve = function (iframe, appId, username, trusted) {
-    var record = { appId: appId, username: username, nonce: randomNonce(), trusted: trusted === true, iframe: iframe };
+   *  by the engine (see allowedRequest/eventAllowed). `shell` answers whether
+   *  the user opened the shell actions, and only those, to an app that is not
+   *  trusted (#783); it is asked on every action, so the switch works at once. */
+  CH.serve = function (iframe, appId, username, trusted, shell) {
+    var record = { appId: appId, username: username, nonce: randomNonce(), trusted: trusted === true, shell: typeof shell === "function" ? shell : function () { return false; }, iframe: iframe };
     frames.set(iframe.contentWindow, record);
     return function unserve() { frames.delete(iframe.contentWindow); };
   };

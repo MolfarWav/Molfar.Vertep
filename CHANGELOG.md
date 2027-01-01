@@ -7,6 +7,11 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Added: **you can look up a key you saved.** Settings > Connections and models has "Let me see my saved keys", off by default. Turning it on takes your password; then "Show saved key" works for connections, image servers, speech endpoints and web search. A key is shown one at a time and hides itself after a minute. Apps, plugins and Molfar never get keys, and a subscription sign-in has none to show. While it is on, anyone at a browser where you are signed in can copy your keys, so turn it off when you are done.
+- Fixed: **an app brought over in a synced or copied folder can be official again** (#783). It had no install record, so its links to Settings and Molfar stayed off for good and "update the app" changed nothing. Molfar Vertep now compares such a copy with the official repository, as it does for a backup, and says which of the two it is.
+- Added: **"Links to Settings and Molfar" on an app's page on Home** (#783), for an app that cannot be official: your own edited copy, or an app you made. Off by default. It opens the shell's links and notifications only: no keys and no engine settings.
+- For apps: `/v1/launch` and `/v1/apps/:id/updates` carry `standing` (`official`, `restored`, `unrecorded`, `community`), and `/v1/launch` carries `shell`, the user's switch.
+
 ## 1.36.0 (2026-12-31)
 
 - Added: **speech made on your own computer.** Settings > Speech downloads NeuTTS Mini 1 with one button (about 140 MB). It speaks English, German, Spanish, French, Italian, Portuguese, Korean and Chinese without the internet, and **makes a voice from a short recording**. A voice you make is yours alone and travels with your profile. It does not speak Ukrainian or Russian: the Edge voices stay for them. Made for Windows, Linux and Macs with Apple silicon, tried so far only on Windows; not in the Android app yet. The desktop app keeps the microphone closed: choose a file there.

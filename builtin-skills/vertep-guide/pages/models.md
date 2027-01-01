@@ -13,6 +13,12 @@ A connection is a saved link to a provider or server. Open Settings, then "Conne
 
 A connection reads "Connected" once it has a key (or needs none) and "Needs key" otherwise. That is not a test that the model works. Keys are stored on this computer only.
 
+## Seeing a saved key
+
+Saved keys are hidden. To look one up, turn on "Let me see my saved keys" at the end of "Connections and models"; it asks for your Molfar Vertep password. Then "Show saved key" appears where a key is saved: when you edit a connection or an image server, next to a speech endpoint, and under "Web search" in "MCP servers". You can press it before the switch is on, too: it asks for the password there. A key stays on screen for a minute, with "Copy" and "Hide".
+
+The switch counts for your account on every device that opens this Molfar Vertep, so turn it off when you are done: while it is on, anyone at a browser where you are signed in can copy your keys. Apps, plugins and Molfar never get them. A subscription sign-in has no key to show.
+
 ## Choosing which models show up
 
 One connection can bring hundreds of models. In the list below the connections:

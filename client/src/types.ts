@@ -8,9 +8,12 @@ export interface Me {
   hasAvatar?: boolean
 }
 
+/** Where an app stands with this engine (`appStanding` in src/server/app.ts, #783). */
+export type AppStanding = "official" | "restored" | "unrecorded" | "community"
+
 export interface LaunchInfo {
   engine?: { version: string; repository: string | null; admin?: boolean }
-  apps: { id: string; name?: string; kind?: string; author?: string | null; settingsView?: string | null; overWindow?: boolean; official?: boolean; repository?: string | null; restored?: boolean }[]
+  apps: { id: string; name?: string; kind?: string; author?: string | null; settingsView?: string | null; overWindow?: boolean; official?: boolean; repository?: string | null; restored?: boolean; standing?: AppStanding; shell?: boolean }[]
   default?: string | null
 }
 

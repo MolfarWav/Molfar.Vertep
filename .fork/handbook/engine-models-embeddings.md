@@ -1,5 +1,5 @@
 # Engine: models, connections, model calls and embeddings
-Verified at: molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465); mandatory thinking from the model lists at branch claude/loop-guard-596 (#588); the model location at branch claude/molfar-modes-627 (#627)
+Verified at: the saved-key line at branch claude/keys-and-app-links; molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465); mandatory thinking from the model lists at branch claude/loop-guard-596 (#588); the model location at branch claude/molfar-modes-627 (#627)
 
 ## What it does
 - A connection is a user's provider entry; its credentials are read by `readAuth`. `UserModelService` in src/models.ts turns connections into a model list and runs every generation.
@@ -9,6 +9,7 @@ Verified at: molfar.vertep 5b6f37a (thinking floor and starved retry on branch c
 - Image and speech calls are only named here.
 
 ## Owners
+- `src/key-view.ts` `savedKey`: the only code that hands a stored key to an HTTP answer, for `POST /v1/settings/key-view/reveal`. The switch (`credentials/<user>/key-view.json`, off by default) is turned on with the account's password under the sign-in's limits. The routes refuse an app frame and a bearer token, send `no-store`, and log which key was looked at, never the key. OAuth entries are never shown. Client: `client/src/key-view.tsx`. Tests: `test/key-view.test.ts`.
 - `src/connections.ts` `readConnections`: reads the connections file; `readAuth` reads credentials; `createConnection` validates and writes.
 - `src/providers/custom.ts` `buildProvider`: builds one provider from a connection; `CURATED_PROVIDERS` holds the presets.
 - `src/providers/sse-tolerant.ts` `tolerantSseFetch`: cleans the chat stream before the client reads it.

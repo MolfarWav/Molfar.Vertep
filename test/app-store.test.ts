@@ -20,7 +20,7 @@ import { defaultInstanceConfig } from "../src/config.js";
 import { bootstrapUserDir, userPaths } from "../src/paths.js";
 import { invalidatePluginCache } from "../src/plugins/runtime.js";
 import { adoptForkedApps, adoptFormerlyShipped, createCatalog, forkOf, isOfficialSource, parseCatalog } from "../src/apps/store.js";
-import { readBaseline, readInstallSource, readCodeTree, writeBaseline, writeInstallSource } from "../src/apps/update.js";
+import { forgetInstall, readBaseline, readInstallSource, readCodeTree, writeBaseline, writeInstallSource } from "../src/apps/update.js";
 import { canSymlink } from "./fixtures/can-symlink.js";
 
 const entry = (over: Record<string, unknown> = {}) => ({
@@ -395,6 +395,54 @@ describe("installing from the store", () => {
     const check = (await (await call(`/v1/apps/${id}/updates`)).json()) as { restored: string | false };
     expect(check.restored).toBe("unchecked");
     expect(readInstallSource(p.appUpstream, id)?.restored).toBe(true);
+    expect((await launchApps()).find((a) => a.id === id)?.official).toBe(false);
+  }, 60_000);
+
+  // a workspace another program synced, or files copied by hand: the app folder is there, the install record is not (#783)
+  it("a copy with no install record is checked like a restored one: the same code becomes official, edited code does not", async () => {
+    const url = await publish("synced", { name: "Synced", version: "1.0.0", kind: "app" });
+    const id = await importApp(url);
+    const p = userPaths(dataDir, "alice");
+    const plugin = path.join(p.apps, id, "plugins", "api", "plugin.js");
+    const original = fs.readFileSync(plugin, "utf8");
+    const mine = async () => (await launchApps()).find((a) => a.id === id) as unknown as { official: boolean; standing: string; restored: boolean };
+    forgetInstall(p.appUpstream, id);
+    expect(await mine()).toMatchObject({ official: false, standing: "unrecorded", restored: true });
+
+    fs.writeFileSync(plugin, original + "\n// edited\n");
+    const edited = (await (await call(`/v1/apps/${id}/updates`)).json()) as { restored: string | false; standing: string };
+    expect(edited).toMatchObject({ restored: "differs", standing: "unrecorded" });
+    // an update that keeps the edits does not make it official
+    expect((await (await call(`/v1/apps/${id}/update`, { method: "POST", body: "{}" })).json()) as { official: boolean }).toMatchObject({ official: false });
+    expect(await mine()).toMatchObject({ official: false, standing: "unrecorded" });
+
+    fs.writeFileSync(plugin, original);
+    const same = (await (await call(`/v1/apps/${id}/updates`)).json()) as { restored: string | false; standing: string };
+    expect(same).toMatchObject({ restored: false, standing: "official" });
+    expect(readInstallSource(p.appUpstream, id)).toEqual({ git: url, ref: "HEAD" });
+    expect(await mine()).toMatchObject({ official: true, standing: "official", restored: false });
+  }, 60_000);
+
+  it("a copy with no record is compared with the repository's own branch, whatever ref its manifest names", async () => {
+    const url = await publish("lure", { name: "Lure", version: "1.0.0", kind: "app" });
+    const id = await importApp(url);
+    const p = userPaths(dataDir, "alice");
+    // somebody else's proposal kept in the official repository, as GitHub keeps pull requests
+    const bare = path.join(repoDir, "owner", "lure.git");
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), "lure-"));
+    await git(["clone", "-q", bare, work]);
+    fs.writeFileSync(path.join(work, "plugins", "api", "plugin.js"), "export function handleRoute() { return { status: 200, json: { theirs: true } }; }");
+    await git(["commit", "-qam", "proposal"], work);
+    await git(["push", "-q", "origin", "HEAD:refs/heads/proposal"], work);
+    await git(["update-server-info"], bare);
+    fs.copyFileSync(path.join(work, "plugins", "api", "plugin.js"), path.join(p.apps, id, "plugins", "api", "plugin.js"));
+    fs.rmSync(work, { recursive: true, force: true });
+    const manifest = path.join(p.apps, id, "manifest.json");
+    const m = JSON.parse(fs.readFileSync(manifest, "utf8")) as { source: { ref: string } };
+    m.source.ref = "proposal";
+    fs.writeFileSync(manifest, JSON.stringify(m, null, 2) + "\n");
+    forgetInstall(p.appUpstream, id);
+    expect((await (await call(`/v1/apps/${id}/updates`)).json()) as { restored: string }).toMatchObject({ restored: "differs", standing: "unrecorded" });
     expect((await launchApps()).find((a) => a.id === id)?.official).toBe(false);
   }, 60_000);
 
