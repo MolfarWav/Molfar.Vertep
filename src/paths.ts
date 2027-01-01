@@ -25,6 +25,10 @@ export interface UserPaths {
   appReads: string;
   /** The picture hosts the user lets each app load through the engine (apps/media-hosts.ts, #758). Outside the workspace: an app must not widen its own gate. */
   mediaHosts: string;
+  /** The apps the user lets open Settings and Molfar though they are not official here (apps/shell-access.ts, #783). Outside the workspace: an app must not turn it on. */
+  appShell: string;
+  /** Whether Settings may show the user their saved API keys (key-view.ts). Outside the workspace: only the user turns it on. */
+  keyView: string;
   /** The agent sandbox's settings (internet access). */
   sandbox: string;
   /** Which embeddings source THIS device uses (`src/embed-settings.ts`). Outside the workspace and not in PLAIN_PRIVATE, so a sync and a backup never carry it. */
@@ -208,6 +212,8 @@ export function userPaths(dataDir: string, username: string): UserPaths {
     appUpstream: path.join(dataDir, "credentials", username, "app-upstream"),
     appReads: path.join(dataDir, "credentials", username, "app-reads.json"),
     mediaHosts: path.join(dataDir, "credentials", username, "media-hosts.json"),
+    appShell: path.join(dataDir, "credentials", username, "app-shell.json"),
+    keyView: path.join(dataDir, "credentials", username, "key-view.json"),
     // The agent could otherwise switch its own internet access back on.
     sandbox: path.join(dataDir, "credentials", username, "sandbox.json"),
     embed: path.join(dataDir, "credentials", username, "embeddings.json"),
