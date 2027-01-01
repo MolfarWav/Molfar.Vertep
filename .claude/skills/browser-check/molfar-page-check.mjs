@@ -158,8 +158,8 @@ async function lowContrast(page) {
 const barClash = (page) =>
   page.evaluate(() => {
     const bar = document.querySelector('[data-testid="run-bar"]')
-    // the pickers' hidden inputs have no text and take no room
-    const kids = [...bar.children].filter((e) => e.textContent.trim()).map((e) => ({ t: e.textContent.trim().slice(0, 30), r: e.getBoundingClientRect(), inner: Math.max(...[...e.querySelectorAll("span")].map((x) => x.getBoundingClientRect().right), 0) }))
+    // the pickers' hidden inputs have no text and take no room, and neither does what a narrow screen hides
+    const kids = [...bar.children].filter((e) => e.textContent.trim() && e.getClientRects().length).map((e) => ({ t: e.textContent.trim().slice(0, 30), r: e.getBoundingClientRect(), inner: Math.max(...[...e.querySelectorAll("span")].map((x) => x.getBoundingClientRect().right), 0) }))
     const out = kids.slice(1).filter((k, i) => Math.max(kids[i].r.right, kids[i].inner) > k.r.left + 1).map((k) => `"${k.t}" lies on its neighbour`)
     const name = [...bar.querySelectorAll(".truncate")].find((e) => e.textContent.trim() && e.getBoundingClientRect().width < 20)
     return name ? [...out, `"${name.textContent.trim()}" is squeezed out`] : out

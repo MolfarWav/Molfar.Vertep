@@ -7,6 +7,12 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Fixed: **a reply on the Molfar page no longer shows twice or takes your message away** when it ends just as the page hears about it (#627).
+- Fixed: **a run that failed stays in the chat after a reload**, marked "Failed" with the reason in plain words, and "Try again" when nothing had been done yet.
+- Fixed: **a message sent while Quick answer or Assistant is working is no longer lost**: it stays in the box.
+- Changed: **the cost bar says in words when a run is near or over its estimate**, not by colour alone. Quick answer shows how many calls it made, and lookups that run side by side keep their own names.
+- Fixed: cut lines, weak contrast and overlapping notes on the Molfar page, on a phone above all.
+
 - Added: **you can look up a key you saved.** Settings > Connections and models has "Let me see my saved keys", off by default. Turning it on takes your password; then "Show saved key" works for connections, image servers, speech endpoints and web search. A key is shown one at a time and hides itself after a minute. Apps, plugins and Molfar never get keys, and a subscription sign-in has none to show. While it is on, anyone at a browser where you are signed in can copy your keys, so turn it off when you are done.
 - Fixed: **an app brought over in a synced or copied folder can be official again** (#783). It had no install record, so its links to Settings and Molfar stayed off for good and "update the app" changed nothing. Molfar Vertep now compares such a copy with the official repository, as it does for a backup, and says which of the two it is.
 - Added: **"Links to Settings and Molfar" on an app's page on Home** (#783), for an app that cannot be official: your own edited copy, or an app you made. Off by default. It opens the shell's links and notifications only: no keys and no engine settings.
