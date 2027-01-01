@@ -44,6 +44,8 @@ function AppRow(props: {
   item: AppUpdate
   token: number
   locked: boolean
+  /** the user opened the app's links by hand (#783) */
+  linksOn: boolean
   register: (id: string, handle: AppUpdateHandle) => void
   onKind: (id: string, kind: RowKind) => void
   onUpdated: () => void
@@ -124,7 +126,7 @@ function AppRow(props: {
         {right}
       </div>
       {extra}
-      <AppUpdateBanner update={update} inset hide={["available", "current"]} />
+      <AppUpdateBanner update={update} inset linksOn={props.linksOn} hide={["available", "current"]} />
     </div>
   )
 }
@@ -250,6 +252,7 @@ export function UpdatesDialog(props: {
                 item={u}
                 token={token}
                 locked={allBusy}
+                linksOn={props.launch?.apps.find((a) => a.id === u.id)?.shell === true}
                 register={(id, handle) => handles.current.set(id, handle)}
                 onKind={(id, kind) => setKinds((k) => (k[id] === kind ? k : { ...k, [id]: kind }))}
                 onUpdated={props.onUpdated}

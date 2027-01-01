@@ -69,6 +69,11 @@ function endpointKeyFor(p: UserPaths, id: string, def: SpeechEndpointDef): strin
   return cred.key;
 }
 
+/** The auth.json entry of an endpoint's key; null when there is no such endpoint. */
+export function speechEndpointAuthId(p: UserPaths, id: string): string | null {
+  return Object.hasOwn(readEndpoints(p).endpoints, id) ? authTarget(id) : null;
+}
+
 export function listSpeechEndpoints(p: UserPaths): SpeechEndpointInfo[] {
   const { endpoints } = readEndpoints(p);
   return Object.entries(endpoints)

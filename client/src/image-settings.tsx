@@ -1,7 +1,7 @@
 // Settings > Images: what can draw pictures for apps, and the user's own
 // image servers (a local ComfyUI or AUTOMATIC1111/Forge, or any
-// OpenAI-compatible images endpoint). Keys are write-only: the engine never
-// sends one back.
+// OpenAI-compatible images endpoint). Keys are write-only: the engine
+// sends one back only through the user's own switch (key-view.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { api } from "./api"
 import { Button, IconButton } from "./ui/button"
@@ -10,6 +10,7 @@ import { cn } from "./ui/cn"
 import { tr } from "./i18n/index"
 import { useResource } from "./use-resource"
 import { Pane, inputClass } from "./settings"
+import { SavedKey } from "./key-view"
 
 type Kind = "comfyui" | "a1111" | "openai"
 
@@ -587,6 +588,7 @@ function ImageEndpointForm(props: { ep?: ImageEndpoint; onCancel: () => void; on
         <input className={inputClass} type="password" autoComplete="off" placeholder={ep?.hasKey ? tr("Saved — leave empty to keep") : tr("Stored on this machine only")} value={key} onChange={(e) => { setKey(e.currentTarget.value); if (e.currentTarget.value) setClearKey(false) }} />,
         local && !runpod ? tr("Only if your server sits behind a proxy that asks for one.") : undefined,
       )}
+      {ep?.hasKey ? <SavedKey kind="image" id={ep.id} /> : null}
       {ep?.hasKey && !key ? (
         <label className="flex items-center gap-2 text-12 text-ink-muted max-sm:min-h-9">
           <input type="checkbox" checked={clearKey} onChange={(e) => setClearKey(e.currentTarget.checked)} />

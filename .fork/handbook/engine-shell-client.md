@@ -48,7 +48,7 @@ The shell is the signed-in browser page in `client/src`. It shows a tab strip (t
 - Sync (`SyncTab`, `client/src/sync-settings.tsx`): sync settings; conflicts are `ConflictPanel` (`client/src/sync-conflicts.tsx`), sorted by app into closed folders.
 - "Phone and other devices" (`client/src/moving.tsx` `MovingHost`, a dialog, not a tab): four rows (`wifi`, `phone`, `move`, `bring`) with steps and a button to the right tab. `openMoving(way?)` opens it from the account menu, the welcome screen (above `WelcomeApps`), Sync without a target and Backup, whose "too large" answer (413) offers Sync. While it is open the tips' card is hidden (`[data-moving]` in `shell.css`): on a phone it lay over the steps. The guide page `moving` says the same things; change both.
 - Server (`ServerTab`, `client/src/server-settings.tsx`): paths, phone QR code and engine install via `EngineUpdateButton`.
-- App detail (`AppDetail`, `App.tsx`): file tree, `AppUpdateBanner`, `AppReadsPanel`, and `AppNoticeSwitch` for official apps.
+- App detail (`AppDetail`, `App.tsx`): file tree, `AppUpdateBanner`, `AppReadsPanel`, `ShellAccessSwitch` for an app that is not official (#783), and `AppNoticeSwitch` for official apps and the ones with that switch on.
 - Store (`StoreDialog`, mounted by `LaunchPicker`), install (`InstallDialog`), bug report (`BugReportDialog`) and the guide (`GuideHost`, mounted by `Shell`).
 
 ## How an app is framed and themed

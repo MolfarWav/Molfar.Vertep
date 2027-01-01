@@ -5,7 +5,7 @@ Verified at: molfar.vertep 31444c3b (written with branch claude/local-speech)
 - `POST /v1/audio/speech` turns a text into sound for any app. Three sources: Edge voices (online, no key), the user's OpenAI-compatible endpoints, and NeuTTS Mini 1 on this computer.
 
 ## Owners
-- `src/speech.ts` `edgeSpeakFmt`, `endpointSpeak`: the online sources; endpoints live in `speech.json`, keys in `auth.json`.
+- `src/speech.ts` `edgeSpeakFmt`, `endpointSpeak`: the online sources; endpoints live in `speech.json`, keys in `auth.json` (`speechEndpointAuthId` names the entry for `src/key-view.ts`).
 - `src/speech-local/catalog.ts` `SPEECH_MODEL`, `SPEECH_PROGRAMS`: files, sizes, sha256, one program per system.
 - `src/speech-local/index.ts` `LocalSpeech`, `sharedLocalSpeech`: download, voices, speaking.
 - `src/speech-local/worker-source.ts` `SPEECH_CHILD_SOURCE`: the process that calls the library through `bun:ffi`.

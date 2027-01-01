@@ -16,6 +16,8 @@ import { CHANGE_LIMITS, ChangeDesk, writableFields, type CardApp } from "../mcp/
 import { INBOUND_APP, INBOUND_OPERATIONS, Refused, runInbound } from "../mcp/inbound/operations.js";
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
 import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
+import { moveShellAccess, setShellAccess, shellAccess } from "../apps/shell-access.js";
+import { KEY_KINDS, keyViewOn, savedKey, setKeyView, type KeyKind } from "../key-view.js";
 import { allowMediaHost, clearRefused, forgetMediaPolicy, mediaPolicy, moveMediaPolicy, noteRefused, refusedHosts, setMediaPolicy } from "../apps/media-hosts.js";
 import { listApps, readApp, createAppSkeleton, renameAppDir, appTree, validateAppManifest, hashAppTree, type AppInfo } from "../apps/manager.js";
 import { UPDATE_STRATEGIES, applyWrites, baselineFiles, discardDir, discardStaleStaging, mergeBrief, restoreWrites, forgetInstall, mergeTrees, moveInstall, readBaseline, readCodeTree, readInstallSource, readPendingUpgrade, recoverBaseline, replaceTree, satisfiesRange, seedDataTemplates, writeBaseline, writeInstallSource, writePendingUpgrade, type InstallSource } from "../apps/update.js";
@@ -228,7 +230,7 @@ export const armLookWatch = (username: string, appsDir: string, bus: EventBus): 
 
 /** Engine routes under /v1/apps/<id>/ that manage the app rather than
  *  being its API. */
-const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts"]);
+const APP_MANAGEMENT_HEADS = new Set(["tree", "plugins", "rev", "updates", "update", "install", "dev", "build", "activate", "rename", "export", "exports", "reads", "frame-seed", "media-hosts", "shell-access"]);
 
 /** Providers whose sign-in asks more than a single key (project/location/ADC
  *  file, AWS profile, Cloudflare account ids); the settings panel runs the
@@ -307,6 +309,17 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
   const officialApp = (p: UserPaths, app: AppInfo): boolean => {
     const source = readInstallSource(p.appUpstream, app.id);
     return !!source && !source.restored && isOfficialSource(source.git, officialSources);
+  };
+  /** Where an app stands with this engine (#783): "official"; "restored", official code that came from a backup or a
+   *  sync; "unrecorded", a copy that names an official repository but was never installed here (a folder synced by
+   *  another program, files copied by hand); "community", everything else. The two in the middle become official by
+   *  themselves once their code is found to be the repository's (verifyRestored). */
+  type AppStanding = "official" | "restored" | "unrecorded" | "community";
+  const appStanding = (p: UserPaths, app: AppInfo): AppStanding => {
+    const recorded = readInstallSource(p.appUpstream, app.id);
+    const named = recorded?.git ?? app.manifest.source?.git;
+    if (!named || !isOfficialSource(named, officialSources)) return "community";
+    return !recorded ? "unrecorded" : recorded.restored ? "restored" : "official";
   };
   let setupToken = deps.setupToken ?? null;
   const app = new Hono<AppEnv>();
@@ -2125,8 +2138,11 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         watcher: a.manifest.watcher === true,
         official: officialApp(p, a),
         repository: installSourceOf(p, a)?.git ?? null,
-        // official code restored from a file, waiting for its check
-        restored: (() => { const s = readInstallSource(p.appUpstream, a.id); return !!s?.restored && isOfficialSource(s.git, officialSources); })(),
+        standing: appStanding(p, a),
+        // official code this engine did not install itself, waiting for its check
+        restored: ["restored", "unrecorded"].includes(appStanding(p, a)),
+        // the user's own switch for an app that is not official here (apps/shell-access.ts)
+        shell: shellAccess(p.appShell, a.id),
       })),
       engine: { ...ENGINE_INFO, admin: c.get("user").role === "admin" },
       agent: true, // the agent tab is always available (kernel-level)
@@ -2253,8 +2269,61 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return c.json({ ok: true });
   });
 
-  // Provider credentials for the standard settings panel. Keys are WRITE-ONLY:
-  // responses never contain key material (SPEC §7 — credentials stay server-side).
+  // ---------- "show my saved keys" (key-view.ts): off by default, the user's own switch ----------
+  // The one place an answer carries a key. Shell only: an app frame is refused by the bridge's list and again here, and
+  // a bearer token (a script) is refused too, so only a signed-in browser sees one.
+  const keyViewGuard = (c: Context<AppEnv>): Response | null => {
+    c.header("cache-control", "no-store");
+    if (c.get("bridgeApp") || c.req.header("authorization") !== undefined) return c.json({ error: "only Settings in a signed-in browser shows keys" }, 403);
+    return null;
+  };
+  app.get("/v1/settings/key-view", (c) => {
+    const no = keyViewGuard(c);
+    if (no) return no;
+    const p = c.get("paths");
+    // what Settings has no "key saved" mark of its own for
+    return c.json({ enabled: keyViewOn(p.keyView), webSearch: savedKey(p, "provider", "exa") !== null });
+  });
+  app.put("/v1/settings/key-view", async (c) => {
+    const no = keyViewGuard(c);
+    if (no) return no;
+    const u = c.get("user");
+    const body = await c.req.json<{ enabled?: unknown; password?: unknown }>().catch(() => null);
+    if (typeof body?.enabled !== "boolean") return c.json({ error: "enabled must be true or false" }, 400);
+    if (body.enabled) {
+      // the sign-in's own limits: a browser left signed in must not become a place to guess the password
+      const ip = clientIp(c);
+      const wait = Math.max(loginFails.get(u.username)?.until ?? 0, loginIpFails.get(ip)?.until ?? 0) - Date.now();
+      if (wait > 0) return c.json({ error: `Too many attempts. Try again in ${Math.ceil(wait / 1000)} s.` }, 429);
+      if (!users.checkPassword(u.username, typeof body.password === "string" ? body.password : "")) {
+        bumpFails(loginFails, u.username, 5);
+        bumpFails(loginIpFails, ip, 20);
+        return c.json({ error: "Incorrect password" }, 403);
+      }
+      loginFails.delete(u.username);
+    }
+    setKeyView(c.get("paths").keyView, body.enabled);
+    log.info(`[keys] ${u.username}: showing saved keys is ${body.enabled ? "on" : "off"}`);
+    return c.json({ enabled: body.enabled });
+  });
+  // POST, so the answer is never cached and nothing about it lands in an address
+  app.post("/v1/settings/key-view/reveal", async (c) => {
+    const no = keyViewGuard(c);
+    if (no) return no;
+    const p = c.get("paths");
+    if (!keyViewOn(p.keyView)) return c.json({ error: "Showing saved keys is off" }, 403);
+    const body = await c.req.json<{ kind?: unknown; id?: unknown }>().catch(() => null);
+    const kind = KEY_KINDS.find((k): k is KeyKind => k === body?.kind);
+    if (!kind || typeof body?.id !== "string") return c.json({ error: `kind (${KEY_KINDS.join(", ")}) and id required` }, 400);
+    const key = savedKey(p, kind, body.id);
+    if (key === null) return c.json({ error: "no saved key here" }, 404);
+    log.info(`[keys] ${c.get("user").username}: looked at the saved key of ${kind} ${JSON.stringify(body.id)}`);
+    return c.json({ key });
+  });
+
+  // Provider credentials for the standard settings panel. Keys are WRITE-ONLY
+  // here: these answers never contain key material (the routes above are the
+  // one exception, on the user's own switch).
   const readAuth = (p: UserPaths): Record<string, unknown> => {
     try { return JSON.parse(fs.readFileSync(p.auth, "utf8")) as Record<string, unknown>; } catch { return {}; }
   };
@@ -4684,6 +4753,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     forgetGrants(p.appReads, id);
     forgetPeer(p.appReads, id);
     forgetMediaPolicy(p.mediaHosts, id);
+    setShellAccess(p.appShell, id, false);
     invalidatePluginCache();
     try {
       const settings = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { activeApp?: string | null; launchDefault?: string | null; pluginGrants?: Record<string, string[]>; disabledPlugins?: string[]; appMcp?: Record<string, string[]> };
@@ -4754,6 +4824,19 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return c.json({ ok: true, state: body.granted ? "granted" : "denied" });
   });
 
+  // "Links to Settings and Molfar" for an app that is not official here (#783, apps/shell-access.ts). The shell's to
+  // change: an app frame never gets here (the bridge blocks the path, and this refuses a relayed request too).
+  app.put("/v1/apps/:id/shell-access", async (c) => {
+    if (c.get("bridgeApp")) return c.json({ error: "only the shell answers this" }, 403);
+    const p = c.get("paths");
+    const id = c.req.param("id");
+    if (!readApp(p.apps, id)) return c.json({ error: "app not found" }, 404);
+    const body = await c.req.json<{ granted?: unknown }>().catch(() => ({}) as { granted?: unknown });
+    if (typeof body?.granted !== "boolean") return c.json({ error: "granted must be true or false" }, 400);
+    setShellAccess(p.appShell, id, body.granted);
+    return c.json({ ok: true, shell: body.granted });
+  });
+
   // rename an app: moves its directory; active-app settings follow
   app.post("/v1/apps/:id/rename", async (c) => {
     const u = c.get("user");
@@ -4772,6 +4855,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       moveInstall(p.appUpstream, oldId, newId);
       moveGrants(p.appReads, oldId, newId);
       moveMediaPolicy(p.mediaHosts, oldId, newId);
+      moveShellAccess(p.appShell, oldId, newId);
     }
     const settings = JSON.parse(fs.readFileSync(p.settings, "utf8")) as { activeApp?: string | null };
     if (settings.activeApp === oldId) {
@@ -5253,13 +5337,17 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
   };
 
   /** Where an app's next version comes from: the repository this engine
-   *  installed it from, or for an older import without that record, the
-   *  source its manifest names. */
+   *  installed it from, or for a copy without that record, the source its
+   *  manifest names. Anything in the workspace can write the manifest, so an
+   *  official repository named there counts as restored: the code has to be
+   *  found the same first. Its ref is not taken from there either, since a
+   *  ref can name somebody's pull request in that repository. */
   const installSourceOf = (p: UserPaths, info: AppInfo): InstallSource | null => {
     const recorded = readInstallSource(p.appUpstream, info.id);
     if (recorded) return recorded;
     const src = info.manifest.source;
-    return src?.git ? { git: src.git, ref: src.ref ?? "HEAD" } : null;
+    if (!src?.git) return null;
+    return isOfficialSource(src.git, officialSources) ? { git: src.git, ref: "HEAD", restored: true } : { git: src.git, ref: src.ref ?? "HEAD" };
   };
 
   /** An app whose `engine` range this engine's app contract cannot satisfy
@@ -5289,7 +5377,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return false;
   };
 
-  /** An app restored from a file is official again by itself when its code is
+  /** An app restored from a file (or copied in with no install record, #783) is official again by itself when its code is
    *  byte for byte the official repository's: the engine clones the branch's
    *  head and compares, nothing from the backup counts. "differs" is
    *  remembered per head and code, so an edited app is not cloned on every
@@ -5337,7 +5425,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     // a slow clone keeps going; the answer now is "not yet"
     return Promise.race([run, new Promise<RestoredState>((resolve) => setTimeout(() => resolve("unchecked"), 60_000))]);
   };
-  /** null when the app is not an official app restored from a file. */
+  /** null when the app is not an official app restored from a file or copied in. */
   const restoredState = async (u: UserRecord, p: UserPaths, info: AppInfo, source: InstallSource): Promise<RestoredState | null> =>
     source.restored && isOfficialSource(source.git, officialSources) ? verifyRestored(u, p, info, source) : null;
 
@@ -5401,7 +5489,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     } catch (e) {
       const err = e as NodeJS.ErrnoException;
       log.warn(`[apps] ${u.username}/${info.id}: update check failed before asking the repository: ${err.stack ?? err.message}`);
-      return c.json({ supported: true, repository: source.git, restored, error: `could not read the app's files to compare them: ${err.code ?? err.message}` }, 200);
+      return c.json({ supported: true, repository: source.git, restored, standing: appStanding(p, info), error: `could not read the app's files to compare them: ${err.code ?? err.message}` }, 200);
     }
     const localHead = info.manifest.source?.head ?? null;
     try {
@@ -5419,13 +5507,14 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         upToDate,
         modified,
         restored,
+        standing: appStanding(p, info),
         available: incoming?.version ?? null,
         engine: incoming?.engine ?? null,
         engineOk: incoming?.engine ? satisfiesRange(incoming.engine, APP_API_VERSION) : true,
         engineVersion: APP_API_VERSION,
       });
     } catch (e) {
-      return c.json({ supported: true, repository: source.git, restored, error: (e as Error).message }, 200);
+      return c.json({ supported: true, repository: source.git, restored, standing: appStanding(p, info), error: (e as Error).message }, 200);
     }
   });
 

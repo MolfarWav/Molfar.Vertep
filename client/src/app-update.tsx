@@ -4,7 +4,7 @@
 import { Fragment, useRef, useState } from "react"
 import { api, updatesApi } from "./api"
 import { tr } from "./i18n/index"
-import type { AppUpdate, LaunchInfo } from "./types"
+import type { AppStanding, AppUpdate, LaunchInfo } from "./types"
 import { Button } from "./ui/button"
 import { cn } from "./ui/cn"
 import { IconSmall } from "./ui/icon"
@@ -72,6 +72,8 @@ export type AppUpdateHandle = {
   /** apply the update; resolves to the state it ended in */
   run: (strategy?: UpdateStrategy, reviewed?: { head: string | null } | null) => Promise<UpdateState>
   reset: () => void
+  /** the copy has no install record at all (a folder synced by another program, files copied by hand, #783) */
+  unrecorded: boolean
   /** an official app restored from a file that the engine could not confirm
    *  as official: its code differs, or the repository did not answer. The
    *  shell's links stay off until
@@ -91,6 +93,7 @@ export function useAppUpdate(
 ): AppUpdateHandle {
   const [state, setState] = useState<UpdateState>({ state: "idle" })
   const [restored, setRestored] = useState<RestoredCheck | null>(null)
+  const [unrecorded, setUnrecorded] = useState(false)
   const latest = useRef<UpdateState>(state)
   const callbacks = useRef(opts)
   callbacks.current = opts
@@ -113,6 +116,7 @@ export function useAppUpdate(
         remoteHead?: string | null
         modified?: boolean | null
         restored?: false | RestoredCheck
+        standing?: AppStanding
         engineOk?: boolean
         engine?: string | null
         engineVersion?: string
@@ -120,6 +124,7 @@ export function useAppUpdate(
       }>("GET", `/v1/apps/${encodeURIComponent(appId)}/updates`)
       if (!r.supported) return set({ state: "error", message: tr("This app has no update source.") })
       setRestored(r.restored || null)
+      setUnrecorded(r.standing === "unrecorded")
       if (r.error) return set({ state: "error", message: r.error })
       if (r.upToDate) return set({ state: "current" })
       return set({
@@ -176,21 +181,34 @@ export function useAppUpdate(
     }
   }
 
-  return { state, current: () => latest.current, check, run, reset: () => void set({ state: "idle" }), restored }
+  return { state, current: () => latest.current, check, run, reset: () => void set({ state: "idle" }), restored, unrecorded }
 }
 
 /** The banner for each state of the flow. `inset` sits it inside a card (the
  *  Updates panel) instead of as a bar under a header (the app page); `hide`
- *  leaves states out when the caller draws them itself. */
-export function AppUpdateBanner(props: { update: AppUpdateHandle; inset?: boolean; hide?: UpdateState["state"][] }) {
+ *  leaves states out when the caller draws them itself; `linksOn`: the user
+ *  allowed the app's links by hand, so the note that they are off is not true. */
+export function AppUpdateBanner(props: { update: AppUpdateHandle; inset?: boolean; hide?: UpdateState["state"][]; linksOn?: boolean }) {
   const s = props.update.state.state
-  const note = props.update.restored && (s === "current" || s === "available" || s === "applied" || s === "error")
+  const note = props.update.restored && !props.linksOn && (s === "current" || s === "available" || s === "applied" || s === "error")
   return (
     <>
       {note ? <RestoredNote update={props.update} inset={props.inset} /> : null}
       <StateBanner {...props} />
     </>
   )
+}
+
+/** Why an official app's links to Settings and Molfar are off, by how the copy got here. */
+export function restoredNote(unrecorded: boolean, differs: boolean): string {
+  if (unrecorded) {
+    return differs
+      ? tr("This copy was not installed here (a synced or copied folder), and its code differs from its official version, so links to Settings and Molfar are off. Updating does not change that: replace the code with the official one, or turn the links on for this copy on its page on Home.")
+      : tr("This copy was not installed here (a synced or copied folder): links to Settings and Molfar are off until it is checked against its official version.")
+  }
+  return differs
+    ? tr("Restored from a backup, and its code differs from its official version: links to Settings and Molfar are off. Replace the code with the official one, or turn the links on for this copy on its page on Home.")
+    : tr("Restored from a backup: links to Settings and Molfar are off until it is checked against its official version.")
 }
 
 /** An official app restored from a backup is official again once the engine
@@ -206,9 +224,7 @@ function RestoredNote(props: { update: AppUpdateHandle; inset?: boolean }) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <IconSmall name="info" size="small" className="shrink-0 text-warning" />
         <span className="min-w-0 flex-1 basis-56 text-ink">
-          {differs
-            ? tr("Restored from a backup, and its code differs from its official version: links to Settings and Molfar stay off until the code is replaced with the official one.")
-            : tr("Restored from a backup: links to Settings and Molfar are off until it is checked against its official version.")}
+          {restoredNote(props.update.unrecorded, differs)}
         </span>
         {!asking ? <Button variant="neutral" size="small" onClick={() => (differs ? setAsking(true) : void props.update.check())}>
             {differs ? tr("Replace with official version") : tr("Check again")}
