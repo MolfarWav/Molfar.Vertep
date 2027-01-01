@@ -35,6 +35,9 @@ import * as git from "../git.js";
 import { UserModelService, ModelNotConfiguredError, DEFAULT_EMBED_MODEL, DEFAULT_OPENROUTER_EMBED_MODEL, type ModelPricing } from "../models.js";
 import { findLocalModel, type LocalModelId } from "../embed-local/catalog.js";
 import { sharedLocalEmbedder, type LocalEmbedder } from "../embed-local/index.js";
+import { LocalGenError, sharedLocalGeneration, type LocalGeneration } from "../gen-local/index.js";
+import { isThisComputer, THIS_COMPUTER } from "../gen-local/provider.js";
+import { GEN_ROLES, type GenRoles } from "../gen-local/roles.js";
 import { LocalSpeechError, sharedLocalSpeech, type LocalSpeech } from "../speech-local/index.js";
 import { effectiveParams, ModelParamsError, readModelParams, writeModelParams } from "../model-params.js";
 import { builtinProviders } from "@earendil-works/pi-ai/providers/all";
@@ -140,6 +143,7 @@ export interface AppDeps {
   /** The embeddings model that runs on this computer (tests substitute one on a temp folder). */
   localEmbed?: LocalEmbedder;
   localSpeech?: LocalSpeech;
+  localGeneration?: LocalGeneration;
 }
 
 /** The session cookie, and its name up to 1.7.x: a browser signed in under the
@@ -393,12 +397,16 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
 
   const localEmbed = deps.localEmbed ?? sharedLocalEmbedder(dataDir);
   const localSpeech = deps.localSpeech ?? sharedLocalSpeech(dataDir);
+  const localGen = deps.localGeneration ?? sharedLocalGeneration(dataDir);
   const modelServices = new Map<string, UserModelService>();
+  // a model that came or went is in everybody's pickers at once
+  localGen.onChange = () => { for (const name of modelServices.keys()) bus.emit(name, "connections_changed", { id: THIS_COMPUTER }); };
   const getModels = (u: UserRecord): UserModelService => {
     let svc = modelServices.get(u.username);
     if (!svc) {
       svc = new UserModelService(u.username, userPaths(dataDir, u.username), config);
       svc.localEmbed = localEmbed;
+      svc.useLocalGeneration(localGen);
       modelServices.set(u.username, svc);
     }
     return svc;
@@ -1454,7 +1462,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     // switched-on models that all went away (their connection was removed)
     // must not leave every picker empty: that counts as nothing chosen
     const filtered = models.some((m) => shown.has(`${m.provider}/${m.modelId}`));
-    const isShown = (m: { provider: string; modelId: string }) => !filtered || shown.has(`${m.provider}/${m.modelId}`);
+    // a model the user downloaded to this computer is always offered: deleting it is how it goes
+    const isShown = (m: { provider: string; modelId: string }) => !filtered || m.provider === THIS_COMPUTER || shown.has(`${m.provider}/${m.modelId}`);
     // the quick-switch list rides along: every picker shows it first (0.9.2)
     const favorites = svc.favoriteModels();
     if (c.req.query("all") === "1") return c.json({ models: models.map((m) => ({ ...m, shown: isShown(m) })), filtered, favorites });
@@ -1533,6 +1542,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (typeof body.ref !== "string" || !body.ref.includes("/") || body.ref.length > 400) {
       return c.json({ error: 'ref must be "<provider>/<model>"' }, 400);
     }
+    if (isThisComputer(body.ref)) return c.json({ error: "the context of a model on this computer is set in Settings > Connections and models > On this computer" }, 400);
     if (body.contextWindow != null && (typeof body.contextWindow !== "number" || !Number.isInteger(body.contextWindow) || body.contextWindow <= 0 || body.contextWindow > 1e9)) {
       return c.json({ error: "contextWindow must be a positive integer or null to clear" }, 400);
     }
@@ -1553,6 +1563,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (typeof body.ref !== "string" || !body.ref.includes("/") || body.ref.length > 400) {
       return c.json({ error: 'ref must be "<provider>/<model>"' }, 400);
     }
+    if (isThisComputer(body.ref)) return c.json({ error: "a model on this computer costs nothing" }, 400);
     let pricing: ModelPricing | null = null;
     if (body.pricing != null) {
       if (typeof body.pricing !== "object") return c.json({ error: "pricing must be an object or null to clear" }, 400);
@@ -1725,6 +1736,71 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     } catch (e) {
       return c.json({ error: (e as Error).message }, 409);
     }
+  });
+
+  // Text models that run on this computer (#625): the files, the settings and the tests are the machine's
+  // (data/gen-local), which tasks they do is this device's choice per user (gen-local.json, never synced). Shell-only, and
+  // not under /v1/models/, which apps may read: an app sees an installed model in GET /v1/models like any other.
+  const genFail = (c: Context<AppEnv>, e: unknown) =>
+    e instanceof LocalGenError ? c.json({ error: e.message, code: e.code }, e.status) : c.json({ error: (e as Error).message }, 502);
+  const genStatus = (c: Context<AppEnv>) => {
+    const svc = c.get("models");
+    const own = svc.readEmbedSettings().local;
+    const beside = own ? localEmbed.status().models.find((m) => m.id === own && m.state === "ready") : undefined;
+    return { ...localGen.status((beside?.ramMb ?? 0) * 1e6), roles: svc.localRoles(), beside: beside ? { title: beside.title, ramBytes: beside.ramMb * 1e6 } : null };
+  };
+  const genModelOf = async (c: Context<AppEnv>): Promise<string> => {
+    const body = await c.req.json<{ model?: unknown }>().catch(() => null);
+    return typeof body?.model === "string" ? body.model.slice(0, 60) : "";
+  };
+  app.get("/v1/generation/local", (c) => c.json(genStatus(c)));
+  app.post("/v1/generation/local/download", async (c) => {
+    try { localGen.download(await genModelOf(c)); } catch (e) { return genFail(c, e); }
+    return c.json(genStatus(c));
+  });
+  app.post("/v1/generation/local/cancel", (c) => c.json({ cancelled: localGen.cancel() }));
+  app.post("/v1/generation/local/test", async (c) => {
+    try { await localGen.test(await genModelOf(c), undefined, c.req.raw.signal); } catch (e) { return genFail(c, e); }
+    return c.json(genStatus(c));
+  });
+  app.post("/v1/generation/local/unload", async (c) => {
+    await localGen.unload();
+    return c.json(genStatus(c));
+  });
+  app.post("/v1/generation/local/rollback", async (c) => {
+    try { await localGen.rollback(await genModelOf(c)); } catch (e) { return genFail(c, e); }
+    return c.json(genStatus(c));
+  });
+  app.put("/v1/generation/local/settings", async (c) => {
+    const body = await c.req.json<{ gpu?: unknown; context?: unknown }>().catch(() => null) ?? {};
+    try { localGen.setSettings({ gpu: body.gpu, context: body.context }); } catch (e) { return genFail(c, e); }
+    return c.json(genStatus(c));
+  });
+  app.get("/v1/generation/local/roles", (c) => c.json({ roles: c.get("models").localRoles() }));
+  app.put("/v1/generation/local/roles", async (c) => {
+    const body = await c.req.json<Record<string, unknown>>().catch(() => null) ?? {};
+    const patch: Partial<GenRoles> = {};
+    for (const [k, v] of Object.entries(body)) {
+      const role = GEN_ROLES.find((r) => r === k);
+      if (!role || !(v === null || (typeof v === "string" && localGen.isReady(v)))) return c.json({ error: `choose a downloaded model, or null, for ${GEN_ROLES.join(", ")}` }, 400);
+      patch[role] = v;
+    }
+    c.get("models").setLocalRoles(patch);
+    bus.emit(c.get("user").username, "connections_changed", { id: THIS_COMPUTER });
+    return c.json(genStatus(c));
+  });
+  app.delete("/v1/generation/local/:model/previous", (c) => {
+    try { return c.json({ freed: localGen.dropPrevious(c.req.param("model")), ...genStatus(c) }); } catch (e) { return genFail(c, e); }
+  });
+  app.delete("/v1/generation/local/:model", async (c) => {
+    const id = c.req.param("model");
+    try {
+      const freed = await localGen.remove(id);
+      const svc = c.get("models");
+      const roles = svc.localRoles();
+      svc.setLocalRoles(Object.fromEntries(GEN_ROLES.filter((r) => roles[r] === id).map((r) => [r, null])) as Partial<GenRoles>);
+      return c.json({ freed, ...genStatus(c) });
+    } catch (e) { return genFail(c, e); }
   });
 
   // live embeddings capability probe — one tiny call through the user's
@@ -2211,6 +2287,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (body.model !== undefined && body.model !== null && (typeof body.model !== "string" || !body.model.trim() || body.model.length > 200)) {
       return c.json({ error: "model must be a non-empty string or null" }, 400);
     }
+    // settings.json travels with a sync; a model of this computer would be a broken default on the other device
+    if (isThisComputer(body.model)) return c.json({ error: "a model on this computer cannot be the default of every device: choose its tasks in Settings > Connections and models > On this computer" }, 400);
     if (body.reasoning !== undefined && body.reasoning !== null && !isReasoningLevel(body.reasoning)) {
       return c.json({ error: "reasoning must be one of off|minimal|low|medium|high|xhigh|max or null" }, 400);
     }
@@ -2886,7 +2964,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         const svc = getModels(u);
         let model: string;
         try {
-          model = await quickModel(svc, u.username, paths, config, project, typeof body.model === "string" ? body.model.slice(0, 200) : undefined);
+          // the model this device chose for the task, before the one picked in the chat
+          model = await quickModel(svc, u.username, paths, config, project, svc.localFor("quick") ?? (typeof body.model === "string" ? body.model.slice(0, 200) : undefined));
         } catch (e) {
           failed = true;
           if (e instanceof ModelNotConfiguredError || /no models configured/i.test((e as Error).message)) return c.json({ error: (e as Error).message }, 503);
@@ -2903,6 +2982,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
           ...(typeof body.lang === "string" && /^[a-z]{2}$/.test(body.lang) ? { lang: body.lang } : {}),
           images,
           ...(imageUrls.length ? { imageUrls } : {}),
+          ...(isThisComputer(model) ? { small: true } : {}),
           signal: abort.signal,
           onDelta: (d) => bus.emit(u.username, "agent_delta", { sessionId, delta: d }),
         });
@@ -2937,7 +3017,8 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
         const svc = getModels(u);
         let model: string;
         try {
-          model = await quickModel(svc, u.username, paths, config, project, typeof body.model === "string" ? body.model.slice(0, 200) : undefined);
+          // the model this device chose for the task, before the one picked in the chat
+          model = await quickModel(svc, u.username, paths, config, project, svc.localFor("assistant") ?? (typeof body.model === "string" ? body.model.slice(0, 200) : undefined));
         } catch (e) {
           failed = true;
           if (e instanceof ModelNotConfiguredError || /no models configured/i.test((e as Error).message)) return c.json({ error: (e as Error).message }, 503);

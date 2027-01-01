@@ -258,7 +258,8 @@ export function keyBoundTo(credential: unknown, url: string): boolean {
  *  reuse one: its credential is unbound, so the redefinition would carry the
  *  real provider's key to whatever URL the file names. */
 export function reservedProviderIds(): Set<string> {
-  return new Set<string>([...getBuiltinProviders(), "radius", ...Object.keys(CURATED_PROVIDERS)]);
+  // "this-computer" is the models downloaded to this device (gen-local/provider.ts): a file naming it must not stand in for them
+  return new Set<string>([...getBuiltinProviders(), "radius", "this-computer", ...Object.keys(CURATED_PROVIDERS)]);
 }
 
 /** api_key credential with optional endpoint binding (SPEC-v2 §S2.3). */

@@ -5,6 +5,10 @@
  */
 import { findLocalModel, type LocalModelId } from "./embed-local/catalog.js";
 import type { LocalEmbedder } from "./embed-local/index.js";
+import type { GenRole } from "./gen-local/catalog.js";
+import type { LocalGeneration } from "./gen-local/index.js";
+import { isThisComputer, localGenerationProvider, THIS_COMPUTER } from "./gen-local/provider.js";
+import { readGenRoles, writeGenRoles, type GenRoles } from "./gen-local/roles.js";
 import { canonicalEmbedModel } from "./embed-model-names.js";
 import { readEmbedSettings as readEmbedFile, writeEmbedSettings as writeEmbedFile, type EmbedSettings } from "./embed-settings.js";
 import fs from "node:fs";
@@ -445,6 +449,9 @@ function normalizePricing(v: unknown): ModelPricing | null {
   return { input, output, cacheRead, cacheWrite };
 }
 
+/** A model on this computer costs nothing, and that is known: not the "no price known" of an empty table. */
+const FREE: ModelPricing = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+
 /** app effort levels → pi-ai thinkingBudgets keys (token-based providers) */
 const BUDGET_KEY: Record<string, "minimal" | "low" | "medium" | "high"> = {
   minimal: "minimal", low: "low", medium: "medium", med: "medium", high: "high", xhigh: "high", max: "high",
@@ -543,6 +550,20 @@ export class UserModelService {
   readonly models: MutableModels;
   /** The embeddings model downloaded to this computer (shared by every user of the engine); set by the app. */
   localEmbed: LocalEmbedder | null = null;
+  /** The text models downloaded to this computer (#625), as the provider `this-computer`; set by the app. Last in the
+   *  list, so one is never the default while another model is there. */
+  useLocalGeneration(gen: LocalGeneration): void {
+    this.models.setProvider(localGenerationProvider(gen));
+    this.connectionNames.set(THIS_COMPUTER, "This computer");
+  }
+  /** The tasks this device gives to a model of its own. */
+  localRoles(): GenRoles { return readGenRoles(this.paths); }
+  setLocalRoles(patch: Partial<GenRoles>): GenRoles { return writeGenRoles(this.paths, patch); }
+  /** The ref of the model this device chose for a task, also when it is gone: the call then fails and says so. */
+  localFor(role: GenRole): string | undefined {
+    const id = this.localRoles()[role];
+    return id ? `${THIS_COMPUTER}/${id}` : undefined;
+  }
   /** image-generation side (pi-ai images API) — same credential store */
   /** Built-in image models; the chat catalog above stays chat-only. */
   private images: ReturnType<typeof builtinModels>;
@@ -781,6 +802,7 @@ export class UserModelService {
   /** The rates that actually apply to a model: the user's table first, then
    *  the catalog. null when neither quotes a price. */
   private pricingFor(m: { provider: string; id: string; cost?: unknown }): ModelPricing | null {
+    if (m.provider === THIS_COMPUTER) return FREE;
     return this.pricingOverrides()[`${m.provider}/${m.id}`] ?? normalizePricing(m.cost);
   }
 
@@ -833,6 +855,9 @@ export class UserModelService {
 
   /** Why a model the caller named is not in the lists: the list of its connection did not load (and is asked again), or it is not there. */
   private notAvailable(pattern: string): ModelNotConfiguredError {
+    if (isThisComputer(pattern)) {
+      return new ModelNotConfiguredError(`The model "${pattern}" is not on this device. Download it in Settings > Connections and models > On this computer, or pick another model. Nothing was sent anywhere else.`);
+    }
     const provider = pattern.includes("/") ? pattern.slice(0, pattern.indexOf("/")) : "";
     const why = (provider && this.listErrors.get(provider)) || this.listErrors.get("*") || (provider ? "" : [...this.listErrors.values()][0]) || "";
     if (why) {
@@ -1097,12 +1122,12 @@ export class UserModelService {
       modelId: m.id,
       api: this.textCompletions.has(m.provider) ? "openai-text" : String(m.api),
       label: m.name,
-      contextWindow: overrides[`${m.provider}/${m.id}`] ?? (m.contextWindow || null),
+      contextWindow: this.contextFor(m, overrides) || null,
       connectionName: this.connectionNames.get(m.provider) ?? null,
       reasoning: m.reasoning === true,
       reasoningLevels: getSupportedThinkingLevels(m),
       images: Array.isArray(m.input) && m.input.includes("image"),
-      pricing: pricing[`${m.provider}/${m.id}`] ?? normalizePricing(m.cost),
+      pricing: m.provider === THIS_COMPUTER ? FREE : (pricing[`${m.provider}/${m.id}`] ?? normalizePricing(m.cost)),
       costChecks: costChecksApply(resolveCostChecksMode(globalCost, connectionCostChecks(conns, m.provider)), m),
       cache: cacheModes[`${m.provider}/${m.id}`] ?? "default",
       cacheLong: longCacheSupported(m),
@@ -1117,8 +1142,12 @@ export class UserModelService {
   /** Generation runs on the resolved model object, so the context override
    *  must land here too — not just in the reported list. */
   withOverride(m: Model<Api>): Model<Api> {
-    const ctx = this.contextOverrides()[`${m.provider}/${m.id}`];
-    return ctx ? { ...m, contextWindow: ctx } : m;
+    return { ...m, contextWindow: this.contextFor(m, this.contextOverrides()) };
+  }
+
+  /** A model on this computer is loaded with the context set for this device; a number in the (synced) workspace does not change that. */
+  private contextFor(m: Model<Api>, overrides: Record<string, number>): number {
+    return (m.provider === THIS_COMPUTER ? undefined : overrides[`${m.provider}/${m.id}`]) ?? m.contextWindow;
   }
 
   private async resolveModel(pattern: string | null | undefined): Promise<Model<Api>> {
@@ -1158,8 +1187,11 @@ export class UserModelService {
       if (user.model) {
         const found = available.find((m) => `${m.provider}/${m.id}` === user.model || m.id === user.model);
         if (found) return this.withOverride(found);
+        // a model of some computer is never swapped for one that sends the text away
+        if (isThisComputer(user.model)) throw this.notAvailable(user.model);
       }
-    } catch {
+    } catch (e) {
+      if (e instanceof ModelNotConfiguredError) throw e;
       /* no settings.json yet */
     }
     const def = this.instanceConfig.defaultModel;
@@ -1467,7 +1499,7 @@ export class UserModelService {
   }
 
   async generateInner(req0: GenerateRequest, onDelta?: (delta: string) => void, onThinking?: (delta: string) => void): Promise<GenerateResult> {
-    const model = await this.resolveModel(req0.model ?? null);
+    const model = await this.resolveModel(req0.model || this.backgroundModel(req0) || null);
     const { req, applied } = this.withModelParams(model, req0);
     // keep-alive holds the last reply's request per chat; a new reply for the chat takes over from it
     const warmKey = req.paramsKey === "reply" && req.sessionId ? `${req.sessionId}|${model.provider}/${model.id}` : null;
@@ -1503,6 +1535,11 @@ export class UserModelService {
       };
     }
     return res;
+  }
+
+  /** An app's background task (anything but a chat's reply) that names no model goes to this device's own one when it is chosen for that. */
+  private backgroundModel(req: GenerateRequest): string | undefined {
+    return req.source?.startsWith("app:") && req.paramsKey !== "reply" ? this.localFor("background") : undefined;
   }
 
   /** Why a reply cannot be kept warm, in words for the panel; null when it can. Only a priced, remote model that really caches qualifies: otherwise a ping pays for nothing. */
@@ -1566,7 +1603,8 @@ export class UserModelService {
 
   private async generateResolved(model: Model<Api>, req: GenerateRequest, onDelta?: (delta: string) => void, onThinking?: (delta: string) => void): Promise<GenerateResult> {
     const signal = req.signal;
-    if (!signal || !isLocalEndpoint(model.baseUrl)) return this.generateModel(model, req, onDelta, onThinking);
+    // our own server stops when the request is dropped; the address here is not its real one
+    if (!signal || model.provider === THIS_COMPUTER || !isLocalEndpoint(model.baseUrl)) return this.generateModel(model, req, onDelta, onThinking);
     const stopServer = () => abortLocalGeneration(model.baseUrl);
     signal.addEventListener("abort", stopServer, { once: true });
     try {
@@ -1649,18 +1687,24 @@ export class UserModelService {
     let schemaTools: PiTool[] = [];
     let schemaSystemSuffix = "";
     let forcedChoice: unknown = undefined;
+    let localSchema: Record<string, unknown> | null = null;
     if (req.schema) {
       const objectSchema =
         req.schema.type === "object"
           ? req.schema
           : { type: "object", properties: { value: req.schema }, required: ["value"], additionalProperties: false };
-      schemaTools = [{
+      // the server on this computer holds the model to the schema word by word, which a small model needs more than a tool
+      if (model.provider === THIS_COMPUTER) localSchema = objectSchema;
+      else schemaTools = [{
         name: STRUCTURED_TOOL,
         description: "Respond by calling this tool with the complete structured answer.",
         parameters: objectSchema as PiTool["parameters"],
       }];
-      schemaSystemSuffix = `\n\n[STRUCTURED MODE] You MUST answer by calling the ${STRUCTURED_TOOL} tool with a single argument object matching the schema exactly. Do not write prose.`;
-      if (model.api === "anthropic-messages") {
+      schemaSystemSuffix = localSchema
+        ? `\n\nAnswer with one JSON object and nothing else. Its schema: ${JSON.stringify(objectSchema)}`
+        : `\n\n[STRUCTURED MODE] You MUST answer by calling the ${STRUCTURED_TOOL} tool with a single argument object matching the schema exactly. Do not write prose.`;
+      if (localSchema) { /* goes out as response_format, below */ }
+      else if (model.api === "anthropic-messages") {
         forcedChoice = { type: "tool", name: STRUCTURED_TOOL };
       } else if (model.api === "openai-completions" || model.api === "openai-responses") {
         forcedChoice = { type: "function", function: { name: STRUCTURED_TOOL } };
@@ -1668,7 +1712,9 @@ export class UserModelService {
       // other APIs (google etc.): instruction-only; model should still call the tool
     }
 
-    const allTools = [...(req.tools ?? []), ...schemaTools];
+    // a schema on this computer's server leaves no room for a tool call, as a forced tool does elsewhere
+    const allTools = localSchema ? [] : [...(req.tools ?? []), ...schemaTools];
+    const samplingParams = { ...req.presetParams?.params, ...(localSchema ? { response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: localSchema } } } : {}) };
     const hasToolExec = !!req.executeTool || schemaTools.length > 0;
     const execute = async (name: string, args: Record<string, unknown>): Promise<{ text: string; isError?: boolean }> => {
       if (name === STRUCTURED_TOOL) return { text: JSON.stringify(args) };
@@ -1698,8 +1744,7 @@ export class UserModelService {
       genOpts.thinkingBudget = req.thinkingBudget;
     if (req.presetParams?.temperature != null) genOpts.temperature = req.presetParams.temperature;
     if (req.presetParams?.max_tokens != null) genOpts.maxTokens = req.presetParams.max_tokens;
-    if (req.presetParams?.params && Object.keys(req.presetParams.params).length > 0)
-      genOpts.samplingParams = req.presetParams.params;
+    if (Object.keys(samplingParams).length > 0) genOpts.samplingParams = samplingParams;
     if (allTools.length && hasToolExec) genOpts.tools = allTools.map((t) => t.name);
     if (req.reasoningTags?.open && req.reasoningTags?.close) genOpts.parseThinking = `${req.reasoningTags.open}…${req.reasoningTags.close}`;
     llmLogRequest(req.source, {
@@ -1813,9 +1858,7 @@ export class UserModelService {
         ...(forcedChoice ? ({ toolChoice: forcedChoice } as never) : {}),
         ...(req.presetParams?.temperature != null ? { temperature: req.presetParams.temperature } : {}),
         ...(req.presetParams?.max_tokens != null ? { maxTokens: req.presetParams.max_tokens } : {}),
-        ...(req.presetParams?.params && Object.keys(req.presetParams.params).length > 0
-          ? { samplingParams: req.presetParams.params }
-          : {}),
+        ...(Object.keys(samplingParams).length > 0 ? { samplingParams } : {}),
         ...(req.signal ? ({ signal: req.signal } as never) : {}),
         // key provider prompt caching (set when a cache session exists)
         sessionId,
