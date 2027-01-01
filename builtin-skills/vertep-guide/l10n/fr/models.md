@@ -1,4 +1,4 @@
-<!-- source: e0b6f89ce278 -->
+<!-- source: 5379c47046f8 -->
 # Modèles et connexions
 
 Molfar et vos apps ont besoin d’un modèle IA pour répondre. Cette page explique comment connecter un modèle, choisir quels modèles s’affichent et configurer les images et la voix. Tout se trouve dans Paramètres.
@@ -13,6 +13,12 @@ Une connexion est un lien enregistré vers un fournisseur ou un serveur. Ouvrez 
 - « Point de terminaison personnalisé » : n’importe quel serveur qui parle l’un des formats pris en charge, par exemple compatible OpenAI.
 
 Une connexion affiche « Connecté » dès qu’elle a une clé (ou n’en a pas besoin) et « Clé requise » sinon. Ce n’est pas un test que le modèle fonctionne. Les clés sont stockées uniquement sur cet ordinateur.
+
+## Voir une clé enregistrée
+
+Les clés enregistrées sont masquées. Pour en consulter une, activez « Me laisser voir mes clés enregistrées » à la fin de « Connexions et modèles » ; votre mot de passe Molfar Vertep vous est demandé. Ensuite, « Afficher la clé enregistrée » apparaît là où une clé est enregistrée : quand vous modifiez une connexion ou un serveur d’images, à côté d’un point de terminaison vocal, et sous « Recherche web » dans « Serveurs MCP ». Vous pouvez aussi cliquer dessus avant d’activer l’option : le mot de passe est alors demandé sur place. Une clé reste affichée une minute, avec « Copier » et « Masquer ».
+
+L’option vaut pour votre compte sur chaque appareil qui ouvre ce Molfar Vertep ; désactivez-la donc quand vous avez fini : tant qu’elle est activée, toute personne utilisant un navigateur où vous êtes connecté peut copier vos clés. Les apps, les plugins et Molfar ne les reçoivent jamais. Une connexion par abonnement n’a pas de clé à afficher.
 
 ## Un modèle sans connexion à un fournisseur
 

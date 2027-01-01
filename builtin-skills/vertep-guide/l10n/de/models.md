@@ -1,4 +1,4 @@
-<!-- source: e0b6f89ce278 -->
+<!-- source: 5379c47046f8 -->
 # Modelle und Verbindungen
 
 Molfar und deine Apps brauchen ein KI-Modell, um zu antworten. Diese Seite erklärt, wie du eines verbindest, auswählst, welche Modelle angezeigt werden, und Bilder und Sprache einrichtest. Das alles liegt in den Einstellungen.
@@ -13,6 +13,12 @@ Eine Verbindung ist ein gespeicherter Link zu einem Anbieter oder Server. Öffne
 - „Benutzerdefinierter Endpunkt“: jeder Server, der eines der unterstützten Formate spricht, etwa OpenAI-kompatibel.
 
 Eine Verbindung zeigt „Verbunden“, sobald sie einen Schlüssel hat (oder keinen braucht), sonst „Schlüssel nötig“. Das ist kein Test, ob das Modell funktioniert. Schlüssel werden nur auf diesem Computer gespeichert.
+
+## Einen gespeicherten Schlüssel ansehen
+
+Gespeicherte Schlüssel sind verborgen. Um einen nachzusehen, schalte am Ende von „Verbindungen und Modelle“ die Option „Ich möchte meine gespeicherten Schlüssel sehen können“ ein; sie fragt nach deinem Molfar-Vertep-Passwort. Danach erscheint „Gespeicherten Schlüssel anzeigen“ dort, wo ein Schlüssel gespeichert ist: beim Bearbeiten einer Verbindung oder eines Bildservers, neben einem Sprach-Endpunkt und unter „Websuche“ in „MCP-Server“. Du kannst auch schon darauf klicken, bevor der Schalter an ist: Dann wird das Passwort dort abgefragt. Ein Schlüssel bleibt eine Minute lang sichtbar, mit „Kopieren“ und „Verbergen“.
+
+Der Schalter gilt für dein Konto auf jedem Gerät, das dieses Molfar Vertep öffnet. Schalte ihn deshalb aus, wenn du fertig bist: Solange er an ist, kann jede Person an einem Browser, in dem du angemeldet bist, deine Schlüssel kopieren. Apps, Plugins und Molfar bekommen sie nie. Eine Anmeldung mit Abonnement hat keinen Schlüssel, der sich anzeigen ließe.
 
 ## Ein Modell ohne Verbindung
 
