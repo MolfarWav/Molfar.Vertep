@@ -39,7 +39,7 @@ Never here. The external client's own model reads the answers, on its owner's bi
 Done before any write code (#626). A client may only ASK to change one text field of one card. The write is made by the
 engine after the owner presses Apply in Vertep's own page. Each line: what can go wrong, then the rule in code.
 - **Who can ask.** A client with a live grant and its own switch "May ask to change cards" (`changes`, off for new and old
-  clients). `liveGrant` is read from disk at the request and twice at the commit.
+  clients). `mayAskNow` reads it from disk at every step, twice at the commit.
 - **Prompt injection in the client.** A card or web page can tell its model to rewrite a card. We assume it happens: no
   argument approves anything, unknown arguments are refused, and no reason or comment is accepted, so the owner reads the
   diff and no sales pitch. The client's name on the request is the one the owner typed.
