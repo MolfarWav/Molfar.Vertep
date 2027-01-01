@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## An external app may ask to change a card (#626; 2027-01-02, branch `claude/mcp-writes-626`, not merged, not released)
+- `request_card_change` and `change_status`, `src/mcp/inbound/changes.ts`, the owner's review in the shell. The threat review is in handbook `engine-mcp-inbound.md`. Requests live in memory only.
+- Checked: the full suite; Claude Code 2.1.358 connects and lists the server (`mcp list` and `get`, no model session); the SDK client against Roleplay 4.235.0 (ask, apply, disk, undo, stale, refused); the review in Chromium.
+- NOT checked: a model using the tools, Claude Desktop, macOS, Windows, a downloaded build, the system notification, translations by a native speaker.
+
 ## Saved keys on request, links for an unofficial copy, sliders in Firefox (#782, #783; 2027-01-01, engine PR 784 merged `d49e1234`, prepared for release 1.36.1, the tag is the owner's word; Roleplay 4.235.1: PR 344 merged `494f57b`)
 - Keys: "Let me see my saved keys" (Settings > Connections and models), the owner's ask, off by default. `src/key-view.ts`, `client/src/key-view.tsx`; the password turns it on, one key at a time, a signed-in browser only. `SECURITY.md` now names this exception. Known and older than this: a signed-in browser can also take the keys out with a profile export under a password of its choosing.
 - #783: both options of the issue. A copy with no install record is compared with the official repository (`verifyRestored`, ref `HEAD`), and "Links to Settings and Molfar" on an app's page opens the shell actions to an unofficial app (`src/apps/shell-access.ts`). Roleplay's refusal text names that switch.

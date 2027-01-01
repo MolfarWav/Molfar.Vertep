@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- Added: **an external app may ask to change a card, and you decide** (#626). In Settings > MCP servers each app has a new switch, "May ask to change cards", off until you tick it. The app can then ask for a change of one text field of one card. A button "Changes to review" appears in the top bar: you read the old and the new text, with characters you would not see shown as codes, and press Apply, Refuse, or "Refuse and stop this app asking". Nothing is written before that, a card that changed meanwhile is left alone, and Undo works for almost an hour. Names, lists, lorebooks, habits, the Soul and pictures stay out of reach.
+
 ## 1.36.1 (2027-01-01)
 
 - Added: **you can look up a key you saved.** Settings > Connections and models has "Let me see my saved keys", off by default. Turning it on takes your password; then "Show saved key" works for connections, image servers, speech endpoints and web search. A key is shown one at a time and hides itself after a minute. Apps, plugins and Molfar never get keys, and a subscription sign-in has none to show. While it is on, anyone at a browser where you are signed in can copy your keys, so turn it off when you are done.
