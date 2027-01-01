@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Uygulamalar
 
 Uygulamaları nasıl bulacağın, ekleyeceğin, güncelleyeceğin ve kaldıracağın. Uygulamalar gerçekten kullandığın şeylerdir: Bunlardan en önemlisi Roleplay'dir.
@@ -29,6 +29,14 @@ Bir uygulama başka bir uygulamanın dosyalarını okumak için izin isteyebilir
 ## Uygulamalardan mesajlar
 
 Social gibi resmî bir uygulama, Molfar Vertep'e bir şeyin seni beklediğini bildirebilir. Uygulamanın sekmesinde küçük bir sayı belirir ve yeni bir şey geldiğinde kısa bir mesaj görürsün: Molfar Vertep'teyken başka bir şeye bakarken sağ alt köşede açılan bir pencere ya da pencere önde değilken bir sistem bildirimi (tarayıcı izni bir kez ister; sistem bildirimlerinin anahtarı Ayarlar'dadır). Uygulamanın kendisine bakarken hiçbir şey gösterilmez. Bunu tek bir uygulama için kapatmak için başlangıç sayfasında uygulamanın ayrıntılarını aç ve "Bu uygulamadan bildirimler" seçeneğini kaldır; sayı da kaybolur. Açılır pencereye tıklamak uygulamayı açar.
+
+Bunu yalnızca resmi uygulamalar ve senin izin verdiklerin yapar: aşağıya bak.
+
+## Ayarlar ve Molfar bağlantıları
+
+Resmi bir uygulama Ayarlar'ı, diğer uygulamalarını veya başlangıç sayfasını açabilir ve Molfar'ın mesaj kutusuna yalnızca senin gönderebileceğin bir taslak koyabilir. Bir uygulama, bu Molfar Vertep kopyası onu resmi depodan kurduysa resmi sayılır. Başka yoldan gelen bir kopya (yedek, eşitleme, kopyalanmış klasör), "Güncellemeler" bölümünde veya uygulamanın ayrıntılarını açtığında kendiliğinden resmi sürümle karşılaştırılır. Kodu aynıysa yeniden resmi olur. Değiştirilmişse resmi olmayan olarak kalır ve güncellemek işe yaramaz.
+
+Böyle bir kopya veya kendi uygulaman için başlangıç sayfasında ayrıntılarını aç ve "Ayarlar ve Molfar bağlantıları" seçeneğini aç. Varsayılan olarak kapalıdır, yalnızca bu bağlantıları ve "Uygulamalardan mesajlar" bölümünü kapsar ve bu cihazda kalır. Uygulama anahtarlarına erişemez ve Molfar Vertep'in ayarlarını değiştiremez. Diğer yol "Resmi sürümle değiştir" seçeneğidir: uygulamanın kodu resmi kod olur, verilerin kalır.
 
 ## Mağaza
 

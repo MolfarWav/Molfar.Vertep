@@ -14,11 +14,13 @@ When this file passes about 60 KB again, move the sections older than a week the
 - Checked: the full suite; that script in Chromium at 1280 and 390 px, dark and light, with the stand-in model.
 - NOT checked: a real phone, a live model. Left alone: the theme's own muted ink on a tint is a little under 4.5:1 in the light theme (the script lists it).
 
-## Saved keys on request, links for an unofficial copy, sliders in Firefox (#782, #783; 2027-01-01, branch `claude/keys-and-app-links` in the engine and Roleplay; NOT merged, waits for the owner's word)
+## Saved keys on request, links for an unofficial copy, sliders in Firefox (#782, #783; 2027-01-01, engine PR 784 merged `d49e1234`, prepared for release 1.36.1, the tag is the owner's word; Roleplay 4.235.1: PR 344 merged `494f57b`)
 - Keys: "Let me see my saved keys" (Settings > Connections and models), the owner's ask, off by default. `src/key-view.ts`, `client/src/key-view.tsx`; the password turns it on, one key at a time, a signed-in browser only. `SECURITY.md` now names this exception. Known and older than this: a signed-in browser can also take the keys out with a profile export under a password of its choosing.
 - #783: both options of the issue. A copy with no install record is compared with the official repository (`verifyRestored`, ref `HEAD`), and "Links to Settings and Molfar" on an app's page opens the shell actions to an unofficial app (`src/apps/shell-access.ts`). Roleplay's refusal text names that switch.
 - #782: Roleplay takes `@base-ui/react` 1.10.0. The crash was reproduced in Chromium with the document as the event's target: 1.7.0 throws, 1.10.0 does not; a press that is wholly on the document closes the window in 1.10.0. The shell (1.8.0) and the agent page (1.7.0) have the same library code but no slider in a dialog; not raised.
-- Checked: the full suites, and a real Chromium (dark, light, 390 px) with the real Roleplay. NOT checked: Firefox, a phone, a really synced workspace, translations by a native speaker. The guide's translations are stale (two pages).
+- Checked: the full suites, and a real Chromium (dark, light, 390 px) with the real Roleplay. NOT checked: Firefox, a phone, a really synced workspace, translations by a native speaker (the app's texts and the guide's two pages in 13 languages).
+- Roleplay 4.235.1 names "engine 1.37" in its refusal text, but the switch is in 1.36.1; 4.235.2 (branch `claude/engine-number`) corrects it and goes first: the release notes name it.
+- Pins stay in 1.36.1: pi 1.5.2, Electron 45.8.2 (45.8.3 was three days old).
 
 ## The watcher is a part of the desktop app (2026-12-31, engine PR 780 merged `cfa283cd`; prepared for release 1.36.0, the tag is the owner's word)
 - `"watcher": true` in a manifest; `desktop/watch.cjs`, `desktop/watch/` (moved here from Companion). Handbook `engine-desktop.md`, "The watcher". `desktop/package.json` `shell` is 1.3.0, so it needs new installers. Companion PR 20 removes its own script, so until this is released Companion has no watcher.

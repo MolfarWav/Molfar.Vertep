@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Apps
 
 Cómo buscar, añadir, actualizar y quitar apps. Las apps son lo que de verdad usas: Roleplay es la principal.
@@ -29,6 +29,14 @@ Una app puede pedir leer archivos de otra app, por ejemplo Social leyendo tus pe
 ## Mensajes de las apps
 
 Una app oficial, como Social, puede avisar a Molfar Vertep de que algo te espera. Aparece un número pequeño en la pestaña de la app y, cuando llega algo nuevo, ves un aviso breve: una ventana emergente en la esquina inferior derecha mientras estás en Molfar Vertep mirando otra cosa, o una notificación del sistema cuando la ventana no está en primer plano (el navegador pide permiso una sola vez; el interruptor de las notificaciones del sistema está en Ajustes). No se muestra nada mientras miras la propia app. Para desactivarlo en una app, abre sus detalles en la página de inicio y desmarca «Notificaciones de esta app»; el número también desaparece. Al hacer clic en la ventana emergente se abre la app.
+
+Solo lo hacen las apps oficiales y las que tú mismo autorices: consulta más abajo.
+
+## Enlaces a Ajustes y Molfar
+
+Una app oficial puede abrir Ajustes, tus otras apps o la página de inicio, y poner un borrador en el cuadro de mensaje de Molfar, que solo tú puedes enviar. Una app cuenta como oficial cuando esta copia de Molfar Vertep la instaló desde el repositorio oficial. Una copia que llegó de otra forma (una copia de seguridad, la sincronización, una carpeta copiada) se compara sola con la versión oficial, en «Actualizaciones» o cuando abres los detalles de la app. Si su código es el mismo, vuelve a ser oficial. Si se modificó, sigue sin ser oficial, y actualizarla no ayuda.
+
+Para una copia así, o para una app tuya, abre sus detalles en la página de inicio y activa «Enlaces a Ajustes y Molfar». Está desactivado de forma predeterminada, solo abarca estos enlaces y «Mensajes de las apps», y se queda en este dispositivo. La app no obtiene acceso a tus claves ni puede cambiar los ajustes de Molfar Vertep. «Sustituir por la versión oficial» es la otra vía: el código de la app pasa a ser el oficial y tus datos se conservan.
 
 ## La Store
 
