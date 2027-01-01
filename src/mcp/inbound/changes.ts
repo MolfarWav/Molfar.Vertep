@@ -354,6 +354,9 @@ export class ChangeDesk {
       if (!(e instanceof Refused) || e.status !== 409) r.undoId = undoId;
       throw e;
     }
+    // the undo record lay in the workspace too: say so when something else came back
+    const now = await exactText(app.read, r.characterId, r.field, r.subject).catch(() => null);
+    if (now?.value !== r.before) throw new Refused("The old text did not come back as it was. Check the card.", 502);
     r.state = "undone";
     return this.view(r);
   }

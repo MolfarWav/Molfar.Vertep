@@ -98,14 +98,16 @@ Traps:
 ## From `engine-mcp-inbound.md`
 
 Change X, touch Y:
-- A new operation: `operations.ts`, the tool list in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
-- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` reads their shape.
-- Any write operation needs its own review first (#626): preview and approval inside Vertep, never a consent from the client.
+- A new operation: `operations.ts`, the tool list and its annotations in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
+- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` and `changes.ts` read their shape. `wholeText` also knows where a Profile text is stored.
+- A wider write (another field kind, a book, more than one field) needs the review below done again first: preview and approval inside Vertep, never a consent from the client.
+- A new decision route: the lists in `test/security.test.ts` and `test/malicious-plugin.test.ts`, and `fromOwnShell` in front of it.
 
 Traps:
 - The bridge's stdout is the protocol: nothing on its path may print (`log.info` writes to stdout).
 - The grant file path is in the client's config. Renaming the account moves the file: add the client again.
-- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields.
+- A Profile field that holds a list is named in `mayAskToChange` when `writableFields` does not know it as one; asking is then refused.
+- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields, and no change can be asked for.
 
 
 ## From `engine-models-embeddings.md`
@@ -191,6 +193,19 @@ Traps:
 - wasmsh's own `date` says 2026-01-01 and ignores `-d`; the prelude's function asks python3. `ls -l`, `stat` and `find -newer` still show no real times. A script run as a file, or `xargs`, does not get the functions.
 - wasmsh does not take a function back with `unset -f`, and splits `"$@"` in a `for` list on spaces.
 - Changing `apps/*/src` from the shell asks the user first (`areasInCommand`): a browser check that names such a path waits on a card.
+
+
+## From `engine-speech.md`
+
+Change X, touch Y:
+- A new version of the library: `SPEECH_PROGRAMS`, and compare neutts.h with the struct offsets and signatures in the worker.
+- A new shell-only route under `/v1/audio/local`: the lists in test/security.test.ts and test/malicious-plugin.test.ts.
+
+Traps:
+- The library's usage counts are off twice: `telemetry` 0 in the options and `NEUTTS_TELEMETRY=0` in the environment. Keep both.
+- `bun:ffi` cannot take a struct by value, so the worker writes the options by hand.
+- NeuTTS is under its own licence with a revenue limit, not AGPL. It stays a separate download and a separate process.
+- A processor without AVX2 cannot load the library; the call fails with the process's last words.
 
 
 ## From `engine-sync.md`

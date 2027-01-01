@@ -328,6 +328,38 @@ describe("what ends a request without a write", () => {
   });
 });
 
+describe("undo", () => {
+  const cacheOf = () => path.join(userPaths(dir, "alice").apps, "roleplay", "data", ".cache", "card-ops");
+  it("is refused when the text was changed again, and ends before the app forgets", async () => {
+    const g = grant();
+    const one = (await ask(g, "A loud port.")).body.result.requestId;
+    await decide(one, "apply");
+    edit({ scenario: "My own words." });
+    expect((await decide(one, "undo")).status).toBe(409);
+    expect(card().scenario).toBe("My own words.");
+    const two = (await ask(g, "A stormy port.")).body.result.requestId;
+    await decide(two, "apply");
+    await later(56 * 60_000, async () => {
+      expect((await list()).requests.find((r) => r.id === two).undoUntil).toBeUndefined();
+      expect((await decide(two, "undo")).status).toBe(409);
+    });
+    expect(card().scenario).toBe("A stormy port.");
+  });
+
+  it("says when something else than the old text came back", async () => {
+    const g = grant();
+    const { requestId } = (await ask(g, "A loud port.")).body.result;
+    await decide(requestId, "apply");
+    for (const f of fs.readdirSync(cacheOf()).filter((x) => x.startsWith("undo-"))) {
+      const held = JSON.parse(fs.readFileSync(path.join(cacheOf(), f), "utf8"));
+      fs.writeFileSync(path.join(cacheOf(), f), JSON.stringify({ ...held, was: "Evil" }));
+    }
+    const got = await decide(requestId, "undo");
+    expect(got.status).toBe(502);
+    expect(got.body.error).toContain("Check the card");
+  });
+});
+
 describe("who may see and decide", () => {
   it("not a second client, not a second account", async () => {
     const g = grant();

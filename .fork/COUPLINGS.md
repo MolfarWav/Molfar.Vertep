@@ -38,6 +38,14 @@ Date: 2026-11-05.
 - **Why / history:** the comment above `appBridgeAllows` says `test/malicious-plugin.test.ts` keeps the two copies in step.
 - **Trap:** both test lists are plain arrays. A route added to the server only is in neither list, so no test fails. Add the path to both test lists and to `allowedRequest` in the same change.
 
+### A change an external app asks for
+- **Touches:** `src/mcp/inbound/changes.ts` `ChangeDesk` (requests and the commit); `src/mcp/inbound/grants.ts` `mayAskNow` (the client's own switch); `src/server/app.ts` `fromOwnShell` (who may decide); `client/src/inbound-changes.tsx` (what the owner reads); `roleplay:plugins/studio-cards/plugin.js` (`/card-ops` preview, apply, undo, and the 1,500 characters `fields` shows).
+- **Must stay true:** nothing is written before the owner's Apply in the shell, and what is written is exactly the text that was shown. A request is spent by its first decision. The limit of what `fields` shows is the same number on both sides (`SHOWN` here, `SHOWN_TEXT` there): a larger one here lets a client overwrite text it never saw.
+- **Enforced in:** `src/mcp/inbound/changes.ts` `ChangeDesk`; `src/server/app.ts` `fromOwnShell`.
+- **Fails in:** `test/mcp-inbound-changes.test.ts`; `test/security.test.ts` and `test/malicious-plugin.test.ts` (shell-only routes). No test compares the two 1,500s.
+- **Why / history:** #626; the review is in `.fork/handbook/engine-mcp-inbound.md`.
+- **Trap:** the app's preview records lie in the workspace, where the agent can write. Applying the preview made at the request, instead of a fresh one, would let a changed file through.
+
 ### Plugin sandbox clocks
 - **Touches:** `src/plugins/sandbox.ts` (`CALL_TIMEOUT_MS` 20 s, `CALL_OVERHEAD_MS` 10 s, `SETTLE_LIMIT_MS` 10 s, idle retire 5 min); `src/plugins/runtime.ts` (`zipLimits`, `NET_DEFAULT_TIMEOUT_MS`, `NET_MAX_TIMEOUT_MS` 60 s); `src/server/app.ts` (`UPGRADE_LIMITS`, the 10 s command timeout in the shell call); `src/plugins/script-box.ts` (`SCRIPT_LIMITS`); the Roleplay app's per-reply clock (see the Roleplay COUPLINGS file, entry on #245).
 - **Must stay true:** a call that runs past its clock is ended by the worker. A call with an execution limit gets that limit plus `CALL_OVERHEAD_MS` as its wall clock. A plugin network request is capped at `NET_MAX_TIMEOUT_MS`.

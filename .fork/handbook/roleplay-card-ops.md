@@ -18,7 +18,7 @@ Verified at: the engine's `appRequestTool` line at molfar.vertep 7768922 (main),
 - `src/lib/card-operations.ts` `cardOperations`: the same operations on the editor's draft. No screen uses it yet.
 - `plugins/studio-cards/plugin.js` `handleRoute`: `/card-ops` routes, previews, undo records, the shared-book scan
   (`cardsUsing`, `othersUsing`), the confirmation card (`confirmFor`). `GET /card-ops/catalogue` names the readable
-  fields for external apps (`engine-mcp-inbound.md`).
+  fields for external apps (`engine-mcp-inbound.md`), which also preview, apply and undo through these routes after the owner's yes.
 - `scripts/sync-card-ops.ts` `generatedBlock`: builds `card-ops.ts` into the plugin.
 - engine: `src/agent/run-tools.ts` `appRequestTool`: shows a route's 428 `confirm` card and repeats the request,
   confirmed, on yes. Engine `src/server/app.ts` `dispatchAppRoute`: sets `req.from`/`req.confirmed` for the agent only.

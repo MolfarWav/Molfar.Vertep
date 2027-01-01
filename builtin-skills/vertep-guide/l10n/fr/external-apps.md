@@ -24,7 +24,7 @@ Elle ne reçoit jamais les chats, le livre de monde propre à un chat, la mémoi
 
 Sous le nom de l’app se trouve un réglage séparé, **Peut demander à modifier les cartes**. Il est désactivé pour toutes les apps tant que vous ne le cochez pas. L’app peut alors demander à modifier un champ de texte d’une carte à la fois, par exemple le scénario. Le nom, les étiquettes, les messages d’accueil, les lorebooks, les habitudes, l’Âme et les images restent hors de portée.
 
-1. Quand une app demande, le bouton **Modifications à examiner** apparaît dans la barre du haut. La même liste s’ouvre depuis les Réglages, **Serveurs MCP**.
+1. Quand une app demande, le bouton **Modifications à examiner** apparaît dans la barre du haut. La même liste s’ouvre depuis les Paramètres, **Serveurs MCP**.
 2. Lisez la modification : les mots retirés sont barrés, les nouveaux soulignés. Les caractères invisibles apparaissent sous forme de codes, comme U+200B. Lisez-la même si vous l’avez demandée vous-même : une app peut être trompée par un texte qu’elle a lu.
 3. Appuyez sur **Appliquer cette modification**, **Refuser** ou **Refuser et ne plus laisser cette app demander**.
 

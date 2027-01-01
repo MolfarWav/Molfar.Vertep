@@ -1,25 +1,32 @@
 # Access for external apps: the inbound MCP server
 
-Verified at: engine branch claude/mcp-inbound-626, roleplay branch claude/mcp-inbound-626 (#626)
+Verified at: engine branch claude/mcp-writes-626, roleplay main 1a4b9e79 (#626)
 
 ## What it does
 - Another AI app on the same computer (Claude Desktop, Claude Code, any MCP client) reads character cards and, if allowed, lorebooks.
-- Read only, off until the admin turns it on, one grant per client with an expiry, revocable at once.
+- Off until the admin turns it on, one grant per client with an expiry, revocable at once.
+- It reads. With a switch of its own a client may also ask to change one text field of one card; the owner decides in the shell.
 - The other direction (tool servers the engine calls, `src/mcp/registry.ts`) is separate and untouched.
 
 ## Owners
-- `src/mcp/inbound/grants.ts` `createClient`, `checkGrant`, `removeClient`: the grants, their token hashes and grant files.
-- `src/mcp/inbound/operations.ts` `runInbound`: the five operations, argument checks, the trimming of every answer.
+- `src/mcp/inbound/grants.ts` `createClient`, `checkGrant`, `removeClient`, `setMayAsk`, `mayAskNow`: the grants, their token hashes and grant files.
+- `src/mcp/inbound/operations.ts` `runInbound`: the operations, argument checks, the trimming of every answer.
+- `src/mcp/inbound/changes.ts` `ChangeDesk`, `writableFields`, `exactText`: the requests, their limits, the commit and the undo.
 - `src/mcp/inbound/bridge.ts` `runBridge`: `molfar-vertep mcp <grant file>`, the stdio server a client starts.
-- `src/server/app.ts` `fromThisMachine`, `inboundState`: `POST /v1/inbound/mcp` and the Settings routes `/v1/inbound-mcp`.
+- `src/server/app.ts` `fromThisMachine`, `fromOwnShell`, `inboundState`: `POST /v1/inbound/mcp` and the shell's routes `/v1/inbound-mcp`
+  (`/changes` lists, `/changes/<id>/apply|refuse|refuse-and-stop|undo` decides).
 - `src/index.ts` `main`: runs the bridge before any config is loaded.
 - `client/src/mcp-inbound.tsx` `InboundAccess`: the block under Settings > MCP servers (admins only).
+- `client/src/inbound-changes.tsx` `InboundChangesButton`, `InboundChangesDialog`, `TextDiffView`: the button in the bar, the review.
+- `client/src/text-diff.ts` `diffText`, `showHidden`, `foldSame`: the word diff and the characters nobody sees.
 
 ## Reads and writes
 - Writes `credentials/<user>/inbound-mcp.json` (switch, clients, token hashes, last use) and one grant file per client
   in `credentials/<user>/inbound-mcp/` (token, data folder). Both sit outside the workspace, sync and backups.
-- Reads through the Roleplay app's GET routes only: `/characters/summaries`, `/card-ops/catalogue`, `/card-ops/outline`,
-  `/card-ops/fields`, `/card-ops/lore`.
+- Requests are in memory only. A restart drops them, the undo too.
+- Reads through the Roleplay app's GET routes: `/characters/summaries`, `/card-ops/catalogue`, `/card-ops/outline`,
+  `/card-ops/fields`, `/card-ops/lore`, and `/characters/<id>` for a text that `fields` cut short.
+- Writes a card only through `/card-ops/preview`, `/card-ops/apply`, `/card-ops/undo`, after the owner's yes.
 
 ## When a model is called
 Never here. The external client's own model reads the answers, on its owner's bill.
@@ -30,6 +37,12 @@ Never here. The external client's own model reads the answers, on its owner's bi
 3. The engine takes only a direct request from this machine, checks the grant and that the account is an enabled admin.
 4. `runInbound` maps the operation to one fixed route, trims the answer, caps it at 32,000 characters.
 5. The grant is checked again before the answer leaves, so a removal during a read holds it back.
+
+A change:
+1. `request_card_change` checks the field, the revision, the limits, and lets Roleplay preview it, then answers `waiting` at once.
+2. The shell looks every 15 s while some client may ask (else only when the page comes back) and shows the button.
+3. Apply: same value and revision as asked, a fresh preview compared with the request, the grant once more, apply, read back.
+4. `change_status` tells that client: waiting, applied, undone, refused, expired or stale.
 
 ## What never leaves
 - Chats and chat world books, memory and habits, card pictures and sprite names, API keys, file paths.
@@ -69,7 +82,7 @@ engine after the owner presses Apply in Vertep's own page. Each line: what can g
   Look-alike letters of other alphabets are not marked.
 - **Grant gone in between.** Removed, expired, switched off, account demoted or disabled: the request ends as refused.
 - **Secrets and texts in logs.** The log has the account, client name, card id, field and request id. No text, no token.
-- **After the yes.** Undo for 55 minutes (Roleplay keeps the record an hour), refused when the text changed again.
+- **After the yes.** Undo for 55 minutes (Roleplay keeps the record an hour), refused when the text changed again. What came back is read and compared.
 - **Out of reach of this.** A client that also has a shell or file access on this computer can edit the data folder
   without asking anyone. The switch protects against what comes through this door only.
 
@@ -83,19 +96,28 @@ engine after the owner presses Apply in Vertep's own page. Each line: what can g
     {"characterId":"mira","revision":"…","fields":[{"field":"core.description","missing":false,"value":"A harbour pilot."}]}
 
 ## If you change X, also touch Y
-- A new operation: `operations.ts`, the tool list in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
-- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` reads their shape.
-- Any write operation needs its own review first (#626): preview and approval inside Vertep, never a consent from the client.
+- A new operation: `operations.ts`, the tool list and its annotations in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
+- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` and `changes.ts` read their shape. `wholeText` also knows where a Profile text is stored.
+- A wider write (another field kind, a book, more than one field) needs the review below done again first: preview and approval inside Vertep, never a consent from the client.
+- A new decision route: the lists in `test/security.test.ts` and `test/malicious-plugin.test.ts`, and `fromOwnShell` in front of it.
 
 ## Traps
 - The bridge's stdout is the protocol: nothing on its path may print (`log.info` writes to stdout).
 - The grant file path is in the client's config. Renaming the account moves the file: add the client again.
-- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields.
+- A Profile field that holds a list is named in `mayAskToChange` when `writableFields` does not know it as one; asking is then refused.
+- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields, and no change can be asked for.
 
 ## Tests that guard it
 - `test/mcp-inbound.test.ts`: scopes, accounts, expiry, removal, this-machine only, no token in logs, and a real stdio client.
-- `test/security.test.ts`, `test/malicious-plugin.test.ts`: the Settings routes are shell only.
+- `test/mcp-inbound-changes.test.ts`: every rule of the review, two accounts, two clients, and the stdio client.
+- `test/text-diff.test.ts`: the diff holds both texts exactly, hidden characters are named.
+- `test/security.test.ts`, `test/malicious-plugin.test.ts`: the Settings and decision routes are shell only.
+
+## Checked by hand
+- Claude Code 2.1.358: `mcp add`, `mcp list`, `mcp get` with its own config folder. It starts the bridge and shows "Connected"; after
+  Remove access it shows "tools fetch failed" with our sentence. No model session was run.
+- The MCP SDK's client against Roleplay 4.235.0: every operation, a change applied, undone, stale and refused.
 
 ## Not verified
-- Claude Desktop and Claude Code themselves (tried with the MCP SDK's client against a real Roleplay).
-- macOS, Linux and a downloaded build's command line.
+- A model using the tools: a session in Claude Code, and Claude Desktop at all.
+- macOS, Windows and a downloaded build's command line.

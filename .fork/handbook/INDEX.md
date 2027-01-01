@@ -25,7 +25,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
 | Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |
 | A new character made with a model: the wizard, its draft, parts and prompts | `roleplay-creator.md` |
-| External apps reading cards over MCP: grants, the stdio bridge | `engine-mcp-inbound.md` |
+| External apps reading cards over MCP, and asking for a change: grants, the stdio bridge, the owner's review | `engine-mcp-inbound.md` |
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
 | The agent's shell (`bash`), the copy of the workspace in it, what it writes and deletes on disk | `engine-shell-sandbox.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
