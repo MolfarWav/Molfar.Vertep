@@ -234,6 +234,11 @@ function endpointKeyFor(p: UserPaths, id: string, def: ImageEndpointDef): string
   return cred.key;
 }
 
+/** The auth.json entry of an endpoint's key; null when there is no such endpoint. */
+export function imageEndpointAuthId(p: UserPaths, id: string): string | null {
+  return Object.hasOwn(readEndpoints(p), id) ? authTarget(id) : null;
+}
+
 export function listImageEndpoints(p: UserPaths): ImageEndpointInfo[] {
   return Object.entries(readEndpoints(p))
     .map(([id, def]) => ({ id, ...def, hasKey: !!endpointKeyFor(p, id, def) }))

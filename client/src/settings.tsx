@@ -1,7 +1,7 @@
 // Settings dialog: vertical tab sidebar, drilling down to sections on phones.
 // API tab: provider connection flow — pick a provider
 // (all pi-ai providers, logos, search), name it, paste the key; or define a
-// custom OpenAI-compatible / Anthropic endpoint. Keys never leave the server.
+// custom OpenAI-compatible / Anthropic endpoint. Keys never leave the server, unless the user turns on "Let me see my saved keys" (key-view.tsx).
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { elapsedOf, useBuildingApps, useNow } from "./build-state"
 import { Dialog } from "./ui/dialog"
@@ -57,6 +57,7 @@ import { MovingLink, openMoving } from "./moving"
 import { AgentIdentitySection } from "./agent-identity-settings"
 import { ImagesTab } from "./image-settings"
 import { StorageTab } from "./storage-settings"
+import { KeyViewSection, SavedKey, reloadKeyView, useKeyView } from "./key-view"
 import { notifyEnabled, notifyPermission, requestNotifyPermission, setNotifyEnabled, showTestNotice, type NotifyPermission } from "./notice"
 
 export const inputClass =
@@ -431,7 +432,8 @@ function SpeechTab() {
               </Button> : null}
           </div>
           {!endpoints.loading ? <>{(endpoints.data ?? []).map((ep: SpeechEndpoint) => (
-                <div key={ep.id} className="flex items-center gap-3 rounded-lg border border-line px-3 py-2 text-13">
+                <div key={ep.id} className="flex flex-col gap-1 rounded-lg border border-line px-3 py-2 text-13">
+                <div className="flex items-center gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{ep.name}</span>
                     <span className="block truncate text-11 text-ink-faint">
@@ -456,6 +458,8 @@ function SpeechTab() {
                       }
                     }}
                   />
+                </div>
+                {ep.hasKey ? <SavedKey kind="speech" id={ep.id} /> : null}
                 </div>
               ))}
             {(endpoints.data ?? []).length === 0 && !adding ? <div className="rounded-lg border border-dashed border-line px-3 py-4 text-center text-13 text-ink-faint">
@@ -1926,6 +1930,7 @@ function ApiTab(props: { initialModel?: string | null }) {
                     connections.refetch()
                   }}
                 />}
+        <KeyViewSection />
       </div>
     </Pane>
   )
@@ -2214,6 +2219,7 @@ function EditConnection(props: { connection: EngineConnection; onDone: () => voi
             : tr("API key")}
         {c.credentialType !== "oauth" ? <input className={inputClass} type="password" placeholder={c.hasKey ? tr("keep current") : tr("paste key")} autoComplete="off" value={key} onChange={(e) => setKey(e.currentTarget.value)} /> : null}
       </label>
+      {c.hasKey && c.credentialType !== "oauth" ? <SavedKey kind="connection" id={c.id} /> : null}
       <ConnectionCostChecksField value={costChecks} onChange={setCostChecks} />
       <div className="flex items-center gap-2">
         <Button variant="neutral" size="normal" disabled={busy || !name.trim() || (!c.providerId && !baseUrl.trim())} onClick={submit}>
@@ -2986,6 +2992,7 @@ function DeveloperTab() {
 /** Web search preset: paste an Exa API key → the built-in web-search MCP
  * server comes online (key stored with your credentials, never in files). */
 function ExaKeySection(props: { onSaved: () => void }) {
+  const saved = useKeyView()?.webSearch === true
   const [key, setKey] = useState("")
   const [state, setState] = useState<"idle" | "busy" | "done" | "err">("idle")
   const [msg, setMsg] = useState("")
@@ -2998,6 +3005,7 @@ function ExaKeySection(props: { onSaved: () => void }) {
       setState("done")
       setMsg(tr("Web search enabled, Molfar can search now."))
       setKey("")
+      void reloadKeyView()
       props.onSaved()
     } catch (e) {
       setState("err")
@@ -3026,6 +3034,7 @@ function ExaKeySection(props: { onSaved: () => void }) {
           {state === "busy" ? tr("Enabling…") : tr("Enable")}
         </Button>
       </div>
+      {saved ? <SavedKey kind="provider" id="exa" /> : null}
       {msg ? <p className={`text-12 ${state === "err" ? "text-danger" : "text-success"}`}>{msg}</p> : null}
     </section>
   )

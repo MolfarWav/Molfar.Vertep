@@ -8,8 +8,14 @@ boundaries matter. Reports about any of them are welcome.
 
 - **API keys never leave the server.** They live in a credentials folder
   outside the workspace, are write-only over the API, and are never sent to
-  the browser, apps, plugins or the agent. The server adds a key to a
-  provider call itself, and only for the address the key was saved for.
+  apps, plugins or the agent, nor to the browser unless you ask for it. The
+  server adds a key to a provider call itself, and only for the address the
+  key was saved for. The one exception is yours to make: "Let me see my saved
+  keys" in Settings is off by default, takes your password to turn on, and
+  then shows one saved key at a time to a browser where you are signed in.
+  Turn it off when you are done: while it is on, whoever sits at such a
+  browser can copy your keys, and over plain http they cross the network
+  unencrypted.
 - **App pages are sandboxed.** Each app runs in a cookieless, opaque-origin
   frame whose content security policy allows no network connections. It
   reaches the engine only through a bridge with a short allowlist (its own

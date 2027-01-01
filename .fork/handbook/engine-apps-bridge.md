@@ -6,7 +6,7 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 
 ## Owners
 - `client/public/app-bridge.js` `molfarShell`: frame-side API (`openApp(id, view?)`, `apps`, `openHome`, `openSettings`, `locale`, `notify`, `askMolfar`).
-- `client/public/app-bridge-host.js` `shellRequest`: validates shell ops; returns null for every op unless the frame is trusted.
+- `client/public/app-bridge-host.js` `shellRequest`: validates shell ops; returns null for every op unless the frame is trusted or the user opened the links to it (`serve`'s `shell`, asked on every action, so the switch needs no reload).
 - `client/public/app-bridge-host.js` `overRequest`: what an app's view over other windows may ask of that window ([engine-desktop.md](engine-desktop.md)). `can-over`, `open-over` and `over` are the ops any app may use, official or not: the manifest declares the view and a click opens it.
 - `client/public/app-bridge-host.js` `handleShell`: forwards a valid op to `CH.onShellRequest` and replies.
 - `client/public/app-bridge-host.js` `allowedRequest`: browser copy of the engine-request allowlist.
@@ -17,6 +17,9 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 - `src/server/app.ts` `appBridgeAllows`: the engine's copy of the allowlist, the second lock on relayed `/v1/*` requests.
 - `src/server/app.ts` `buildApp`: the relay middleware, the `/v1/apps/:id/reads` routes and `peersFor`.
 - `src/server/app.ts` `officialApp`: sets the trusted flag from the install record.
+- `src/server/app.ts` `appStanding` (#783): `official`, `restored` (a backup or our sync), `unrecorded` (the manifest names an official repository, no install record here: a folder another program synced), `community`. The middle two are checked by `verifyRestored`.
+- `src/apps/shell-access.ts` `setShellAccess`: the user's "Links to Settings and Molfar" switch for an app that is not official (#783), in `credentials/<user>/app-shell.json`. It opens `shellRequest`'s ops only; `appBridgeAllows` and `eventAllowed` still look at `trusted`.
+- `client/src/shell-access.tsx` `ShellAccessSwitch`: the switch on the app's page on Home, shown when the app is not official.
 - `src/apps/reads.ts` `parseReads`: cleans a manifest's `reads`.
 - `src/apps/reads.ts` `setGrant`: records one allow or deny.
 - `src/apps/reads.ts` `readState`: a decision counts only while it covers every path the manifest now asks for.
@@ -83,7 +86,8 @@ An app runs in a sandboxed frame and calls the shell through `window.molfarShell
 - Frame seed (#755): Firefox refuses a URL over 1,048,576 characters (`network.standard-url.max-length`) and leaves the frame blank with nothing in the console; Chromium takes 2 MB. Storage JSON over about 740 KB made the hash snapshot that long. `CH.loadFrame` (`client/public/app-bridge-host.js`) now PUTs a snapshot whose URL would pass `MAX_FRAME_URL` (960 KB) to `PUT /v1/apps/<id>/frame-seed` (shell only, `frame-seed` is in both `MANAGEMENT_HEADS`; 8 MB cap) and opens `?__seed=<token>`. `serveFrameFile` (`src/server/app.ts`) puts `<script src=".../.molfar-seed.js?t=<token>">` before the bridge tag and sends `referrer-policy: no-referrer`; that script sets `window.__molfarSeed` (null for a token it does not know, compared with `timingSafeEqual`). One copy and one token per user and app, in memory only. While a frame is seeded, `handleStorage` re-PUTs after each write (`refreshSeed`, one request at a time), so the frame's own reload starts from it; its hash keeps only the reload guard. After an engine restart the seed is null: the bridge calls `window.stop()` before the app's scripts, sends no write, and on the handshake posts `seed-missing`; the shell seeds and reopens it (more than twice a minute: hash only). Tests: `test/app-frame-seed.test.ts`, the #755 block of `test/app-bridge-storage.test.ts`. Not checked in a real Firefox (no browser in the cloud container): `window.stop()` stopping the parser there is from the HTML spec.
 - An app's `localStorage` write costs the size of the app's whole storage, twice: the frame (`writeSnapshot` in `client/public/app-bridge.js`) stringifies, base64-encodes and writes all of it into its own address hash on every write, and the shell (`handleStorage` in `app-bridge-host.js`) parses, size-checks and rewrites all of it. With 1.2 MB stored that was about 190 ms in the frame alone (the base64 loop was 120 of them, now sliced) and about 0.4 s per typed letter before Roleplay's composer saved its draft after a pause (#418). An app that writes on every key or every stream tick should debounce.
 - The allowlist exists twice. A route added to one copy only is a gap, or a block the other copy does not share.
-- Every shell op needs `trusted`, including `notify`. An untrusted app gets an error for all of them.
+- Every shell op needs `trusted` or the user's switch (`app-shell.json`), including `notify`. Any other app gets "not allowed for this app" for all of them; Roleplay's `shell-bridge.ts` matches those exact words.
+- For a copy with no install record `installSourceOf` answers `restored: true` and the ref `HEAD`, never the manifest's ref: the workspace can write the manifest, and a ref can name somebody's pull request in the official repository.
 - `notify` skips the on-screen check, so a background app can change its count.
 - `parseReads` lives in `src/apps/reads.ts`, not `src/apps/manager.ts`. The manager only calls it.
 - A decision covers only the patterns it was made for. A manifest that asks for a new pattern makes the user answer again.
