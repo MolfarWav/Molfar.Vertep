@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: e0b6f89ce278 -->
 # Modeller ve bağlantılar
 
 Molfar ve uygulamaların yanıt vermek için bir yapay zekâ modeline ihtiyaç duyar. Bu sayfa, nasıl bağlanacağını, hangi modellerin görüneceğini seçmeyi ve görseller ile konuşmayı ayarlamayı açıklar. Hepsi Ayarlar'da bulunur.
@@ -13,6 +13,10 @@ Bir bağlantı, bir sağlayıcıya veya sunucuya kaydedilmiş bir bağlantıdır
 - "Özel uç nokta": OpenAI uyumlu gibi desteklenen biçimlerden birini konuşan herhangi bir sunucu.
 
 Bir bağlantı, anahtarı olduğunda (veya gerekmediğinde) "Bağlı", aksi takdirde "Anahtar gerekli" gösterir. Bu, modelin çalıştığına dair bir test değildir. Anahtarlar yalnızca bu bilgisayarda saklanır.
+
+## Bağlantısız bir model
+
+Molfar Vertep küçük bir modeli kendisi indirip bu bilgisayarda ücretsiz ve internetsiz de çalıştırabilir: aynı ekrandaki "Bu bilgisayarda (isteğe bağlı)". Bkz. [[local-models]].
 
 ## Hangi modellerin görüneceğini seçme
 

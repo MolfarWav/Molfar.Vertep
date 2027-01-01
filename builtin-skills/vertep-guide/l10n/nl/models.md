@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: e0b6f89ce278 -->
 # Modellen en verbindingen
 
 Molfar en je apps hebben een AI-model nodig om te antwoorden. Deze pagina legt uit hoe je er een verbindt, kiest welke modellen verschijnen en afbeeldingen en spraak instelt. Het staat allemaal in Instellingen.
@@ -13,6 +13,10 @@ Een verbinding is een opgeslagen link naar een aanbieder of server. Open Instell
 - "Aangepast endpoint": elke server die een van de ondersteunde formaten spreekt, zoals OpenAI-compatibel.
 
 Een verbinding toont "Verbonden" zodra hij een sleutel heeft (of er geen nodig heeft) en anders "Sleutel nodig". Dat is geen test dat het model werkt. Sleutels worden alleen op deze computer opgeslagen.
+
+## Een model zonder verbinding met een aanbieder
+
+Molfar Vertep kan ook zelf een klein model downloaden en op deze computer draaien, gratis en zonder internet: "Op deze computer (optioneel)" op hetzelfde scherm. Zie [[local-models]].
 
 ## Kiezen welke modellen verschijnen
 

@@ -65,8 +65,9 @@ export const QUICK_LIMITS = {
   pageChars: 8000,
   /** All pages of one answer together. */
   pagesChars: 16000,
-  /** A model on this computer reads a long text slowly and has a short context: fewer pages, and the contents without headings. */
-  small: { pages: 2, pageChars: 5000, pagesChars: 7000, contentsChars: 5000 },
+  /** A model on this computer reads and writes slowly and has a short context: fewer pages, the contents without headings,
+   *  and a limit on what it writes, since a small model may repeat itself without end. */
+  small: { pages: 2, pageChars: 5000, pagesChars: 7000, contentsChars: 5000, pickTokens: 120, answerTokens: 900 },
 };
 
 /** The line the model starts with when the request needs the full agent. */
@@ -337,6 +338,7 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
   let picked: string[] = [];
   if (all.length) {
     const req = pickRequest(input.message, contents, opts);
+    if (input.small) req.presetParams = { max_tokens: QUICK_LIMITS.small.pickTokens };
     if (input.signal) req.signal = input.signal;
     calls++;
     try {
@@ -363,6 +365,7 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
   let error: string | undefined;
   if (!input.signal?.aborted) {
     const req = quickRequest(input.message, pages, all.length ? guideContents(all, false, !input.small, input.small ? QUICK_LIMITS.small.contentsChars : undefined) : "", opts, agentNameOf(input.paths.root), input.small ? QUICK_LIMITS.small : undefined);
+    if (input.small) req.presetParams = { max_tokens: QUICK_LIMITS.small.answerTokens };
     if (input.images?.length) req.images = input.images;
     if (input.signal) req.signal = input.signal;
     calls++;

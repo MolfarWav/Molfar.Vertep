@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: e0b6f89ce278 -->
 # Modelle und Verbindungen
 
 Molfar und deine Apps brauchen ein KI-Modell, um zu antworten. Diese Seite erklärt, wie du eines verbindest, auswählst, welche Modelle angezeigt werden, und Bilder und Sprache einrichtest. Das alles liegt in den Einstellungen.
@@ -13,6 +13,10 @@ Eine Verbindung ist ein gespeicherter Link zu einem Anbieter oder Server. Öffne
 - „Benutzerdefinierter Endpunkt“: jeder Server, der eines der unterstützten Formate spricht, etwa OpenAI-kompatibel.
 
 Eine Verbindung zeigt „Verbunden“, sobald sie einen Schlüssel hat (oder keinen braucht), sonst „Schlüssel nötig“. Das ist kein Test, ob das Modell funktioniert. Schlüssel werden nur auf diesem Computer gespeichert.
+
+## Ein Modell ohne Verbindung
+
+Molfar Vertep kann auch selbst ein kleines Modell herunterladen und auf diesem Computer ausführen, kostenlos und ohne Internet: „Auf diesem Computer (optional)“ auf demselben Bildschirm. Siehe [[local-models]].
 
 ## Auswählen, welche Modelle angezeigt werden
 

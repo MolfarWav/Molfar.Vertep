@@ -13,6 +13,10 @@ A connection is a saved link to a provider or server. Open Settings, then "Conne
 
 A connection reads "Connected" once it has a key (or needs none) and "Needs key" otherwise. That is not a test that the model works. Keys are stored on this computer only.
 
+## A model without a connection
+
+Molfar Vertep can also download a small model itself and run it on this computer, free and without the internet: "On this computer (optional)" on the same screen. See [[local-models]].
+
 ## Choosing which models show up
 
 One connection can bring hundreds of models. In the list below the connections:

@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: e0b6f89ce278 -->
 # Modele i połączenia
 
 Molfar i Twoje aplikacje potrzebują modelu AI, aby odpowiadać. Ta strona wyjaśnia, jak podłączyć model, wybrać, które modele się pokazują, oraz skonfigurować obrazy i mowę. To wszystko znajduje się w Ustawieniach.
@@ -13,6 +13,10 @@ Połączenie to zapisany link do dostawcy lub serwera. Otwórz Ustawienia, potem
 - „Własny endpoint”: dowolny serwer mówiący jednym z obsługiwanych formatów, na przykład zgodny z OpenAI.
 
 Połączenie brzmi „Połączono”, gdy ma klucz (albo go nie potrzebuje), a w przeciwnym razie „Wymagany klucz”. To nie jest test, czy model działa. Klucze są przechowywane tylko na tym komputerze.
+
+## Model bez połączenia z dostawcą
+
+Molfar Vertep może też sam pobrać mały model i uruchomić go na tym komputerze, za darmo i bez internetu: „Na tym komputerze (opcjonalnie)” na tym samym ekranie. Zobacz [[local-models]].
 
 ## Wybieranie, które modele się pokazują
 

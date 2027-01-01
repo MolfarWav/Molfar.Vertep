@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: e0b6f89ce278 -->
 # Modelos y conexiones
 
 Molfar y tus apps necesitan un modelo de IA para responder. Esta página explica cómo conectar uno, elegir qué modelos aparecen y configurar imágenes y voz. Todo vive en Ajustes.
@@ -13,6 +13,10 @@ Una conexión es un enlace guardado a un proveedor o servidor. Abre Ajustes, lue
 - «Endpoint personalizado»: cualquier servidor que hable uno de los formatos admitidos, como compatible con OpenAI.
 
 Una conexión dice «Conectado» cuando tiene una clave (o no necesita ninguna) y «Falta la clave» en caso contrario. Eso no es una prueba de que el modelo funcione. Las claves se guardan solo en este ordenador.
+
+## Un modelo sin conexión a un proveedor
+
+Molfar Vertep también puede descargar un modelo pequeño y ejecutarlo en este equipo, gratis y sin internet: «En este equipo (opcional)» en la misma pantalla. Vea [[local-models]].
 
 ## Elegir qué modelos aparecen
 

@@ -7,7 +7,9 @@ import {
   answerAgent,
   getSettings,
   listMcp,
+  getLocalTasks,
   listModels,
+  type LocalTasks,
   pendingAsk,
   projectsApi,
   setModelsShown,
@@ -202,6 +204,8 @@ export interface AgentState {
   setMode: (m: AgentState["mode"]) => void
   /** how the next message runs: one quick answer, or the agent with its tools (#621); the last pick sticks */
   runMode: RunMode
+  /** the modes a model on this computer answers, whatever model is picked here (#625) */
+  localTasks: LocalTasks
   setRunMode: (m: RunMode) => void
   /** Assistant's call budget for the next messages; the last pick sticks */
   assistantCalls: AssistantCalls
@@ -371,6 +375,15 @@ export function effectiveReasoning(s: ModelView): string {
   return r
 }
 
+/** The model on this computer that answers in the mode picked now, or null. */
+export function localTaskModel(s: { runMode: RunMode; localTasks: LocalTasks; models: EngineModel[] }): string | null {
+  const id = s.runMode === "quick" || s.runMode === "assistant" ? s.localTasks[s.runMode] : null
+  return id ? (s.models.find((m) => m.provider === "this-computer" && m.modelId === id)?.label ?? id) : null
+}
+function refreshLocalTasks(): void {
+  getLocalTasks().then((localTasks) => useAgent.setState({ localTasks })).catch(() => undefined)
+}
+
 let liveId: string | null = null
 
 /** How long a deleted chat can be brought back before its file is removed. */
@@ -463,6 +476,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     undone: {},
     mode: modeOf(storedModes(), prefs.get("agent-ui-session") || NEW_KEY),
     runMode: storedRunMode(),
+    localTasks: { quick: null, assistant: null },
     assistantCalls: storedAssistantCalls(),
     ledgerView: storedLedgerView(),
     liveSpend: null,
@@ -476,6 +490,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     memoryRequest: null,
 
     init: async () => {
+      refreshLocalTasks()
       try {
         const [settings, list] = await Promise.all([getSettings(), listModels()])
         set({
@@ -1121,6 +1136,7 @@ export function connectWs(): void {
       // engine-side connection change (added key, new endpoint): the model
       // catalog is stale. The engine emits after discovery finished, so the
       // re-pull lands the fresh list immediately.
+      refreshLocalTasks()
       listModels()
         .then((list) => useAgent.setState({ models: list.models, modelsFiltered: list.filtered, favorites: list.favorites }))
         .catch(() => undefined)

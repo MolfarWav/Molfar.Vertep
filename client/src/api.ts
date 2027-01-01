@@ -330,6 +330,69 @@ export const localEmbedApi = {
   remove: (model: LocalModelId) => api<LocalEmbedStatus>("DELETE", `/v1/embeddings/local/${encodeURIComponent(model)}`),
 }
 
+/** Text models that run on this computer (#625). */
+export type GenRole = "quick" | "assistant" | "background"
+/** Measured by the Test button on this computer. */
+export interface GenTest {
+  at: number
+  validJson: boolean
+  fieldsRight: number
+  fieldsTotal: number
+  coldFirstMs: number | null
+  warmFirstMs: number
+  tokensPerSec: number | null
+  peakBytes: number | null
+}
+export interface GenLocalModel {
+  id: string
+  tier: "light" | "medium" | "powerful"
+  title: string
+  quantization: string
+  license: string
+  licenseUrl: string
+  sourceUrl: string
+  publisher: { name: string; languages: number; contextTokens: number }
+  sizeBytes: number
+  /** the engine's arithmetic, not a measurement */
+  estimatedRam: number
+  fit: "fits" | "tight" | "no"
+  state: "absent" | "partial" | "ready"
+  downloadedBytes: number
+  diskBytes: number
+  update: boolean
+  previousBytes: number | null
+  loaded: boolean
+  test: GenTest | null
+  testStale: boolean
+}
+export interface GenLocalStatus {
+  supported: boolean
+  program: { title: string; version: string; downloadBytes: number; installed: boolean; update: boolean; previousBytes: number | null; gpu: "vulkan" | "metal" | null }
+  models: GenLocalModel[]
+  job: { model: string; phase: "download" | "verify" | "check"; doneBytes: number; totalBytes: number; etaSec: number | null } | null
+  lastError: { model: string; message: string } | null
+  settings: { gpu: "cpu" | "auto"; context: number }
+  contexts: number[]
+  computer: { ramBytes: number; freeDiskBytes: number | null }
+  usage: { answers: number; input: number; output: number }
+  /** this user's choice on this device; a model id or null */
+  roles: Record<GenRole, string | null>
+}
+const GEN = "/v1/generation/local"
+export const localGenApi = {
+  status: () => api<GenLocalStatus>("GET", GEN),
+  /** a model, or "program" */
+  download: (model: string) => api<GenLocalStatus>("POST", `${GEN}/download`, { model }),
+  cancel: () => api<{ cancelled: boolean }>("POST", `${GEN}/cancel`),
+  test: (model: string) => api<GenLocalStatus>("POST", `${GEN}/test`, { model }),
+  unload: () => api<GenLocalStatus>("POST", `${GEN}/unload`),
+  rollback: (model: string) => api<GenLocalStatus>("POST", `${GEN}/rollback`, { model }),
+  dropPrevious: (model: string) => api<GenLocalStatus>("DELETE", `${GEN}/${encodeURIComponent(model)}/previous`),
+  remove: (model: string) => api<GenLocalStatus>("DELETE", `${GEN}/${encodeURIComponent(model)}`),
+  setSettings: (body: { gpu?: "cpu" | "auto"; context?: number }) => api<GenLocalStatus>("PUT", `${GEN}/settings`, body),
+  setRoles: (body: Partial<Record<GenRole, string | null>>) => api<GenLocalStatus>("PUT", `${GEN}/roles`, body),
+}
+
 /** Matching by meaning: which provider and model make text embeddings. The
  *  key itself is saved through connectionsApi, like any connection's. */
 export const embeddingsApi = {

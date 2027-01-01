@@ -46,6 +46,7 @@ import {
 import type { Me } from "./types"
 import { ServerTab } from "./server-settings"
 import { LocalEmbeddings } from "./local-embeddings"
+import { LocalModels } from "./local-models"
 import { LocalSpeech } from "./local-speech"
 import { ModelPanel } from "./model-panel"
 import { LOCALES, getLocale, setLocale, tr, useLocale, type Locale } from "./i18n/index"
@@ -1823,6 +1824,7 @@ function ApiTab(props: { initialModel?: string | null }) {
       <div className="flex flex-col gap-4 pb-4">
         <QuickSwitch favorites={favorites} models={all} busy={busy} onSave={(items) => void saveFavorites(items)} />
         <VisionModelSection models={all} />
+        <LocalModels onChanged={models.refetch} />
         {all.length ? <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-2">
               <input className={inputClass} placeholder={tr("Search every model…")} value={query} onChange={(e) => setQuery(e.currentTarget.value)} />

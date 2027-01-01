@@ -31,6 +31,7 @@ often gives a developer's answer to a user's question.
 - `projects-and-chats`: chats with Molfar, Roleplay chats, projects
 - `apps`: the app switcher, the Store, installing and updating apps
 - `models`: connections, providers, models, images and speech
+- `local-models`: a small text model that runs on the user's own computer
 - `settings`: the sections of Settings
 - `moving`: which way to choose for a phone, another computer or another copy
 - `desktop-app`: the program with its own window, without a browser

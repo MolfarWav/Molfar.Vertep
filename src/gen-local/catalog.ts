@@ -41,7 +41,8 @@ export interface GenModelDef {
   thinking: boolean;
   /** Tasks this size is meant for; any installed model can be picked for any of them. */
   roles: readonly GenRole[];
-  publisher: { name: string; languages: string; contextTokens: number };
+  /** What the authors say, not checked by us. */
+  publisher: { name: string; languages: number; contextTokens: number };
   /** Bytes of memory one token of context takes. Rounded up: see `estimateRam`. */
   kvBytesPerToken: number;
   measured: null;
@@ -63,8 +64,8 @@ export const GEN_PROGRAM_LICENSE = { title: "llama.cpp", license: "MIT", url: "h
 
 const HF = "https://huggingface.co/";
 const APACHE = { license: "Apache 2.0", licenseUrl: "https://www.apache.org/licenses/LICENSE-2.0" } as const;
-const QWEN = { ...APACHE, architecture: "qwen3.5", thinking: true, publisher: { name: "Qwen", languages: "201 languages and dialects", contextTokens: 262144 }, measured: null } as const;
-const GEMMA = { ...APACHE, architecture: "gemma4", thinking: true, publisher: { name: "Google", languages: "140+ languages, 35+ out of the box", contextTokens: 131072 }, measured: null } as const;
+const QWEN = { ...APACHE, architecture: "qwen3.5", thinking: true, publisher: { name: "Qwen", languages: 201, contextTokens: 262144 }, measured: null } as const;
+const GEMMA = { ...APACHE, architecture: "gemma4", thinking: true, publisher: { name: "Google", languages: 140, contextTokens: 131072 }, measured: null } as const;
 
 export const GEN_MODELS: readonly GenModelDef[] = [
   {
