@@ -7,6 +7,8 @@ Versions here count from 0.1.0 and are independent of upstream's.
 
 ## Unreleased
 
+- For developers: `.claude/skills/browser-check/release-check.mjs` compares a guide question, a card change and a lookup over many records, the old way and the new way, with a stand-in or a real model (#628).
+
 ## 1.36.1 (2027-01-01)
 
 - Added: **you can look up a key you saved.** Settings > Connections and models has "Let me see my saved keys", off by default. Turning it on takes your password; then "Show saved key" works for connections, image servers, speech endpoints and web search. A key is shown one at a time and hides itself after a minute. Apps, plugins and Molfar never get keys, and a subscription sign-in has none to show. While it is on, anyone at a browser where you are signed in can copy your keys, so turn it off when you are done.
