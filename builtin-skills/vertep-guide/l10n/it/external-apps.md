@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Accesso per app esterne
 
-Un'altra app di IA sul tuo computer, come Claude Desktop o Claude Code, può leggere le tue schede personaggio da Molfar Vertep. Usalo quando vuoi discutere o controllare una scheda lì senza copiare i testi a mano. È spento finché non lo accendi, e legge soltanto.
+Un'altra app di IA sul tuo computer, come Claude Desktop o Claude Code, può leggere le tue schede personaggio da Molfar Vertep. Usalo quando vuoi discutere o controllare una scheda lì senza copiare i testi a mano. È spento finché non lo accendi. L'app legge e, se lo permetti, può chiederti una modifica; da sola non modifica nulla.
 
 ## Accenderlo
 
@@ -18,7 +18,19 @@ Molfar Vertep deve essere in esecuzione mentre l'altra app legge. Funzionano sul
 - I campi di una scheda, pochi alla volta.
 - Le voci dei lorebook, se l'hai consentito.
 
-Non può cambiare nulla. Non riceve mai chat, il libro del mondo proprio di una chat, la memoria, le abitudini, le chiavi API o i tuoi file.
+Non riceve mai chat, il libro del mondo proprio di una chat, la memoria, le abitudini, le chiavi API o i tuoi file.
+
+## Lasciare che chieda una modifica
+
+Sotto il nome dell'app c'è un interruttore a parte, **Può chiedere di modificare le carte**. È spento per ogni app finché non lo spunti. L'app può allora chiedere di modificare un campo di testo di una scheda alla volta, per esempio lo scenario. Nome, tag, saluti, lorebook, abitudini, l'Anima e le immagini restano fuori portata.
+
+1. Quando un'app chiede, nella barra in alto compare il pulsante **Modifiche da rivedere**. Lo stesso elenco si apre dalle Impostazioni, **Server MCP**.
+2. Leggi la modifica: le parole tolte sono barrate, quelle nuove sottolineate. I caratteri che non si vedono compaiono come codici, ad esempio U+200B. Leggila anche se l'hai chiesta tu: un'app può essere ingannata da un testo che ha letto.
+3. Premi **Applica questa modifica**, **Rifiuta** o **Rifiuta e impedisci a questa app di chiedere**.
+
+- Una richiesta aspetta 30 minuti e un'app può averne 3 in attesa. Chiudere Molfar Vertep le elimina.
+- Se la scheda è cambiata dopo la richiesta, non viene scritto nulla e l'app deve chiedere di nuovo.
+- **Annulla la modifica** rimette il vecchio testo per quasi un'ora dopo l'applicazione.
 
 ## Fermarlo
 

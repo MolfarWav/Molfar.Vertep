@@ -1,6 +1,6 @@
 # Access for external apps
 
-Another AI app on your computer, such as Claude Desktop or Claude Code, can read your character cards from Molfar Vertep. Use it when you want to discuss or check a card there without copying texts by hand. It is off until you turn it on, and it only reads.
+Another AI app on your computer, such as Claude Desktop or Claude Code, can read your character cards from Molfar Vertep. Use it when you want to discuss or check a card there without copying texts by hand. It is off until you turn it on. It reads, and if you allow it, it may ask you for a change; it changes nothing by itself.
 
 ## Turn it on
 
@@ -17,7 +17,19 @@ Molfar Vertep has to be running while the other app reads. It runs on the same c
 - The fields of a card, a few at a time.
 - Entries of the lorebooks, if you allowed them.
 
-It cannot change anything. It never gets chats, a chat's own world book, memory, habits, API keys or your files.
+It never gets chats, a chat's own world book, memory, habits, API keys or your files.
+
+## Let it ask for a change
+
+Under the app's name is a separate switch, **May ask to change cards**. It is off for every app until you tick it. The app may then ask to change one text field of one card at a time, for example the scenario. The name, tags, greetings, lorebooks, habits, the Soul and pictures stay out of reach.
+
+1. When an app asks, the button **Changes to review** appears in the top bar. The same list opens from Settings, **MCP servers**.
+2. Read the change: removed words are struck through, new words are underlined. Characters you would not see are shown as codes, such as U+200B. Read it even when you asked for it yourself: an app can be misled by a text it has read.
+3. Press **Apply this change**, **Refuse**, or **Refuse and stop this app asking**.
+
+- A request waits 30 minutes and an app may have 3 waiting. Closing Molfar Vertep drops them.
+- If the card changed after the app asked, nothing is written and the app has to ask anew.
+- **Undo** puts the old text back for almost an hour after you applied it.
 
 ## Stop it
 
