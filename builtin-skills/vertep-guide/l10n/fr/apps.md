@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Apps
 
 Comment trouver, ajouter, mettre à jour et supprimer des apps. Les apps sont ce que vous utilisez réellement : Roleplay est la principale.
@@ -29,6 +29,14 @@ Une app peut demander à lire les fichiers d’une autre app, par exemple Social
 ## Messages des apps
 
 Une app officielle, comme Social, peut signaler à Molfar Vertep qu’il y a quelque chose qui vous attend. Un petit chiffre apparaît sur l’onglet de l’app et, quand quelque chose de nouveau arrive, vous voyez un bref message : une fenêtre contextuelle en bas à droite pendant que vous êtes dans Molfar Vertep et regardez autre chose, ou une notification système lorsque la fenêtre n’est pas au premier plan (le navigateur demande l’autorisation une seule fois ; l’interrupteur des notifications système se trouve dans les Paramètres). Rien ne s’affiche pendant que vous regardez l’app elle-même. Pour désactiver cela pour une app, ouvrez ses détails sur la page d’accueil et décochez « Notifications de cette application » ; le chiffre disparaît aussi. Un clic sur la fenêtre contextuelle ouvre l’app.
+
+Seules les apps officielles le font, et celles que vous autorisez vous-même : voir ci-dessous.
+
+## Liens vers Paramètres et Molfar
+
+Une app officielle peut ouvrir les Paramètres, vos autres apps ou la page d’accueil, et placer un brouillon dans la zone de message de Molfar, que vous seul pouvez envoyer. Une app est considérée comme officielle quand cette copie de Molfar Vertep l’a installée depuis le dépôt officiel. Une copie arrivée autrement (une sauvegarde, une synchronisation, un dossier copié) est comparée d’elle-même à la version officielle, dans « Mises à jour » ou quand vous ouvrez les détails de l’app. Si son code est identique, elle redevient officielle. S’il a été modifié, elle reste non officielle, et la mettre à jour n’y change rien.
+
+Pour une telle copie, ou pour une app à vous, ouvrez ses détails sur la page d’accueil et activez « Liens vers Paramètres et Molfar ». L’option est désactivée par défaut, ne concerne que ces liens et « Messages des apps », et reste sur cet appareil. L’app n’obtient aucun accès à vos clés et ne peut pas modifier les réglages de Molfar Vertep. « Remplacer par la version officielle » est l’autre solution : le code de l’app devient le code officiel, et vos données restent.
 
 ## Le Store
 
