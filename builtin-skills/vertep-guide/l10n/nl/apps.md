@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Apps
 
 Hoe je apps vindt, toevoegt, bijwerkt en verwijdert. Apps zijn de dingen die je echt gebruikt: Roleplay is de belangrijkste.
@@ -29,6 +29,14 @@ Een app mag vragen om bestanden van een andere app te lezen, bijvoorbeeld Social
 ## Berichten van apps
 
 Een officiële app, zoals Social, kan Molfar Vertep laten weten dat er iets op je wacht. Er verschijnt een klein getal op het tabblad van de app, en wanneer er iets nieuws binnenkomt zie je een kort bericht: een pop-up rechtsonder terwijl je in Molfar Vertep naar iets anders kijkt, of een systeemmelding wanneer het venster niet voorop staat (de browser vraagt één keer om toestemming; de schakelaar voor systeemmeldingen staat in de instellingen). Er wordt niets getoond terwijl je de app zelf bekijkt. Om dit voor één app uit te zetten, open je de details op de startpagina en haal je het vinkje weg bij "Meldingen van deze app"; het getal verdwijnt dan ook. Klikken op de pop-up opent de app.
+
+Alleen officiële apps doen dit, en de apps die je het zelf toestaat: zie hieronder.
+
+## Links naar Instellingen en Molfar
+
+Een officiële app kan Instellingen, je andere apps of de startpagina openen, en een concept in het berichtvak van Molfar zetten, dat alleen jij kunt verzenden. Een app geldt als officieel wanneer deze kopie van Molfar Vertep hem uit de officiële repository heeft geïnstalleerd. Een kopie die op een andere manier kwam (een back-up, synchronisatie, een gekopieerde map) wordt vanzelf vergeleken met de officiële versie, in "Updates" of wanneer je de details van de app opent. Is de code dezelfde, dan is de app weer officieel. Is de code gewijzigd, dan blijft de app niet-officieel en helpt bijwerken niet.
+
+Voor zo'n kopie, of voor een eigen app, open je de details op de startpagina en zet je "Links naar Instellingen en Molfar" aan. Dit staat standaard uit, geldt alleen voor deze links en "Berichten van apps", en blijft op dit apparaat. De app krijgt geen toegang tot je sleutels en kan de instellingen van Molfar Vertep niet wijzigen. "Vervangen door officiële versie" is de andere manier: de code van de app wordt de officiële, en je gegevens blijven.
 
 ## De Store
 

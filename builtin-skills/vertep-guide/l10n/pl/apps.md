@@ -1,4 +1,4 @@
-<!-- source: 60f5301b9e51 -->
+<!-- source: f6bb1ac98d05 -->
 # Aplikacje
 
 Jak znajdować, dodawać, aktualizować i usuwać aplikacje. Aplikacje to rzeczy, których faktycznie używasz: Roleplay jest tą główną.
@@ -29,6 +29,14 @@ Aplikacja może poprosić o odczyt plików innej aplikacji, na przykład Social 
 ## Wiadomości z aplikacji
 
 Oficjalna aplikacja, na przykład Social, może powiedzieć Molfar Vertep, że coś na Ciebie czeka. Na karcie aplikacji pojawia się mała liczba, a gdy przyjdzie coś nowego, widzisz krótką wiadomość: wyskakujące okienko w prawym dolnym rogu, gdy jesteś w Molfar Vertep i patrzysz na coś innego, albo powiadomienie systemowe, gdy okno nie jest na wierzchu (przeglądarka pyta o zgodę raz; przełącznik powiadomień systemowych jest w Ustawieniach). Nic nie jest pokazywane, gdy patrzysz na samą aplikację. Aby to wyłączyć dla jednej aplikacji, otwórz jej szczegóły na stronie głównej i odznacz "Powiadomienia z tej aplikacji"; liczba też zniknie. Kliknięcie wyskakującego okienka otwiera aplikację.
+
+Robią to tylko aplikacje oficjalne i te, którym sam na to pozwolisz: zobacz niżej.
+
+## Linki do Ustawień i Molfara
+
+Oficjalna aplikacja może otworzyć Ustawienia, inne twoje aplikacje lub stronę główną oraz wstawić szkic do pola wiadomości Molfara, który tylko ty możesz wysłać. Aplikacja jest oficjalna, gdy ta kopia Molfar Vertep zainstalowała ją z oficjalnego repozytorium. Kopia, która trafiła tu inaczej (kopia zapasowa, synchronizacja, skopiowany folder), jest sama porównywana z wersją oficjalną: w "Aktualizacje" albo gdy otworzysz szczegóły aplikacji. Jeśli jej kod jest taki sam, znów jest oficjalna. Jeśli został zmieniony, pozostaje nieoficjalna, a aktualizacja nie pomoże.
+
+Dla takiej kopii albo dla własnej aplikacji otwórz jej szczegóły na stronie głównej i włącz "Linki do Ustawień i Molfara". Domyślnie jest to wyłączone, obejmuje tylko te linki i "Wiadomości z aplikacji" i pozostaje na tym urządzeniu. Aplikacja nie dostaje dostępu do twoich kluczy i nie może zmieniać ustawień Molfar Vertep. "Zastąp wersją oficjalną" to druga droga: kod aplikacji staje się oficjalny, a twoje dane zostają.
 
 ## Store
 

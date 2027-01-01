@@ -1048,6 +1048,48 @@
     },
     "the-installer-for-macs-with-apple-silicon-is": {
       "skip": "internal: no change a user sees"
+    },
+    "you-can-look-up-a-key-you-saved": {
+      "pages": [
+        "models"
+      ],
+      "name": "Seeing a saved key",
+      "uk": [
+        "побачити ключ",
+        "показати збережений ключ",
+        "збережені ключі",
+        "подивитися API-ключ"
+      ],
+      "ru": [
+        "увидеть ключ",
+        "показать сохранённый ключ",
+        "сохранённые ключи",
+        "посмотреть API-ключ"
+      ]
+    },
+    "an-app-brought-over-in-a-synced-or": {
+      "skip": "a fix: no new screen or option"
+    },
+    "links-to-settings-and-molfar-on-an-app": {
+      "pages": [
+        "apps"
+      ],
+      "name": "Links to Settings and Molfar for an unofficial app",
+      "uk": [
+        "посилання на налаштування",
+        "неофіційна копія",
+        "копія не офіційна",
+        "офіційний застосунок"
+      ],
+      "ru": [
+        "ссылки на настройки",
+        "неофициальная копия",
+        "копия не официальная",
+        "официальное приложение"
+      ]
+    },
+    "for-apps-v1-launch-and-v1-apps-id": {
+      "skip": "for app and plugin authors: the app contract, not a screen"
     }
   }
 }

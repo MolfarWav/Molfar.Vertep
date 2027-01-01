@@ -1,4 +1,4 @@
-<!-- source: 23b1f72aca32 -->
+<!-- source: 617dd561dc7a -->
 # Modelos e conexões
 
 O Molfar e seus apps precisam de um modelo de IA para responder. Esta página explica como conectar um, escolher quais modelos aparecem e configurar imagens e voz. Tudo fica em Configurações.
@@ -13,6 +13,12 @@ Uma conexão é um link salvo para um provedor ou servidor. Abra Configurações
 - "Endpoint personalizado": qualquer servidor que fale um dos formatos suportados, como o compatível com OpenAI.
 
 Uma conexão mostra "Conectado" quando tem uma chave (ou não precisa de nenhuma) e "Falta a chave" caso contrário. Isso não é um teste de que o modelo funciona. As chaves ficam armazenadas somente neste computador.
+
+## Ver uma chave salva
+
+As chaves salvas ficam ocultas. Para consultar uma, ative "Permitir que eu veja minhas chaves salvas" no fim de "Conexões e modelos"; sua senha do Molfar Vertep é pedida. Depois, "Mostrar chave salva" aparece onde há uma chave salva: ao editar uma conexão ou um servidor de imagens, ao lado de um endpoint de voz e em "Busca na web", dentro de "Servidores MCP". Você também pode clicar antes de ativar a opção: nesse caso, a senha é pedida ali mesmo. A chave fica na tela por um minuto, com "Copiar" e "Ocultar".
+
+A opção vale para a sua conta em todos os dispositivos que abrem este Molfar Vertep, então desative-a quando terminar: enquanto estiver ativa, qualquer pessoa em um navegador onde você está conectado pode copiar suas chaves. Apps, plugins e o Molfar nunca as recebem. Um login por assinatura não tem chave para mostrar.
 
 ## Escolhendo quais modelos aparecem
 
