@@ -29,6 +29,14 @@ An app may ask to read files of another app, for example Social reading your Rol
 
 An official app, such as Social, can tell Molfar Vertep that something is waiting for you. A small number appears on the app's tab, and when something new arrives you see a short message: a popup in the bottom right corner while you are in Molfar Vertep looking at something else, or a system notification when the window is not in front (the browser asks for permission once; the switch for system notifications is in Settings). Nothing is shown while you are looking at the app itself. To turn this off for one app, open its details on the start page and clear "Notifications from this app"; the number goes away too. Clicking the popup opens the app.
 
+Only official apps do this, and the ones you let yourself: see below.
+
+## Links to Settings and Molfar
+
+An official app can open Settings, your other apps or the start page, and put a draft in Molfar's message box, which only you can send. An app counts as official when this copy of Molfar Vertep installed it from the official repository. A copy that came another way (a backup, sync, a folder you copied) is compared with the official version by itself, in "Updates" or when you open the app's details. If its code is the same, it is official again. If it was changed, it stays unofficial, and updating does not help.
+
+For such a copy, or for an app of your own, open its details on the start page and turn on "Links to Settings and Molfar". It is off by default, it covers only these links and "Messages from apps", and it stays on this device. The app gets no access to your keys and cannot change Molfar Vertep's settings. "Replace with official version" is the other way: the app's code becomes the official one, and your data stays.
+
 ## The Store
 
 "Store" on the start page lists apps from Molfar Vertep (marked "Official App") and from the community. Press "Install": you first see what the app bundles and what it can reach, and nothing runs until you confirm. Install only what you trust, because apps run real code on your computer. "Refresh" asks for new apps, and a badge counts those added since you last looked.

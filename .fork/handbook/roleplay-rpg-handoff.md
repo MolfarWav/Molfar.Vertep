@@ -53,7 +53,7 @@ Only the summary, and only when the player puts it in the composer and sends it,
 - A new composer fill kind: `ComposerFill`, the composer's offer toast, both languages of its text.
 
 ## Traps
-- The shell op is for official apps only and only from the app on screen. A copy of Roleplay or of the RPG app that is not official gets "not allowed for this app": the Fight window then says the fight is saved.
+- The shell op is for official apps and the ones the user opened it to ("Links to Settings and Molfar", #783), and only from the app on screen. Any other copy of Roleplay or of the RPG app gets "not allowed for this app": the Fight window then says the fight is saved.
 - The id is a view name (lower case, a letter first, 32 at most). A different id shape is refused by the shell, silently dropped by an old engine.
 - `reads` is a grant the user gives on Home, per app and per pattern. Without it `GET /rpg/results` answers `state: "closed"` and the RPG app cannot read the outbox.
 - The party is the newest snapshot's `present`, not the chat's cards: a character the Dashboard does not show is not in the fight. The persona is always the hero and always first.

@@ -22,6 +22,7 @@ Verified at: the staging walk trap at branch claude/issue-741 (#741); branch cla
 - `src/apps/update.ts` `mergeTrees`: the three-way merge of an update. A bundled plugin's `manifest.json` first takes the update's `origin` and `source` on your side and the baseline's (`sameStamp`, #724), because the commit in the stamp is new every time and would conflict with a line written beside it.
 - `src/apps/update.ts` `satisfiesRange`: checks a range such as `^1.0.0` against a version.
 - `src/apps/store.ts` `OFFICIAL_SOURCES`: the owner prefixes treated as official.
+- `src/server/app.ts` `verifyRestored`: compares official code this engine did not install (a backup, a sync, a folder with no install record since #783) with the repository's own branch; the same tree writes the install record, so the app is official. `installSourceOf` answers for a copy with no record, always with ref `HEAD`.
 - `src/apps/store.ts` `createCatalog`: fetches and caches the Store list (10 minutes, 1 MB cap).
 - `src/config.ts` `DEFAULT_STORE_URL`: the raw `apps.json` of the Store repository.
 - `src/apps/git.ts` `gitClone`: clones an app repository at a branch or tag.
