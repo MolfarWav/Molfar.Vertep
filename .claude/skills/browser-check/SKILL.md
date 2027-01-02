@@ -43,12 +43,27 @@ await close()
 Run it with `cd $W && bun t.mjs`.
 - The mock answers each request with the next turn of its script, cycling. A turn is `{text}` or `{tool, args}`. The default script reads AGENTS.md, then answers.
 - An `ask_user` turn opens the card: click it in the page.
+- Several tools in one turn (they run side by side): `{ tools: [{ tool, args }, …] }`. `thinking: "…"` sends reasoning first. `{ status: 400, error: "…" }` is a provider that refuses.
+- A lookup that takes as long as you want: `app_check` on an app nobody builds, with `wait_ms`.
 - A turn with `drop: true` breaks the connection after its first words (a provider that closes the socket mid-stream); `dropTimes: 2` breaks only the first two requests, then answers.
 - Native `confirm()` dialogs: `page.on("dialog", (d) => d.accept())`.
 - Controlled checkboxes: `.click()` and wait, not `.check()`.
 
 ## 4. Stop
 `.claude/skills/browser-check/stop.sh $W` stops the engine and the mock by PID (on Windows also whatever still listens on their ports, through taskkill). Never `pkill -f src/index.ts`: it matches your own shell.
+
+## The Molfar page (issue #627)
+After a change in `client-agent/`, run the whole page check on a fresh engine (about 6 minutes, four screens):
+```bash
+.claude/skills/browser-check/start.sh $W && cd $W && bun molfar-page-check.mjs     # exit code 1 on a failure
+ONLY=desktop-dark,phone-light SHOTS=<folder> PREFIX=before- bun molfar-page-check.mjs
+```
+It goes through idle, the three modes, a steer, a stop, approvals (yes and no, checked on disk), a question, a failed step, a provider
+error, the budget bar crossing its estimate, parallel lookups that end in reverse, the Inspector, the run report with Undo, a reload in
+the middle and after, and a chat from before run modes, at 1280 and 390 px, dark and light. Each state is also checked for sideways
+scroll, overlaps in the run bar, text contrast (4.5:1, computed), unnamed controls and doubled messages; the keyboard walk checks the Tab
+order and that focus shows. The page's socket goes through the script, which can hold it back (`socketLag`): that is how "the answer came
+before the last words" is tested. It changes the workspace's settings and prices, so never point it at a real one.
 
 ## Roleplay and the Agent forge (issue #141)
 The real Roleplay app can run in the throwaway engine, with the fake model, in its own light theme.

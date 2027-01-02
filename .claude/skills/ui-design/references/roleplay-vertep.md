@@ -72,7 +72,7 @@ wide, on a phone 56 px and full width.
 | Saving long writing | `useRecordDraft` and `SaveBar`: Save changes, Show changes with Put back per field, Discard with Bring them back |
 | A question before a loss | `useConfirm` |
 | A longer explanation | `InfoTip` by the label; `PlaceHelp` / `SectionHelp`, the "?" by a title |
-| "Say it in your own words": a wish, one model call, a review, Apply | `HelperDialog` (`components/molfar/helper-dialog.tsx`) with `createHelperRun`; on the branch of #630 until it is merged |
+| "Say it in your own words": a wish, one model call, a review, Apply | `HelperDialog` (`components/molfar/helper-dialog.tsx`) with `createHelperRun` |
 | Nothing here yet | `Empty` |
 | Blocks the player may arrange | `LayoutGrid`, `TabBlocks` |
 | A list and its editor | `MasterDetail` (one pane when its own box is narrow) |

@@ -9,11 +9,16 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
-## The release check of the agent epic (#628; 2027-01-02, branch `claude/release-check-628`, not merged)
+## The release check of the agent epic (#628; 2027-01-02, engine PR 790, merged on the owner's word)
 - `release-check.mjs` (how to run: `browser-check/SKILL.md`, "Before and after"). It ran with the stand-in model only, which says how big the requests are and nothing about a real model's rounds, cost or time.
 - With a 200,000-token window the requests of one scripted run add up to (engine's estimate, tokens): guide question, Agent 31,801, Quick answer 6,022; change of one card, Agent 30,185, Assistant 729; lookup over 24 records, without `json_batch` 30,664, with it 19,500.
 - Next for #628: the same script with `REAL_MODEL`, `RUNS=3`, on the owner's computer. #624 and the rest of #629 are open, so the epic stays open.
-- #630 (Roleplay, branch `claude/look-helper-630`): handbook page `roleplay-look-helper.md` and `look-check.mjs` came with this change. Left there: a real model, a real phone, a backup restore.
+- #630 (Roleplay 4.236.0, PR 346, merged on the owner's word): handbook page `roleplay-look-helper.md` and `look-check.mjs` came with this change. Left there: a real model, a real phone, a backup restore.
+
+## The Molfar page, state by state (#627; 2027-01-02, engine PR 789 merged `ae5e18a9` on the owner's word, not released)
+- `.claude/skills/browser-check/molfar-page-check.mjs` plays every state of a run (about 190 checks for each of four screens). Handbook `engine-agent.md`, `cross-engine.md`.
+- Checked: the full suite; that script in Chromium at 1280 and 390 px, dark and light, with the stand-in model.
+- NOT checked: a real phone, a live model. Left alone: the theme's own muted ink on a tint is a little under 4.5:1 in the light theme (the script lists it).
 
 ## Saved keys on request, links for an unofficial copy, sliders in Firefox (#782, #783; 2027-01-01, engine PR 784 merged `d49e1234`, prepared for release 1.36.1, the tag is the owner's word; Roleplay 4.235.1: PR 344 merged `494f57b`)
 - Keys: "Let me see my saved keys" (Settings > Connections and models), the owner's ask, off by default. `src/key-view.ts`, `client/src/key-view.tsx`; the password turns it on, one key at a time, a signed-in browser only. `SECURITY.md` now names this exception. Known and older than this: a signed-in browser can also take the keys out with a profile export under a password of its choosing.

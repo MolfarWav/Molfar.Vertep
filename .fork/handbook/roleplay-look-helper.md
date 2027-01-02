@@ -1,6 +1,6 @@
 # Change with Molfar: the look of a chat, a layout, a theme
 
-Verified at: roleplay da3bdc3d (branch `claude/look-helper-630`, not in `main` yet)
+Verified at: roleplay 4.236.0
 
 ## What it does
 - A small window takes a wish in words ("warmer dialogue", "put this block away") or a ready example, shows the result on the screen at once, and keeps it only on a press.

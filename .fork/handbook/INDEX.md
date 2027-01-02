@@ -40,7 +40,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Import: cards, chats into memory, a whole library from another app | `roleplay-import.md` |
 | Portraits, sprites and outfits, backgrounds, pictures drawn in play, voice | `roleplay-pictures-sprites.md` |
 | Who is in a group chat's scene, the director call, the lock and return, the group focus | `roleplay-direction.md` |
-| Changing the look of a chat, a layout or a theme with Molfar: proposals, preview, storage (on a branch, not released) | `roleplay-look-helper.md` |
+| Changing the look of a chat, a layout or a theme with Molfar: proposals, preview, storage | `roleplay-look-helper.md` |
 | The floating map of a chat's places: layout, roads, a map picture, the chat meta `placeMap` | `roleplay-places-map.md` |
 | Personas, a character's Profile and Soul, the polish and tools plugins | `roleplay-personas-profile.md` |
 | Social Forum: the tick, what a character knows, gossip, polls, the Moderator | `social-forum.md` |
@@ -136,7 +136,7 @@ model").
 
 ## Stale pages
 None: the full check of 2026-12-27 (Roleplay 4.229.0, Social 0.26.0) finds every anchor (#718).
-`roleplay-rpg-handoff.md` and `roleplay-look-helper.md` describe Roleplay code on a branch, not in `main`; they say so at their top.
+`roleplay-rpg-handoff.md` describes Roleplay code on a branch, not in `main`; it says so at its top.
 
 ## Coverage and upkeep
 Every system named in issue #303 has a page. Not covered on purpose: the user guide, single UI

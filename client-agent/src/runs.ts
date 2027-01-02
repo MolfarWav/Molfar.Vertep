@@ -51,6 +51,8 @@ export interface Msg {
   memory?: RunMemory[]
   /** the person pressed Stop: the reply is cut short, not finished */
   stopped?: boolean
+  /** the model call failed, and why */
+  failed?: string
   /** a quick answer (the guide's reference desk, no tools) */
   quick?: boolean
   /** a quick answer or a task that said the request needs Agent mode: the reply offers to ask again there */
@@ -65,15 +67,17 @@ export function runInfo(r: {
   skills?: RunSkill[]
   memory?: RunMemory[]
   stopped?: boolean
+  error?: string
   runMode?: "quick" | "assistant"
   outcome?: AssistantOutcome
   needsAgent?: boolean
-}): Pick<Msg, "spend" | "skills" | "memory" | "stopped" | "quick" | "needsAgent" | "assistant"> {
+}): Pick<Msg, "spend" | "skills" | "memory" | "stopped" | "failed" | "quick" | "needsAgent" | "assistant"> {
   return {
     ...(r.spend ? { spend: r.spend } : {}),
     ...(r.skills?.length ? { skills: r.skills } : {}),
     ...(r.memory?.length ? { memory: r.memory } : {}),
     ...(r.stopped ? { stopped: true } : {}),
+    ...(r.error ? { failed: r.error } : {}),
     ...(r.runMode === "quick" ? { quick: true } : {}),
     ...(r.runMode === "assistant" ? { assistant: r.outcome ?? "failed" } : {}),
     ...(r.needsAgent ? { needsAgent: true } : {}),
@@ -179,8 +183,8 @@ export function msgsFromRuns(runs: EngineRun[]): Msg[] {
     const parts = turns.length
       ? partsFromTurns(turns.slice(from))
       : partsLegacy({ thinking: run.thinking, thinkingMs: run.thinkingMs, tools: run.tools, text: run.assistant })
-    // a run stopped before it wrote anything still gets its line, or the stop looks like silence
-    if (parts.length || run.stopped)
+    // a run stopped or broken before it wrote anything still gets its line, or it looks like silence
+    if (parts.length || run.stopped || run.error)
       msgs.push({ id: `a${run.at}`, runAt: run.at, role: "assistant", parts, ...(run.checkpoints?.length ? { checkpoints: run.checkpoints } : {}), ...runInfo(run) })
   }
   return msgs
@@ -193,6 +197,13 @@ export function dropBrokenCall(parts: PartData[]): PartData[] {
   const out = [...parts]
   while (out.length && (out[out.length - 1]?.kind === "text" || out[out.length - 1]?.kind === "think")) out.pop()
   return out
+}
+
+/** The message a stream event belongs to. A step that began before a correction keeps its place: its
+ *  result goes to the bubble that shows it, not to the new one under the correction. */
+export function eventTarget(msgs: readonly Msg[], liveId: string, ev: StreamEvent): string {
+  if (!ev.id || (ev.type !== "tool_start" && ev.type !== "tool_end")) return liveId
+  return [...msgs].reverse().find((m) => m.parts.some((p) => p.kind === "tool" && p.callId === ev.id))?.id ?? liveId
 }
 
 export function applyStreamEvent(parts: PartData[], ev: StreamEvent): PartData[] {

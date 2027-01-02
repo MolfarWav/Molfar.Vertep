@@ -8,6 +8,11 @@ Versions here count from 0.1.0 and are independent of upstream's.
 ## Unreleased
 
 - For developers: `.claude/skills/browser-check/release-check.mjs` compares a guide question, a card change and a lookup over many records, the old way and the new way, with a stand-in or a real model (#628).
+- Fixed: **a reply on the Molfar page no longer shows twice or takes your message away** when it ends just as the page hears about it (#627).
+- Fixed: **a run that failed stays in the chat after a reload**, marked "Failed" with the reason in plain words, and "Try again" when nothing had been done yet.
+- Fixed: **a message sent while Quick answer or Assistant is working is no longer lost**: it stays in the box.
+- Changed: **the cost bar says in words when a run is near or over its estimate**, not by colour alone. Quick answer shows how many calls it made, and lookups that run side by side keep their own names.
+- Fixed: cut lines, weak contrast and overlapping notes on the Molfar page, on a phone above all.
 
 ## 1.36.1 (2027-01-01)
 
