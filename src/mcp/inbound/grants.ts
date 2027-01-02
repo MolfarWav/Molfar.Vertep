@@ -19,6 +19,8 @@ export interface InboundClient {
   expiresAt: number;
   /** May read the lorebooks of the cards too. */
   lorebooks: boolean;
+  /** May ask the owner for a change of a card (./changes.ts). Absent on clients made before this existed: no. */
+  changes?: boolean;
   lastUsedAt?: number;
 }
 
@@ -101,6 +103,23 @@ export function createClient(
   fs.writeFileSync(file, `${JSON.stringify(grant, null, 2)}\n`, { mode: 0o600 });
   writeStore(dataDir, username, { ...store, clients: [...store.clients, client] });
   return client;
+}
+
+/** The separate switch for asking; off until the owner turns it on for this client. */
+export function setMayAsk(dataDir: string, username: string, id: string, changes: boolean): boolean {
+  const store = readStore(dataDir, username);
+  const client = store.clients.find((c) => c.id === id);
+  if (!client) return false;
+  client.changes = changes;
+  writeStore(dataDir, username, store);
+  return true;
+}
+
+/** Does this client's permission to ask still stand? For a decision made later, when its token is not at hand. */
+export function mayAskNow(dataDir: string, username: string, id: string): boolean {
+  const store = readStore(dataDir, username);
+  const client = store.clients.find((c) => c.id === id);
+  return store.enabled && !!client && client.changes === true && Date.now() < client.expiresAt;
 }
 
 /** Revoke: the record and the grant file both go. */

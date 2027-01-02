@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Acesso para apps externos
 
-Outro app de IA no seu computador, como o Claude Desktop ou o Claude Code, pode ler seus cartões de personagem do Molfar Vertep. Use quando quiser discutir ou conferir um cartão lá sem copiar textos à mão. Fica desligado até você ligar, e só lê.
+Outro app de IA no seu computador, como o Claude Desktop ou o Claude Code, pode ler seus cartões de personagem do Molfar Vertep. Use quando quiser discutir ou conferir um cartão lá sem copiar textos à mão. Fica desligado até você ligar. O app lê e, se você permitir, pode pedir uma alteração; por conta própria não altera nada.
 
 ## Ligar
 
@@ -18,7 +18,19 @@ O Molfar Vertep precisa estar rodando enquanto o outro app lê. Os dois rodam no
 - Os campos de um cartão, alguns de cada vez.
 - Entradas dos lorebooks, se você permitiu.
 
-Ele não pode mudar nada. Nunca recebe chats, o livro de mundo próprio de um chat, memória, hábitos, chaves de API ou seus arquivos.
+Nunca recebe chats, o livro de mundo próprio de um chat, memória, hábitos, chaves de API ou seus arquivos.
+
+## Deixar o app pedir uma alteração
+
+Abaixo do nome do app há uma opção separada, **Pode pedir alterações nos cartões**. Ela fica desligada para todos os apps até você marcar. O app pode então pedir para alterar um campo de texto de um cartão por vez, por exemplo o cenário. Nome, tags, saudações, lorebooks, hábitos, a Alma e imagens ficam fora do alcance.
+
+1. Quando um app pede, o botão **Alterações para revisar** aparece na barra de cima. A mesma lista abre em Configurações, **Servidores MCP**.
+2. Leia a alteração: palavras retiradas ficam riscadas, palavras novas ficam sublinhadas. Caracteres que não aparecem são mostrados como códigos, por exemplo U+200B. Leia mesmo que você tenha pedido: um app pode ser enganado por um texto que leu.
+3. Toque em **Aplicar esta alteração**, **Recusar** ou **Recusar e impedir este app de pedir**.
+
+- Um pedido espera 30 minutos e um app pode ter 3 esperando. Fechar o Molfar Vertep os descarta.
+- Se o cartão mudou depois do pedido, nada é gravado e o app precisa pedir de novo.
+- **Desfazer** traz o texto antigo de volta por quase uma hora depois de aplicar.
 
 ## Parar
 

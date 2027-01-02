@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Accès pour les apps externes
 
-Une autre app d’IA sur votre ordinateur, comme Claude Desktop ou Claude Code, peut lire vos cartes de personnage depuis Molfar Vertep. Utilisez-le pour discuter ou vérifier une carte là-bas sans recopier les textes à la main. C’est désactivé tant que vous ne l’activez pas, et cela ne fait que lire.
+Une autre app d’IA sur votre ordinateur, comme Claude Desktop ou Claude Code, peut lire vos cartes de personnage depuis Molfar Vertep. Utilisez-le pour discuter ou vérifier une carte là-bas sans recopier les textes à la main. C’est désactivé tant que vous ne l’activez pas. L’app lit et, si vous le permettez, peut vous demander une modification ; elle ne modifie rien d’elle-même.
 
 ## L’activer
 
@@ -18,7 +18,19 @@ Molfar Vertep doit tourner pendant que l’autre app lit. Les deux tournent sur 
 - Les champs d’une carte, quelques-uns à la fois.
 - Les entrées des lorebooks, si vous l’avez permis.
 
-Elle ne peut rien modifier. Elle ne reçoit jamais les chats, le livre de monde propre à un chat, la mémoire, les habitudes, les clés d’API ni vos fichiers.
+Elle ne reçoit jamais les chats, le livre de monde propre à un chat, la mémoire, les habitudes, les clés d’API ni vos fichiers.
+
+## La laisser demander une modification
+
+Sous le nom de l’app se trouve un réglage séparé, **Peut demander à modifier les cartes**. Il est désactivé pour toutes les apps tant que vous ne le cochez pas. L’app peut alors demander à modifier un champ de texte d’une carte à la fois, par exemple le scénario. Le nom, les étiquettes, les messages d’accueil, les lorebooks, les habitudes, l’Âme et les images restent hors de portée.
+
+1. Quand une app demande, le bouton **Modifications à examiner** apparaît dans la barre du haut. La même liste s’ouvre depuis les Paramètres, **Serveurs MCP**.
+2. Lisez la modification : les mots retirés sont barrés, les nouveaux soulignés. Les caractères invisibles apparaissent sous forme de codes, comme U+200B. Lisez-la même si vous l’avez demandée vous-même : une app peut être trompée par un texte qu’elle a lu.
+3. Appuyez sur **Appliquer cette modification**, **Refuser** ou **Refuser et ne plus laisser cette app demander**.
+
+- Une demande attend 30 minutes et une app peut en avoir 3 en attente. Fermer Molfar Vertep les efface.
+- Si la carte a changé après la demande, rien n’est écrit et l’app doit redemander.
+- **Annuler la modification** rétablit l’ancien texte pendant presque une heure après l’application.
 
 ## L’arrêter
 

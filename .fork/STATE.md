@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## An external app may ask to change a card (#626; 2027-01-02, engine PR 788, merged on the owner's word, not released)
+- `request_card_change` and `change_status`, `src/mcp/inbound/changes.ts`, the owner's review in the shell. The threat review is in handbook `engine-mcp-inbound.md`. Requests live in memory only.
+- Checked: the full suite; Claude Code 2.1.358 connects and lists the server (`mcp list` and `get`, no model session); the SDK client against Roleplay 4.235.0 (ask, apply, disk, undo, stale, refused); the review in Chromium.
+- NOT checked: a model using the tools, Claude Desktop, macOS, Windows, a downloaded build, the system notification, translations by a native speaker.
+
 ## The release check of the agent epic (#628; 2027-01-02, engine PR 790, merged on the owner's word)
 - `release-check.mjs` (how to run: `browser-check/SKILL.md`, "Before and after"). It ran with the stand-in model only, which says how big the requests are and nothing about a real model's rounds, cost or time.
 - With a 200,000-token window the requests of one scripted run add up to (engine's estimate, tokens): guide question, Agent 31,801, Quick answer 6,022; change of one card, Agent 30,185, Assistant 729; lookup over 24 records, without `json_batch` 30,664, with it 19,500.

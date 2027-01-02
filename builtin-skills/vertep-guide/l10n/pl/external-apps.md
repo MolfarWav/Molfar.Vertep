@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Dostęp dla aplikacji zewnętrznych
 
-Inna aplikacja AI na Twoim komputerze, na przykład Claude Desktop lub Claude Code, może czytać Twoje karty postaci z Molfar Vertep. Przydaje się, gdy chcesz omówić lub sprawdzić kartę tam, bez ręcznego kopiowania tekstów. Jest wyłączony, dopóki go nie włączysz, i tylko czyta.
+Inna aplikacja AI na Twoim komputerze, na przykład Claude Desktop lub Claude Code, może czytać Twoje karty postaci z Molfar Vertep. Przydaje się, gdy chcesz omówić lub sprawdzić kartę tam, bez ręcznego kopiowania tekstów. Jest wyłączony, dopóki go nie włączysz. Aplikacja czyta, a jeśli na to pozwolisz, może poprosić o zmianę; sama niczego nie zmienia.
 
 ## Włączanie
 
@@ -18,7 +18,19 @@ Molfar Vertep musi działać, gdy druga aplikacja czyta. Obie działają na tym 
 - Pola karty, po kilka naraz.
 - Wpisy lorebooków, jeśli na to pozwoliłeś.
 
-Nie może niczego zmienić. Nigdy nie dostaje czatów, własnej księgi świata czatu, pamięci, nawyków, kluczy API ani Twoich plików.
+Nigdy nie dostaje czatów, własnej księgi świata czatu, pamięci, nawyków, kluczy API ani Twoich plików.
+
+## Pozwolić jej prosić o zmianę
+
+Pod nazwą aplikacji jest osobny przełącznik, **Może prosić o zmiany w kartach**. Jest wyłączony dla każdej aplikacji, dopóki go nie zaznaczysz. Aplikacja może wtedy prosić o zmianę jednego pola tekstowego jednej karty naraz, na przykład scenariusza. Nazwa, tagi, powitania, lorebooki, nawyki, Dusza i obrazy pozostają poza zasięgiem.
+
+1. Gdy aplikacja poprosi, na górnym pasku pojawia się przycisk **Zmiany do przejrzenia**. Tę samą listę otworzysz w Ustawieniach, **Serwery MCP**.
+2. Przeczytaj zmianę: usunięte słowa są przekreślone, nowe podkreślone. Znaki, których nie widać, są pokazane jako kody, na przykład U+200B. Przeczytaj ją nawet wtedy, gdy to Ty o nią prosisz: aplikację mógł zmylić przeczytany tekst.
+3. Naciśnij **Zastosuj tę zmianę**, **Odrzuć** albo **Odrzuć i zabroń tej aplikacji prosić**.
+
+- Prośba czeka 30 minut, a aplikacja może mieć 3 oczekujące. Zamknięcie Molfar Vertep je usuwa.
+- Jeśli karta zmieniła się po prośbie, nic nie zostaje zapisane i aplikacja musi poprosić ponownie.
+- **Cofnij zmianę** przywraca stary tekst przez prawie godzinę po zastosowaniu.
 
 ## Zatrzymywanie
 

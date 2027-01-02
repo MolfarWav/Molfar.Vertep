@@ -101,14 +101,16 @@ Traps:
 ## From `engine-mcp-inbound.md`
 
 Change X, touch Y:
-- A new operation: `operations.ts`, the tool list in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
-- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` reads their shape.
-- Any write operation needs its own review first (#626): preview and approval inside Vertep, never a consent from the client.
+- A new operation: `operations.ts`, the tool list and its annotations in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
+- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` and `changes.ts` read their shape. `wholeText` also knows where a Profile text is stored.
+- A wider write (another field kind, a book, more than one field) needs the review below done again first: preview and approval inside Vertep, never a consent from the client.
+- A new decision route: the lists in `test/security.test.ts` and `test/malicious-plugin.test.ts`, and `fromOwnShell` in front of it.
 
 Traps:
 - The bridge's stdout is the protocol: nothing on its path may print (`log.info` writes to stdout).
 - The grant file path is in the client's config. Renaming the account moves the file: add the client again.
-- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields.
+- A Profile field that holds a list is named in `mayAskToChange` when `writableFields` does not know it as one; asking is then refused.
+- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields, and no change can be asked for.
 
 
 ## From `engine-models-embeddings.md`

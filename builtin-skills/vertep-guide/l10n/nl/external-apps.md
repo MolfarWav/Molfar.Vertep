@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Toegang voor externe apps
 
-Een andere AI-app op je computer, zoals Claude Desktop of Claude Code, kan je personagekaarten uit Molfar Vertep lezen. Gebruik het als je een kaart daar wilt bespreken of nakijken zonder teksten met de hand te kopiëren. Het staat uit tot je het aanzet, en het leest alleen.
+Een andere AI-app op je computer, zoals Claude Desktop of Claude Code, kan je personagekaarten uit Molfar Vertep lezen. Gebruik het als je een kaart daar wilt bespreken of nakijken zonder teksten met de hand te kopiëren. Het staat uit tot je het aanzet. De app leest en mag, als je dat toestaat, om een wijziging vragen; uit zichzelf wijzigt hij niets.
 
 ## Aanzetten
 
@@ -18,7 +18,19 @@ Molfar Vertep moet draaien terwijl de andere app leest. Ze draaien op dezelfde c
 - De velden van een kaart, een paar tegelijk.
 - Items uit de lorebooks, als je dat hebt toegestaan.
 
-Hij kan niets veranderen. Hij krijgt nooit chats, het eigen wereldboek van een chat, geheugen, gewoonten, API-sleutels of je bestanden.
+Hij krijgt nooit chats, het eigen wereldboek van een chat, geheugen, gewoonten, API-sleutels of je bestanden.
+
+## Om een wijziging laten vragen
+
+Onder de naam van de app staat een aparte schakelaar, **Mag vragen om kaarten te wijzigen**. Die staat voor elke app uit tot je hem aanvinkt. De app mag dan vragen om telkens één tekstveld van één kaart te wijzigen, bijvoorbeeld het scenario. De naam, tags, begroetingen, lorebooks, gewoonten, de Ziel en afbeeldingen blijven buiten bereik.
+
+1. Als een app iets vraagt, verschijnt bovenin de knop **Wijzigingen om te bekijken**. Dezelfde lijst opent via Instellingen, **MCP-servers**.
+2. Lees de wijziging: verwijderde woorden zijn doorgestreept, nieuwe onderstreept. Tekens die je niet ziet staan er als code, zoals U+200B. Lees hem ook als je er zelf om vroeg: een app kan misleid zijn door een tekst die hij las.
+3. Druk op **Deze wijziging toepassen**, **Weigeren** of **Weigeren en deze app niet meer laten vragen**.
+
+- Een verzoek wacht 30 minuten en een app mag er 3 laten wachten. Als je Molfar Vertep sluit, vervallen ze.
+- Is de kaart na het verzoek veranderd, dan wordt er niets geschreven en moet de app het opnieuw vragen.
+- **Ongedaan maken** zet de oude tekst terug, tot bijna een uur na het toepassen.
 
 ## Stoppen
 
