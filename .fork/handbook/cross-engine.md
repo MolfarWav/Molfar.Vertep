@@ -109,7 +109,7 @@ Change X, touch Y:
 Traps:
 - With HTTP_PROXY set and no exception, Bun's `fetch` sends even 127.0.0.1 to the proxy, so the text and the secret would leave the computer. `keepLoopbackDirect` adds the exception to the engine's environment.
 - llama-server reads `LLAMA_ARG_*`: a variable of the user could switch on tools or another address. `serverEnv` removes them all.
-- `--n-gpu-layers 0` alone still uses a graphics card for some work; "Processor only" also passes `--device none`.
+- `--n-gpu-layers 0` alone may still hand single operations to a graphics card (the server has a separate switch for that); "Processor only" also passes `--device none`.
 - The server keeps up to 8 GB of old prompts by default; `--cache-ram 0` turns that off.
 - The model object's `baseUrl` is a placeholder on port 0. Code that calls `model.baseUrl` itself reaches nothing; `generateResolved` skips `abortLocalGeneration` for it.
 - After three deaths in ten minutes the model is not started again until Test, Unload or a changed setting.
