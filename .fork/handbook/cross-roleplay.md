@@ -245,6 +245,24 @@ Traps:
 - (#693) A carried note or lie (`src: "inherit"`) moves into the record unless a chat of the chain moved it (`movedBefore`) or holds that fact. A pinned note does not move while the Dashboard's block is on.
 
 
+## From `roleplay-look-helper.md`
+
+Change X, touch Y:
+- The pack: run `bun scripts/sync-look.ts`.
+- A block added to a `LayoutGrid`: a row in `LK_VIEWS`. A block that can be hidden in one chat: `LK_CHAT_BLOCKS`, `cleanLookMeta`, a `look.block.*` text, and the component asks `useHiddenHere`.
+- A theme, a font or a slider's range: `LK_BASES`, `LK_FONTS`, `LK_SIZES`.
+- How a theme becomes variables: only `paletteVars`.
+- The names of buttons: the guide page `look`, the help article `kb.look-helper`.
+
+Traps:
+- A grid that is previewing must not store what it shows: `layout-grid.tsx` returns early from its own change handler.
+- Hiding must not stop what works behind the block. The map's route tracker and the sensor stay mounted; only the drawing depends on the flag.
+- Variables set on the chat's root are inline, so they win over a `:root` rule in Chat CSS.
+- A chat has text colours only. A page colour of its own would fight the dark or light class of the whole app.
+- Sizes and fonts are not part of a theme, so "larger text" for every chat is not something a new theme can keep: the sliders in Appearance do that.
+- The window does not dim the page. A component that closes on an outside press closes under it unless it stands on the dialog stack.
+
+
 ## From `roleplay-lorebooks-regex-macros.md`
 
 Change X, touch Y:

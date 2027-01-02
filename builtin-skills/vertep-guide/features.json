@@ -1090,6 +1090,84 @@
     },
     "for-apps-v1-launch-and-v1-apps-id": {
       "skip": "for app and plugin authors: the app contract, not a screen"
+    },
+    "a-text-model-on-your-own-computer": {
+      "pages": [
+        "local-models"
+      ],
+      "name": "A text model on your own computer",
+      "uk": [
+        "локальна модель",
+        "модель на комп’ютері",
+        "модель без інтернету",
+        "завантажити модель",
+        "безкоштовна модель"
+      ],
+      "ru": [
+        "локальная модель",
+        "модель на компьютере",
+        "модель без интернета",
+        "скачать модель",
+        "бесплатная модель"
+      ]
+    },
+    "an-external-app-may-ask-to-change-a": {
+      "pages": [
+        "external-apps"
+      ],
+      "name": "An external app asks to change a card",
+      "uk": [
+        "зовнішній застосунок змінює картку",
+        "зміни на перегляд",
+        "дозволити зміну картки"
+      ],
+      "ru": [
+        "внешнее приложение меняет карточку",
+        "изменения на проверку",
+        "разрешить изменение карточки"
+      ]
+    },
+    "for-developers-claude-skills-browser-check-release-check": {
+      "skip": "for developers"
+    },
+    "a-reply-on-the-molfar-page-no-longer": {
+      "skip": "a fix: no new screen or option"
+    },
+    "a-run-that-failed-stays-in-the-chat": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "A failed run stays, with Try again",
+      "uk": [
+        "запуск не вдався",
+        "спробувати ще раз",
+        "помилка Мольфара"
+      ],
+      "ru": [
+        "запуск не удался",
+        "попробовать ещё раз",
+        "ошибка Молфара"
+      ]
+    },
+    "a-message-sent-while-quick-answer-or-assistant": {
+      "skip": "a fix: no new screen or option"
+    },
+    "the-cost-bar-says-in-words-when-a": {
+      "pages": [
+        "molfar"
+      ],
+      "name": "The cost bar warns in words",
+      "uk": [
+        "витрати понад кошторис",
+        "смужка витрат"
+      ],
+      "ru": [
+        "расходы сверх сметы",
+        "полоса расходов"
+      ]
+    },
+    "fixed-cut-lines-weak-contrast-and-overlapping-notes": {
+      "skip": "a fix: no new screen or option"
     }
   }
 }
