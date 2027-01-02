@@ -1,13 +1,14 @@
 // Under an assistant message: the skills the run loaded (each opens in the
 // memory panel) and what the run really took (steps, tokens, price).
 import { useAuiState } from "@assistant-ui/react"
-import { ArrowClockwise, BookOpen, Brain, Lightning, Sparkle, StopCircle } from "@phosphor-icons/react"
+import { ArrowClockwise, BookOpen, Brain, Lightning, Sparkle, StopCircle, WarningCircle } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 import type { AssistantOutcome, RunSkill, RunSpend } from "./api"
 import { modelShowsCost } from "./lib/cost-display"
 import { compactTokens, usd } from "./lib/format"
 import { InfoRows, InfoTip } from "./InfoTip"
 import { hasSpend, spendLabel, spendTokens } from "./spend-label"
+import type { Msg } from "./runs"
 import { effectiveModel, useAgent } from "./store"
 import { nameIn } from "@/agent-identity"
 
@@ -85,7 +86,7 @@ export function RunInfo(): ReactNode {
   const chips = msg.skills?.length ? mergeSkills(msg.skills) : []
   const spend = hasSpend(msg.spend) ? msg.spend : null
   const memory = msg.memory ?? []
-  if (!chips.length && !memory.length && !spend && !msg.stopped && !msg.quick && !msg.assistant) return null
+  if (!chips.length && !memory.length && !spend && !msg.stopped && !msg.failed && !msg.quick && !msg.assistant) return null
   return (
     <div className="text-muted-foreground ms-2 flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs" data-testid="run-info">
       {msg.stopped ? (
@@ -95,6 +96,14 @@ export function RunInfo(): ReactNode {
           Stopped · the reply is cut short
         </span>
       ) : null}
+      {msg.failed ? (
+        // the toast goes away and a reload forgets it; the chat keeps why there is no answer
+        <span className="text-destructive flex basis-full items-start gap-1 font-medium" data-testid="run-failed">
+          <WarningCircle size={14} weight="fill" className="mt-px shrink-0" aria-hidden />
+          <span className="min-w-0 wrap-break-word">Failed · {msg.failed}</span>
+        </span>
+      ) : null}
+      {msg.failed && msg.runAt !== undefined && !msg.parts.some((p) => p.kind === "tool") ? <TryAgain msgId={msg.id} at={msg.runAt} /> : null}
       {msg.quick ? (
         <span className="flex items-center gap-1" data-testid="run-quick">
           <Lightning size={14} aria-hidden />
@@ -163,17 +172,37 @@ export const ASSISTANT_OUTCOME: Record<AssistantOutcome, string> = {
   failed: "nothing changed",
 }
 
+/** The person's message a reply answers. */
+function questionOf(msgs: readonly Msg[], msgId: string): string {
+  const q = msgs.slice(0, msgs.findIndex((m) => m.id === msgId)).reverse().find((m) => m.role === "user")
+  return q?.parts.map((p) => (p.kind === "text" ? p.text : "")).join("") ?? ""
+}
+
+/** Send the message again in place of the failed run. Only for a run that took no step: one that
+ *  already changed something would do it a second time. */
+function TryAgain({ msgId, at }: { msgId: string; at: number }): ReactNode {
+  const question = useAgent((s) => questionOf(s.msgs, msgId))
+  const running = useAgent((s) => s.running)
+  const editAt = useAgent((s) => s.editAt)
+  if (!question.trim()) return null
+  return (
+    <button
+      type="button"
+      disabled={running}
+      className="bg-brand-soft text-brand hover:bg-brand/20 flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium disabled:opacity-50"
+      data-testid="try-again"
+      onClick={() => void editAt(at, question)}
+    >
+      <ArrowClockwise size={14} aria-hidden />
+      Try again
+    </button>
+  )
+}
+
 /** A quick answer that says the request needs the agent: one press sends the same question
  *  again as an Agent run, and the run bar stays on Agent for the messages after it. */
 function AskAsAgent({ msgId }: { msgId: string }): ReactNode {
-  const question = useAgent((s) => {
-    const i = s.msgs.findIndex((m) => m.id === msgId)
-    for (let j = i - 1; j >= 0; j--) {
-      const m = s.msgs[j]
-      if (m?.role === "user") return m.parts.map((p) => (p.kind === "text" ? p.text : "")).join("")
-    }
-    return ""
-  })
+  const question = useAgent((s) => questionOf(s.msgs, msgId))
   const running = useAgent((s) => s.running)
   const send = useAgent((s) => s.send)
   const setRunMode = useAgent((s) => s.setRunMode)

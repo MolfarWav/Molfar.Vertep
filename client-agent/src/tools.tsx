@@ -20,9 +20,10 @@ export interface ToolResult {
  *  a refused write, an edit still running. */
 function EditNote({ path, note, tone }: { path: string; note: string; tone?: "error" }): ReactNode {
   return (
-    <div className="my-1 flex items-center gap-2 px-2.5 py-1.5 font-mono text-[11px]">
-      <span className="min-w-0 truncate text-muted-foreground" title={path}>{path}</span>
-      <span className={tone === "error" ? "text-destructive" : "text-muted-foreground/70"}>{note}</span>
+    // a long note goes under the path instead of squeezing it to a letter on a phone
+    <div className="my-1 flex flex-wrap items-center gap-x-2 px-2.5 py-1.5 font-mono text-[11px]">
+      <span className="max-w-full truncate text-muted-foreground" title={path}>{path}</span>
+      <span className={tone === "error" ? "text-destructive min-w-0" : "text-muted-foreground"}>{note}</span>
     </div>
   )
 }

@@ -67,7 +67,7 @@ if [ -n "${REAL_MODEL:-}" ]; then
   echo "{\"shown\":[\"$MODEL_REF\"]}" > "$WORK/data/users/$USER_NAME/models-shown.json"
 fi
 
-cp "$SKILL/pw.mjs" "$SKILL/roleplay.mjs" "$SKILL/placemap-check.mjs" "$SKILL/contract-bench.mjs" "$WORK/"
+cp "$SKILL"/*.mjs "$WORK/"
 rm -rf "$WORK/forge" && cp -r "$SKILL/forge" "$WORK/forge"
 [ -d "$WORK/node_modules/playwright-core" ] || (cd "$WORK" && bun add playwright-core >/dev/null 2>&1)
 

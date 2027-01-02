@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, dein Agent
 
 Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind einfache Dateien, und er bearbeitet diese Dateien für dich. Lies diese Seite, wenn du etwas an deinen Apps ändern willst und es nicht von Hand tun möchtest.
@@ -7,7 +7,7 @@ Molfar ist der KI-Agent, der in Molfar Vertep eingebaut ist. Alles hier sind ein
 
 Öffne die Zeile „Molfar“ auf der Startseite. Er bekommt einen eigenen Tab, die Agentenseite. Schreib in das Feld und drücke Enter zum Senden (auf dem Handy macht Enter eine neue Zeile, und die Pfeiltaste sendet). Tippe `/` für Befehle und Vorlagen oder `@`, um eine Datei oder eine Sache einer App zu nennen (einen Charakter, ein Lorebuch, ein Preset, eine Persona, eine Gruppe, eine Welt, einen Agent, einen Chat oder einen Chronicle-Eintrag), damit er genau das eine ansieht. Die Liste zeigt, was du nach `@` tippst, als ihre Suchzeile; die Chips darunter zeigen nur eine Art, oder nur Dateien.
 
-Stop beendet einen Lauf sofort; die Antwort zeigt dann „Stopped“, sodass eine abgebrochene Antwort nie fertig aussieht. Hinweise und Fehler erscheinen oben rechts: Ein Hinweis verschwindet von selbst, ein Fehler bleibt, bis du ihn schließt, und „Show all“ öffnet einen langen vollständig.
+Stop beendet einen Lauf sofort; die Antwort zeigt dann „Stopped“, sodass eine abgebrochene Antwort nie fertig aussieht. Eine Antwort, die nicht zustande kam, zeigt „Failed“ mit dem Grund; wurde noch nichts getan, sendet „Try again“ dieselbe Nachricht noch einmal. Hinweise und Fehler erscheinen oben rechts: Ein Hinweis verschwindet von selbst, ein Fehler bleibt, bis du ihn schließt, und „Show all“ öffnet einen langen vollständig.
 
 Bei geöffneter App legt „Split“ Molfar nach links und die laufende App nach rechts, sodass du ihr beim Ändern zusiehst, während du fragst. Auf dem Handy ist er einfach ein weiterer Tab.
 
@@ -38,7 +38,7 @@ Um die Farben der Oberfläche zu ändern, öffne das Menü oben rechts und drüc
 
 - **Große oder unklare Anfragen.** Bei einer neuen App oder einem großen Feature stellt er zuerst ein paar Fragen mit Optionen.
 - **Geschützte Dateien.** Standardmäßig sind der Quellcode einer App und ihre Hauptseite geschützt, ebenso seine eigenen festen Anweisungen und die Datei mit den Modellparametern. Eine Karte fragt „Allow“ oder „Don't allow“, und die Antwort gilt nur für diese eine Anfrage. Die Liste bearbeitest du in Einstellungen, Molfar.
-- **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Sobald du einer großen Aufgabe zugestimmt hast, stellt ein schmaler Balken über dem Nachrichtenfeld das, was der Lauf ausgegeben hat, der Schätzung gegenüber („80% of the estimate · $0.40 of $0.50“), mit Review (jeder Schritt vollständig) und Stop. Er misst nur: Nichts stoppt von selbst, wenn die Schätzung aufgebraucht ist. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
+- **Kosten.** Vor einer großen Aufgabe, einer kostenpflichtigen Testgenerierung oder einem kostenpflichtigen Bild zeigt er eine Schätzung und wartet auf dein Ja. Sobald du einer großen Aufgabe zugestimmt hast, stellt ein schmaler Balken über dem Nachrichtenfeld das, was der Lauf ausgegeben hat, der Schätzung gegenüber („80% of the estimate · $0.40 of $0.50“), mit Review (jeder Schritt vollständig) und Stop. Ab 80 % wird er bernsteinfarben und meldet „Close to the estimate“, darüber „Over the estimate“. Er misst nur: Nichts stoppt von selbst, wenn die Schätzung aufgebraucht ist. Ändern kannst du das in Einstellungen, Molfar, Kostenprüfungen.
 - **Shell-Befehle.** Je nach Modus, siehe unten.
 - **Änderungen an den Daten einer App.** Eine App kann verlangen, dass Molfar fragt, bevor er über sie ihre Daten ändert; Roleplay tut das beim Anwenden oder Rückgängigmachen von Änderungen an einer Charakterkarte. Eine Karte zeigt die Frage der App, was sich ändern würde, und die zwei Schaltflächen der App („Apply“ und „Skip“, wenn die App keine anderen nennt), in jedem Modus, auch bei Works on its own. Nur bei Ja wird die Änderung gesendet; bei Nein wird nichts geschrieben, und er macht ohne sie weiter.
 
@@ -49,7 +49,7 @@ Er stoppt auch von selbst, wenn er sich im Kreis dreht: Derselbe Aufruf mit ders
 
 ## Wie eine Nachricht läuft
 
-Die Zeile über dem Nachrichtenfeld enthält alles, was bestimmt, wie deine nächste Nachricht läuft: wie viel Molfar tut, das Modell und sein Nachdenken sowie die Berechtigungen. Während er arbeitet, gilt eine Änderung dort für die nächste Nachricht.
+Die Zeile über dem Nachrichtenfeld enthält alles, was bestimmt, wie deine nächste Nachricht läuft: wie viel Molfar tut, das Modell und sein Nachdenken sowie die Berechtigungen. Während er arbeitet, gilt eine Änderung dort für die nächste Nachricht. Als Agent liest er auch eine Nachricht, die du inzwischen sendest, nach seinem aktuellen Schritt. Eine schnelle Antwort und Assistant lesen keine: Deine Worte warten im Feld, bis die Antwort fertig ist.
 
 - **Quick answer** (2 Modellaufrufe) ist die Auskunftstheke des Leitfadens: Frag, wie etwas in Molfar Vertep oder in einer installierten App funktioniert. Der erste Aufruf wählt die Seiten des Leitfadens aus, die die Frage beantworten, der zweite antwortet daraus, mit den Schritten. Keine Tools, keine Dateien, keine früheren Nachrichten, deshalb ist es günstig und schnell. Deckt der Leitfaden die Frage nicht ab, sagt die Antwort das und nennt die nächstliegenden Seiten. Bittest du darum, etwas in deinem Arbeitsbereich zu tun oder zu prüfen, sagt die Antwort, dass das Sache von Agent ist, und bietet „Ask again as Agent“ an. Eine schnelle Antwort ist mit „Quick answer“ markiert.
 - **Assistant** arbeitet an bis zu 3 Dateien, die du mit @ auswählst: eine Karte, ein Lorebuch, ein Preset, einen Agent, eine Welt, einen Chat, einen Chronicle-Eintrag oder eine beliebige Textdatei. Er liest nur diese Dateien und deine Worte. Er antwortet entweder über sie (zum Beispiel fasst er einen Chat zusammen oder beurteilt eine Karte) oder ändert eine von ihnen, gezeigt als Diff mit „Apply“ und „Don't apply“; nichts wird geschrieben, bevor du Apply drückst. Ein Bild, das in einer Datei gespeichert ist, etwa das Porträt einer Karte, zählt nicht dazu, wie groß die Datei sein darf, und bleibt, wie es ist. Chats werden nur gelesen, nie geändert. In einem Chat, der nur plant, zeigt er die Änderung und schreibt nichts. Hat sich die Datei geändert, während die Karte offen war, wird nichts geschrieben, und die Antwort sagt das. Eine Anfrage, die zu groß für ihn ist, endet mit „Ask again as Agent“. Die Antwort ist mit „Assistant“ markiert und damit, wie sie geendet hat.
@@ -60,9 +60,9 @@ Die letzte Wahl bleibt für jeden Chat, bis du sie änderst.
 
 In einem Projekt beginnt ein neuer Chat mit dem Modell und dem Nachdenken, die du zuletzt in diesem Projekt gewählt hast.
 
-Neben dem Modell zeigt ein kleines Zeichen, wo es läuft: „On this machine“ (ein Modell auf deinem eigenen Computer oder in deinem Heimnetz) oder „Cloud“ (beim Anbieter, über das Internet). Bei Auto wird das Modell erst beim Senden gewählt, deshalb steht dort „Location not known“. Auf dem Handy steht dieselbe Zeile unten im Modellblatt.
+Neben dem Modell zeigt ein kleines Zeichen, wo es läuft: „On this machine“ (ein Modell auf deinem eigenen Computer oder in deinem Heimnetz) oder „Cloud“ (beim Anbieter, über das Internet). Sagt die Modellliste nicht, wo ein Modell läuft, steht dort „Not known“. Auf dem Handy steht dieselbe Zeile unten im Modellblatt.
 
-Unter jeder Antwort sagt eine Zeile, was sie gebraucht hat, zum Beispiel „2 model calls · 6 tool calls · 12.0k tok“. Tippe darauf für die Details. Die Tokenzahlen stammen vom Anbieter selbst; die Aufteilung in Eingabe, Cache und Ausgabe ist Molfars Schätzung. Hat der Anbieter keine Zahlen gemeldet, steht in der Zeile „usage not reported“ statt 0. Der Prompt-Inspektor markiert schnelle Antworten und Assistant-Anfragen und listet sie mit dem Chat auf, zu dem sie gehören.
+Unter jeder Antwort sagt eine Zeile, was sie gebraucht hat, zum Beispiel „2 model calls · 6 tool calls · 12.0k tok“. Tippe darauf für die Details. Die Tokenzahlen stammen vom Anbieter selbst; wie sich die Eingabe auf Prompt, Werkzeuge, frühere Aufgaben und Werkzeugergebnisse verteilt, ist Molfars Schätzung. Hat der Anbieter keine Zahlen gemeldet, steht in der Zeile „usage not reported“ statt 0. Der Prompt-Inspektor markiert schnelle Antworten und Assistant-Anfragen und listet sie mit dem Chat auf, zu dem sie gehören.
 
 ## Modus
 

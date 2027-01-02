@@ -9,6 +9,11 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## The Molfar page, state by state (#627; 2027-01-02, branch `claude/molfar-page-627`, not merged, not released)
+- `.claude/skills/browser-check/molfar-page-check.mjs` plays every state of a run (about 190 checks for each of four screens). Handbook `engine-agent.md`, `cross-engine.md`.
+- Checked: the full suite; that script in Chromium at 1280 and 390 px, dark and light, with the stand-in model.
+- NOT checked: a real phone, a live model. Left alone: the theme's own muted ink on a tint is a little under 4.5:1 in the light theme (the script lists it).
+
 ## Saved keys on request, links for an unofficial copy, sliders in Firefox (#782, #783; 2027-01-01, engine PR 784 merged `d49e1234`, prepared for release 1.36.1, the tag is the owner's word; Roleplay 4.235.1: PR 344 merged `494f57b`)
 - Keys: "Let me see my saved keys" (Settings > Connections and models), the owner's ask, off by default. `src/key-view.ts`, `client/src/key-view.tsx`; the password turns it on, one key at a time, a signed-in browser only. `SECURITY.md` now names this exception. Known and older than this: a signed-in browser can also take the keys out with a profile export under a password of its choosing.
 - #783: both options of the issue. A copy with no install record is compared with the official repository (`verifyRestored`, ref `HEAD`), and "Links to Settings and Molfar" on an app's page opens the shell actions to an unofficial app (`src/apps/shell-access.ts`). Roleplay's refusal text names that switch.
