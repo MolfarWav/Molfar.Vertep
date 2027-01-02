@@ -29,6 +29,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
 | The agent's shell (`bash`), the copy of the workspace in it, what it writes and deletes on disk | `engine-shell-sandbox.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
+| Text models downloaded to this computer: files, the server process, tasks of a device | `engine-local-generation.md` |
 | Lorebook scan and budget, regex scripts, macros | `roleplay-lorebooks-regex-macros.md` |
 | Roleplay's shell, sections, chat panels, themes, shared UI pieces, languages | `roleplay-ui-shell.md` |
 | Social Life: diaries, known people, relations, schedule and status, the world feed | `social-life.md` |

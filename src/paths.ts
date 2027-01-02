@@ -33,6 +33,8 @@ export interface UserPaths {
   sandbox: string;
   /** Which embeddings source THIS device uses (`src/embed-settings.ts`). Outside the workspace and not in PLAIN_PRIVATE, so a sync and a backup never carry it. */
   embed: string;
+  /** Which tasks a text model on THIS device does (`src/gen-local/roles.ts`). Kept like `embed`: a sync and a backup never carry it. */
+  genLocal: string;
   apps: string;
   plugins: string;
   assetsStore: string;
@@ -215,6 +217,7 @@ export function userPaths(dataDir: string, username: string): UserPaths {
     // The agent could otherwise switch its own internet access back on.
     sandbox: path.join(dataDir, "credentials", username, "sandbox.json"),
     embed: path.join(dataDir, "credentials", username, "embeddings.json"),
+    genLocal: path.join(dataDir, "credentials", username, "gen-local.json"),
     apps: path.join(root, "apps"),
     plugins: path.join(root, "plugins"),
     assetsStore: path.join(root, "assets-store"),

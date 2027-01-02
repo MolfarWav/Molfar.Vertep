@@ -19,6 +19,10 @@ Saved keys are hidden. To look one up, turn on "Let me see my saved keys" at the
 
 The switch counts for your account on every device that opens this Molfar Vertep, so turn it off when you are done: while it is on, anyone at a browser where you are signed in can copy your keys. Apps, plugins and Molfar never get them. A subscription sign-in has no key to show.
 
+## A model without a connection
+
+Molfar Vertep can also download a small model itself and run it on this computer, free and without the internet: "On this computer (optional)" on the same screen. See [[local-models]].
+
 ## Choosing which models show up
 
 One connection can bring hundreds of models. In the list below the connections:

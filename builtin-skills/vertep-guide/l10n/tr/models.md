@@ -1,4 +1,4 @@
-<!-- source: 617dd561dc7a -->
+<!-- source: 5379c47046f8 -->
 # Modeller ve bağlantılar
 
 Molfar ve uygulamaların yanıt vermek için bir yapay zekâ modeline ihtiyaç duyar. Bu sayfa, nasıl bağlanacağını, hangi modellerin görüneceğini seçmeyi ve görseller ile konuşmayı ayarlamayı açıklar. Hepsi Ayarlar'da bulunur.
@@ -19,6 +19,10 @@ Bir bağlantı, anahtarı olduğunda (veya gerekmediğinde) "Bağlı", aksi takd
 Kayıtlı anahtarlar gizlidir. Birine bakmak için "Bağlantılar ve modeller" bölümünün sonundaki "Kayıtlı anahtarlarımı görmeme izin ver" seçeneğini aç; Molfar Vertep parolan sorulur. Ardından "Kayıtlı anahtarı göster", anahtarın kayıtlı olduğu yerlerde görünür: bir bağlantıyı veya görsel sunucusunu düzenlerken, bir konuşma uç noktasının yanında ve "MCP sunucuları" içindeki "Web araması" altında. Seçenek açılmadan önce de basabilirsin: parola o zaman orada sorulur. Anahtar bir dakika ekranda kalır; yanında "Kopyala" ve "Gizle" bulunur.
 
 Seçenek, bu Molfar Vertep'i açan her cihazda hesabın için geçerlidir; bu yüzden işin bitince kapat: açık olduğu sürece, oturumunun açık olduğu bir tarayıcının başındaki herkes anahtarlarını kopyalayabilir. Uygulamalar, eklentiler ve Molfar onları hiçbir zaman almaz. Abonelikle yapılan oturum açmanın gösterilecek bir anahtarı yoktur.
+
+## Bağlantısız bir model
+
+Molfar Vertep küçük bir modeli kendisi indirip bu bilgisayarda ücretsiz ve internetsiz de çalıştırabilir: aynı ekrandaki "Bu bilgisayarda (isteğe bağlı)". Bkz. [[local-models]].
 
 ## Hangi modellerin görüneceğini seçme
 

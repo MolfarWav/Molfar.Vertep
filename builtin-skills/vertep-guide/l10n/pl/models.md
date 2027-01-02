@@ -1,4 +1,4 @@
-<!-- source: 617dd561dc7a -->
+<!-- source: 5379c47046f8 -->
 # Modele i połączenia
 
 Molfar i Twoje aplikacje potrzebują modelu AI, aby odpowiadać. Ta strona wyjaśnia, jak podłączyć model, wybrać, które modele się pokazują, oraz skonfigurować obrazy i mowę. To wszystko znajduje się w Ustawieniach.
@@ -19,6 +19,10 @@ Połączenie brzmi „Połączono”, gdy ma klucz (albo go nie potrzebuje), a w
 Zapisane klucze są ukryte. Aby któryś sprawdzić, włącz "Pozwól mi zobaczyć moje zapisane klucze" na końcu "Połączenia i modele"; zostaniesz zapytany o hasło do Molfar Vertep. Potem "Pokaż zapisany klucz" pojawia się tam, gdzie zapisany jest klucz: przy edycji połączenia lub serwera obrazów, obok punktu końcowego mowy oraz pod "Wyszukiwanie w sieci" w "Serwery MCP". Możesz to nacisnąć także przed włączeniem przełącznika: wtedy pytanie o hasło pojawi się na miejscu. Klucz pozostaje na ekranie przez minutę, z przyciskami "Kopiuj" i "Ukryj".
 
 Przełącznik działa dla twojego konta na każdym urządzeniu, które otwiera to Molfar Vertep, więc wyłącz go, gdy skończysz: dopóki jest włączony, każdy przy przeglądarce, w której jesteś zalogowany, może skopiować twoje klucze. Aplikacje, wtyczki i Molfar nigdy ich nie dostają. Logowanie przez subskrypcję nie ma klucza do pokazania.
+
+## Model bez połączenia z dostawcą
+
+Molfar Vertep może też sam pobrać mały model i uruchomić go na tym komputerze, za darmo i bez internetu: „Na tym komputerze (opcjonalnie)” na tym samym ekranie. Zobacz [[local-models]].
 
 ## Wybieranie, które modele się pokazują
 

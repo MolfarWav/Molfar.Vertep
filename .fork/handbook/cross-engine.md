@@ -12,7 +12,7 @@ Change X, touch Y:
 - A new write path that skips the tools: call `agentWriteDenied` and `protectedRefusal`.
 - The auto-compact threshold: the literal 0.8 in `app.ts`, and the setting's range check in the same file.
 - The session record: `persistRun`, `loadSessionDialogue`, `sessionListCache`, and the quick run record in `runQuick` (marked `runMode: "quick"`), and the Assistant record in `runAssistant` (`runMode: "assistant"`).
-- The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would.
+- The model pick: `pickAgentModel` serves `create` and `quickModel`, so a quick answer uses the model an Agent run would, unless this device gives Quick answer or Assistant to a model of its own (`localFor`, `engine-local-generation.md`); then `runQuick` also sends less (`QUICK_LIMITS.small`).
 - The client: `client-agent/src/api.ts` (`sessionsApi`, `mailboxApi`, `memoryApi`) and `MailboxTab.tsx`, shown in the header's Inbox (`Inbox.tsx`, redesign A6; the bell counts proposals and finished chats, the brain button counts nothing). Card texts call the mailbox the Inbox; `leaveInMailbox` says "Inbox (the mailbox)" to the model.
 
 Traps:
@@ -98,6 +98,23 @@ Traps:
 - Windows does not always say where programs go: `$INSTDIR` was once `\Molfar Vertep`, the root of the current disk. `mvUsualFolder` in `installer.nsh` catches it.
 
 
+## From `engine-local-generation.md`
+
+Change X, touch Y:
+- The catalog: new revision, size and sha256 together, from the publisher's API. A new program release: read its server options against `serverArgs`.
+- An argument: `serverArgs` and its test. Never add one that opens tools, a proxy, a page or downloads.
+- A new role: `GEN_ROLES`, the place that asks `localFor`, `ROLES` in the screen, the guide page local-models.
+- A new route: the lists in test/security.test.ts and test/malicious-plugin.test.ts.
+
+Traps:
+- With HTTP_PROXY set and no exception, Bun's `fetch` sends even 127.0.0.1 to the proxy, so the text and the secret would leave the computer. `keepLoopbackDirect` adds the exception to the engine's environment.
+- llama-server reads `LLAMA_ARG_*`: a variable of the user could switch on tools or another address. `serverEnv` removes them all.
+- `--n-gpu-layers 0` alone still uses a graphics card for some work; "Processor only" also passes `--device none`.
+- The server keeps up to 8 GB of old prompts by default; `--cache-ram 0` turns that off.
+- The model object's `baseUrl` is a placeholder on port 0. Code that calls `model.baseUrl` itself reaches nothing; `generateResolved` skips `abortLocalGeneration` for it.
+- After three deaths in ten minutes the model is not started again until Test, Unload or a changed setting.
+
+
 ## From `engine-mcp-inbound.md`
 
 Change X, touch Y:
@@ -126,7 +143,8 @@ Change X, touch Y:
 
 Traps:
 - `embed` drops blank texts before embedding, and `runPassRequests` returns the shorter list unchanged. A plugin can get fewer vectors than texts; check the length and align by position.
-- A default model is swapped silently when its connection goes offline; a named one throws.
+- A default model is swapped silently when its connection goes offline; a named one throws, and so does a default that is a model of this computer.
+- `this-computer` is no connection: its context, price and place in the pickers come from `src/gen-local/`, and an override in the workspace is ignored for it.
 - A custom connection's bare model ids get their sizes from the built-in catalog only at the same endpoint (`catalogEntry` in src/providers/custom.ts). When a pi release moves a provider's URL, a saved connection with the old URL loses its sizes (the context window becomes 0) unless the old URL is in `MOVED_ENDPOINTS` (OpenCode Zen and Go since pi 1.3; `test/apps.test.ts`, curated providers). Diff the catalog's base URLs on each pi bump.
 - Vectors of different models do not compare; `embedInfo` says which model made them.
 - `host.llm.results` exists only in the next pass.

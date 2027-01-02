@@ -14,6 +14,7 @@ This guide is the overview: what each part is and how the parts fit together. Ea
 - [[projects-and-chats]]: chats with Molfar, chats in Roleplay, and projects.
 - [[apps]]: the start page, the Store, installing, updating and removing apps.
 - [[models]]: connections, the models list, favorites, per-model settings, images and speech.
+- [[local-models]]: a small free model that runs on your own computer.
 - [[settings]]: a map of every section of Settings.
 - [[desktop-app]]: Molfar Vertep in its own window, without a browser: installing, closing, updating.
 - [[moving]]: play on a phone, move your chats to another computer or another copy.

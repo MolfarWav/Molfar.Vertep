@@ -65,6 +65,9 @@ export const QUICK_LIMITS = {
   pageChars: 8000,
   /** All pages of one answer together. */
   pagesChars: 16000,
+  /** A model on this computer reads and writes slowly and has a short context: fewer pages, the contents without headings,
+   *  and a limit on what it writes, since a small model may repeat itself without end. */
+  small: { pages: 2, pageChars: 5000, pagesChars: 7000, contentsChars: 5000, pickTokens: 120, answerTokens: 900 },
 };
 
 /** The line the model starts with when the request needs the full agent. */
@@ -124,7 +127,7 @@ export function guidePages(root: string, lang = "en"): GuidePageText[] {
 
 /** The table of contents: one line per page, "book/page: Title — heading · heading | features: a; b".
  *  Too long for QUICK_LIMITS.contentsChars: the headings go first, then the features. */
-export function guideContents(pages: GuidePageText[], withHeadings = true, withFeatures = true): string {
+export function guideContents(pages: GuidePageText[], withHeadings = true, withFeatures = true, limit: number = QUICK_LIMITS.contentsChars): string {
   const lines: string[] = [];
   let book = "";
   for (const p of pages) {
@@ -138,10 +141,10 @@ export function guideContents(pages: GuidePageText[], withHeadings = true, withF
     lines.push(`- ${p.book}/${p.page}: ${p.title}${heads.length > 240 ? `${heads.slice(0, 239)}…` : heads}${feats}`);
   }
   const text = lines.join("\n");
-  if (text.length <= QUICK_LIMITS.contentsChars) return text;
-  if (withHeadings) return guideContents(pages, false, withFeatures);
-  if (withFeatures) return guideContents(pages, false, false);
-  return text.slice(0, QUICK_LIMITS.contentsChars);
+  if (text.length <= limit) return text;
+  if (withHeadings) return guideContents(pages, false, withFeatures, limit);
+  if (withFeatures) return guideContents(pages, false, false, limit);
+  return text.slice(0, limit);
 }
 
 /**
@@ -263,11 +266,11 @@ export function parsePick(text: string, pages: GuidePageText[]): string[] {
 }
 
 /** The second call: the message, the instruction, the picked pages read whole and the titles of the rest. */
-export function quickRequest(message: string, pages: GuidePageText[], contents: string, opts: CallOpts, agentName: string = DEFAULT_AGENT_NAME): GenerateRequest {
+export function quickRequest(message: string, pages: GuidePageText[], contents: string, opts: CallOpts, agentName: string = DEFAULT_AGENT_NAME, limits: { pageChars: number; pagesChars: number } = QUICK_LIMITS): GenerateRequest {
   const parts: string[] = [];
   let used = 0;
   for (const p of pages) {
-    const room = Math.min(QUICK_LIMITS.pageChars, QUICK_LIMITS.pagesChars - used);
+    const room = Math.min(limits.pageChars, limits.pagesChars - used);
     if (room < 500) break;
     const text = p.markdown.length > room ? `${p.markdown.slice(0, room)}…` : p.markdown;
     parts.push(`<page book="${p.book}" page="${p.page}" title="${p.title.replace(/"/g, "'")}">\n${text}\n</page>`);
@@ -309,6 +312,8 @@ export interface QuickRunInput {
   lang?: string;
   images?: { data: string; mimeType: string }[];
   imageUrls?: string[];
+  /** The model runs on this computer: a shorter request (QUICK_LIMITS.small). */
+  small?: boolean;
   signal?: AbortSignal;
   onDelta?: (delta: string) => void;
 }
@@ -329,10 +334,11 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
 
   // 1. pick pages from the contents (no images: the titles are text)
   const all = guidePages(input.paths.root, input.lang);
-  const contents = guideContents(all);
+  const contents = input.small ? guideContents(all, false, true, QUICK_LIMITS.small.contentsChars) : guideContents(all);
   let picked: string[] = [];
   if (all.length) {
     const req = pickRequest(input.message, contents, opts);
+    if (input.small) req.presetParams = { max_tokens: QUICK_LIMITS.small.pickTokens };
     if (input.signal) req.signal = input.signal;
     calls++;
     try {
@@ -351,13 +357,15 @@ export async function runQuick(input: QuickRunInput): Promise<QuickResult> {
       if (picked.length >= 2) break;
     }
   }
+  if (input.small) picked = picked.slice(0, QUICK_LIMITS.small.pages);
   const pages = picked.map((id) => all.find((p) => `${p.book}/${p.page}` === id)).filter((p): p is GuidePageText => !!p);
 
   // 3. the answer, from the pages read whole
   let res: GenerateResult | null = null;
   let error: string | undefined;
   if (!input.signal?.aborted) {
-    const req = quickRequest(input.message, pages, all.length ? guideContents(all, false) : "", opts, agentNameOf(input.paths.root));
+    const req = quickRequest(input.message, pages, all.length ? guideContents(all, false, !input.small, input.small ? QUICK_LIMITS.small.contentsChars : undefined) : "", opts, agentNameOf(input.paths.root), input.small ? QUICK_LIMITS.small : undefined);
+    if (input.small) req.presetParams = { max_tokens: QUICK_LIMITS.small.answerTokens };
     if (input.images?.length) req.images = input.images;
     if (input.signal) req.signal = input.signal;
     calls++;

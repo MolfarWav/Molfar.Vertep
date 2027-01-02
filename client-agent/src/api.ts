@@ -288,6 +288,12 @@ export function listModels(): Promise<{ models: EngineModel[]; filtered: boolean
   }))
 }
 
+/** The models on this computer that this device gives Quick answer and Assistant to (#625), by model id; null = none. */
+export interface LocalTasks { quick: string | null; assistant: string | null }
+export function getLocalTasks(): Promise<LocalTasks> {
+  return api<{ roles: LocalTasks }>("GET", "/v1/generation/local/roles").then((r) => r.roles)
+}
+
 /** A starred model of the quick switch (set in the shell's Settings), with an optional name of its own. */
 export interface ModelFavorite {
   ref: string

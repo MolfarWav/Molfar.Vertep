@@ -31,6 +31,12 @@ boundaries matter. Reports about any of them are welcome.
   Package install scripts never run, and apps build in a browser sandbox.
 - **The agent's shell runs in the browser**, in WebAssembly, not on the
   host. Server settings changes and new accounts need the user's approval.
+- **A text model on this computer is a closed process.** It is a pinned,
+  checksummed download, started only on the loopback address, with a secret
+  made for each start that never appears in its arguments or a log, without
+  its web page, tools or downloads, and without the engine's keys in its
+  environment. Apps cannot reach it or its settings, and its text goes to
+  no other model when it fails.
 
 `test/malicious-plugin.test.ts` and `test/security.test.ts` try to break each
 of these on every push.

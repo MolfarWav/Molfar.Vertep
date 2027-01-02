@@ -1,4 +1,4 @@
-<!-- source: 617dd561dc7a -->
+<!-- source: 5379c47046f8 -->
 # Modellen en verbindingen
 
 Molfar en je apps hebben een AI-model nodig om te antwoorden. Deze pagina legt uit hoe je er een verbindt, kiest welke modellen verschijnen en afbeeldingen en spraak instelt. Het staat allemaal in Instellingen.
@@ -19,6 +19,10 @@ Een verbinding toont "Verbonden" zodra hij een sleutel heeft (of er geen nodig h
 Opgeslagen sleutels zijn verborgen. Om er een op te zoeken, zet je onderaan "Verbindingen en modellen" de optie "Laat mij mijn opgeslagen sleutels zien" aan; daarbij wordt je Molfar Vertep-wachtwoord gevraagd. Daarna verschijnt "Opgeslagen sleutel tonen" waar een sleutel is opgeslagen: wanneer je een verbinding of een beeldserver bewerkt, naast een spraak-endpoint, en onder "Webzoekopdracht" in "MCP-servers". Je kunt er ook op klikken voordat de schakelaar aanstaat: dan wordt het wachtwoord daar gevraagd. Een sleutel blijft een minuut in beeld, met "Kopiëren" en "Verbergen".
 
 De schakelaar geldt voor je account op elk apparaat dat deze Molfar Vertep opent, dus zet hem uit als je klaar bent: zolang hij aanstaat, kan iedereen achter een browser waarin je bent aangemeld je sleutels kopiëren. Apps, plug-ins en Molfar krijgen ze nooit. Een aanmelding met een abonnement heeft geen sleutel om te tonen.
+
+## Een model zonder verbinding met een aanbieder
+
+Molfar Vertep kan ook zelf een klein model downloaden en op deze computer draaien, gratis en zonder internet: "Op deze computer (optioneel)" op hetzelfde scherm. Zie [[local-models]].
 
 ## Kiezen welke modellen verschijnen
 

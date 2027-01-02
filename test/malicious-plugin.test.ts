@@ -294,7 +294,9 @@ describe("exfiltration ways out of an app page", () => {
     }
     // downloading a model to this computer takes the user's disk and bandwidth: the shell's screen only, never an app
     for (const [method, path] of [["GET", "/v1/embeddings/models"], ["GET", "/v1/embeddings/local"], ["POST", "/v1/embeddings/local/download"], ["POST", "/v1/embeddings/local/cancel"], ["POST", "/v1/embeddings/local/connect"], ["DELETE", "/v1/embeddings/local/bge-m3"],
-      ["GET", "/v1/audio/local"], ["POST", "/v1/audio/local/download"], ["POST", "/v1/audio/local/cancel"], ["DELETE", "/v1/audio/local"], ["POST", "/v1/audio/local/voices"], ["DELETE", "/v1/audio/local/voices/my-1"]] as const) {
+      ["GET", "/v1/audio/local"], ["POST", "/v1/audio/local/download"], ["POST", "/v1/audio/local/cancel"], ["DELETE", "/v1/audio/local"], ["POST", "/v1/audio/local/voices"], ["DELETE", "/v1/audio/local/voices/my-1"],
+      ["GET", "/v1/generation/local"], ["POST", "/v1/generation/local/download"], ["POST", "/v1/generation/local/cancel"], ["POST", "/v1/generation/local/test"], ["POST", "/v1/generation/local/unload"], ["POST", "/v1/generation/local/rollback"], ["PUT", "/v1/generation/local/settings"],
+      ["GET", "/v1/generation/local/roles"], ["PUT", "/v1/generation/local/roles"], ["DELETE", "/v1/generation/local/qwen3.5-2b"], ["DELETE", "/v1/generation/local/qwen3.5-2b/previous"]] as const) {
       expect(host.allowedRequest("roleplay", method, path), path).toBe(false);
       expect(host.allowedRequest("roleplay", method, path, true), path).toBe(false);
     }

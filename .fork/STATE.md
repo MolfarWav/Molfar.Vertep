@@ -9,6 +9,12 @@ This file is the short, current one (cut from 488 KB on 2026-11-14). Sections ol
 `STATE, "SOME SECTION"` may point into the archive: `grep -ri "SOME SECTION" .fork/state-archive`.
 When this file passes about 60 KB again, move the sections older than a week the same way.
 
+## Text models on this computer (#625; 2027-01-02, engine PR 787, merged on the owner's word, not released)
+- `src/gen-local/`, handbook `engine-local-generation.md`, guide page `local-models`. llama.cpp is pinned by sha256; the provider is `this-computer/<id>`; no cloud fallback.
+- Checked: the full suite; llama.cpp built from source with a random tiny model through `UserModelService`; the settings screen in Chromium.
+- NOT checked: the pinned archives and all five real models, Windows, macOS, graphics cards, memory, speed, quality, translations by a native speaker.
+- Next: on the desktop download one model, press Test, run `bun run scripts/gen-local-bench.ts` and post the table in #625. Until then the models' groups are a guess from their size.
+
 ## An external app may ask to change a card (#626; 2027-01-02, engine PR 788, merged on the owner's word, not released)
 - `request_card_change` and `change_status`, `src/mcp/inbound/changes.ts`, the owner's review in the shell. The threat review is in handbook `engine-mcp-inbound.md`. Requests live in memory only.
 - Checked: the full suite; Claude Code 2.1.358 connects and lists the server (`mcp list` and `get`, no model session); the SDK client against Roleplay 4.235.0 (ask, apply, disk, undo, stale, refused); the review in Chromium.

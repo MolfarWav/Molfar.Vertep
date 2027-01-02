@@ -1,12 +1,12 @@
 # Engine: models, connections, model calls and embeddings
-Verified at: the saved-key line at branch claude/keys-and-app-links; molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465); mandatory thinking from the model lists at branch claude/loop-guard-596 (#588); the model location at branch claude/molfar-modes-627 (#627)
+Verified at: the saved-key line at branch claude/keys-and-app-links; molfar.vertep 5b6f37a (thinking floor and starved retry on branch claude/mandatory-thinking-588, #588; the moved-endpoint trap on branch claude/pi-1.5.2, #558; the cache lifetime lines on branch claude/cache-keepalive-112; the device-local choice lines on branch claude/embed-setting-device-431; the model picker lines on branch claude/embed-model-field-465); mandatory thinking from the model lists at branch claude/loop-guard-596 (#588); the model location at branch claude/molfar-modes-627 (#627); the provider `this-computer` at branch claude/local-generation-625 (#625)
 
 ## What it does
 - A connection is a user's provider entry; its credentials are read by `readAuth`. `UserModelService` in src/models.ts turns connections into a model list and runs every generation.
 - Apps never call a provider. A plugin asks through `host.llm.request` or `host.llm.embed`, and the host runs those after the sandbox pass returns.
 - Each model can carry a parameter block (model-params.json), merged field by field with the request.
 - Embeddings come from the downloaded local model, a local server, or a keyed remote endpoint.
-- Image and speech calls are only named here.
+- Image and speech calls are only named here. Text models downloaded to this computer have their own page, `engine-local-generation.md`.
 
 ## Owners
 - `src/key-view.ts` `savedKey`: the only code that hands a stored key to an HTTP answer, for `POST /v1/settings/key-view/reveal`. The switch (`credentials/<user>/key-view.json`, off by default) is turned on with the account's password under the sign-in's limits. The routes refuse an app frame and a bearer token, send `no-store`, and log which key was looked at, never the key. OAuth entries are never shown. Client: `client/src/key-view.tsx`. Tests: `test/key-view.test.ts`.
@@ -46,7 +46,7 @@ Verified at: the saved-key line at branch claude/keys-and-app-links; molfar.vert
 9. The next pass reads `host.llm.results[key]`. The default is 3 passes (`PASSES_DEFAULT`).
 
 ## Parameters
-- `model`: "provider/id" or a bare id; null means the default. A named model that is missing throws and is never swapped. The default order is the settings file's model, the instance default, then the first shown model (`resolveModel`).
+- `model`: "provider/id" or a bare id; null means the default. A named model that is missing throws and is never swapped. An app call other than a reply that names none goes to the device's own background model when one is chosen (`backgroundModel`). The default order is the settings file's model, the instance default, then the first shown model (`resolveModel`).
 - `messages`: roles user, assistant, system. Leading system entries form the system prompt; later ones go out as user turns (`GenerateRequest`).
 - `systemPrompt`: the system prompt. `sessionId`: the key for provider prompt caching.
 - `presetParams` (temperature, max_tokens, params): the block wins field by field unless `paramsSource` is "request" (`mergeParams`). `reasoning`, `thinkingBudget`, `reasoningTags` merge the same way.
@@ -99,7 +99,8 @@ Verified at: the saved-key line at branch claude/keys-and-app-links; molfar.vert
 
 ## Traps
 - `embed` drops blank texts before embedding, and `runPassRequests` returns the shorter list unchanged. A plugin can get fewer vectors than texts; check the length and align by position.
-- A default model is swapped silently when its connection goes offline; a named one throws.
+- A default model is swapped silently when its connection goes offline; a named one throws, and so does a default that is a model of this computer.
+- `this-computer` is no connection: its context, price and place in the pickers come from `src/gen-local/`, and an override in the workspace is ignored for it.
 - A custom connection's bare model ids get their sizes from the built-in catalog only at the same endpoint (`catalogEntry` in src/providers/custom.ts). When a pi release moves a provider's URL, a saved connection with the old URL loses its sizes (the context window becomes 0) unless the old URL is in `MOVED_ENDPOINTS` (OpenCode Zen and Go since pi 1.3; `test/apps.test.ts`, curated providers). Diff the catalog's base URLs on each pi bump.
 - Vectors of different models do not compare; `embedInfo` says which model made them.
 - `host.llm.results` exists only in the next pass.

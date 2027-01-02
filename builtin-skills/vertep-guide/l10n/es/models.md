@@ -1,4 +1,4 @@
-<!-- source: 617dd561dc7a -->
+<!-- source: 5379c47046f8 -->
 # Modelos y conexiones
 
 Molfar y tus apps necesitan un modelo de IA para responder. Esta página explica cómo conectar uno, elegir qué modelos aparecen y configurar imágenes y voz. Todo vive en Ajustes.
@@ -19,6 +19,10 @@ Una conexión dice «Conectado» cuando tiene una clave (o no necesita ninguna) 
 Las claves guardadas están ocultas. Para consultar una, activa «Permitirme ver mis claves guardadas» al final de «Conexiones y modelos»; te pide tu contraseña de Molfar Vertep. Después aparece «Mostrar clave guardada» donde hay una clave guardada: al editar una conexión o un servidor de imágenes, junto a un endpoint de voz y en «Búsqueda web», dentro de «Servidores MCP». También puedes pulsarlo antes de activar el interruptor: entonces te pide la contraseña ahí mismo. La clave permanece en pantalla un minuto, con «Copiar» y «Ocultar».
 
 El interruptor vale para tu cuenta en todos los dispositivos que abren este Molfar Vertep, así que desactívalo cuando termines: mientras está activado, cualquiera que use un navegador donde hayas iniciado sesión puede copiar tus claves. Las apps, los plugins y Molfar nunca las reciben. Un inicio de sesión con suscripción no tiene ninguna clave que mostrar.
+
+## Un modelo sin conexión a un proveedor
+
+Molfar Vertep también puede descargar un modelo pequeño y ejecutarlo en este equipo, gratis y sin internet: «En este equipo (opcional)» en la misma pantalla. Vea [[local-models]].
 
 ## Elegir qué modelos aparecen
 
