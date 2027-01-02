@@ -46,6 +46,16 @@ export function toolLabel(name: string): string {
   return `Using ${name.replace(/^mcp_/, "").replace(/_/g, " ")}`
 }
 
+/** What a list of steps is doing now. Tools of one turn run side by side and may end in any order, so it is the
+ *  newest one without a result, not the last in the list; with none, the last step (between two calls). */
+export function currentStep(parts: readonly { type: string; toolName?: string; result?: unknown }[], indices: readonly number[]): string {
+  const last = parts[indices[indices.length - 1] ?? -1]
+  if (last?.type === "reasoning") return "Thinking"
+  const working = [...indices].reverse().find((i) => parts[i]?.type === "tool-call" && parts[i]?.result === undefined)
+  const step = working === undefined ? last : parts[working]
+  return step?.type === "tool-call" && step.toolName ? toolLabel(step.toolName) : ""
+}
+
 /** Tools that only look and change nothing. Consecutive looks fold into one "Looked around" step; every
  *  other tool (a write, a command, an MCP tool we cannot vouch for) stays a step of its own. */
 const LOOK_TOOLS = new Set([

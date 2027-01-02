@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/collapsible";
 import { MarkdownText } from "@/components/assistant-ui/elements/markdown-text";
 import { visibleParts } from "@/runs";
-import { toolLabel } from "@/tool-labels";
+import { currentStep, toolLabel } from "@/tool-labels";
 import { useAgent, type LedgerView } from "@/store";
 import { panel } from "@/guide/events";
 import { useApprovalIn } from "@/StepApproval";
@@ -63,12 +63,8 @@ export const ChainOfThought: FC<
   const toolCount = useAuiState((s) =>
     indices.reduce((n, i) => n + (s.message.parts[i]?.type === "tool-call" ? 1 : 0), 0),
   );
-  // the step the model is on, in plain words: the newest tool, or its thinking
-  const current = useAuiState((s) => {
-    if (!running) return "";
-    const last = s.message.parts[indices[indices.length - 1] ?? -1];
-    return last?.type === "tool-call" ? toolLabel(last.toolName) : last?.type === "reasoning" ? "Thinking" : "";
-  });
+  // the step the model is on, in plain words: the newest tool still working, or its thinking
+  const current = useAuiState((s) => (running ? currentStep(s.message.parts, indices) : ""));
   // a failed step stays named on the summary line, so it is seen without reading the list
   const failed = useAuiState((s) => {
     let last = "";
@@ -120,7 +116,7 @@ export const ChainOfThought: FC<
               !running && failed && "text-destructive",
             )}
           />
-          <span className={cn("truncate leading-none", waiting ? "text-amber-700 dark:text-amber-300" : running && "shimmer motion-reduce:animate-none")}>
+          <span className={cn("min-w-0 text-start leading-snug wrap-break-word", waiting ? "text-amber-700 dark:text-amber-300" : running && "shimmer motion-reduce:animate-none")}>
             {summary}
           </span>
           <CaretDown
@@ -212,11 +208,7 @@ export const LookedAround: FC<PropsWithChildren<{ indices: readonly number[]; ru
       return n + (p?.type === "tool-call" && p.isError ? 1 : 0);
     }, 0),
   );
-  const current = useAuiState((s) => {
-    if (!running) return "";
-    const last = s.message.parts[indices[indices.length - 1] ?? -1];
-    return last?.type === "tool-call" ? toolLabel(last.toolName) : "";
-  });
+  const current = useAuiState((s) => (running ? currentStep(s.message.parts, indices) : ""));
   if (master) return <>{children}</>;
   const count = indices.length;
   const line = [
@@ -234,7 +226,7 @@ export const LookedAround: FC<PropsWithChildren<{ indices: readonly number[]; ru
         ) : (
           <MagnifyingGlass aria-hidden className={cn("size-3.5 shrink-0", failed && "text-destructive")} />
         )}
-        <span className={cn("truncate text-xs leading-none font-medium", running && "shimmer motion-reduce:animate-none")}>
+        <span className={cn("truncate text-xs leading-snug font-medium", running && "shimmer motion-reduce:animate-none")}>
           {line}
         </span>
         <CaretDown aria-hidden className="size-3.5 shrink-0 -rotate-90 transition-transform group-data-panel-open/look:rotate-0" />

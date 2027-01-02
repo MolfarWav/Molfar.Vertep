@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, ajanın
 
 Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz dosyalardır ve o bu dosyaları senin için düzenler. Uygulamalarınla ilgili bir şeyi değiştirmek istiyor ama bunu elle yapmak istemiyorsan bu sayfayı oku.
@@ -7,7 +7,7 @@ Molfar, Molfar Vertep'e yerleşik yapay zekâ ajanıdır. Buradaki her şey düz
 
 Başlangıç sayfasındaki "Molfar" satırını aç. Kendi sekmesi vardır: ajan sayfası. Kutuya yaz ve göndermek için Enter'a bas (telefonda Enter yeni satır açar, ok düğmesi gönderir). Komutlar ve şablonlar için `/` yaz; ya da bir dosyayı veya bir uygulamanın bir şeyini (bir karakter, bilgi kitabı, ön ayar, persona, grup, dünya, ajan, sohbet veya Chronicle kaydı) adlandırmak için `@` yaz, böylece tam olarak ona bakar. Liste, `@`'den sonra yazdığın şeyi arama satırı olarak gösterir; altındaki çipler yalnızca tek bir türü ya da yalnızca dosyaları gösterir.
 
-"Stop" bir çalışmayı hemen bitirir; o yanıtta bundan sonra "Stopped" yazar, böylece yarıda kesilmiş bir yanıt asla bitmiş gibi görünmez. Notlar ve hatalar sağ üstte görünür: bir not kendiliğinden kaybolur, bir hata sen kapatana kadar kalır ve "Show all" uzun olanı tamamen açar.
+"Stop" bir çalışmayı hemen bitirir; o yanıtta bundan sonra "Stopped" yazar, böylece yarıda kesilmiş bir yanıt asla bitmiş gibi görünmez. Verilemeyen bir yanıtta nedeniyle birlikte "Failed" yazar; henüz hiçbir şey yapılmadıysa "Try again" aynı mesajı yeniden gönderir. Notlar ve hatalar sağ üstte görünür: bir not kendiliğinden kaybolur, bir hata sen kapatana kadar kalır ve "Show all" uzun olanı tamamen açar.
 
 Bir uygulama açıkken "Split", Molfar'ı sola ve uygulamayı canlı olarak sağa koyar; böylece sen sorarken uygulamanın değişmesini izlersin. Telefonda o yalnızca başka bir sekmedir.
 
@@ -38,7 +38,7 @@ Arayüzün renklerini değiştirmek için sağ üstteki menüyü aç ve Theme al
 
 - **Büyük veya belirsiz istekler.** Yeni bir uygulama veya büyük bir özellik için önce seçenekli birkaç soru sorar.
 - **Korumalı dosyalar.** Varsayılan olarak bir uygulamanın kaynak dosyaları ve ana sayfası korunur; onun kendi kalıcı talimatları ve model parametreleri dosyası da öyle. Bir kart "Allow" veya "Don't allow" diye sorar ve yanıt yalnızca o tek isteği kapsar. Listeyi Ayarlar, Molfar'da düzenlersin.
-- **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Büyük bir göreve devam de dediğinde, mesaj kutusunun üstündeki ince bir çubuk çalışmanın o tahmine göre ne kadar harcadığını gösterir ("80% of the estimate · $0.40 of $0.50"); yanında "Review" (tüm adımlar eksiksiz) ve "Stop" vardır. Çubuk yalnızca ölçer: tahmin dolduğunda hiçbir şey kendiliğinden durmaz. Bunu Ayarlar, Molfar, "Maliyet kontrolleri"nde değiştir.
+- **Maliyet.** Büyük bir görevden, ücretli bir test üretiminden veya ücretli bir görselden önce bir tahmin gösterir ve onayını bekler. Büyük bir göreve devam de dediğinde, mesaj kutusunun üstündeki ince bir çubuk çalışmanın o tahmine göre ne kadar harcadığını gösterir ("80% of the estimate · $0.40 of $0.50"); yanında "Review" (tüm adımlar eksiksiz) ve "Stop" vardır. %80'den itibaren çubuk kehribar rengine döner ve "Close to the estimate", tahmin aşılınca "Over the estimate" yazar. Çubuk yalnızca ölçer: tahmin dolduğunda hiçbir şey kendiliğinden durmaz. Bunu Ayarlar, Molfar, "Maliyet kontrolleri"nde değiştir.
 - **Kabuk komutları.** Moda bağlıdır, aşağıya bak.
 - **Bir uygulamanın verilerindeki değişiklikler.** Bir uygulama, Molfar onun üzerinden verilerini değiştirmeden önce sormasını isteyebilir; Roleplay bunu bir karakter kartındaki değişiklikleri uygularken veya geri alırken yapar. Bir kart uygulamanın sorusunu, neyin değişeceğini ve uygulamanın iki düğmesini ("Apply" ve "Skip", uygulama başka adlar vermediyse) gösterir; her modda, "Works on its own"da da. Değişiklik yalnızca evet dersen gönderilir; hayır dersen hiçbir şey yazılmaz ve o, değişiklik olmadan devam eder.
 
@@ -49,7 +49,7 @@ Ayrıca kendi etrafında dönmeye başladığında kendiliğinden durur: aynı y
 
 ## Bir mesaj nasıl çalışır
 
-Mesaj kutusunun üstündeki satır, bir sonraki mesajının nasıl çalışacağını belirleyen her şeyi barındırır: Molfar'ın ne kadar iş yapacağı, model ve akıl yürütmesi, izinler. O çalışırken orada yaptığın bir değişiklik bir sonraki mesaj için geçerli olur.
+Mesaj kutusunun üstündeki satır, bir sonraki mesajının nasıl çalışacağını belirleyen her şeyi barındırır: Molfar'ın ne kadar iş yapacağı, model ve akıl yürütmesi, izinler. O çalışırken orada yaptığın bir değişiklik bir sonraki mesaj için geçerli olur. Agent olarak, bu sırada gönderdiğin bir mesajı da o anki adımından sonra okur. Hızlı yanıt ve Assistant hiçbirini okumaz: sözlerin yanıt bitene kadar kutuda bekler.
 
 - **Quick answer** (2 model çağrısı) kılavuzun danışma masasıdır: Molfar Vertep'te ya da kurulu bir uygulamada bir şeyin nasıl çalıştığını sor. İlk çağrı soruyu yanıtlayan kılavuz sayfalarını seçer, ikincisi onlara dayanarak adımlarıyla birlikte yanıtlar. Araç yok, dosya yok, önceki mesajlar yok; bu yüzden ucuz ve hızlıdır. Kılavuz soruyu kapsamıyorsa yanıt bunu söyler ve en yakın sayfaları adlandırır. Çalışma alanında bir şey yapmasını ya da kontrol etmesini istersen, yanıt bunun Agent'ın işi olduğunu söyler ve "Ask again as Agent" önerir. Hızlı bir yanıt "Quick answer" olarak işaretlenir.
 - **Assistant** @ ile seçtiğin en fazla 3 dosya üzerinde çalışır: bir kart, bir bilgi kitabı, bir ön ayar, bir ajan, bir dünya, bir sohbet, bir Chronicle kaydı ya da herhangi bir metin dosyası. Yalnızca o dosyaları ve senin sözlerini okur. Ya onlar hakkında yanıtlar (örneğin bir sohbeti özetler ya da bir kartı değerlendirir) ya da birini değiştirir; değişiklik "Apply" ve "Don't apply" ile bir diff olarak gösterilir; sen "Apply"a basmadan hiçbir şey yazılmaz. Bir dosyanın içinde saklanan bir görsel, örneğin bir kartın portresi, dosyanın ne kadar büyük olabileceğine sayılmaz ve olduğu gibi kalır. Sohbetler yalnızca okunur, asla değiştirilmez. Yalnızca plan yapan bir sohbette değişikliği gösterir ve hiçbir şey yazmaz. Kart açıkken dosya değiştiyse hiçbir şey yazılmaz ve yanıt bunu söyler. Onun için fazla büyük bir istek "Ask again as Agent" ile biter. Yanıt, nasıl bittiğiyle birlikte "Assistant" olarak işaretlenir.
@@ -60,9 +60,9 @@ Son seçim, sen değiştirene kadar tüm sohbetler için geçerli kalır.
 
 Bir projede, yeni bir sohbet o projede en son seçtiğin model ve akıl yürütmeyle başlar.
 
-Modelin yanındaki küçük bir işaret onun nerede çalıştığını söyler: "On this machine" (kendi bilgisayarında ya da ev ağında bir model) veya "Cloud" (sağlayıcıda, internet üzerinden). "Auto" ile model gönderdiğin anda seçilir, bu yüzden "Location not known" yazar. Telefonda aynı satır model sayfasının altındadır.
+Modelin yanındaki küçük bir işaret onun nerede çalıştığını söyler: "On this machine" (kendi bilgisayarında ya da ev ağında bir model) veya "Cloud" (sağlayıcıda, internet üzerinden). Model listesi bir modelin nerede çalıştığını söylemiyorsa "Not known" yazar. Telefonda aynı satır model sayfasının altındadır.
 
-Her yanıtın altında bir satır onun neye mal olduğunu söyler, örneğin "2 model calls · 6 tool calls · 12.0k tok". Ayrıntılar için ona dokun. Token sayıları sağlayıcının kendi sayılarıdır; girdi, önbellek ve çıktı arasındaki dağılım Molfar'ın tahminidir. Sağlayıcı sayı bildirmediyse satırda 0 yerine "usage not reported" yazar. Prompt denetçisi hızlı yanıtları ve Assistant isteklerini işaretler ve onları ait oldukları sohbetle birlikte listeler.
+Her yanıtın altında bir satır onun neye mal olduğunu söyler, örneğin "2 model calls · 6 tool calls · 12.0k tok". Ayrıntılar için ona dokun. Token sayıları sağlayıcının kendi sayılarıdır; girdinin prompt, araçlar, önceki görevler ve araç sonuçları arasındaki dağılımı Molfar'ın tahminidir. Sağlayıcı sayı bildirmediyse satırda 0 yerine "usage not reported" yazar. Prompt denetçisi hızlı yanıtları ve Assistant isteklerini işaretler ve onları ait oldukları sohbetle birlikte listeler.
 
 ## Mod
 

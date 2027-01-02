@@ -207,6 +207,8 @@ export interface SessionRunRecord {
   needsAgent?: true;
   /** The person pressed Stop: the reply is cut short, not finished. */
   stopped?: true;
+  /** The model call failed: why, in the words the chat showed (#627). The model never sees it. */
+  error?: string;
 }
 
 /** A message the user sent during a run (steer), and how many turns came before it. */
@@ -1183,7 +1185,7 @@ ${closing}` : closing;
     // (stop/length/aborted) diagnosable from the engine log
     if (!text) log.warn(`[agent:${this.sessionId}] run settled with no reply: stop=${stop ?? "none"} out=${(finalAssistant as { usage?: { output?: number } } | undefined)?.usage?.output ?? "?"}`);
     const checkpoints = await this.runCheckpoints();
-    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers, stop === "aborted");
+    this.persistRun(userMessage, text, toolTrace, usage, thinkingText, thinkingMs, turns, opts.imageUrls, spend, checkpoints, skills, memory, steers, stop === "aborted", error);
     const resolvedModel = (this.agent.state as { model?: { contextWindow?: number } }).model;
     return {
       finalText: text || emptyNote || "",
@@ -1330,6 +1332,7 @@ ${closing}` : closing;
     memory: RunMemory[] = [],
     steers: RunSteer[] = [],
     stopped = false,
+    error?: string,
   ): void {
     try {
       fs.mkdirSync(path.dirname(this.sFile), { recursive: true });
@@ -1372,6 +1375,7 @@ ${closing}` : closing;
         ...(memory.length ? { memory } : {}),
         ...(steers.length ? { steers } : {}),
         ...(stopped ? { stopped: true as const } : {}),
+        ...(error ? { error } : {}),
       };
       fs.appendFileSync(this.sFile, JSON.stringify(rec) + "\n", "utf8");
     } catch (e) {
@@ -1567,7 +1571,8 @@ function humanizeProviderError(raw: string | undefined): string {
   if (raw && /socket connection was closed|other side closed|socket hang up|connection (?:was )?(?:lost|reset)|terminated/i.test(raw) && raw.length < 400) {
     return "The connection to the model closed while it was answering. Send the message again; if it keeps happening, compact the chat or pick another model.";
   }
-  let value: unknown = raw ?? "model error";
+  // "400: {json}": the status in front would hide the JSON from the unwrapping below
+  let value: unknown = raw?.replace(/^\d{3}:?\s+(?=[{[])/, "") ?? "model error";
   for (let depth = 0; depth < 6; depth++) {
     if (typeof value !== "string") break;
     const trimmed = value.trim();

@@ -17,6 +17,8 @@ Change X, touch Y:
 
 Traps:
 - The agent's own name is written in exactly three prompt places (see `src/agent-identity.ts` above). A new prompt that says "You are Molfar" must take `agentNameOf(paths.root)` too, and the skills and the guide stay "Molfar" on purpose (#662).
+- The agent page hears a run twice: the answer of `POST /v1/agent` and the socket, in any order. After the answer, late socket words must be dropped until the run's "end" (`settled`, `endedFirst` in `client-agent/src/store.ts`), or the reply shows twice; `reloadCurrent` must not write over a run started since, or the new message vanishes and comes back as "2 / 2" (#627).
+- A step that began before a correction belongs to the earlier bubble: route its events with `eventTarget` (`client-agent/src/runs.ts`).
 - assistant-ui's `Unstable_TriggerPopover` renders its children in place while it is closed. Its own primitives hide themselves; anything else in `client-agent` checks `scope.open` first (#651).
 - `appTools` does not reach this loop.
 - The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.

@@ -51,6 +51,19 @@ describe("a left chat's run", () => {
     expect(run.liveId).toBe(run.msgs[1]?.id ?? "");
   });
 
+  it("a step that began before a correction gets its result where it stands, once", () => {
+    const run = parked();
+    foldParked(run, { type: "tool_start", id: "t1", name: "app_check", args: {} });
+    // the correction opens a new bubble, as the page does
+    run.msgs.push({ id: "s1", role: "user", parts: [{ kind: "text", text: "blue" }] }, { id: "live2", role: "assistant", parts: [], streaming: true });
+    run.liveId = "live2";
+    foldParked(run, { type: "tool_start", id: "t1", name: "app_check", args: { id: "demo" } });
+    foldParked(run, { type: "tool_end", id: "t1", ok: false, summary: "no such app" });
+    foldParked(run, { type: "text", delta: "Blue then." });
+    expect(run.msgs[1]?.parts).toMatchObject([{ kind: "tool", callId: "t1", state: "error", args: { id: "demo" } }]);
+    expect(run.msgs[3]?.parts).toEqual([{ kind: "text", text: "Blue then." }]);
+  });
+
   it("drops a correction once the model has read it, and ignores question cards", () => {
     const run = parked();
     foldParked(run, { type: "ask_user", id: "a", question: "?" });

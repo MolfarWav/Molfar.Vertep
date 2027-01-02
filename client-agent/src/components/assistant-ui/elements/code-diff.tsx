@@ -99,18 +99,18 @@ function DiffRow({ line, numbers }: { line: DiffLine; numbers: boolean }) {
     <div
       className={cn(
         "flex px-3 leading-relaxed whitespace-pre",
-        line.kind === "context" && "text-foreground/55",
+        line.kind === "context" && "text-foreground/65",
         line.kind === "added" && "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300",
         line.kind === "removed" && "bg-red-500/10 text-red-700 dark:text-red-300",
       )}
     >
       {numbers && (
-        <span className="mr-3 shrink-0 select-none text-right tabular-nums text-foreground/25">
+        <span className="mr-3 shrink-0 select-none text-right tabular-nums text-muted-foreground">
           <span className="inline-block w-9">{line.oldLine ?? ""}</span>
           <span className="ml-1 inline-block w-9">{line.newLine ?? ""}</span>
         </span>
       )}
-      <span className="w-3 shrink-0 select-none opacity-70">{GUTTER[line.kind]}</span>
+      <span className="w-3 shrink-0 select-none">{GUTTER[line.kind]}</span>
       <span>{line.text}</span>
     </div>
   );
@@ -156,7 +156,7 @@ export function CodeDiff({
         )}
         <span className={cn(mono, "ml-auto flex shrink-0 items-center gap-1.5 tabular-nums")}>
           {diff.additions > 0 && (
-            <span className="flex items-center text-emerald-600 dark:text-emerald-400">
+            <span className="flex items-center text-emerald-700 dark:text-emerald-400">
               <Plus className="size-3" aria-hidden="true" />
               {diff.additions}
             </span>
@@ -178,7 +178,7 @@ export function CodeDiff({
             return (
               <div key={hunk.at}>
                 {h > 0 && (
-                  <div className="px-3 py-0.5 text-foreground/30 select-none">⋯</div>
+                  <div className="px-3 py-0.5 text-muted-foreground select-none">⋯</div>
                 )}
                 {shown.map((line, i) => (
                   <DiffRow key={`${hunk.at}-${i}`} line={line} numbers={numbers} />

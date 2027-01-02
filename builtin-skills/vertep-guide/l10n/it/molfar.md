@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, il tuo agente
 
 Molfar è l'agente AI integrato in Molfar Vertep. Qui tutto è fatto di semplici file, e lui modifica quei file per te. Leggi questa pagina se vuoi cambiare qualcosa nelle tue app e non vuoi farlo a mano.
@@ -7,7 +7,7 @@ Molfar è l'agente AI integrato in Molfar Vertep. Qui tutto è fatto di semplici
 
 Apri la riga "Molfar" nella pagina iniziale. Ha una scheda tutta sua, la pagina dell'agente. Scrivi nella casella e premi Invio per inviare (su un telefono Invio va a capo e il pulsante con la freccia invia). Digita `/` per comandi e modelli, o `@` per nominare un file o una cosa di un'app (un personaggio, un lorebook, un preset, una persona, un gruppo, un mondo, un agente, una chat o un record di Chronicle) così guarda esattamente quello. L'elenco mostra ciò che digiti dopo `@` come sua riga di ricerca; i chip sotto mostrano solo un tipo, o solo file.
 
-Stop interrompe subito un'esecuzione; quella risposta allora dice "Stopped", così una risposta troncata non sembra mai finita. Note ed errori compaiono in alto a destra: una nota sparisce da sola, un errore resta finché non lo chiudi, e "Show all" apre per intero un messaggio lungo.
+Stop interrompe subito un'esecuzione; quella risposta allora dice "Stopped", così una risposta troncata non sembra mai finita. Una risposta non riuscita dice "Failed" con il motivo; se non è stato ancora fatto nulla, "Try again" invia di nuovo lo stesso messaggio. Note ed errori compaiono in alto a destra: una nota sparisce da sola, un errore resta finché non lo chiudi, e "Show all" apre per intero un messaggio lungo.
 
 Con un'app aperta, "Dividi" mette Molfar a sinistra e l'app dal vivo a destra, così la guardi cambiare mentre chiedi. Su un telefono è solo un'altra scheda.
 
@@ -38,7 +38,7 @@ Per cambiare i colori dell'interfaccia, apri il menu in alto a destra e premi "N
 
 - **Richieste grandi o poco chiare.** Per una nuova app o una funzione grande fa prima alcune domande con opzioni.
 - **File protetti.** Per impostazione predefinita sono protetti i file sorgente di un'app e la sua pagina principale, e anche le sue istruzioni permanenti e il file dei parametri del modello. Una scheda chiede "Allow" o "Don't allow", e la risposta vale solo per quella richiesta. L'elenco si modifica in Impostazioni, Molfar.
-- **Costi.** Prima di un compito grande, di una generazione di prova a pagamento o di un'immagine a pagamento, mostra una stima e aspetta il tuo sì. Quando dai il via a un compito grande, una barra sottile sopra la casella del messaggio confronta quanto ha speso l'esecuzione con quella stima ("80% of the estimate · $0.40 of $0.50"), con Review (ogni passaggio per intero) e Stop. Misura soltanto: nulla si ferma da solo quando la stima si esaurisce. Puoi cambiarlo in Impostazioni, Molfar, Controlli dei costi.
+- **Costi.** Prima di un compito grande, di una generazione di prova a pagamento o di un'immagine a pagamento, mostra una stima e aspetta il tuo sì. Quando dai il via a un compito grande, una barra sottile sopra la casella del messaggio confronta quanto ha speso l'esecuzione con quella stima ("80% of the estimate · $0.40 of $0.50"), con Review (ogni passaggio per intero) e Stop. Dall'80% diventa color ambra e dice "Close to the estimate", oltre la stima "Over the estimate". Misura soltanto: nulla si ferma da solo quando la stima si esaurisce. Puoi cambiarlo in Impostazioni, Molfar, Controlli dei costi.
 - **Comandi della shell.** Dipende dalla modalità, vedi sotto.
 - **Modifiche ai dati di un’app.** Un’app può chiedere che Molfar domandi prima di cambiare i suoi dati tramite essa; Roleplay lo fa quando applica o annulla modifiche a una scheda personaggio. Una scheda mostra la domanda dell’app, cosa cambierebbe e i due pulsanti dell’app ("Apply" e "Skip", se l’app non ne indica altri), in ogni modalità, anche Works on its own. Solo un sì invia la modifica; con un no non viene scritto nulla e lui prosegue senza.
 
@@ -49,7 +49,7 @@ Si ferma anche da solo quando gira in tondo: la stessa chiamata con la stessa ri
 
 ## Come viene eseguito un messaggio
 
-La riga sopra la casella del messaggio contiene tutto ciò che decide come verrà eseguito il prossimo messaggio: quanto fa Molfar, il modello e il suo ragionamento, e i permessi. Mentre lavora, una modifica lì vale per il messaggio successivo.
+La riga sopra la casella del messaggio contiene tutto ciò che decide come verrà eseguito il prossimo messaggio: quanto fa Molfar, il modello e il suo ragionamento, e i permessi. Mentre lavora, una modifica lì vale per il messaggio successivo. Come Agent legge anche un messaggio che invii nel frattempo, dopo il passaggio in corso. Una risposta rapida e Assistant non ne leggono: le tue parole aspettano nella casella finché la risposta non è pronta.
 
 - **Quick answer** (2 chiamate al modello) è lo sportello informazioni della guida: chiedi come funziona qualcosa in Molfar Vertep o in un'app installata. La prima chiamata sceglie le pagine della guida che rispondono alla domanda, la seconda risponde partendo da quelle, con i passaggi. Niente strumenti, niente file, niente messaggi precedenti, quindi è economica e veloce. Quando la guida non copre la domanda, la risposta lo dice e indica le pagine più vicine. Se le chiedi di fare o controllare qualcosa nel tuo spazio di lavoro, la risposta dice che è un lavoro per Agent e offre "Ask again as Agent". Una risposta rapida è segnata "Quick answer".
 - **Assistant** lavora su un massimo di 3 file che scegli con @: una scheda, un lorebook, un preset, un agente, un mondo, una chat, un record di Chronicle o qualsiasi file di testo. Legge solo quei file e le tue parole. O risponde su di essi (per esempio riassume una chat o giudica una scheda) o modifica uno di essi, mostrato come diff con "Apply" e "Don't apply"; nulla viene scritto prima che premi Apply. Un'immagine conservata dentro un file, come il ritratto di una scheda, non conta ai fini di quanto può essere grande il file e resta com'è. Le chat vengono solo lette, mai modificate. In una chat che solo pianifica mostra la modifica e non scrive nulla. Se il file è cambiato mentre la scheda era aperta, non viene scritto nulla e la risposta lo dice. Una richiesta troppo grande per esso finisce con "Ask again as Agent". La risposta è segnata "Assistant" con il modo in cui è finita.
@@ -60,9 +60,9 @@ L'ultima scelta resta per tutte le chat finché non la cambi.
 
 In un progetto, una nuova chat parte con il modello e il ragionamento che hai scelto per ultimi in quel progetto.
 
-Accanto al modello, un piccolo segno dice dove gira: "On this machine" (un modello sul tuo computer o sulla tua rete di casa) o "Cloud" (presso il provider, via internet). Con Auto il modello viene scelto quando invii, quindi dice "Location not known". Su un telefono la stessa riga è in fondo al pannello del modello.
+Accanto al modello, un piccolo segno dice dove gira: "On this machine" (un modello sul tuo computer o sulla tua rete di casa) o "Cloud" (presso il provider, via internet). Se l'elenco dei modelli non dice dove gira un modello, c'è scritto "Not known". Su un telefono la stessa riga è in fondo al pannello del modello.
 
-Sotto ogni risposta, una riga dice quanto è servito, per esempio "2 model calls · 6 tool calls · 12.0k tok". Toccala per i dettagli. I conteggi dei token sono quelli del provider; la suddivisione tra input, cache e output è una stima di Molfar. Se il provider non ha riportato conteggi, la riga dice "usage not reported" invece di 0. L'ispettore del prompt segna le risposte rapide e le richieste di Assistant, e le elenca con la chat a cui appartengono.
+Sotto ogni risposta, una riga dice quanto è servito, per esempio "2 model calls · 6 tool calls · 12.0k tok". Toccala per i dettagli. I conteggi dei token sono quelli del provider; come l'input si divide tra prompt, strumenti, compiti precedenti e risultati degli strumenti è una stima di Molfar. Se il provider non ha riportato conteggi, la riga dice "usage not reported" invece di 0. L'ispettore del prompt segna le risposte rapide e le richieste di Assistant, e le elenca con la chat a cui appartengono.
 
 ## Modalità
 

@@ -6,7 +6,7 @@ Molfar is the AI agent built into Molfar Vertep. Everything here is plain files,
 
 Open the "Molfar" row on the start page. He gets his own tab, the agent page. Write in the box and press Enter to send (on a phone, Enter makes a new line and the arrow button sends). Type `/` for commands and templates, or `@` to name a file or a thing of an app (a character, lorebook, preset, persona, group, world, agent, chat or Chronicle record) so he looks at exactly that one. The list shows what you type after `@` as its search line; the chips under it show only one kind, or only files.
 
-Stop ends a run at once; that reply then says "Stopped", so a cut-short answer never looks finished. Notes and errors appear at the top right: a note goes away by itself, an error stays until you close it, and "Show all" opens a long one in full.
+Stop ends a run at once; that reply then says "Stopped", so a cut-short answer never looks finished. A reply that could not be made says "Failed" with the reason; if nothing was done yet, "Try again" sends the same message once more. Notes and errors appear at the top right: a note goes away by itself, an error stays until you close it, and "Show all" opens a long one in full.
 
 With an app open, "Split" puts Molfar on the left and the app live on the right, so you watch it change while you ask. On a phone he is just another tab.
 
@@ -37,7 +37,7 @@ To change the colours of the interface, open the menu at the top right and press
 
 - **Big or unclear requests.** For a new app or a large feature he asks a few questions with options first.
 - **Protected files.** By default an app's source files and its main page are protected, and so are his own standing instructions and the model parameters file. A card asks "Allow" or "Don't allow", and the answer covers that one request only. You edit the list in Settings, Molfar.
-- **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Once you say go on to a big task, a thin bar over the message box sets what the run has spent against that estimate ("80% of the estimate · $0.40 of $0.50"), with Review (every step in full) and Stop. It only measures: nothing stops by itself when the estimate runs out. Change this in Settings, Molfar, Cost checks.
+- **Cost.** Before a big task, a paid test generation or a paid picture, he shows an estimate and waits for your yes. Once you say go on to a big task, a thin bar over the message box sets what the run has spent against that estimate ("80% of the estimate · $0.40 of $0.50"), with Review (every step in full) and Stop. From 80% it turns amber and says "Close to the estimate", and past it "Over the estimate". It only measures: nothing stops by itself when the estimate runs out. Change this in Settings, Molfar, Cost checks.
 - **Shell commands.** Depending on the mode, below.
 - **Changes to an app's data.** An app can ask before Molfar changes its data through it; Roleplay does, for applying or undoing changes to a character card. A card shows the app's question, what would change, and the app's own two buttons ("Apply" and "Skip" unless the app names them), in every mode, Works on its own too. Only yes sends the change; on no nothing is written and he goes on without it.
 
@@ -48,7 +48,7 @@ He also stops by himself when he goes in circles: the same call with the same an
 
 ## How a message runs
 
-The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message.
+The row above the message box holds everything that decides how your next message runs: how much Molfar does, the model and its reasoning, and the permissions. While he works, a change there applies to the next message. As Agent he also reads a message you send meanwhile, after his current step. A quick answer and Assistant read none: your words wait in the box until the answer is done.
 
 - **Quick answer** (2 model calls) is the guide's reference desk: ask how something in Molfar Vertep or an installed app works. The first call picks the guide pages that answer the question, the second answers from them, with the steps. No tools, no files, no earlier messages, so it is cheap and fast. When the guide does not cover the question, the reply says so and names the closest pages. If you ask it to do or check something in your workspace, the reply says that is Agent's job and offers "Ask again as Agent". A quick reply is marked "Quick answer".
 - **Assistant** works on up to 3 files you pick with @: a card, a lorebook, a preset, an agent, a world, a chat, a Chronicle record or any text file. It reads only those files and your words. It either answers about them (for example sums up a chat or judges a card) or changes one of them, shown as a diff with "Apply" and "Don't apply"; nothing is written before you press Apply. A picture stored inside a file, such as a card's portrait, does not count towards how large the file may be and stays as it is. Chats are only read, never changed. In a chat that only plans it shows the change and writes nothing. If the file changed while the card was open, nothing is written and the reply says so. A request too big for it ends with "Ask again as Agent". The reply is marked "Assistant" with how it ended.
@@ -59,9 +59,9 @@ The last pick stays for every chat until you change it.
 
 In a project, a new chat starts with the model and reasoning you picked last in that project.
 
-Next to the model, a small mark says where it runs: "On this machine" (a model on your own computer or home network) or "Cloud" (at the provider, over the internet). With Auto the model is picked when you send, so it says "Location not known". On a phone the same line is at the bottom of the model sheet.
+Next to the model, a small mark says where it runs: "On this machine" (a model on your own computer or home network) or "Cloud" (at the provider, over the internet). If the model list does not say where a model runs, it reads "Not known". On a phone the same line is at the bottom of the model sheet.
 
-Under each reply, one line says what it took, for example "2 model calls · 6 tool calls · 12.0k tok". Tap it for the details. The token counts are the provider's own; the split between input, cache and output is Molfar's estimate. If the provider reported no counts, the line says "usage not reported" instead of 0. The prompt inspector marks quick answers and Assistant requests, and lists them with the chat they belong to.
+Under each reply, one line says what it took, for example "2 model calls · 6 tool calls · 12.0k tok". Tap it for the details. The token counts are the provider's own; how the input splits into prompt, tools, earlier tasks and tool results is Molfar's estimate. If the provider reported no counts, the line says "usage not reported" instead of 0. The prompt inspector marks quick answers and Assistant requests, and lists them with the chat they belong to.
 
 ## Mode
 

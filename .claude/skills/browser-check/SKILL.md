@@ -43,12 +43,27 @@ await close()
 Run it with `cd $W && bun t.mjs`.
 - The mock answers each request with the next turn of its script, cycling. A turn is `{text}` or `{tool, args}`. The default script reads AGENTS.md, then answers.
 - An `ask_user` turn opens the card: click it in the page.
+- Several tools in one turn (they run side by side): `{ tools: [{ tool, args }, …] }`. `thinking: "…"` sends reasoning first. `{ status: 400, error: "…" }` is a provider that refuses.
+- A lookup that takes as long as you want: `app_check` on an app nobody builds, with `wait_ms`.
 - A turn with `drop: true` breaks the connection after its first words (a provider that closes the socket mid-stream); `dropTimes: 2` breaks only the first two requests, then answers.
 - Native `confirm()` dialogs: `page.on("dialog", (d) => d.accept())`.
 - Controlled checkboxes: `.click()` and wait, not `.check()`.
 
 ## 4. Stop
 `.claude/skills/browser-check/stop.sh $W` stops the engine and the mock by PID (on Windows also whatever still listens on their ports, through taskkill). Never `pkill -f src/index.ts`: it matches your own shell.
+
+## The Molfar page (issue #627)
+After a change in `client-agent/`, run the whole page check on a fresh engine (about 6 minutes, four screens):
+```bash
+.claude/skills/browser-check/start.sh $W && cd $W && bun molfar-page-check.mjs     # exit code 1 on a failure
+ONLY=desktop-dark,phone-light SHOTS=<folder> PREFIX=before- bun molfar-page-check.mjs
+```
+It goes through idle, the three modes, a steer, a stop, approvals (yes and no, checked on disk), a question, a failed step, a provider
+error, the budget bar crossing its estimate, parallel lookups that end in reverse, the Inspector, the run report with Undo, a reload in
+the middle and after, and a chat from before run modes, at 1280 and 390 px, dark and light. Each state is also checked for sideways
+scroll, overlaps in the run bar, text contrast (4.5:1, computed), unnamed controls and doubled messages; the keyboard walk checks the Tab
+order and that focus shows. The page's socket goes through the script, which can hold it back (`socketLag`): that is how "the answer came
+before the last words" is tested. It changes the workspace's settings and prices, so never point it at a real one.
 
 ## Roleplay and the Agent forge (issue #141)
 The real Roleplay app can run in the throwaway engine, with the fake model, in its own light theme.
@@ -95,6 +110,22 @@ REAL_MODEL=deepseek/deepseek-v4.1-flash ROLEPLAY=<Roleplay checkout> .claude/ski
 - The browser: the cloud image's /opt/pw-browsers, else an installed Chrome or Edge (Windows, macOS, Linux); `CHROME_PATH` overrides.
 - Screens prove layout. A behavior claim needs the file on disk (`$DATA/...`) or an API read too.
 - A subagent building UI gets this file's path and runs the same steps; ask it for screenshot paths and look at them yourself.
+
+## Before and after: the release check of the agent epic (issue #628)
+`release-check.mjs` does three things twice, the old way and the new way, on made-up cards: a question from the guide (Agent, Quick
+answer), a change of one card (Agent, Assistant), a lookup over 24 records (without `json_batch`, with it). No browser is needed.
+```bash
+MOCK_CONTEXT=200000 .claude/skills/browser-check/start.sh $W
+WORK=$W LABEL=mock bun .claude/skills/browser-check/release-check.mjs        # exit code 1 when an answer or a file is wrong
+REAL_MODEL=<id> .claude/skills/browser-check/start.sh $W                     # a fresh engine, a real model (see above for the key)
+WORK=$W LABEL=real RUNS=3 bun .claude/skills/browser-check/release-check.mjs # 18 short runs; they cost what the model costs
+```
+It writes `$W/release-<label>.md` (a table for the issue) and `.json`: rounds, tool calls, tools offered, input, cached, output, failed
+calls, repairs, time, approvals, and whether the answer and every file on disk are right. What nobody counted reads `unknown`. With the
+stand-in model the rounds are a script: only the size of the requests means something. To compare two engine builds run it on each.
+
+## Change with Molfar in Roleplay (issue #630)
+`look-check.mjs`, 55 checks with the stand-in model on a fresh engine: `install-roleplay.sh $W <checkout>`, `cp` the script to `$W`, run it there.
 
 ## The places map of Roleplay (issue #454)
 A scripted end-to-end check with assertions and an exit code (about 30 checks): icons, drag, lock, full name and rename, picture and

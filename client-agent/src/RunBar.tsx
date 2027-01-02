@@ -15,7 +15,7 @@ import { nameIn } from "@/agent-identity"
  *  works on up to three files you pick with @. The call counts are what each mode costs, so the
  *  choice is by what you want done; Assistant's count is the budget picked beside it. */
 export const RUN_MODE_INFO = {
-  quick: { label: "Quick answer", cost: "1 call", help: "Answers from the guide and what it knows. No tools, no files, no history." },
+  quick: { label: "Quick answer", cost: "2 calls", help: "Answers from the guide and what it knows. No tools, no files, no history." },
   assistant: { label: "Assistant", cost: "1-2 calls", help: "Works on up to 3 files you pick with @: changes one (you approve the change first) or answers about them." },
   agent: { label: "Agent", cost: "many calls", help: "Works in your workspace: reads, changes and checks files, apps and settings." },
 } as const
@@ -156,7 +156,8 @@ export function RunBar(): ReactNode {
       ) : (
         <PhoneComposerChip />
       )}
-      {running ? <span className="text-muted-foreground ms-auto shrink-0 ps-2 text-[11px]">Changes apply to the next message</span> : null}
+      {/* a narrow bar has no room for it beside the model's name; the menus say it */}
+      {running ? <span className="text-muted-foreground ms-auto hidden lg:inline shrink-0 ps-2 text-[11px]">Changes apply to the next message</span> : null}
     </div>
   )
 }
