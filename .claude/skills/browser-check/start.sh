@@ -12,6 +12,7 @@
 #   REAL_CONTEXT    context window to declare (default 128000)
 # With REAL_MODEL set, the real model is the only shown one and MODEL_REF points at it
 # (MOCK_MODEL_REF keeps the mock's ref; the mock still serves embeddings).
+# Optional MOCK_CONTEXT: the context window of the mock model (default 32000: up to that Molfar takes his short prompt and fewer tools)
 # Optional ROLEPLAY=<Roleplay checkout> installs the app through install-roleplay.sh and makes
 # it the active app, so its contract (AGENTS.md, data/README.md) is in the workspace.
 set -euo pipefail
@@ -45,7 +46,7 @@ URL="http://127.0.0.1:$PORT"
 curl -sf -c "$WORK/jar" -b "$WORK/jar" -H 'content-type: application/json' -X POST "$URL/v1/auth/setup" \
   -d "{\"token\":\"$TOKEN\",\"username\":\"$USER_NAME\",\"password\":\"$PASS\"}" >/dev/null
 CONN=$(curl -sf -c "$WORK/jar" -b "$WORK/jar" -H 'content-type: application/json' -H "origin: $URL" -X POST "$URL/v1/settings/connections" \
-  -d "{\"name\":\"Mock\",\"api\":\"openai-completions\",\"baseUrl\":\"http://127.0.0.1:$MOCK_PORT/v1\",\"models\":[{\"id\":\"mock-model\",\"contextWindow\":32000}],\"key\":\"sk-mock\"}" \
+  -d "{\"name\":\"Mock\",\"api\":\"openai-completions\",\"baseUrl\":\"http://127.0.0.1:$MOCK_PORT/v1\",\"models\":[{\"id\":\"mock-model\",\"contextWindow\":${MOCK_CONTEXT:-32000}}],\"key\":\"sk-mock\"}" \
   | bun -e 'console.log(JSON.parse(await Bun.stdin.text()).connection.id)')
 # without this the engine runs the first model it finds (often a provider
 # from the environment), not the mock
