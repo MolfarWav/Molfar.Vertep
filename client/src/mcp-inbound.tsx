@@ -1,5 +1,7 @@
-// Settings > MCP servers, the other direction (#626): which apps on this computer may read this account.
+// Settings > MCP servers, the other direction (#626): which apps on this computer may read this account,
+// and ask for changes of cards (the owner decides each one: inbound-changes.tsx).
 import { useState } from "react"
+import { InboundChangesDialog, refreshInboundChanges, useInboundChanges, waitingChanges } from "./inbound-changes"
 import { inboundMcpApi, type InboundClient, type InboundState } from "./api"
 import { getLocale, tr } from "./i18n/index"
 import { useResource } from "./use-resource"
@@ -42,7 +44,7 @@ function Snippet(props: { title: string; hint: string; text: string }) {
   )
 }
 
-function ClientRow(props: { client: InboundClient; open: boolean; onToggle: () => void; onRemove: () => Promise<void> }) {
+function ClientRow(props: { client: InboundClient; open: boolean; busy: boolean; onToggle: () => void; onRemove: () => Promise<void>; onMayAsk: (on: boolean) => void }) {
   const [asking, setAsking] = useState(false)
   const c = props.client
   const expired = Date.now() >= c.expiresAt
@@ -72,6 +74,19 @@ function ClientRow(props: { client: InboundClient; open: boolean; onToggle: () =
           </>
         )}
       </div>
+      <label className="flex items-start gap-2 text-13 text-ink max-md:min-h-[40px]">
+        <input
+          type="checkbox"
+          className="mt-0.5 size-4 shrink-0 accent-[var(--c-contrast)]"
+          checked={c.changes === true}
+          disabled={props.busy || (expired && c.changes !== true)}
+          onChange={(e) => props.onMayAsk(e.currentTarget.checked)}
+        />
+        <span>
+          {tr("May ask to change cards")}
+          <span className="block text-12 leading-4 text-ink-muted">{tr("One text field at a time. You see the old and the new text here and decide.")}</span>
+        </span>
+      </label>
       {asking ? <p className="text-12 text-ink-muted">{tr("The app stops reading at once. To give access again, add it anew.")}</p> : null}
       {text ? (
         <div className="flex flex-col gap-3 border-t border-line pt-2">
@@ -94,6 +109,9 @@ export function InboundAccess() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState("")
   const data = state.data
+  const changes = useInboundChanges()
+  const waiting = waitingChanges(changes).length
+  const [reviewing, setReviewing] = useState(false)
 
   const run = async (work: () => Promise<InboundState>): Promise<InboundState | null> => {
     setBusy(true)
@@ -102,6 +120,7 @@ export function InboundAccess() {
       // a change answers with the new state
       const next = await work()
       state.mutate(next)
+      void refreshInboundChanges()
       return next
     } catch (e) {
       setErr((e as Error).message)
@@ -123,7 +142,7 @@ export function InboundAccess() {
     <section className="flex flex-col gap-2 border-t border-line pt-4">
       <div className="flex flex-col gap-1">
         <h3 className="text-13 font-medium text-ink">{tr("Access for external apps")}</h3>
-        <p className="text-12 leading-4 text-ink-muted">{tr("An app on this computer, such as Claude Desktop or Claude Code, can read your character cards through Molfar Vertep. It cannot change anything.")}</p>
+        <p className="text-12 leading-4 text-ink-muted">{tr("An app on this computer, such as Claude Desktop or Claude Code, can read your character cards through Molfar Vertep. It changes nothing by itself.")}</p>
         <p className="text-12 leading-4 text-ink-muted">{tr("What it reads goes to that app's model provider, which may charge you. Chats, memory and keys are never shared.")}</p>
       </div>
 
@@ -145,11 +164,20 @@ export function InboundAccess() {
           {!data.appInstalled ? <p className="text-12 text-warning">{tr("Install the Roleplay app to have cards to read.")}</p> : null}
           {!data.enabled && data.clients.length ? <p className="text-12 text-warning">{tr("Switched off: the apps below cannot read now.")}</p> : null}
 
+          {waiting || changes.requests.length ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2">
+              <span className="min-w-0 flex-1 basis-40 text-13 text-ink">{waiting ? tr("Changes that wait for you: {n}", { n: waiting }) : tr("No change waits for you. The ones of the last hour can still be seen.")}</span>
+              <Button touch variant={waiting ? "primary" : "neutral"} size="normal" onClick={() => setReviewing(true)}>{waiting ? tr("Review") : tr("Show")}</Button>
+            </div>
+          ) : null}
+
           {data.clients.map((c) => (
             <ClientRow
               key={c.id}
               client={c}
               open={open === c.id}
+              busy={busy}
+              onMayAsk={(on) => void run(() => inboundMcpApi.setMayAsk(c.id, on))}
               onToggle={() => setOpen(open === c.id ? null : c.id)}
               onRemove={async () => { await run(() => inboundMcpApi.remove(c.id)) }}
             />
@@ -195,6 +223,8 @@ export function InboundAccess() {
           ) : null}
         </>
       ) : null}
+      {/* inside this dialog, so Escape closes the review and not Settings */}
+      <InboundChangesDialog open={reviewing} onClose={() => setReviewing(false)} />
       {err || state.error ? <p className="text-12 text-danger">{err || String(state.error)}</p> : null}
     </section>
   )

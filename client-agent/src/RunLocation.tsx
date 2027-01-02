@@ -3,12 +3,12 @@ import { Cloud, Desktop, Question } from "@phosphor-icons/react"
 import type { ReactNode } from "react"
 import { InfoTip } from "./InfoTip"
 import { RUN_LOCATION_INFO, locationKey, runLocation } from "./run-location"
-import { effectiveModel, localTaskModel, useAgent } from "./store"
+import { effectiveModel, firstShownRef, localTaskModel, useAgent } from "./store"
 
 const ICON = { local: Desktop, remote: Cloud, unknown: Question } as const
 
 function useRunLocation(): "local" | "remote" | "unknown" {
-  return useAgent((s) => (localTaskModel(s) ? "local" : locationKey(runLocation(s.models, effectiveModel(s)))))
+  return useAgent((s) => (localTaskModel(s) ? "local" : locationKey(runLocation(s.models, effectiveModel(s) ?? firstShownRef(s.models)))))
 }
 
 /** Said when this device gives the picked mode to a model of its own: then the model beside it is not the one that answers. */

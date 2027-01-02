@@ -68,6 +68,8 @@ export interface EngineRun {
   checkpoints?: RunCheckpoint[]
   /** the person pressed Stop during this run */
   stopped?: boolean
+  /** the model call failed: what the chat showed (#627) */
+  error?: string
   /** "quick": a quick answer with no tools; "assistant": one scoped task (#621) */
   runMode?: "quick" | "assistant"
   /** an Assistant run: the task and how it ended */
@@ -214,7 +216,7 @@ export async function api<T>(method: string, p: string, body?: unknown): Promise
 
 export const sessionsApi = {
   list: () => api<{ sessions: EngineSession[] }>("GET", "/v1/agent/sessions").then((r) => r.sessions ?? []),
-  get: (id: string) => api<{ runs: EngineRun[]; inflight?: string }>("GET", `/v1/agent/sessions/${encodeURIComponent(id)}`),
+  get: (id: string) => api<{ runs: EngineRun[]; inflight?: string; corrections?: boolean }>("GET", `/v1/agent/sessions/${encodeURIComponent(id)}`),
   remove: (id: string) => api("DELETE", `/v1/agent/sessions/${encodeURIComponent(id)}`),
   /** the page is closing: a delete that outlives it (keepalive), nothing to wait for */
   removeOnLeave: (id: string): void => {

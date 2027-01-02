@@ -561,6 +561,8 @@ export interface InboundClient {
   createdAt: number
   expiresAt: number
   lorebooks: boolean
+  /** May ask for changes of cards; the owner decides each one. */
+  changes?: boolean
   lastUsedAt?: number
   /** What an external app starts: no secret in either. */
   command: string
@@ -575,11 +577,45 @@ export interface InboundState {
   added?: string
 }
 
+/** A change an external app asked for, as the owner reads it. */
+export interface InboundChange {
+  id: string
+  clientId: string
+  clientName: string
+  characterId: string
+  characterName: string
+  field: string
+  subjectName?: string
+  before: string
+  after: string
+  /** Card texts the Profile writes anew because of it: "description", "personality". */
+  alsoRewrites: string[]
+  state: "waiting" | "applying" | "applied" | "undone" | "refused" | "expired" | "stale"
+  reason?: "card-changed" | "access-ended" | "app-refused" | "not-kept"
+  /** Roleplay's own words, in English. */
+  detail?: string
+  createdAt: number
+  expiresAt: number
+  decidedAt?: number
+  undoUntil?: number
+}
+
+export interface InboundChanges {
+  /** Some app may ask; while none may there is nothing to look for. */
+  asking: boolean
+  requests: InboundChange[]
+}
+
+export type InboundDecision = "apply" | "refuse" | "refuse-and-stop" | "undo"
+
 export const inboundMcpApi = {
   get: () => api<InboundState>("GET", "/v1/inbound-mcp"),
   setEnabled: (enabled: boolean) => api<InboundState>("PUT", "/v1/inbound-mcp", { enabled }),
   add: (client: { name: string; days: number; lorebooks: boolean }) => api<InboundState>("POST", "/v1/inbound-mcp/clients", client),
   remove: (id: string) => api<InboundState>("DELETE", `/v1/inbound-mcp/clients/${encodeURIComponent(id)}`),
+  setMayAsk: (id: string, changes: boolean) => api<InboundState>("PATCH", `/v1/inbound-mcp/clients/${encodeURIComponent(id)}`, { changes }),
+  changes: () => api<InboundChanges>("GET", "/v1/inbound-mcp/changes"),
+  decide: (id: string, decision: InboundDecision) => api<InboundChanges>("POST", `/v1/inbound-mcp/changes/${encodeURIComponent(id)}/${decision}`),
 }
 
 // ---- sign-in (user picker + optional password; cookies do the auth) ----

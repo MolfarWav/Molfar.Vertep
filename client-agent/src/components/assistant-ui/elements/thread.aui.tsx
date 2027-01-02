@@ -412,6 +412,7 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
   // runtime is on this chat's thread (an unsaved chat is its default thread).
   const onThread = useAuiState((s) => s.threads.mainThreadId) === (sessionId ?? DEFAULT_THREAD_ID);
   const running = useAuiState((s) => s.thread.isRunning);
+  const corrections = useAgentStore((s) => s.corrections);
   // While Molfar works the runtime ignores Enter (no queue adapter); the store's
   // send() turns a send during a run into a steer, so submit the form ourselves.
   const steerOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -423,7 +424,10 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
     if (!running) return;
     // the runtime's own submit is off during a run; send() reaches onNew, which steers
     e.preventDefault();
-    if (aui.composer.getState().canSend) void aui.composer.send();
+    if (!aui.composer.getState().canSend) return;
+    if (corrections) return void aui.composer.send();
+    // nothing would read it: keep the words in the box
+    useAgentStore.getState().setBanner({ kind: "info", text: nameIn("Molfar reads no messages during this answer. Yours stays in the box: send it when the answer is done, or press Stop.") });
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: draftSeed only re-runs the load for an unchanged thread
   useEffect(() => {
@@ -462,7 +466,7 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
           >
             <ComposerProjectRow />
             <ComposerPrimitive.Input
-              placeholder={running ? nameIn("Add to what Molfar is doing…") : nameIn("Ask Molfar…")}
+              placeholder={running ? nameIn(corrections ? "Add to what Molfar is doing…" : "Molfar is answering. Write the next message…") : nameIn("Ask Molfar…")}
               className="aui-composer-input caret-primary placeholder:text-muted-foreground/60 max-h-48 min-h-10 w-full resize-none bg-transparent px-2.5 py-1 text-base leading-6 outline-none"
               rows={1}
               autoFocus={autoFocus}
@@ -486,6 +490,8 @@ const Composer: FC<{ autoFocus: boolean }> = ({ autoFocus }) => {
 // The form's submit handler already ignores an empty composer.
 const SteerButton: FC = () => {
   const empty = useAuiState((s) => s.composer.isEmpty);
+  const corrections = useAgentStore((s) => s.corrections);
+  if (!corrections) return null;
   return (
     <TooltipIconButton
       tooltip={empty ? nameIn("Type a message to send it to Molfar now") : nameIn("Send to Molfar now")}

@@ -263,6 +263,7 @@ export function PhoneComposerChip(): ReactNode {
   const model = useAgent(effectiveModel)
   const reasoning = useAgent(effectiveReasoning)
   const mode = useAgent((s) => s.mode)
+  const running = useAgent((s) => s.running)
   const current = model ? models.find((m) => `${m.provider}/${m.modelId}` === model) : models.find((m) => m.shown)
   const hasLevels = !!current?.reasoning && current.reasoningLevels.includes(reasoning)
   return (
@@ -286,6 +287,7 @@ export function PhoneComposerChip(): ReactNode {
         ) : null}
         <div className="text-muted-foreground text-xs">Permissions</div>
         <div className="flex"><ModeSelect /></div>
+        {running ? <div className="text-muted-foreground text-xs">Changes apply to the next message.</div> : null}
         <RunLocationLine />
       </PopoverContent>
     </Popover>

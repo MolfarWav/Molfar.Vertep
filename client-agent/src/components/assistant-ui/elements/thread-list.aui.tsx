@@ -357,7 +357,7 @@ export const ThreadListItem: FC = () => {
               <ThreadListItemPrimitive.Title fallback="New Chat" />
             </span>
             {typeof lastAt === "number" && lastAt > 0 ? (
-              <span data-slot="aui_thread-list-item-time" className="text-muted-foreground truncate text-[11px] leading-4">
+              <span data-slot="aui_thread-list-item-time" className="text-muted-foreground group-data-active:text-foreground/70 truncate text-[11px] leading-4">
                 {whenLabel(lastAt)}
               </span>
             ) : null}

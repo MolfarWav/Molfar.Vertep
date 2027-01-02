@@ -11,8 +11,9 @@ import { PluginStoreService } from "../plugins/store.js";
 import { cleanHosts, hostAllowed as pluginHostAllowed } from "../plugins/network-hosts.js";
 import { wantsRoute } from "../plugins/route-paths.js";
 import { discoverPlugins, discoverAppPlugins, runPluginHook, runPluginHookOutcome, runPluginRoute, runPluginTool, readPluginExport, syncSchedules, stopSchedules, invalidatePluginCache, collectSiblingTools, collectSiblingLlmHooks, collectInsertCeilings, mergeToolBridges, type LoadedPlugin, type PluginRuntimeDeps, type PluginToolBridge } from "../plugins/runtime.js";
-import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, readStore, removeClient, setEnabled, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
-import { INBOUND_APP, INBOUND_OPERATIONS, runInbound } from "../mcp/inbound/operations.js";
+import { checkGrant, cleanName, createClient, grantFile, GRANT_DAYS, mayAskNow, readStore, removeClient, setEnabled, setMayAsk, touchClient, type GrantCheck } from "../mcp/inbound/grants.js";
+import { CHANGE_LIMITS, ChangeDesk, writableFields, type CardApp } from "../mcp/inbound/changes.js";
+import { INBOUND_APP, INBOUND_OPERATIONS, Refused, runInbound } from "../mcp/inbound/operations.js";
 import { McpRegistry, WEB_SEARCH_PRESET, readStdioApprovals, stdioFingerprint, writeStdioApproval, type CredentialMap, type McpServerConfig } from "../mcp/registry.js";
 import { assetPeers, forgetGrants, forgetPeer, moveGrants, peerMounts, readGrants, readState, setGrant, type PeerMount } from "../apps/reads.js";
 import { moveShellAccess, setShellAccess, shellAccess } from "../apps/shell-access.js";
@@ -2953,8 +2954,9 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
       .map((l) => JSON.parse(l) as Record<string, unknown>)
       .filter((r) => r.type === "run" || r.type === "compact");
     // a page opened mid-run (a reload, another tab) has no record of the run that is going: name its message
-    const inflight = activeRuns.get(`${c.get("user").username}:${id}`)?.inflight;
-    return c.json({ sessionId: id, runs, ...(inflight ? { inflight } : {}) });
+    const active = activeRuns.get(`${c.get("user").username}:${id}`);
+    // `corrections`: whether a message sent now reaches the run (only an Agent run reads one, see /steer)
+    return c.json({ sessionId: id, runs, ...(active?.inflight ? { inflight: active.inflight, corrections: active instanceof UserAgent } : {}) });
   });
 
   app.post("/v1/agent", async (c) => {
@@ -4322,7 +4324,7 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return c.json({ ok: true });
   });
 
-  // ---------- inbound MCP: external apps read, over the local stdio bridge (#626) ----------
+  // ---------- inbound MCP: external apps read, and ask for a change, over the local stdio bridge (#626) ----------
   /** True for a request made on this computer and not passed on by a proxy or a tunnel. */
   const fromThisMachine = (c: Context): boolean => {
     if (["x-forwarded-for", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip", "origin"].some((h) => c.req.header(h) !== undefined)) return false;
@@ -4332,10 +4334,21 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     return peer === undefined || peer === "127.0.0.1" || peer === "::1" || peer === listenHost(config);
   };
 
-  // No session and no API token: the grant in the body is the whole authority, and it reads five things.
+  /** What external apps asked to change and the owner has not decided, or decided within the hour. In memory only. */
+  const changeDesk = new ChangeDesk((username, clientId) => {
+    const u = users.get(username);
+    return u?.enabled !== false && u?.role === "admin" && mayAskNow(dataDir, username, clientId);
+  });
+  const cardApp = (u: UserRecord): CardApp => ({
+    read: (route, query) => dispatchAppRoute(u, INBOUND_APP, "GET", route, query, undefined),
+    write: (route, body) => dispatchAppRoute(u, INBOUND_APP, "POST", route, {}, body),
+  });
+
+  // No session and no API token: the grant in the body is the whole authority. It reads, and may leave a request.
   app.post("/v1/inbound/mcp", async (c) => {
     if (!fromThisMachine(c)) return c.json({ error: "only from this computer" }, 403);
-    const capped = await readCappedBody(c, 16 * 1024);
+    // two texts at the limit, in letters of three bytes
+    const capped = await readCappedBody(c, 16 * 1024 + 2 * 3 * CHANGE_LIMITS.maxTextLength);
     if (!capped.ok) { c.header("connection", "close"); return c.json({ error: capped.error }, 413); }
     let body: { user?: unknown; client?: unknown; token?: unknown; op?: unknown; args?: unknown };
     try {
@@ -4354,7 +4367,16 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (!u || !before.ok) return c.json({ error: before.ok ? "no access" : before.error }, 403);
     const client = before.client;
     const op = typeof body.op === "string" ? body.op.slice(0, 40) : "";
-    const answer = await runInbound(op, body.args, client, (route, query) => dispatchAppRoute(u, INBOUND_APP, "GET", route, query, undefined));
+    const answer = await runInbound(op, body.args, client, cardApp(u).read, {
+      limits: { ...CHANGE_LIMITS },
+      writable: writableFields,
+      ask: async (raw) => {
+        const asked = await changeDesk.ask(username, client, raw, cardApp(u));
+        log.info(`[mcp-inbound] ${username}/${client.name}: asks to change ${String(asked.field)} of ${String(asked.characterId)}, request ${String(asked.requestId)}`);
+        return asked;
+      },
+      status: (raw) => changeDesk.status(username, client, raw),
+    });
     // removed, expired or switched off while the read ran: the answer stays here
     const after = check();
     if (!after.ok) return c.json({ error: after.error }, 403);
@@ -4409,6 +4431,59 @@ export function buildApp(deps: AppDeps): Hono<AppEnv> {
     if (!removeClient(dataDir, c.get("user").username, c.req.param("id"))) return c.json({ error: "no such client" }, 404);
     log.info(`[mcp-inbound] ${c.get("user").username}: removed a client`);
     return c.json(inboundState(c.get("user")));
+  });
+  // the separate switch "May ask to change cards"
+  app.patch("/v1/inbound-mcp/clients/:id", async (c) => {
+    requireAdmin(c);
+    const body = await c.req.json<{ changes?: unknown }>().catch(() => null);
+    if (typeof body?.changes !== "boolean") return c.json({ error: "changes is true or false" }, 400);
+    if (!setMayAsk(dataDir, c.get("user").username, c.req.param("id"), body.changes)) return c.json({ error: "no such client" }, 404);
+    log.info(`[mcp-inbound] ${c.get("user").username}: a client may ${body.changes ? "" : "not "}ask to change cards`);
+    return c.json(inboundState(c.get("user")));
+  });
+
+  /** `asking`: some app may ask at all; while none may, the shell has nothing to look for. */
+  const changesState = (u: UserRecord) => ({
+    asking: readStore(dataDir, u.username).clients.some((x) => mayAskNow(dataDir, u.username, x.id)),
+    requests: changeDesk.list(u.username),
+  });
+  /** A decision is the owner's own press in the shell: this browser's session, from our own page. An API token, a page
+   *  of another origin or a relayed app request is not that. */
+  const fromOwnShell = (c: Context<AppEnv>): boolean => {
+    const cookie = sessionTokenOf(parseCookies(c.req.header("cookie") ?? ""));
+    if (!cookie || sessions.verify(cookie)?.username !== c.get("user").username || c.get("bridgeApp")) return false;
+    const site = c.req.header("sec-fetch-site");
+    if (site !== undefined && site !== "same-origin") return false;
+    const host = (c.req.header("host") ?? new URL(c.req.url).host).trim().toLowerCase();
+    try {
+      return new URL(c.req.header("origin") ?? "").host.toLowerCase() === host;
+    } catch {
+      return false;
+    }
+  };
+  app.get("/v1/inbound-mcp/changes", (c) => { requireAdmin(c); return c.json(changesState(c.get("user"))); });
+  app.post("/v1/inbound-mcp/changes/:id/:decision", async (c) => {
+    requireAdmin(c);
+    if (!fromOwnShell(c)) return c.json({ error: "only the signed-in owner decides, on Molfar Vertep's own page" }, 403);
+    const u = c.get("user");
+    const id = c.req.param("id");
+    const decision = c.req.param("decision");
+    try {
+      let request: Awaited<ReturnType<ChangeDesk["apply"]>>;
+      if (decision === "apply") request = await changeDesk.apply(u.username, id, cardApp(u));
+      else if (decision === "undo") request = await changeDesk.undo(u.username, id, cardApp(u));
+      else if (decision === "refuse") request = changeDesk.refuse(u.username, id);
+      else if (decision === "refuse-and-stop") {
+        request = changeDesk.refuse(u.username, id);
+        changeDesk.refuseAll(u.username, request.clientId);
+        setMayAsk(dataDir, u.username, request.clientId, false);
+      } else return c.json({ error: "no such decision" }, 404);
+      log.info(`[mcp-inbound] ${u.username}: ${decision} request ${request.id}: ${request.state}${request.reason ? ` (${request.reason})` : ""}`);
+      return c.json({ ...changesState(u), request });
+    } catch (e) {
+      if (e instanceof Refused) return c.json({ error: e.message }, e.status);
+      throw e;
+    }
   });
 
   // ---------- MCP (per-user mcp.json registry; SPEC §5.5) ----------

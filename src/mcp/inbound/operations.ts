@@ -1,25 +1,35 @@
 /**
  * The whole surface an external MCP client can reach (#626): five read operations, each one a fixed GET
- * route of the Roleplay app (the read contract of #623) with checked arguments and a trimmed answer.
- * Nothing here takes a route, a path or a file name from the caller, and nothing writes.
+ * route of the Roleplay app (the read contract of #623) with checked arguments and a trimmed answer, and
+ * two about a change the owner decides (./changes.ts). Nothing here takes a route, a path or a file name
+ * from the caller, and nothing writes.
  */
 import type { InboundClient } from "./grants.js";
 
 export const INBOUND_APP = "roleplay";
 
-export const INBOUND_OPERATIONS = ["capabilities", "list_cards", "card_outline", "card_fields", "lore_entries"] as const;
+export const INBOUND_OPERATIONS = ["capabilities", "list_cards", "card_outline", "card_fields", "lore_entries", "request_card_change", "change_status"] as const;
 export type InboundOperation = (typeof INBOUND_OPERATIONS)[number];
 
-export const operationsOf = (client: Pick<InboundClient, "lorebooks">): InboundOperation[] =>
-  INBOUND_OPERATIONS.filter((op) => op !== "lore_entries" || client.lorebooks);
+export const operationsOf = (client: Pick<InboundClient, "lorebooks" | "changes">): InboundOperation[] =>
+  INBOUND_OPERATIONS.filter((op) => (op === "lore_entries" ? client.lorebooks : op === "request_card_change" || op === "change_status" ? client.changes === true : true));
 
 /** A GET of the Roleplay app, run as the grant's account. */
 export type InboundRead = (route: string, query: Record<string, string>) => Promise<{ status: number; payload: unknown } | null>;
 
-export type InboundResult = { ok: true; result: unknown } | { ok: false; status: 400 | 403 | 404 | 413 | 422 | 502; error: string };
+/** What a client may do about a change: ask for one, and hear what became of it. Neither can decide. */
+export interface InboundChanges {
+  limits: Bag;
+  writable: (catalogue: Bag) => string[];
+  ask: (args: unknown) => Promise<Bag>;
+  status: (args: unknown) => Bag;
+}
 
-class Refused extends Error {
-  constructor(message: string, readonly status: 400 | 403 | 404 | 413 | 422 | 502 = 400) {
+export type InboundStatus = 400 | 403 | 404 | 409 | 413 | 422 | 429 | 502;
+export type InboundResult = { ok: true; result: unknown } | { ok: false; status: InboundStatus; error: string };
+
+export class Refused extends Error {
+  constructor(message: string, readonly status: InboundStatus = 400) {
     super(message);
   }
 }
@@ -27,21 +37,21 @@ class Refused extends Error {
 const MAX_RESULT = 32_000;
 const ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/;
 const FIELD = /^[a-z_]+(\.[A-Za-z0-9_]+){1,2}$/;
-type Bag = Record<string, unknown>;
-const isBag = (v: unknown): v is Bag => !!v && typeof v === "object" && !Array.isArray(v);
+export type Bag = Record<string, unknown>;
+export const isBag = (v: unknown): v is Bag => !!v && typeof v === "object" && !Array.isArray(v);
 
-function args(value: unknown, allowed: string[]): Bag {
+export function args(value: unknown, allowed: string[]): Bag {
   const bag = value === undefined ? {} : value;
   if (!isBag(bag)) throw new Refused("arguments must be an object");
   const extra = Object.keys(bag).find((k) => !allowed.includes(k));
   if (extra !== undefined) throw new Refused(`unknown argument "${extra.slice(0, 40)}"`);
   return bag;
 }
-const id = (value: unknown, what: string): string => {
+export const id = (value: unknown, what: string): string => {
   if (typeof value !== "string" || !ID.test(value)) throw new Refused(`${what} is missing or not an id`);
   return value;
 };
-const text = (value: unknown, what: string, max: number): string | undefined => {
+export const text = (value: unknown, what: string, max: number): string | undefined => {
   if (value === undefined) return undefined;
   if (typeof value !== "string" || value.length > max) throw new Refused(`${what} is a text of up to ${max} characters`);
   return value;
@@ -52,12 +62,14 @@ const whole = (value: unknown, what: string, min: number, max: number, fallback:
   return value;
 };
 
-async function get(read: InboundRead, route: string, query: Record<string, string>): Promise<Bag> {
-  const got = await read(route, query);
-  if (!got) throw new Refused("The Roleplay app does not offer this read. Install it, or update it.", 404);
+export const get = async (read: InboundRead, route: string, query: Record<string, string>): Promise<Bag> => answerOf(await read(route, query));
+
+/** The app's answer, or its refusal in a shape that may leave. */
+export function answerOf(got: { status: number; payload: unknown } | null): Bag {
+  if (!got) throw new Refused("The Roleplay app does not offer this. Install it, or update it.", 404);
   if (got.status >= 400) {
-    const message = isBag(got.payload) && typeof got.payload.error === "string" ? got.payload.error.slice(0, 300) : "the Roleplay app refused the read";
-    const status = got.status === 404 ? 404 : got.status === 413 ? 413 : got.status === 422 ? 422 : got.status < 500 ? 400 : 502;
+    const message = isBag(got.payload) && typeof got.payload.error === "string" ? got.payload.error.slice(0, 300) : "the Roleplay app refused it";
+    const status = got.status === 404 ? 404 : got.status === 409 ? 409 : got.status === 413 ? 413 : got.status === 422 ? 422 : got.status < 500 ? 400 : 502;
     throw new Refused(message, status);
   }
   if (!isBag(got.payload)) throw new Refused("The Roleplay app gave no data.", 502);
@@ -129,11 +141,14 @@ async function loreEntries(read: InboundRead, raw: unknown): Promise<Bag> {
   return book;
 }
 
-export async function runInbound(op: unknown, raw: unknown, client: InboundClient, read: InboundRead): Promise<InboundResult> {
+export async function runInbound(op: unknown, raw: unknown, client: InboundClient, read: InboundRead, changes: InboundChanges): Promise<InboundResult> {
   try {
     if (!INBOUND_OPERATIONS.includes(op as InboundOperation)) throw new Refused("unknown operation");
     const operation = op as InboundOperation;
-    if (!operationsOf(client).includes(operation)) throw new Refused("This client was not given access to lorebooks.", 403);
+    // a client that may no longer ask can still hear what became of its own requests
+    if (!operationsOf(client).includes(operation) && operation !== "change_status") {
+      throw new Refused(operation === "lore_entries" ? "This client was not given access to lorebooks." : "This client may not ask to change cards. The owner can allow it in Molfar Vertep: Settings > MCP servers.", 403);
+    }
     let result: Bag;
     if (operation === "capabilities") {
       args(raw, []);
@@ -141,16 +156,20 @@ export async function runInbound(op: unknown, raw: unknown, client: InboundClien
       const fields = got && got.status < 400 && isBag(got.payload) ? got.payload.fields : undefined;
       result = {
         operations: operationsOf(client),
-        readOnly: true,
+        readOnly: client.changes !== true,
+        mayAskToChangeCards: client.changes === true,
         lorebooks: client.lorebooks,
         expiresAt: new Date(client.expiresAt).toISOString(),
         // an older Roleplay has no list; the outline still names the card's own fields
         ...(isBag(fields) ? { fields } : {}),
+        ...(client.changes === true && isBag(fields) ? { mayAskToChange: changes.writable(fields), changeLimits: changes.limits } : {}),
       };
     } else if (operation === "list_cards") result = await listCards(read, raw);
     else if (operation === "card_outline") result = await cardOutline(read, raw, client);
     else if (operation === "card_fields") result = await cardFields(read, raw);
-    else result = await loreEntries(read, raw);
+    else if (operation === "lore_entries") result = await loreEntries(read, raw);
+    else if (operation === "request_card_change") result = await changes.ask(raw);
+    else result = changes.status(raw);
     if (JSON.stringify(result).length > MAX_RESULT) throw new Refused("The answer is too large: ask for fewer fields, entries or cards.", 413);
     return { ok: true, result };
   } catch (e) {

@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Acceso para apps externas
 
-Otra app de IA en tu ordenador, como Claude Desktop o Claude Code, puede leer tus tarjetas de personaje de Molfar Vertep. Úsalo cuando quieras comentar o revisar una tarjeta allí sin copiar textos a mano. Está apagado hasta que lo enciendas, y solo lee.
+Otra app de IA en tu ordenador, como Claude Desktop o Claude Code, puede leer tus tarjetas de personaje de Molfar Vertep. Úsalo cuando quieras comentar o revisar una tarjeta allí sin copiar textos a mano. Está apagado hasta que lo enciendas. La app lee y, si se lo permites, puede pedirte un cambio; por sí sola no cambia nada.
 
 ## Encenderlo
 
@@ -18,7 +18,19 @@ Molfar Vertep tiene que estar en marcha mientras la otra app lee. Las dos funcio
 - Los campos de una tarjeta, unos pocos cada vez.
 - Entradas de los lorebooks, si lo permitiste.
 
-No puede cambiar nada. Nunca recibe chats, el libro de mundo propio de un chat, la memoria, los hábitos, las claves de API ni tus archivos.
+Nunca recibe chats, el libro de mundo propio de un chat, la memoria, los hábitos, las claves de API ni tus archivos.
+
+## Dejar que pida un cambio
+
+Bajo el nombre de la app hay un interruptor aparte, **Puede pedir cambios en las cartas**. Está apagado para todas las apps hasta que lo marques. Entonces la app puede pedir cambiar un campo de texto de una tarjeta cada vez, por ejemplo el escenario. El nombre, las etiquetas, los saludos, los lorebooks, los hábitos, el Alma y las imágenes quedan fuera de su alcance.
+
+1. Cuando una app pide un cambio, aparece arriba el botón **Cambios por revisar**. La misma lista se abre desde Ajustes, **Servidores MCP**.
+2. Lee el cambio: las palabras quitadas están tachadas y las nuevas, subrayadas. Los caracteres que no se ven aparecen como códigos, por ejemplo U+200B. Léelo aunque lo hayas pedido tú: un texto que la app leyó puede haberla engañado.
+3. Pulsa **Aplicar este cambio**, **Rechazar** o **Rechazar e impedir que esta app pida más**.
+
+- Una petición espera 30 minutos y una app puede tener 3 en espera. Al cerrar Molfar Vertep se pierden.
+- Si la tarjeta cambió después de la petición, no se escribe nada y la app tiene que pedirlo de nuevo.
+- **Deshacer** devuelve el texto anterior durante casi una hora después de aplicarlo.
 
 ## Pararlo
 

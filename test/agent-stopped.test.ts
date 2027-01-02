@@ -75,6 +75,24 @@ describe("a stopped run", () => {
     expect(msgsFromRuns(runs).find((m) => m.role === "assistant")?.stopped).toBeUndefined();
   });
 
+  it("a model call that failed keeps why in the record, and the chat says it after a reload (#627)", async () => {
+    const users = new UserService(dataDir);
+    users.create("admin", "admin", { password: "admin-pass-1" });
+    users.create("mia", "user", { password: "test-pass-1" });
+    const svc = new UserModelService("mia", userPaths(dataDir, "mia"), defaultInstanceConfig());
+    const handle = fauxProvider({ models: [{ id: "faux-agent" }] });
+    svc.models.setProvider(handle.provider);
+    handle.setResponses([() => fauxAssistantMessage("", { stopReason: "error", errorMessage: '400: {"message":"This key has no credit left","code":400}' })]);
+    const agent = await UserAgent.create("mia", svc, userPaths(dataDir, "mia"), users, defaultInstanceConfig(), { sessionId: "s3" });
+    const res = await agent.run("hi");
+    expect(res.error).toBe("This key has no credit left");
+    const runs = sessionRuns("s3");
+    expect(runs[0]?.error).toBe("This key has no credit left");
+    const msgs = msgsFromRuns(runs);
+    expect(msgs.map((m) => m.role)).toEqual(["user", "assistant"]);
+    expect(msgs[1]?.failed).toBe("This key has no credit left");
+  });
+
   it("a stop before any text still leaves a line in the chat", () => {
     const runs: EngineRun[] = [{ type: "run", at: 1, user: "go", assistant: "", turns: [{ tools: [] }], stopped: true }];
     const msgs = msgsFromRuns(runs);

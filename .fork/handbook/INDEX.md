@@ -25,7 +25,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Forge agents: cards, triggers, dry run, the generated block | `roleplay-forge-agents.md` |
 | Field reads and edits of a card and its lorebooks (`/card-ops`) | `roleplay-card-ops.md` |
 | A new character made with a model: the wizard, its draft, parts and prompts | `roleplay-creator.md` |
-| External apps reading cards over MCP: grants, the stdio bridge | `engine-mcp-inbound.md` |
+| External apps reading cards over MCP, and asking for a change: grants, the stdio bridge, the owner's review | `engine-mcp-inbound.md` |
 | The built-in agent: a turn, tools, memory, context folding, small windows | `engine-agent.md` |
 | The agent's shell (`bash`), the copy of the workspace in it, what it writes and deletes on disk | `engine-shell-sandbox.md` |
 | Connections, model calls from plugins, parameters, local and remote embeddings | `engine-models-embeddings.md` |
@@ -41,6 +41,7 @@ by the owner. In force since 2026-11-14: `CLAUDE.md` (rule and "Done means") and
 | Import: cards, chats into memory, a whole library from another app | `roleplay-import.md` |
 | Portraits, sprites and outfits, backgrounds, pictures drawn in play, voice | `roleplay-pictures-sprites.md` |
 | Who is in a group chat's scene, the director call, the lock and return, the group focus | `roleplay-direction.md` |
+| Changing the look of a chat, a layout or a theme with Molfar: proposals, preview, storage | `roleplay-look-helper.md` |
 | The floating map of a chat's places: layout, roads, a map picture, the chat meta `placeMap` | `roleplay-places-map.md` |
 | Personas, a character's Profile and Soul, the polish and tools plugins | `roleplay-personas-profile.md` |
 | Social Forum: the tick, what a character knows, gossip, polls, the Moderator | `social-forum.md` |

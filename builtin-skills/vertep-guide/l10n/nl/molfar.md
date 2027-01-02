@@ -1,4 +1,4 @@
-<!-- source: 6e26618be510 -->
+<!-- source: cd84ae9fc9b0 -->
 # Molfar, je agent
 
 Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit gewone bestanden, en hij bewerkt die bestanden voor je. Lees deze pagina als je iets aan je apps wilt veranderen en het niet met de hand wilt doen.
@@ -7,7 +7,7 @@ Molfar is de AI-agent die in Molfar Vertep is ingebouwd. Alles hier bestaat uit 
 
 Open de rij "Molfar" op de startpagina. Hij krijgt een eigen tabblad, de agentpagina. Schrijf in het vak en druk op Enter om te verzenden (op een telefoon maakt Enter een nieuwe regel en verstuurt de pijlknop). Typ `/` voor commando's en sjablonen, of `@` om een bestand of iets van een app te noemen (een personage, lorebook, preset, persona, groep, wereld, agent, chat of Chronicle-record), zodat hij precies daarnaar kijkt. De lijst toont wat je na `@` typt als zoekregel; de chips eronder tonen maar één soort, of alleen bestanden.
 
-Stop beëindigt een run meteen; dat antwoord zegt dan "Stopped", zodat een afgebroken antwoord er nooit af uitziet. Notities en fouten verschijnen rechtsboven: een notitie verdwijnt vanzelf, een fout blijft staan tot je hem sluit, en "Show all" opent een lange in zijn geheel.
+Stop beëindigt een run meteen; dat antwoord zegt dan "Stopped", zodat een afgebroken antwoord er nooit af uitziet. Een antwoord dat niet lukte zegt "Failed" met de reden; als er nog niets gedaan is, stuurt "Try again" hetzelfde bericht opnieuw. Notities en fouten verschijnen rechtsboven: een notitie verdwijnt vanzelf, een fout blijft staan tot je hem sluit, en "Show all" opent een lange in zijn geheel.
 
 Met een app open zet "Split" Molfar links en de app live rechts, zodat je hem ziet veranderen terwijl je vraagt. Op een telefoon is hij gewoon een ander tabblad.
 
@@ -38,7 +38,7 @@ Om de kleuren van de interface te wijzigen, open je het menu rechtsboven en druk
 
 - **Grote of onduidelijke verzoeken.** Voor een nieuwe app of een grote functie stelt hij eerst een paar vragen met opties.
 - **Beschermde bestanden.** Standaard zijn de bronbestanden van een app en de hoofdpagina beschermd, en ook zijn eigen vaste instructies en het bestand met modelparameters. Een kaart vraagt "Allow" of "Don't allow", en het antwoord geldt alleen voor dat ene verzoek. Je bewerkt de lijst in Instellingen, Molfar.
-- **Kosten.** Voor een grote taak, een betaalde testgeneratie of een betaalde afbeelding toont hij een schatting en wacht hij op je ja. Zodra je bij een grote taak doorgaan zegt, zet een dunne balk boven het berichtvak de uitgaven van de run af tegen die schatting ("80% of the estimate · $0.40 of $0.50"), met Review (elke stap volledig) en Stop. De balk meet alleen: niets stopt vanzelf als de schatting op is. Verander dit in Instellingen, Molfar, Kostencontroles.
+- **Kosten.** Voor een grote taak, een betaalde testgeneratie of een betaalde afbeelding toont hij een schatting en wacht hij op je ja. Zodra je bij een grote taak doorgaan zegt, zet een dunne balk boven het berichtvak de uitgaven van de run af tegen die schatting ("80% of the estimate · $0.40 of $0.50"), met Review (elke stap volledig) en Stop. Vanaf 80% wordt de balk amberkleurig en staat er "Close to the estimate", daarboven "Over the estimate". De balk meet alleen: niets stopt vanzelf als de schatting op is. Verander dit in Instellingen, Molfar, Kostencontroles.
 - **Shell-commando's.** Hangt af van de modus, zie hieronder.
 - **Wijzigingen in de gegevens van een app.** Een app kan vragen dat Molfar het eerst vraagt voordat hij via die app haar gegevens wijzigt; Roleplay doet dat bij het toepassen of ongedaan maken van wijzigingen aan een personagekaart. Een kaart toont de vraag van de app, wat er zou veranderen en de twee knoppen van de app ("Apply" en "Skip", tenzij de app andere noemt), in elke modus, ook bij Works on its own. Alleen bij ja wordt de wijziging verstuurd; bij nee wordt niets geschreven en gaat hij zonder verder.
 
@@ -49,7 +49,7 @@ Hij stopt ook uit zichzelf als hij in cirkels draait: dezelfde call met hetzelfd
 
 ## Hoe een bericht wordt uitgevoerd
 
-De rij boven het berichtvak bevat alles wat bepaalt hoe je volgende bericht wordt uitgevoerd: hoeveel Molfar doet, het model en zijn redenering, en de rechten. Terwijl hij werkt, geldt een wijziging daar voor het volgende bericht.
+De rij boven het berichtvak bevat alles wat bepaalt hoe je volgende bericht wordt uitgevoerd: hoeveel Molfar doet, het model en zijn redenering, en de rechten. Terwijl hij werkt, geldt een wijziging daar voor het volgende bericht. Als Agent leest hij ook een bericht dat je intussen stuurt, na zijn huidige stap. Een snel antwoord en Assistant lezen er geen: je woorden wachten in het vak tot het antwoord klaar is.
 
 - **Quick answer** (2 model calls) is de informatiebalie van de gids: vraag hoe iets in Molfar Vertep of in een geïnstalleerde app werkt. De eerste call kiest de gidspagina's die de vraag beantwoorden, de tweede antwoordt op basis daarvan, met de stappen. Geen tools, geen bestanden, geen eerdere berichten, dus het is goedkoop en snel. Als de gids de vraag niet dekt, zegt het antwoord dat en noemt het de pagina's die er het dichtst bij komen. Vraag je het om iets in je werkruimte te doen of te controleren, dan zegt het antwoord dat dat werk voor Agent is en biedt het "Ask again as Agent" aan. Een snel antwoord is gemarkeerd met "Quick answer".
 - **Assistant** werkt aan maximaal 3 bestanden die je met @ kiest: een kaart, een lorebook, een preset, een agent, een wereld, een chat, een Chronicle-record of elk tekstbestand. Het leest alleen die bestanden en je woorden. Het antwoordt erover (bijvoorbeeld een chat samenvatten of een kaart beoordelen) of wijzigt er een, getoond als diff met "Apply" en "Don't apply"; er wordt niets geschreven voordat je op Apply drukt. Een afbeelding die in een bestand is opgeslagen, zoals de portretfoto van een kaart, telt niet mee voor hoe groot het bestand mag zijn en blijft zoals het is. Chats worden alleen gelezen, nooit gewijzigd. In een chat die alleen plant, toont het de wijziging en schrijft het niets. Als het bestand veranderde terwijl de kaart open stond, wordt er niets geschreven en zegt het antwoord dat. Een verzoek dat te groot is, eindigt met "Ask again as Agent". Het antwoord is gemarkeerd met "Assistant", samen met hoe het afliep.
@@ -60,9 +60,9 @@ De laatste keuze blijft voor elke chat staan tot je hem verandert.
 
 In een project begint een nieuwe chat met het model en de redenering die je het laatst in dat project koos.
 
-Naast het model zegt een klein label waar het draait: "On this machine" (een model op je eigen computer of thuisnetwerk) of "Cloud" (bij de provider, via internet). Met Auto wordt het model gekozen bij het verzenden, dus staat er "Location not known". Op een telefoon staat dezelfde regel onderaan het modelvenster.
+Naast het model zegt een klein label waar het draait: "On this machine" (een model op je eigen computer of thuisnetwerk) of "Cloud" (bij de provider, via internet). Als de modellenlijst niet zegt waar een model draait, staat er "Not known". Op een telefoon staat dezelfde regel onderaan het modelvenster.
 
-Onder elk antwoord zegt één regel wat het kostte, bijvoorbeeld "2 model calls · 6 tool calls · 12.0k tok". Tik erop voor de details. De tokenaantallen zijn die van de provider zelf; de verdeling over input, cache en output is een schatting van Molfar. Als de provider geen aantallen meldde, staat er "usage not reported" in plaats van 0. De promptinspecteur markeert snelle antwoorden en Assistant-verzoeken, en toont ze bij de chat waar ze bij horen.
+Onder elk antwoord zegt één regel wat het kostte, bijvoorbeeld "2 model calls · 6 tool calls · 12.0k tok". Tik erop voor de details. De tokenaantallen zijn die van de provider zelf; hoe de input zich verdeelt over prompt, tools, eerdere taken en toolresultaten is een schatting van Molfar. Als de provider geen aantallen meldde, staat er "usage not reported" in plaats van 0. De promptinspecteur markeert snelle antwoorden en Assistant-verzoeken, en toont ze bij de chat waar ze bij horen.
 
 ## Modus
 

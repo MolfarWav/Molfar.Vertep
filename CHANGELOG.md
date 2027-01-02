@@ -8,6 +8,13 @@ Versions here count from 0.1.0 and are independent of upstream's.
 ## Unreleased
 
 - Added: **a text model on your own computer.** Settings > Connections and models > "On this computer (optional)" downloads a small free model (five, in three groups, 1.3 to 5.7 GB) and runs it without the internet. Test shows how it does on your computer. Give it Quick answer, Assistant or the background tasks of apps on this device; if it fails, the text is never sent to the cloud instead. A sync or a backup never carries the model or these choices. (#625)
+- Added: **an external app may ask to change a card, and you decide** (#626). In Settings > MCP servers each app has a new switch, "May ask to change cards", off until you tick it. The app can then ask for a change of one text field of one card. A button "Changes to review" appears in the top bar: you read the old and the new text, with characters you would not see shown as codes, and press Apply, Refuse, or "Refuse and stop this app asking". Nothing is written before that, a card that changed meanwhile is left alone, and Undo works for almost an hour. Names, lists, lorebooks, habits, the Soul and pictures stay out of reach.
+- For developers: `.claude/skills/browser-check/release-check.mjs` compares a guide question, a card change and a lookup over many records, the old way and the new way, with a stand-in or a real model (#628).
+- Fixed: **a reply on the Molfar page no longer shows twice or takes your message away** when it ends just as the page hears about it (#627).
+- Fixed: **a run that failed stays in the chat after a reload**, marked "Failed" with the reason in plain words, and "Try again" when nothing had been done yet.
+- Fixed: **a message sent while Quick answer or Assistant is working is no longer lost**: it stays in the box.
+- Changed: **the cost bar says in words when a run is near or over its estimate**, not by colour alone. Quick answer shows how many calls it made, and lookups that run side by side keep their own names.
+- Fixed: cut lines, weak contrast and overlapping notes on the Molfar page, on a phone above all.
 
 ## 1.36.1 (2027-01-01)
 

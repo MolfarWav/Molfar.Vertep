@@ -1,7 +1,7 @@
-<!-- source: d968d4067553 -->
+<!-- source: f3dcb085e166 -->
 # Harici uygulamalar için erişim
 
-Bilgisayarındaki başka bir yapay zekâ uygulaması, örneğin Claude Desktop veya Claude Code, karakter kartlarını Molfar Vertep'ten okuyabilir. Bir kartı orada metinleri elle kopyalamadan konuşmak ya da kontrol etmek istediğinde kullan. Sen açana kadar kapalıdır ve yalnızca okur.
+Bilgisayarındaki başka bir yapay zekâ uygulaması, örneğin Claude Desktop veya Claude Code, karakter kartlarını Molfar Vertep'ten okuyabilir. Bir kartı orada metinleri elle kopyalamadan konuşmak ya da kontrol etmek istediğinde kullan. Sen açana kadar kapalıdır. Uygulama okur ve izin verirsen bir değişiklik isteyebilir; kendi başına hiçbir şeyi değiştirmez.
 
 ## Açmak
 
@@ -18,7 +18,19 @@ Diğer uygulama okurken Molfar Vertep çalışıyor olmalı. İkisi aynı bilgis
 - Bir kartın alanları, birkaçı birden.
 - İzin verdiysen lorebook kayıtları.
 
-Hiçbir şeyi değiştiremez. Sohbetleri, bir sohbetin kendi dünya kitabını, belleği, alışkanlıkları, API anahtarlarını ya da dosyalarını asla almaz.
+Sohbetleri, bir sohbetin kendi dünya kitabını, belleği, alışkanlıkları, API anahtarlarını ya da dosyalarını asla almaz.
+
+## Değişiklik istemesine izin vermek
+
+Uygulamanın adının altında ayrı bir anahtar vardır: **Kartlarda değişiklik isteyebilir**. Sen işaretleyene kadar her uygulama için kapalıdır. Açıkken uygulama her seferinde tek bir kartın tek bir metin alanını, örneğin senaryoyu değiştirmeyi isteyebilir. Ad, etiketler, karşılamalar, lorebook'lar, alışkanlıklar, Ruh ve resimler erişim dışında kalır.
+
+1. Bir uygulama istediğinde üst çubukta **İncelenecek değişiklikler** düğmesi belirir. Aynı liste Ayarlar'da **MCP sunucuları** bölümünden de açılır.
+2. Değişikliği oku: çıkarılan sözcüklerin üstü çizilidir, yenilerin altı çizilidir. Görünmeyen karakterler U+200B gibi kodlarla gösterilir. Değişikliği sen istemiş olsan bile oku: bir uygulama okuduğu bir metin yüzünden yanılmış olabilir.
+3. **Bu değişikliği uygula**, **Reddet** ya da **Reddet ve bu uygulamanın istemesini durdur** düğmesine bas.
+
+- Bir istek 30 dakika bekler ve bir uygulamanın bekleyen 3 isteği olabilir. Molfar Vertep'i kapatmak onları siler.
+- Kart istekten sonra değiştiyse hiçbir şey yazılmaz ve uygulamanın yeniden istemesi gerekir.
+- **Geri al** uyguladıktan sonra neredeyse bir saat boyunca eski metni geri getirir.
 
 ## Durdurmak
 

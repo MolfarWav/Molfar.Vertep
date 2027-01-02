@@ -28,7 +28,7 @@ import {
   type ModelFavorite,
 } from "./api"
 import { foldParked, newSessionId, type ParkedRun } from "./parallel"
-import { applyStreamEvent, keepShownIds, msgsFromRuns, partsFromResponse, runInfo, uid, type Msg, type PartData } from "./runs"
+import { applyStreamEvent, eventTarget, keepShownIds, msgsFromRuns, partsFromResponse, runInfo, uid, type Msg, type PartData } from "./runs"
 import { confirmAction } from "./confirm"
 import { announceAsk, announceNotice, announceRunEnded } from "./shell"
 import { ACTION_MS, dismissToast, NOTE_MS, pushToast, updateToast } from "./toasts"
@@ -90,7 +90,8 @@ export function lastUsage(runs: readonly EngineRun[]): EngineUsage | null {
   for (let i = runs.length - 1; i >= 0; i--) {
     const r = runs[i]
     if (r?.type === "compact") return null
-    if (r?.type === "run" && r.usage) return r.usage
+    // a failed call reports zeros: the chat is as full as the call before it left it
+    if (r?.type === "run" && r.usage && r.usage.input + r.usage.cacheRead > 0) return r.usage
   }
   return null
 }
@@ -117,6 +118,8 @@ export interface AgentState {
   askInStep: string | null
   /** corrections sent during a run that the model has not read yet (message id + text) */
   steerPending: { id: string; text: string }[]
+  /** the run that works now reads messages sent to it; a quick answer and an Assistant task do not */
+  corrections: boolean
   models: EngineModel[]
   /** a short list of models is chosen (Settings > Models or the picker's stars) */
   modelsFiltered: boolean
@@ -409,6 +412,16 @@ const isRetryNote = (b: Banner | null): boolean => !!b && b.text.startsWith(RETR
 let seenList = false
 /** Chats this page holds a POST /v1/agent open for: it settles their run itself. */
 const inflight = new Set<string>()
+/** Chats whose run this page has settled from that POST while the socket may still bring the run's last
+ *  words: they are in the answer already, and would show as a second reply. Until the run's "end". */
+const settled = new Set<string>()
+/** The same race the other way: the "end" came before the POST's answer, so no more words follow it. */
+const endedFirst = new Set<string>()
+/** The POST of this chat's run is answered: from here the run's own events say nothing new. */
+function settleRun(sid: string): void {
+  inflight.delete(sid)
+  if (!endedFirst.delete(sid)) settled.add(sid)
+}
 
 const UNSEEN_KEY = "agent-ui-unseen"
 function storedUnseen(): Record<string, true> {
@@ -427,7 +440,7 @@ function parkOpenRun(): void {
   if (s.running && s.sessionId && inflight.has(s.sessionId)) {
     streamDeltaBatcher.flush()
     const now = useAgent.getState()
-    parked.set(s.sessionId, { msgs: now.msgs, liveId, steerPending: now.steerPending, spend: now.spend, usage: now.usage })
+    parked.set(s.sessionId, { msgs: now.msgs, liveId, steerPending: now.steerPending, spend: now.spend, usage: now.usage, corrections: now.corrections })
   }
   liveId = null
 }
@@ -458,7 +471,7 @@ export const useAgent = create<AgentState>()((set, get) => {
     msgs: [],
     running: false,
     banner: null,
-    ask: null, askInStep: null, steerPending: [],
+    ask: null, askInStep: null, steerPending: [], corrections: true,
     unseen: storedUnseen(),
     models: [],
     modelsFiltered: false,
@@ -593,6 +606,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           running: true,
           liveSpend: null,
           steerPending: back.steerPending,
+          corrections: back.corrections !== false,
           spend: back.spend as SessionSpend | null,
           usage: back.usage as EngineUsage | null,
           unseen,
@@ -616,7 +630,7 @@ export const useAgent = create<AgentState>()((set, get) => {
             liveId = uid("live")
             done.push({ id: uid("m"), role: "user", parts: [{ kind: "text", text: r.inflight }] }, { id: liveId, role: "assistant", parts: [], streaming: true })
           }
-          set({ msgs: done, spend: sessionSpend(r.runs ?? []), usage: lastUsage(r.runs ?? []), running: going })
+          set({ msgs: done, spend: sessionSpend(r.runs ?? []), usage: lastUsage(r.runs ?? []), running: going, corrections: r.corrections !== false })
         }
         // a run of this chat may be waiting for an answer (a reloaded page does not know)
         void syncPendingAsk(true)
@@ -631,7 +645,9 @@ export const useAgent = create<AgentState>()((set, get) => {
       if (!sid) return
       try {
         const r = await sessionsApi.get(sid)
-        if (get().sessionId === sid) set({ msgs: keepShownIds(get().msgs, msgsFromRuns(r.runs ?? [])), spend: sessionSpend(r.runs ?? []), usage: lastUsage(r.runs ?? []) })
+        // the person sent the next message before this answer came: that run's messages are not on disk
+        // yet, and its own end reloads the chat
+        if (get().sessionId === sid && !get().running) set({ msgs: keepShownIds(get().msgs, msgsFromRuns(r.runs ?? [])), spend: sessionSpend(r.runs ?? []), usage: lastUsage(r.runs ?? []) })
       } catch {
         // keep the local view; the stream already showed the run
       }
@@ -735,6 +751,20 @@ export const useAgent = create<AgentState>()((set, get) => {
         try {
           await steerAgent(s.sessionId, text)
         } catch (e) {
+          // it did not reach the run: out of the thread and back into the box, so the words are not lost
+          if (get().sessionId === s.sessionId) {
+            if (liveId === live && prev) {
+              liveId = prev
+              set((st) => {
+                const since = st.msgs.find((m) => m.id === live)?.parts ?? []
+                return {
+                  msgs: st.msgs.filter((m) => m.id !== live && m.id !== steerId).map((m) => (m.id === prev ? { ...m, parts: [...m.parts, ...since], streaming: true } : m)),
+                  steerPending: st.steerPending.filter((p) => p.id !== steerId),
+                }
+              })
+            }
+            backToComposer(s.sessionId, text)
+          }
           set({ banner: { kind: "error", text: e instanceof Error ? e.message : String(e) } })
         }
         return
@@ -756,6 +786,8 @@ export const useAgent = create<AgentState>()((set, get) => {
       const id = uid("live")
       liveId = id
       inflight.add(sid)
+      settled.delete(sid)
+      endedFirst.delete(sid)
       if (fresh) {
         rememberSession(sid)
         adoptSessionKey(sid)
@@ -764,6 +796,7 @@ export const useAgent = create<AgentState>()((set, get) => {
         sessionId: sid,
         msgs: [...s.msgs, userMsg, { id, role: "assistant", parts: [], streaming: true }],
         running: true,
+        corrections: runMode === "agent",
         liveSpend: null,
         banner: null,
         usage: null,
@@ -780,7 +813,7 @@ export const useAgent = create<AgentState>()((set, get) => {
           ...(runMode === "assistant" ? { runMode, task: ASSISTANT_TASK, assistantCalls: s.assistantCalls } : {}),
           images: images?.length ? images : undefined,
         })
-        inflight.delete(sid)
+        settleRun(sid)
         if (get().sessionId === sid) {
           streamDeltaBatcher.reset()
           const finalParts = partsFromResponse(res)
@@ -799,14 +832,21 @@ export const useAgent = create<AgentState>()((set, get) => {
           }))
           liveId = null
           void get().refreshSessions()
-          void get().reloadCurrent()
+          void get()
+            .reloadCurrent()
+            .then(() => {
+              // a quick answer that failed leaves no record: its question goes back into the box
+              if (!res.error || get().sessionId !== sid || get().running) return
+              const asked = [...get().msgs].reverse().find((m) => m.role === "user")?.parts[0]
+              if (asked?.kind !== "text" || asked.text !== text) backToComposer(sid, text)
+            })
         } else {
           // the user went to another chat: the run record on disk is the whole answer
           parked.delete(sid)
           runEnded(sid)
         }
       } catch (e) {
-        inflight.delete(sid)
+        settleRun(sid)
         const msg = e instanceof Error ? e.message : String(e)
         if (get().sessionId === sid) {
           streamDeltaBatcher.flush()
@@ -1049,6 +1089,14 @@ export const useAgent = create<AgentState>()((set, get) => {
   }
 })
 
+/** Put words that did not get through back into a chat's message box, before anything typed since. */
+function backToComposer(sessionId: string, text: string): void {
+  const key = `molfar.agent.draft.${sessionId}`
+  const typed = prefs.get(key)?.trim()
+  prefs.set(key, typed && typed !== text.trim() ? `${text}\n${typed}` : text)
+  useAgent.setState((st) => ({ draftSeed: st.draftSeed + 1 }))
+}
+
 function updateMaps(patch: Partial<Pick<AgentState, "sessionModels" | "sessionReasoning" | "sessionModes">>): void {
   if (patch.sessionModels) writeMap("agent-ui-session-models", patch.sessionModels)
   if (patch.sessionReasoning) writeMap("agent-ui-session-reasoning", patch.sessionReasoning)
@@ -1095,6 +1143,8 @@ export function connectWs(): void {
   ws.onopen = () => {
     retry = 0
     useAgent.setState({ wsDown: false })
+    // the old socket's last words are not coming any more
+    settled.clear()
     void syncPendingAsk(true)
   }
   ws.onclose = () => {
@@ -1155,6 +1205,7 @@ export function connectWs(): void {
       if (payload.sessionId && payload.state === "end") {
         announceRunEnded()
         const sid = payload.sessionId
+        if (!settled.delete(sid) && inflight.has(sid)) endedFirst.add(sid)
         const kind = payload.failed ? "error" : "done"
         runEnded(sid)
         // the shell tells the user when they are not looking; a new chat has no title in the list until it is read again
@@ -1164,6 +1215,7 @@ export function connectWs(): void {
       } else void st.refreshSessions()
       return
     }
+    if (payload.sessionId && settled.has(payload.sessionId)) return
     if (payload.sessionId !== st.sessionId) {
       // a chat the user left keeps its run: the stream goes on filling the parked copy
       const left = payload.sessionId ? parked.get(payload.sessionId) : undefined
@@ -1213,7 +1265,7 @@ function foldStreamBatch(events: StreamEvent[]): void {
     // words or a tool after a retry note: the model answers again, so the note is done
     const answering = events.some((e) => e.type === "text" || e.type === "tool_start")
     return {
-      msgs: patchLive(msgs, target, (parts) => events.reduce((next, event) => applyStreamEvent(next, event), parts)),
+      msgs: events.reduce((all, event) => patchLive(all, eventTarget(all, target, event), (parts) => applyStreamEvent(parts, event)), msgs),
       ...(answering && isRetryNote(st.banner) ? { banner: null } : {}),
     }
   })

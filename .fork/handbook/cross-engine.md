@@ -17,6 +17,8 @@ Change X, touch Y:
 
 Traps:
 - The agent's own name is written in exactly three prompt places (see `src/agent-identity.ts` above). A new prompt that says "You are Molfar" must take `agentNameOf(paths.root)` too, and the skills and the guide stay "Molfar" on purpose (#662).
+- The agent page hears a run twice: the answer of `POST /v1/agent` and the socket, in any order. After the answer, late socket words must be dropped until the run's "end" (`settled`, `endedFirst` in `client-agent/src/store.ts`), or the reply shows twice; `reloadCurrent` must not write over a run started since, or the new message vanishes and comes back as "2 / 2" (#627).
+- A step that began before a correction belongs to the earlier bubble: route its events with `eventTarget` (`client-agent/src/runs.ts`).
 - assistant-ui's `Unstable_TriggerPopover` renders its children in place while it is closed. Its own primitives hide themselves; anything else in `client-agent` checks `scope.open` first (#651).
 - `appTools` does not reach this loop.
 - The request field `mode` is the permission choice (normal, accept, plan); the run mode is `runMode`. A quick or Assistant run sits in `activeRuns` as a `QuickRun` (Stop aborts it); `/v1/agent/steer` refuses it. After a quick run the route drops that chat's cached agents, so the next Agent run reloads the history with the quick exchange in it.
@@ -116,14 +118,16 @@ Traps:
 ## From `engine-mcp-inbound.md`
 
 Change X, touch Y:
-- A new operation: `operations.ts`, the tool list in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
-- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` reads their shape.
-- Any write operation needs its own review first (#626): preview and approval inside Vertep, never a consent from the client.
+- A new operation: `operations.ts`, the tool list and its annotations in `bridge.ts`, the guide page `external-apps`, this page, `test/mcp-inbound.test.ts`.
+- A route of Roleplay's card operations or `characters/summaries`: `operations.ts` and `changes.ts` read their shape. `wholeText` also knows where a Profile text is stored.
+- A wider write (another field kind, a book, more than one field) needs the review below done again first: preview and approval inside Vertep, never a consent from the client.
+- A new decision route: the lists in `test/security.test.ts` and `test/malicious-plugin.test.ts`, and `fromOwnShell` in front of it.
 
 Traps:
 - The bridge's stdout is the protocol: nothing on its path may print (`log.info` writes to stdout).
 - The grant file path is in the client's config. Renaming the account moves the file: add the client again.
-- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields.
+- A Profile field that holds a list is named in `mayAskToChange` when `writableFields` does not know it as one; asking is then refused.
+- A Roleplay before 4.197.1 has no `/card-ops/catalogue`: `capabilities` then names no fields, and no change can be asked for.
 
 
 ## From `engine-models-embeddings.md`
